@@ -434,7 +434,7 @@ public partial class MapScene : Node2D
                 if (n.Role == "wanderer")
                 {
                     DrawString(Main.I.CnFont, wcell + new Vector2(7, -2), "✦", HorizontalAlignment.Left, -1, 13, new Color(0.75f, 0.5f, 1f));
-                    DrawArc(wcell + new Vector2(CurTile() / 2f, CurTile() / 2f), CurTile() * 0.46f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
+                    DrawArc(wcell + new Vector2(CurTile() / 2f, CurTile() / 2f), CurTile() * 0.30f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
                 }
             } } catch (System.Exception ex) { GD.PrintErr("[DRAW_NPC_ERR] row " + y + ": " + ex.Message); }
         }
@@ -495,7 +495,10 @@ public partial class MapScene : Node2D
         int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;
         int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
         if (!isPlayer) facing = 0;   // NPC 面向镜头
-        FcChar.Draw(this, cell, CurTile(), facing, frame, pal);
+        // 放大 1.18 倍视觉格（脚底仍对齐格中心）
+        float vt = CurTile() * 1.18f;
+        var vcell = cell + new Vector2((CurTile() - vt) / 2f, CurTile() - vt);
+        FcChar.Draw(this, vcell, vt, facing, frame, pal);
     }
 
     private void drawShadow(Vector2 p, float alpha)

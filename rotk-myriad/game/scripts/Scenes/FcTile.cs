@@ -43,14 +43,25 @@ public static class FcTile
         // 双弧叠瓦（三行，每行半圆交替错位，亮青灰勾边）
         var tileHi = new Color(0.54f, 0.57f, 0.64f);
         int rows = 3;
+        // 直线叠瓦（每行三段折线：左斜-短横-右斜，行间错位半瓦）
+        // 直线叠瓦（每行三段折线：左斜-短横-右斜，行间错位半瓦）
         for (int r = 0; r < rows; r++)
         {
             float ry = c.Position.Y + u * 1.8f + r * (roofH - u * 1.8f) / rows;
             float rw = t / 4f;
-            for (int k = -1; k < 5; k++)
+            var a = new Vector2(c.Position.X, ry);
+            var b = new Vector2(c.Position.X + t * 0.25f, ry - (roofH - u * 1.8f) / rows * 0.45f);
+            var cc = new Vector2(c.Position.X + t * 0.75f, ry - (roofH - u * 1.8f) / rows * 0.45f);
+            var dd = new Vector2(c.Position.X + t, ry);
+            d.DrawLine(a, b, tileHi, u);
+            d.DrawLine(b, cc, tileHi, u);
+            d.DrawLine(cc, dd, tileHi, u);
+            // 第二行错位半瓦，形成鳞片交错
+            float r2y = ry + (roofH - u * 1.8f) / rows * 0.45f;
+            if (r < rows - 1)
             {
-                float kx = c.Position.X + k * rw + (r % 2 == 0 ? rw / 2 : 0);
-                d.DrawArc(new Vector2(kx + rw / 2, ry + (roofH - u * 1.8f) / rows * 0.9f), rw * 0.45f, 3.14159f, 2f * 3.14159f, 6, tileHi, u, false);
+                d.DrawLine(new Vector2(c.Position.X + t * 0.125f, r2y), new Vector2(c.Position.X + t * 0.375f, r2y), new Color(0.34f, 0.36f, 0.42f), u);
+                d.DrawLine(new Vector2(c.Position.X + t * 0.625f, r2y), new Vector2(c.Position.X + t * 0.875f, r2y), new Color(0.34f, 0.36f, 0.42f), u);
             }
         }
         // 檐口双层阴影
@@ -263,39 +274,6 @@ public static class FcTile
     }
 
 
-    public static void Mountain(Node2D d, Rect2 c, float t)
-    {
-        d.DrawRect(c, new Color(0.52f, 0.42f, 0.38f), true);
-        var ridge = new Color(0.66f, 0.55f, 0.48f);
-        float h2 = t * 0.28f;
-        for (int k = 0; k < 2; k++)
-        {
-            float bx = c.Position.X + t * (0.28f + k * 0.44f);
-            float by = c.Position.Y + t * 0.78f;
-            d.DrawLine(new Vector2(bx - h2, by), new Vector2(bx, by - h2), ridge, lw(t));
-            d.DrawLine(new Vector2(bx, by - h2), new Vector2(bx + h2, by), ridge, lw(t));
-        }
-        d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.82f), new Vector2(t, t * 0.18f)), new Color(0.44f, 0.35f, 0.32f), true);
-    }
-
-    /// 林：深绿底 + 双树冠
-    public static void Forest(Node2D d, Rect2 c, float t)
-    {
-        d.DrawRect(c, new Color(0.16f, 0.34f, 0.18f), true);
-        d.DrawCircle(c.Position + new Vector2(t * 0.32f, t * 0.38f), t * 0.24f, new Color(0.22f, 0.46f, 0.24f));
-        d.DrawCircle(c.Position + new Vector2(t * 0.70f, t * 0.62f), t * 0.20f, new Color(0.26f, 0.52f, 0.28f));
-        d.DrawRect(new Rect2(c.Position + new Vector2(t * 0.30f, t * 0.58f), new Vector2(t * 0.05f, t * 0.22f)), new Color(0.36f, 0.25f, 0.15f), true);
-    }
-
-    /// 水：蓝底 + 波纹（frame 0/1 交替）
-    public static void Water(Node2D d, Rect2 c, float t, int frame)
-    {
-        d.DrawRect(c, new Color(0.22f, 0.44f, 0.70f), true);
-        var wave = new Color(0.45f, 0.65f, 0.88f);
-        float off = frame % 2 == 0 ? 0f : t * 0.5f;
-        d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.3f + off * 0.3f), new Vector2(t, lw(t))), wave, true);
-        d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.7f - off * 0.3f), new Vector2(t, lw(t))), wave, true);
-    }
 
     private static float lw(float t) => System.Math.Max(1f, t / 24f);
 }
