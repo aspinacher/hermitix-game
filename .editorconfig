@@ -1,0 +1,23 @@
+# 统一编辑器行为（团队与 AI 协作一致）
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs}]
+indent_style = space
+indent_size = 4
+
+[*.{json,jsonc}]
+indent_style = space
+indent_size = 2
+
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+[*.{godot,tscn,tres,cfg}]
+indent_style = space
+indent_size = 4

@@ -1,18 +1,42 @@
-# Godot
-**/.godot/
-# .NET
-**/bin/
-**/obj/
+# ===== Godot 4（官方模板）=====
+.godot/
+/android/
+.import/
+export.cfg
+export_credentials.json
+
+# Godot Mono / .NET 运行时产物
+.mono/
+data_*/
+mono_crash.*.json
+bin/
+obj/
 *.user
-# 导出产物
-**/export/
-*.pck
 
-# 大文件排除（导出模板/安装包）
-.tools/
-tunshitiandi/dist/
-*.tpz
-*.zip
+# ===== 构建与导出产物（不入库，另存 Release）=====
+export/
+dist/
+*.pck
 *.exe
-*.pck
+*.zip
 
+# ===== 工具与下载缓存（导出模板等）=====
+.tools/
+*.tpz
+
+# ===== 日志与临时文件 =====
+*.log
+*.tmp
+*~
+
+# ===== IDE =====
+.vs/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini
