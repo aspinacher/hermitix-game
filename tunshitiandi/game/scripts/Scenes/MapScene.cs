@@ -333,6 +333,23 @@ public partial class MapScene : Node2D
                 st.Reserve.RemoveAll(x => x.Id == id);
             }
         if (setFlag != null) st.Flags.Add(setFlag);
+            if (setFlag == "ch8_end" && st.PlayThrough >= 0)
+            {
+                // 通关弹多周目选项 [New Game+]
+                Main.I.Ui.ShowMenu(
+                    "多周目？继承全部等级/装备/成就，敌人变强（+" + (st.PlayThrough + 1) * 10 + "级）",
+                    new List<string> { "开始第 " + (st.PlayThrough + 2) + " 周目", "继续探索" },
+                    j2 =>
+                    {
+                        if (j2 == 0)
+                        {
+                            st.StartNewPlayThrough();
+                            Main.I.EnterMap(st.Map, st.X, st.Y);
+                        }
+                    },
+                    () => { },
+                    pos: new Vector2(240, 280), size: new Vector2(480, 120));
+            }
     }
 
     private static List<string> GainMessages(List<string>? joinIds, int gold, int provisions, List<string>? items)
@@ -447,7 +464,7 @@ public partial class MapScene : Node2D
             _map.Name + (_map.IsWorld ? L.T("map.worldSuffix") : ""),
             HorizontalAlignment.Left, -1, 15, UiKit.Accent);
         DrawString(Main.I.CnFont, new Vector2(12, 708),
-            L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            (st.PlayThrough > 0 ? "第" + (st.PlayThrough + 1) + "周目　" : "") + L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
             HorizontalAlignment.Left, -1, 14, UiKit.TextDim);
         DrawString(Main.I.CnFont, new Vector2(12, 688),
             L.T("map.hudKeys", L.T("menu.keyConfirm"), GameInput.Describe(GAct.Confirm), L.T("menu.keyCancel"), GameInput.Describe(GAct.Cancel), L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),

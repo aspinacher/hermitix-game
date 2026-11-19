@@ -65,5 +65,7 @@
   { "Id": "panZhang", "Name": "潘璋", "Str": 130, "Int": 75, "Hp": 240, "Enemy": true, "Bio": "东吴部将，擒关羽者。" },
   { "Id": "maZhong", "Name": "马忠", "Str": 110, "Int": 65, "Hp": 200, "Enemy": true, "Bio": "潘璋部将，擒关羽父子的执行者。" },
   { "Id": "zhuRan", "Name": "朱然", "Str": 135, "Int": 110, "Hp": 260, "Enemy": true, "Bio": "东吴名将，截击关羽。" },
-  { "Id": "sunHuan", "Name": "孙桓", "Str": 140, "Int": 115, "Hp": 250, "Enemy": true, "Bio": "东吴宗室，夷陵先锋。" }
+  { "Id": "sunHuan", "Name": "孙桓", "Str": 140, "Int": 115, "Hp": 250, "Enemy": true, "Bio": "东吴宗室，夷陵先锋。" },
+  { "Id": "diaoChan", "Name": "貂蝉", "Str": 85, "Int": 200, "Hp": 160, "GrowHp": 44, "GrowStr": 1, "GrowInt": 4, "Enemy": false, "Bio": "闭月之姿，二周目现身徐州——倾城倾国的策略大师。" },
+  { "Id": "nanHua", "Name": "南华老仙", "Str": 240, "Int": 255, "Hp": 999, "Enemy": true, "Bio": "太平道祖师，三周目隐藏试炼——传《太平要术》予张角者。" }
 ]

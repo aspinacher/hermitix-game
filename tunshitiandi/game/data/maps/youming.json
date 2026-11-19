@@ -1,0 +1,38 @@
+{
+  "Id": "youming",
+  "Name": "幽冥洞",
+  "IsWorld": false,
+  "W": 12, "H": 10,
+  "Tiles": [
+    "############",
+    "#..........#",
+    "#..W....W..#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "############"
+  ],
+  "Exits": [ { "X": 1, "Y": 8, "ToMap": "cave1", "ToX": 5, "ToY": 8 } ],
+  "Npcs": [],
+  "Triggers": [
+    {
+      "X": 5, "Y": 2, "Flag": "t_ym1", "NeedFlag": "pt1",
+      "Before": [ "幽冥洞深处，怨气凝成兵形——", "『生人……止步……』" ],
+      "Battle": { "Name": "幽冥·怨灵兵一", "Enemies": [ "huangJinBing", "huangJinBing" ], "CanFlee": false },
+      "SetFlag": "t_ym1",
+      "After": [ "怨灵溃散。前方怨气更浓……" ]
+    },
+    {
+      "X": 6, "Y": 2, "Flag": "t_ym2", "NeedFlag": "t_ym1",
+      "Before": [ "洞窟尽头，一杆方天画戟插在白骨堆中——", "吕布残影执戟而立：『能拔此戟者，方配谈论天下。』" ],
+      "Battle": { "Name": "幽冥·吕布残影", "Enemies": [ "huangJinBing", "huangJinBing", "huangJinBing" ], "CanFlee": false },
+      "SetFlag": "t_ym2",
+      "Items": [ "fangTianHuaJi" ],
+      "After": [ "吕布残影散去。你拔出了【方天画戟】——武力冠绝天下！" ]
+    }
+  ],
+  "Encounters": []
+}

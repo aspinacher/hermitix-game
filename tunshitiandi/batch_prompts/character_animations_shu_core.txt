@@ -1,0 +1,173 @@
+# Character Animations - Shu Han Core 5 Generals
+# Generated: 2026-11-20
+# Characters: Liu Bei, Guan Yu, Zhang Fei, Zhao Yun, Zhuge Liang
+# Total: 30 spritesheets (5 anim × 4 dir × 5 chars + 5 portraits)
+# Specs: 2.5D Isometric 2:1, Top-left lighting, 128x128/frame, 4 dir (S,SE,E,NE), Transparent BG
+# Negative Prompt (apply to all):
+# low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing
+
+
+## Liu Bei (SHU)
+
+### char_liubei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Liu Bei idle animation, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, double-handed sword (shuang gu jian), elegant overhead slash, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_liubei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Liu Bei walk animation, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, double-handed sword (shuang gu jian), elegant overhead slash, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_liubei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Liu Bei atk animation, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, double-handed sword (shuang gu jian), elegant overhead slash, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_liubei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Liu Bei hurt animation, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, double-handed sword (shuang gu jian), elegant overhead slash, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_liubei_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Liu Bei die animation, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, double-handed sword (shuang gu jian), elegant overhead slash, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_liubei_portrait_256x256.png
+```
+2.5D isometric portrait Liu Bei, Three Kingdoms, benevolent middle-aged man, green-brown hanfu robes, jade belt, calm breathing, gentle smile, hands clasped, green-brown color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Guan Yu (SHU)
+
+### char_guanyu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Guan Yu idle animation, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, green dragon crescent blade (qinglong yanyuedao), massive heavy weapon, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_guanyu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Guan Yu walk animation, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, green dragon crescent blade (qinglong yanyuedao), massive heavy weapon, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_guanyu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Guan Yu atk animation, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, green dragon crescent blade (qinglong yanyuedao), massive heavy weapon, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_guanyu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Guan Yu hurt animation, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, green dragon crescent blade (qinglong yanyuedao), massive heavy weapon, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_guanyu_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Guan Yu die animation, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, green dragon crescent blade (qinglong yanyuedao), massive heavy weapon, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_guanyu_portrait_256x256.png
+```
+2.5D isometric portrait Guan Yu, Three Kingdoms, red face, long flowing beard, imposing stature, green robe with red armor accents, phoenix eyes, red-green-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhang Fei (SHU)
+
+### char_zhangfei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Fei idle animation, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, serpent spear (zhangba shemao), long thrusting weapon with snake-head tip, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangfei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Fei walk animation, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, serpent spear (zhangba shemao), long thrusting weapon with snake-head tip, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangfei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Fei atk animation, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, serpent spear (zhangba shemao), long thrusting weapon with snake-head tip, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangfei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Fei hurt animation, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, serpent spear (zhangba shemao), long thrusting weapon with snake-head tip, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangfei_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Fei die animation, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, serpent spear (zhangba shemao), long thrusting weapon with snake-head tip, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangfei_portrait_256x256.png
+```
+2.5D isometric portrait Zhang Fei, Three Kingdoms, black face, leopard head round eyes, fierce expression, black gold armor, muscular build, wild beard, black-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhao Yun (SHU)
+
+### char_zhaoyun_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhao Yun idle animation, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, long spear (qiang), silver shaft with blue tassel, precise thrusting, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhaoyun_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhao Yun walk animation, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, long spear (qiang), silver shaft with blue tassel, precise thrusting, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhaoyun_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhao Yun atk animation, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, long spear (qiang), silver shaft with blue tassel, precise thrusting, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhaoyun_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhao Yun hurt animation, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, long spear (qiang), silver shaft with blue tassel, precise thrusting, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhaoyun_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhao Yun die animation, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, long spear (qiang), silver shaft with blue tassel, precise thrusting, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhaoyun_portrait_256x256.png
+```
+2.5D isometric portrait Zhao Yun, Three Kingdoms, handsome young general, silver-white armor, gentle determined face, long spear, flowing white cape, elegant posture, white-silver-blue color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhuge Liang (SHU)
+
+### char_zhugeliang_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhuge Liang idle animation, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, feather fan for commands, magical scroll/talisman for attack, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhugeliang_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhuge Liang walk animation, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, feather fan for commands, magical scroll/talisman for attack, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhugeliang_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhuge Liang atk animation, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, feather fan for commands, magical scroll/talisman for attack, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhugeliang_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhuge Liang hurt animation, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, feather fan for commands, magical scroll/talisman for attack, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhugeliang_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhuge Liang die animation, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, feather fan for commands, magical scroll/talisman for attack, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhugeliang_portrait_256x256.png
+```
+2.5D isometric portrait Zhuge Liang, Three Kingdoms, wise scholar, crane-feather robe (hechang), feather fan (yushan), calm all-knowing expression, taoist aesthetic, white-crane-blue color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+

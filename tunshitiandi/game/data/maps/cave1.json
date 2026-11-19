@@ -2,7 +2,8 @@
   "Id": "cave1",
   "Name": "东南山洞",
   "IsWorld": false,
-  "W": 24, "H": 16,
+  "W": 24,
+  "H": 16,
   "Tiles": [
     "########################",
     "#......................#",
@@ -21,25 +22,93 @@
     "#..#################...#",
     "########################"
   ],
-  "Exits": [ { "X": 0, "Y": 8, "ToMap": "world1", "ToX": 25, "ToY": 11 } ],
-  "Npcs": [],
-  "Triggers": [
+  "Exits": [
     {
-      "X": 20, "Y": 8, "Flag": "t_yuanshu", "NeedFlag": "t_yuanyin",
-      "Before": [ "洞窟深处，袁术端坐于草席之上：", "『朕乃天子，尔等安敢犯驾！』" ],
-      "Battle": { "Name": "袁术之战", "Enemies": [ "yuanShu", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_yuanshu", "Gold": 120,
-      "After": [ "僭主授首，淮南平定！回徐州复命吧。" ]
+      "X": 0,
+      "Y": 8,
+      "ToMap": "world1",
+      "ToX": 25,
+      "ToY": 11
+    }
+  ],
+  "Npcs": [
+    {
+      "X": 2,
+      "Y": 2,
+      "Name": "黄巾残魂",
+      "Role": "wanderer",
+      "NeedFlag": "pt1",
+      "SetFlag": "t_ghost_zhangjiao",
+      "Dialog": [
+        "（洞穴深处，一团青色幽火凝成人形——）",
+        "张角亡魂：『苍天已死……吾喊出的那一天，就知道自己会被弃。』",
+        "张角亡魂：『吾死后才看清：借吾之身乱天下的，非黄天……是「它们」。』",
+        "张角亡魂：『将军，你身上的气味……和吾一样。你也死过很多次了。』"
+      ]
     },
     {
-      "X": 10, "Y": 5, "Flag": "cave_chest1",
-      "Before": [ "石台上放着一柄青铜剑！" ],
-      "GiveItems": [ "tongJian:1" ],
+      "X": 3,
+      "Y": 8,
+      "Name": "幽冥入口",
+      "Role": "wanderer",
+      "NeedFlag": "pt1",
+      "SetFlag": "t_ym_entry",
+      "Dialog": [
+        "（石壁裂开一道缝隙，里面吹出阴风——）",
+        "『幽冥洞已开……生人勿近，勇者请进。』",
+        "（副本【幽冥洞】已解锁——洞内 3 连战，战胜可得方天画戟！）"
+      ],
+      "Warp": {
+        "ToMap": "youming",
+        "ToX": 1,
+        "ToY": 8
+      }
+    }
+  ],
+  "Triggers": [
+    {
+      "X": 20,
+      "Y": 8,
+      "Flag": "t_yuanshu",
+      "NeedFlag": "t_yuanyin",
+      "Before": [
+        "洞窟深处，袁术端坐于草席之上：",
+        "『朕乃天子，尔等安敢犯驾！』"
+      ],
+      "Battle": {
+        "Name": "袁术之战",
+        "Enemies": [
+          "yuanShu",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_yuanshu",
+      "Gold": 120,
+      "After": [
+        "僭主授首，淮南平定！回徐州复命吧。"
+      ]
+    },
+    {
+      "X": 10,
+      "Y": 5,
+      "Flag": "cave_chest1",
+      "Before": [
+        "石台上放着一柄青铜剑！"
+      ],
+      "GiveItems": [
+        "tongJian:1"
+      ],
       "SetFlag": "cave_chest1"
     },
     {
-      "X": 16, "Y": 11, "Flag": "cave_chest2",
-      "Before": [ "角落的木箱里装着金子！" ],
+      "X": 16,
+      "Y": 11,
+      "Flag": "cave_chest2",
+      "Before": [
+        "角落的木箱里装着金子！"
+      ],
       "GiveGold": 300,
       "SetFlag": "cave_chest2"
     }

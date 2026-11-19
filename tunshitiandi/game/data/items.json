@@ -12,5 +12,8 @@
   { "Id": "xuMap", "Name": "舆图", "Type": "key", "Value": 0, "Price": 0, "Desc": "郑玄所藏山川舆图，标注了通往渡口的小路。（关键道具）" },
   { "Id": "xinShu", "Name": "书信", "Type": "key", "Value": 0, "Price": 0, "Desc": "郑玄致袁绍的亲笔书信。（关键道具）" },
   { "Id": "rice", "Name": "米", "Type": "consume", "Effect": "provision", "Value": 1000, "Price": 50, "Desc": "《吞食天地2》已废除兵粮，此物仅可变卖。" },
-  { "Id": "huBanLetter", "Name": "胡班家书", "Type": "key", "Value": 0, "Price": 0, "Desc": "胡华致子胡班的家书，可免荥阳之难。（关键道具）" }
+  { "Id": "huBanLetter", "Name": "胡班家书", "Type": "key", "Value": 0, "Price": 0, "Desc": "胡华致子胡班的家书，可免荥阳之难。（关键道具）" },
+  { "Id": "fangTianHuaJi", "Name": "方天画戟", "Type": "weapon", "Atk": 60, "Price": 0, "Desc": "吕布遗宝，二周目试炼之奖——武力冠绝天下。" },
+  { "Id": "chiTuMa", "Name": "赤兔马", "Type": "mount", "Spd": 20, "Price": 0, "Desc": "人中吕布，马中赤兔——日行千里，先攻必至。" },
+  { "Id": "taiPingYaoShu", "Name": "太平要术", "Type": "armor", "Def": 45, "Price": 0, "Desc": "南华老仙亲授，三周目试炼之奖——谋略通神。" }
 ]

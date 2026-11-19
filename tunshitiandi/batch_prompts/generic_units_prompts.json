@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "generated": "2026-11-20",
+    "project": "TunShiTianDi",
+    "batch": "generic_units",
+    "status": "placeholder",
+    "description": "8 类通用兵种，复用基础模型换装备/配色，每类 4 方向 × 4 动作"
+  },
+  "units": [
+    {
+      "id": "conscript",
+      "name": "Concript Spearmen",
+      "baseModel": "male_adult",
+      "equipment": "spear, leather armor, faction sash",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "elite_infantry",
+      "name": "Elite Infantry",
+      "baseModel": "male_adult",
+      "equipment": "lamellar armor, tower shield, ji halberd",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "light_cavalry",
+      "name": "Light Cavalry",
+      "baseModel": "male_adult",
+      "equipment": "curved saber, barded horse, flowing scarf",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "heavy_cavalry",
+      "name": "Heavy Cavalry (Cataphract)",
+      "baseModel": "male_adult",
+      "equipment": "full plate, lance, armored horse",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "baseModel": "male_adult",
+      "equipment": "composite bow, quiver, leather vest",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "crossbowman",
+      "name": "Crossbowman",
+      "baseModel": "male_adult",
+      "equipment": "repeating crossbow, pavise shield, kneeling pose",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "siege_engineer",
+      "name": "Siege Engineer",
+      "baseModel": "male_adult",
+      "equipment": "traction trebuchet, leather apron, tools",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    },
+    {
+      "id": "strategist",
+      "name": "Strategist",
+      "baseModel": "male_adult",
+      "equipment": "feather fan, scholar robe, no weapon",
+      "variations": [
+        "shu",
+        "wei",
+        "wu",
+        "other"
+      ]
+    }
+  ],
+  "promptTemplate": "2.5D isometric sprite sheet {unit_name} {animation} animation, Three Kingdoms, {faction} {equipment}, 4 directions (S, SE, E, NE), {frames} frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1",
+  "animations": [
+    {
+      "suffix": "idle_4dir",
+      "frames": 6
+    },
+    {
+      "suffix": "walk_4dir",
+      "frames": 8
+    },
+    {
+      "suffix": "atk_4dir",
+      "frames": 6
+    },
+    {
+      "suffix": "hurt_4dir",
+      "frames": 3
+    }
+  ]
+}

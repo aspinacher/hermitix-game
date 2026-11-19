@@ -1,0 +1,530 @@
+# Terrain Tiles Batch Prompts - TunShiTianDi
+# Generated: 2026-11-20
+# Total: 98 prompts
+# Specs: 2.5D Isometric 2:1, Top-left lighting, 128x128, Transparent BG
+# Negative Prompt (apply to all):
+# low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing
+
+
+## terrain/grassland
+
+### grassland_01.png
+```
+2.5D isometric seamless tile grassland, Three Kingdoms style, lush green grass with subtle height variation, scattered wildflowers, soft soil patches, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### grassland_02.png
+```
+2.5D isometric seamless tile grassland, Three Kingdoms style, dry summer grass yellowish green, fewer flowers, subtle height variation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### grassland_03.png
+```
+2.5D isometric seamless tile grassland, Three Kingdoms style, spring fresh grass vibrant, dew drops, subtle height variation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/dirt
+
+### dirt_01.png
+```
+2.5D isometric seamless tile dirt ground, Three Kingdoms style, compacted earth with subtle cracks, small pebbles, footprints texture, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### dirt_02.png
+```
+2.5D isometric seamless tile dirt ground, Three Kingdoms style, wet mud after rain, darker, reflective puddles, compacted earth texture, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### dirt_03.png
+```
+2.5D isometric seamless tile dirt ground, Three Kingdoms style, dry cracked earth, desert border transition, deep fissures, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/desert
+
+### desert_01.png
+```
+2.5D isometric seamless tile desert sand, Three Kingdoms style, fine golden sand dunes texture, wind ripples, scattered dry grass tufts, bleached bones half-buried, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### desert_02.png
+```
+2.5D isometric seamless tile desert sand, Three Kingdoms style, rocky desert, gravel mixed with sand, scattered stones, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### desert_03.png
+```
+2.5D isometric seamless tile desert sand, Three Kingdoms style, oasis edge, damp sand transition to grass, water reflection, palm tree shadows, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/rock
+
+### rock_01.png
+```
+2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, layered sedimentary rock, moss in crevices, jagged edges, scree slopes, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rock_02.png
+```
+2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, volcanic basalt, dark porous texture, sharp edges, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rock_03.png
+```
+2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, snow-capped peak transition, icy rock, frost in crevices, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/snow
+
+### snow_01.png
+```
+2.5D isometric seamless tile snow covered ground, Three Kingdoms style, pristine white snow with subtle blue shadows, wind-swept drifts, frozen grass tips poking through, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### snow_02.png
+```
+2.5D isometric seamless tile snow covered ground, Three Kingdoms style, compacted snow path, grayish, footprints, tire tracks, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### snow_03.png
+```
+2.5D isometric seamless tile snow covered ground, Three Kingdoms style, icy surface, reflective, cracks, blue-white glare, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/marsh
+
+### marsh_01.png
+```
+2.5D isometric seamless tile marsh wetland, Three Kingdoms style, dark waterlogged soil, reeds and cattails, lily pads, methane bubbles, murky green-brown water patches, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### marsh_02.png
+```
+2.5D isometric seamless tile marsh wetland, Three Kingdoms style, shallow water, more visible reeds, tall grass, dragonflies, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### marsh_03.png
+```
+2.5D isometric seamless tile marsh wetland, Three Kingdoms style, peat bog, darker, sparse vegetation, scattered stunted trees, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/farmland
+
+### farmland_01.png
+```
+2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, neat crop rows (wheat/rice), irrigation ditches, rich dark soil ridges, scarecrow silhouette, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### farmland_02.png
+```
+2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, harvest season, golden wheat ready, combine harvester tracks, stacked sheaves, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### farmland_03.png
+```
+2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, freshly plowed, bare ridges, dark turned earth, furrow lines straight, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/transitions
+
+### terrain_grass_to_dirt_se.png
+```
+2.5D isometric seamless tile grass to dirt transition se edge, Three Kingdoms style, grass transitioning to dirt, organic curved boundary, soil mixing into grass roots, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_dirt_e.png
+```
+2.5D isometric seamless tile grass to dirt transition e edge, Three Kingdoms style, grass transitioning to dirt, organic curved boundary, soil mixing into grass roots, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_dirt_ne.png
+```
+2.5D isometric seamless tile grass to dirt transition ne edge, Three Kingdoms style, grass transitioning to dirt, organic curved boundary, soil mixing into grass roots, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_dirt_s.png
+```
+2.5D isometric seamless tile grass to dirt transition s edge, Three Kingdoms style, grass transitioning to dirt, organic curved boundary, soil mixing into grass roots, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_rock_se.png
+```
+2.5D isometric seamless tile grass to rock transition se edge, Three Kingdoms style, grass meeting rocky outcrop, soil thinning, moss on stone edges, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_rock_e.png
+```
+2.5D isometric seamless tile grass to rock transition e edge, Three Kingdoms style, grass meeting rocky outcrop, soil thinning, moss on stone edges, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_rock_ne.png
+```
+2.5D isometric seamless tile grass to rock transition ne edge, Three Kingdoms style, grass meeting rocky outcrop, soil thinning, moss on stone edges, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_rock_s.png
+```
+2.5D isometric seamless tile grass to rock transition s edge, Three Kingdoms style, grass meeting rocky outcrop, soil thinning, moss on stone edges, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_sand_se.png
+```
+2.5D isometric seamless tile grass to sand transition se edge, Three Kingdoms style, grassland fading into desert, sand blowing over grass tips, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_sand_e.png
+```
+2.5D isometric seamless tile grass to sand transition e edge, Three Kingdoms style, grassland fading into desert, sand blowing over grass tips, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_sand_ne.png
+```
+2.5D isometric seamless tile grass to sand transition ne edge, Three Kingdoms style, grassland fading into desert, sand blowing over grass tips, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_sand_s.png
+```
+2.5D isometric seamless tile grass to sand transition s edge, Three Kingdoms style, grassland fading into desert, sand blowing over grass tips, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_snow_se.png
+```
+2.5D isometric seamless tile grass to snow transition se edge, Three Kingdoms style, grass covered by advancing snow line, frost on blades, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_snow_e.png
+```
+2.5D isometric seamless tile grass to snow transition e edge, Three Kingdoms style, grass covered by advancing snow line, frost on blades, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_snow_ne.png
+```
+2.5D isometric seamless tile grass to snow transition ne edge, Three Kingdoms style, grass covered by advancing snow line, frost on blades, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_snow_s.png
+```
+2.5D isometric seamless tile grass to snow transition s edge, Three Kingdoms style, grass covered by advancing snow line, frost on blades, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_marsh_se.png
+```
+2.5D isometric seamless tile grass to marsh transition se edge, Three Kingdoms style, grassland becoming waterlogged, reeds invading, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_marsh_e.png
+```
+2.5D isometric seamless tile grass to marsh transition e edge, Three Kingdoms style, grassland becoming waterlogged, reeds invading, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_marsh_ne.png
+```
+2.5D isometric seamless tile grass to marsh transition ne edge, Three Kingdoms style, grassland becoming waterlogged, reeds invading, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_marsh_s.png
+```
+2.5D isometric seamless tile grass to marsh transition s edge, Three Kingdoms style, grassland becoming waterlogged, reeds invading, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_farm_se.png
+```
+2.5D isometric seamless tile grass to farm transition se edge, Three Kingdoms style, wild grass meeting cultivated rows, fence posts, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_farm_e.png
+```
+2.5D isometric seamless tile grass to farm transition e edge, Three Kingdoms style, wild grass meeting cultivated rows, fence posts, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_farm_ne.png
+```
+2.5D isometric seamless tile grass to farm transition ne edge, Three Kingdoms style, wild grass meeting cultivated rows, fence posts, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_grass_to_farm_s.png
+```
+2.5D isometric seamless tile grass to farm transition s edge, Three Kingdoms style, wild grass meeting cultivated rows, fence posts, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_rock_se.png
+```
+2.5D isometric seamless tile dirt to rock transition se edge, Three Kingdoms style, compacted earth meeting bedrock, scree slope, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_rock_e.png
+```
+2.5D isometric seamless tile dirt to rock transition e edge, Three Kingdoms style, compacted earth meeting bedrock, scree slope, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_rock_ne.png
+```
+2.5D isometric seamless tile dirt to rock transition ne edge, Three Kingdoms style, compacted earth meeting bedrock, scree slope, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_rock_s.png
+```
+2.5D isometric seamless tile dirt to rock transition s edge, Three Kingdoms style, compacted earth meeting bedrock, scree slope, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_sand_se.png
+```
+2.5D isometric seamless tile dirt to sand transition se edge, Three Kingdoms style, dry earth cracking into sand dunes, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_sand_e.png
+```
+2.5D isometric seamless tile dirt to sand transition e edge, Three Kingdoms style, dry earth cracking into sand dunes, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_sand_ne.png
+```
+2.5D isometric seamless tile dirt to sand transition ne edge, Three Kingdoms style, dry earth cracking into sand dunes, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_sand_s.png
+```
+2.5D isometric seamless tile dirt to sand transition s edge, Three Kingdoms style, dry earth cracking into sand dunes, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_snow_se.png
+```
+2.5D isometric seamless tile dirt to snow transition se edge, Three Kingdoms style, frozen dirt, ice crystals in cracks, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_snow_e.png
+```
+2.5D isometric seamless tile dirt to snow transition e edge, Three Kingdoms style, frozen dirt, ice crystals in cracks, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_snow_ne.png
+```
+2.5D isometric seamless tile dirt to snow transition ne edge, Three Kingdoms style, frozen dirt, ice crystals in cracks, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_snow_s.png
+```
+2.5D isometric seamless tile dirt to snow transition s edge, Three Kingdoms style, frozen dirt, ice crystals in cracks, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_marsh_se.png
+```
+2.5D isometric seamless tile dirt to marsh transition se edge, Three Kingdoms style, muddy ground turning to standing water, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_marsh_e.png
+```
+2.5D isometric seamless tile dirt to marsh transition e edge, Three Kingdoms style, muddy ground turning to standing water, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_marsh_ne.png
+```
+2.5D isometric seamless tile dirt to marsh transition ne edge, Three Kingdoms style, muddy ground turning to standing water, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_marsh_s.png
+```
+2.5D isometric seamless tile dirt to marsh transition s edge, Three Kingdoms style, muddy ground turning to standing water, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_farm_se.png
+```
+2.5D isometric seamless tile dirt to farm transition se edge, Three Kingdoms style, path worn into dirt, leading to fields, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_farm_e.png
+```
+2.5D isometric seamless tile dirt to farm transition e edge, Three Kingdoms style, path worn into dirt, leading to fields, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_farm_ne.png
+```
+2.5D isometric seamless tile dirt to farm transition ne edge, Three Kingdoms style, path worn into dirt, leading to fields, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_dirt_to_farm_s.png
+```
+2.5D isometric seamless tile dirt to farm transition s edge, Three Kingdoms style, path worn into dirt, leading to fields, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_snow_se.png
+```
+2.5D isometric seamless tile rock to snow transition se edge, Three Kingdoms style, rocky peak snow line, ice in crevices, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_snow_e.png
+```
+2.5D isometric seamless tile rock to snow transition e edge, Three Kingdoms style, rocky peak snow line, ice in crevices, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_snow_ne.png
+```
+2.5D isometric seamless tile rock to snow transition ne edge, Three Kingdoms style, rocky peak snow line, ice in crevices, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_snow_s.png
+```
+2.5D isometric seamless tile rock to snow transition s edge, Three Kingdoms style, rocky peak snow line, ice in crevices, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_marsh_se.png
+```
+2.5D isometric seamless tile rock to marsh transition se edge, Three Kingdoms style, rocky shore, water pooling in hollows, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_marsh_e.png
+```
+2.5D isometric seamless tile rock to marsh transition e edge, Three Kingdoms style, rocky shore, water pooling in hollows, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_marsh_ne.png
+```
+2.5D isometric seamless tile rock to marsh transition ne edge, Three Kingdoms style, rocky shore, water pooling in hollows, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_rock_to_marsh_s.png
+```
+2.5D isometric seamless tile rock to marsh transition s edge, Three Kingdoms style, rocky shore, water pooling in hollows, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_marsh_se.png
+```
+2.5D isometric seamless tile sand to marsh transition se edge, Three Kingdoms style, coastal wetland, salt crust on sand, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_marsh_e.png
+```
+2.5D isometric seamless tile sand to marsh transition e edge, Three Kingdoms style, coastal wetland, salt crust on sand, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_marsh_ne.png
+```
+2.5D isometric seamless tile sand to marsh transition ne edge, Three Kingdoms style, coastal wetland, salt crust on sand, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_marsh_s.png
+```
+2.5D isometric seamless tile sand to marsh transition s edge, Three Kingdoms style, coastal wetland, salt crust on sand, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_farm_se.png
+```
+2.5D isometric seamless tile sand to farm transition se edge, Three Kingdoms style, desert agriculture, irrigation turning sand to soil, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_farm_e.png
+```
+2.5D isometric seamless tile sand to farm transition e edge, Three Kingdoms style, desert agriculture, irrigation turning sand to soil, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_farm_ne.png
+```
+2.5D isometric seamless tile sand to farm transition ne edge, Three Kingdoms style, desert agriculture, irrigation turning sand to soil, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_sand_to_farm_s.png
+```
+2.5D isometric seamless tile sand to farm transition s edge, Three Kingdoms style, desert agriculture, irrigation turning sand to soil, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_farm_to_marsh_se.png
+```
+2.5D isometric seamless tile farm to marsh transition se edge, Three Kingdoms style, paddy fields, flooded crop rows, SE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_farm_to_marsh_e.png
+```
+2.5D isometric seamless tile farm to marsh transition e edge, Three Kingdoms style, paddy fields, flooded crop rows, E edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_farm_to_marsh_ne.png
+```
+2.5D isometric seamless tile farm to marsh transition ne edge, Three Kingdoms style, paddy fields, flooded crop rows, NE edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### terrain_farm_to_marsh_s.png
+```
+2.5D isometric seamless tile farm to marsh transition s edge, Three Kingdoms style, paddy fields, flooded crop rows, S edge orientation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/roads
+
+### roads_01.png
+```
+2.5D isometric seamless tile dirt road, Three Kingdoms style, worn earthen path, wheel ruts, packed center, loose gravel edges, straight east-west orientation, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### roads_02.png
+```
+2.5D isometric seamless tile dirt road, Three Kingdoms style, worn earthen path, wheel ruts, packed center, loose gravel edges, straight north-south orientation, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### roads_03.png
+```
+2.5D isometric seamless tile dirt road, Three Kingdoms style, curved turn southeast, natural widening, worn earthen path, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### roads_04.png
+```
+2.5D isometric seamless tile dirt road, Three Kingdoms style, four-way intersection, center packed, worn earthen paths crossing, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### roads_05.png
+```
+2.5D isometric seamless tile dirt road, Three Kingdoms style, three-way junction, worn earthen paths, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/rivers
+
+### rivers_01.png
+```
+2.5D isometric seamless tile river water, Three Kingdoms style, flowing blue-green water, subtle foam lines indicating current north-south, pebbles visible in shallows, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rivers_02.png
+```
+2.5D isometric seamless tile river water, Three Kingdoms style, flowing blue-green water, subtle foam lines indicating current east-west, pebbles visible in shallows, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rivers_03.png
+```
+2.5D isometric seamless tile river water, Three Kingdoms style, curved bend northeast, flowing blue-green water, foam on outer bank, reeds, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rivers_04.png
+```
+2.5D isometric seamless tile river water, Three Kingdoms style, river fork, two streams dividing, foam lines, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+### rivers_05.png
+```
+2.5D isometric seamless tile river water, Three Kingdoms style, river confluence, two streams merging, foam lines, reeds, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1
+```
+
+
+## terrain/bridges
+
+### bridges_01.png
+```
+2.5D isometric wooden bridge, Three Kingdoms style, arched timber structure, rope railings, weathered planks, stone abutments, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, warm lighting, transparent background --v 6 --ar 2:1
+```
+
+### bridges_02.png
+```
+2.5D isometric stone arch bridge, Three Kingdoms style, curved stone arch, stone railings, weathered blocks, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, cool lighting, transparent background --v 6 --ar 2:1
+```
+
+### bridges_03.png
+```
+2.5D isometric pontoon bridge, Three Kingdoms style, floating wooden platforms, rope connections, flexible, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, warm lighting, transparent background --v 6 --ar 2:1
+```
+

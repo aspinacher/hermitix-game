@@ -1,0 +1,389 @@
+# Effects, UI & Backgrounds Batch Prompts - TunShiTianDi
+# Generated: 2026-11-20
+# Total: 71 prompts
+# Specs: 2.5D Isometric 2:1, Top-left lighting, Transparent BG (except backgrounds)
+# Negative Prompt (apply to all):
+# low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing
+
+
+## effects/skills
+
+### skills_fireball.png (128x128, 8 frames)
+```
+2.5D isometric fireball spell effect, Three Kingdoms, swirling flames, ember trails, explosive impact, orange-red gradient, transparent background, 128x128, 8 frames --v 6 --ar 1:1
+```
+
+### skills_firewall.png (128x256, 12 frames)
+```
+2.5D isometric wall of fire spell, Three Kingdoms, vertical curtain of roaring flames, heat distortion, continuous burn, transparent background, 128x256, 12 frames --v 6 --ar 1:2
+```
+
+### skills_meteor_shower.png (256x256, 16 frames)
+```
+2.5D isometric meteor shower spell, Three Kingdoms, flaming rocks falling, smoke trails, impact craters, area of effect, transparent background, 256x256, 16 frames --v 6 --ar 1:1
+```
+
+### skills_ice_spikes.png (64x128, 8 frames)
+```
+2.5D isometric ice spikes spell, Three Kingdoms, crystalline blue spikes erupting, frost particles, freezing vapor, transparent background, 64x128, 8 frames --v 6 --ar 1:2
+```
+
+### skills_lightning_bolt.png (64x256, 6 frames)
+```
+2.5D isometric lightning bolt spell, Three Kingdoms, jagged electric arc, blinding flash, ozone glow, thunder crack, transparent background, 64x256, 6 frames --v 6 --ar 1:4
+```
+
+### skills_healing_aura.png (128x128, 12 frames)
+```
+2.5D isometric healing aura, Three Kingdoms, soft green-gold particles rising, gentle pulse, soothing light, loopable, transparent background, 128x128, 12 frames --v 6 --ar 1:1
+```
+
+### skills_divine_shield.png (128x128, 8 frames)
+```
+2.5D isometric divine shield buff, Three Kingdoms, golden geometric barrier, shimmering hexagons, holy light, loopable, transparent background, 128x128, 8 frames --v 6 --ar 1:1
+```
+
+### skills_poison_cloud.png (128x128, 16 frames)
+```
+2.5D isometric poison cloud debuff, Three Kingdoms, sickly green-purple miasma, swirling, skull motes, loopable, transparent background, 128x128, 16 frames --v 6 --ar 1:1
+```
+
+### skills_summoning_circle.png (128x128, 12 frames)
+```
+2.5D isometric summoning circle, Three Kingdoms, runic glyphs glowing, particle vortex, dimensional rift, transparent background, 128x128, 12 frames --v 6 --ar 1:1
+```
+
+### skills_blood_rage.png (128x128, 8 frames)
+```
+2.5D isometric blood rage buff, Three Kingdoms, red mist, pulsing veins, dark aura, feral glow, loopable, transparent background, 128x128, 8 frames --v 6 --ar 1:1
+```
+
+
+## effects/combat
+
+### combat_slash_hit.png (64x64, 6 frames)
+```
+2.5D isometric slash hit effect, Three Kingdoms, white flash, curved motion blur, sparks, impact lines, transparent background, 64x64, 6 frames --v 6 --ar 1:1
+```
+
+### combat_thrust_hit.png (64x64, 5 frames)
+```
+2.5D isometric thrust hit effect, Three Kingdoms, sharp linear flash, penetration spark, dust puff, transparent background, 64x64, 5 frames --v 6 --ar 1:1
+```
+
+### combat_blunt_impact.png (96x96, 7 frames)
+```
+2.5D isometric blunt impact effect, Three Kingdoms, shockwave ring, debris spray, screen shake indicator, transparent background, 96x96, 7 frames --v 6 --ar 1:1
+```
+
+### combat_arrow_impact.png (48x48, 4 frames)
+```
+2.5D isometric arrow impact effect, Three Kingdoms, shaft sticking, splinter wood, small blood mist, transparent background, 48x48, 4 frames --v 6 --ar 1:1
+```
+
+### combat_explosion.png (128x128, 10 frames)
+```
+2.5D isometric explosion effect, Three Kingdoms, fireball expansion, shockwave, smoke mushroom, debris, transparent background, 128x128, 10 frames --v 6 --ar 1:1
+```
+
+### combat_parry_spark.png (64x64, 4 frames)
+```
+2.5D isometric parry spark effect, Three Kingdoms, metallic clang, angled deflection lines, white flash, transparent background, 64x64, 4 frames --v 6 --ar 1:1
+```
+
+### combat_dizzy_stars.png (48x48, 8 frames)
+```
+2.5D isometric dizzy stars effect, Three Kingdoms, spinning birds/stars, circular orbit, cartoon style, loopable, transparent background, 48x48, 8 frames --v 6 --ar 1:1
+```
+
+### combat_knockback_dust.png (96x64, 5 frames)
+```
+2.5D isometric knockback dust cloud, Three Kingdoms, sliding feet marks, impact crater, dust plume, transparent background, 96x64, 5 frames --v 6 --ar 3:2
+```
+
+
+## effects/ambient
+
+### ambient_wind_leaves.png (64x64, 12 frames)
+```
+2.5D isometric wind leaves, Three Kingdoms, autumn colors, spiraling descent, seamless loop, transparent background, 64x64, 12 frames --v 6 --ar 1:1
+```
+
+### ambient_water_ripples.png (128x64, 8 frames)
+```
+2.5D isometric water ripples, Three Kingdoms, caustics, subtle foam, seamless loop, transparent background, 128x64, 8 frames --v 6 --ar 2:1
+```
+
+### ambient_campfire_embers.png (48x48, 12 frames)
+```
+2.5D isometric campfire embers, Three Kingdoms, golden sparks rising, fading, warm glow, seamless loop, transparent background, 48x48, 12 frames --v 6 --ar 1:1
+```
+
+### ambient_chimney_smoke.png (64x96, 16 frames)
+```
+2.5D isometric chimney smoke, Three Kingdoms, gray plumes, wind drift, dissipating, seamless loop, transparent background, 64x96, 16 frames --v 6 --ar 2:3
+```
+
+### ambient_incense_smoke.png (32x96, 12 frames)
+```
+2.5D isometric incense smoke, Three Kingdoms, thin vertical wisps, sacred atmosphere, seamless loop, transparent background, 32x96, 12 frames --v 6 --ar 1:3
+```
+
+### ambient_snowflakes.png (64x64, 16 frames)
+```
+2.5D isometric snowflakes, Three Kingdoms, varied shapes, gentle drift, accumulation, seamless loop, transparent background, 64x64, 16 frames --v 6 --ar 1:1
+```
+
+### ambient_sandstorm.png (128x64, 12 frames)
+```
+2.5D isometric sandstorm, Three Kingdoms, coarse grains, horizontal streaks, haze, seamless loop, transparent background, 128x64, 12 frames --v 6 --ar 2:1
+```
+
+
+## ui/resources
+
+### resources_gold.png (64x64)
+```
+2.5D isometric UI icon gold coin, Three Kingdoms, round square-hole cash coin (ban liang / wu zhu), gold metallic sheen, subtle embossed characters, thin dark rim, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### resources_food.png (64x64)
+```
+2.5D isometric UI icon grain/food, Three Kingdoms, rice sheaf bundle, golden husks, red silk binding, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### resources_wood.png (64x64)
+```
+2.5D isometric UI icon wood/logs, Three Kingdoms, stacked timber logs, bark texture, axe mark ends, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### resources_iron.png (64x64)
+```
+2.5D isometric UI icon iron ore, Three Kingdoms, rough metallic chunks, dark gray with rust streaks, crystalline facets, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### resources_population.png (64x64)
+```
+2.5D isometric UI icon population, Three Kingdoms, minimalist helmet silhouette, faction color accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### resources_morale.png (64x64)
+```
+2.5D isometric UI icon morale, Three Kingdoms, command flag/tally, tiger tally (hu fu) shape, gold/bronze, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+
+## ui/units
+
+### units_infantry.png (64x64)
+```
+2.5D isometric UI icon infantry, Three Kingdoms, simplified helmet + spear silhouette, green accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_cavalry.png (64x64)
+```
+2.5D isometric UI icon cavalry, Three Kingdoms, horse head profile + lance, orange accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_archer.png (64x64)
+```
+2.5D isometric UI icon archer, Three Kingdoms, bow drawn profile, blue accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_strategist.png (64x64)
+```
+2.5D isometric UI icon strategist, Three Kingdoms, feather fan + scroll, purple accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_siege.png (64x64)
+```
+2.5D isometric UI icon siege, Three Kingdoms, trebuchet silhouette, brown accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_navy.png (64x64)
+```
+2.5D isometric UI icon navy, Three Kingdoms, warship sail + oar, teal accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_shield.png (64x64)
+```
+2.5D isometric UI icon shield, Three Kingdoms, tower shield front view, gray accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### units_special.png (64x64)
+```
+2.5D isometric UI icon special, Three Kingdoms, mythical beast silhouette (qilin/phoenix), red accent, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+
+## ui/tech
+
+### tech_metallurgy.png (64x64)
+```
+2.5D isometric UI icon metallurgy, Three Kingdoms, furnace, hammer anvil, molten metal pour, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_horse_breeding.png (64x64)
+```
+2.5D isometric UI icon horse breeding, Three Kingdoms, horse head, horseshoe, saddle, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_crossbow_making.png (64x64)
+```
+2.5D isometric UI icon crossbow making, Three Kingdoms, crossbow mechanism, technical drawing style, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_wall_fortification.png (64x64)
+```
+2.5D isometric UI icon wall fortification, Three Kingdoms, stone wall section, mortar, crenellation, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_irrigation.png (64x64)
+```
+2.5D isometric UI icon irrigation, Three Kingdoms, water wheel, irrigation channel, rice plant, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_commerce.png (64x64)
+```
+2.5D isometric UI icon commerce, Three Kingdoms, scale balance, coin stack, silk bolt, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_diplomacy.png (64x64)
+```
+2.5D isometric UI icon diplomacy, Three Kingdoms, tally stick, scroll seal, handshake, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_espionage.png (64x64)
+```
+2.5D isometric UI icon espionage, Three Kingdoms, eye, shadow figure, listening horn, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_formation.png (64x64)
+```
+2.5D isometric UI icon formation, Three Kingdoms, battle formation diagram, flags, grid, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_medicine.png (64x64)
+```
+2.5D isometric UI icon medicine, Three Kingdoms, mortar pestle, herb leaf, red cross, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_ritual.png (64x64)
+```
+2.5D isometric UI icon ritual, Three Kingdoms, incense burner, jade bi disk, heavenly mandate, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+### tech_recruitment.png (64x64)
+```
+2.5D isometric UI icon recruitment, Three Kingdoms, notice board, brush pen, talent scroll, transparent background, 64x64 --v 6 --ar 1:1
+```
+
+
+## ui/frames
+
+### frames_frame_common.png (96x96)
+```
+2.5D isometric UI portrait frame common, Three Kingdoms, simple iron band, gray steel, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+### frames_frame_uncommon.png (96x96)
+```
+2.5D isometric UI portrait frame uncommon, Three Kingdoms, bronze band, green jade inlay, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+### frames_frame_rare.png (96x96)
+```
+2.5D isometric UI portrait frame rare, Three Kingdoms, silver band, blue sapphire, engraved cloud pattern, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+### frames_frame_epic.png (96x96)
+```
+2.5D isometric UI portrait frame epic, Three Kingdoms, gold band, red ruby, dragon motif, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+### frames_frame_legendary.png (96x96)
+```
+2.5D isometric UI portrait frame legendary, Three Kingdoms, imperial jade, five-claw dragon, glowing aura, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+### frames_frame_mythic.png (96x96)
+```
+2.5D isometric UI portrait frame mythic, Three Kingdoms, rainbow iridescent, phoenix/dragon intertwine, particle glow, transparent background, 96x96 --v 6 --ar 1:1
+```
+
+
+## ui/buttons
+
+### buttons_btn_normal.png (128x48)
+```
+2.5D isometric UI button normal, Three Kingdoms, stone slab texture, carved edges, faction color accent line, transparent background, 128x48 --v 6 --ar 8:3
+```
+
+### buttons_btn_hover.png (128x48)
+```
+2.5D isometric UI button hover, Three Kingdoms, stone slab, subtle glow, brighter accent, transparent background, 128x48 --v 6 --ar 8:3
+```
+
+### buttons_btn_pressed.png (128x48)
+```
+2.5D isometric UI button pressed, Three Kingdoms, inset depth, darker, transparent background, 128x48 --v 6 --ar 8:3
+```
+
+### buttons_btn_disabled.png (128x48)
+```
+2.5D isometric UI button disabled, Three Kingdoms, cracked, desaturated, transparent background, 128x48 --v 6 --ar 8:3
+```
+
+### buttons_panel_dialog.png (256x192)
+```
+2.5D isometric UI panel dialog, Three Kingdoms, paper/silk texture, wooden frame, corner brackets, nine-slice ready, transparent background, 256x192 --v 6 --ar 4:3
+```
+
+### buttons_panel_tooltip.png (256x96)
+```
+2.5D isometric UI panel tooltip, Three Kingdoms, parchment, brush calligraphy area, simple border, transparent background, 256x96 --v 6 --ar 8:3
+```
+
+
+## backgrounds/scenes
+
+### scenes_title_screen.png (1920x1080)
+```
+epic Three Kingdoms landscape, Yangtze River, misty mountains, ancient city silhouette, dawn light, faction banners flying, cinematic 2.5D isometric view, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_menu_background.png (1920x1080)
+```
+Three Kingdoms map table, bamboo scroll unfurled, brush and ink, seal stamps, candle light, top-down isometric, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_loading_shu.png (1920x1080)
+```
+Shu Han campaign map, Sichuan basin, cloud mountains, plank roads, green banner, loading bar placeholder, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_loading_wei.png (1920x1080)
+```
+Wei campaign map, Central Plains, Yellow River, grand capital Luoyang, blue banner, loading bar placeholder, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_loading_wu.png (1920x1080)
+```
+Wu campaign map, Jiangnan water towns, rivers, lakes, red banner, naval fleet, loading bar placeholder, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_victory.png (1920x1080)
+```
+victory scene, celebrating troops, golden light, confetti, faction banner raised, commander saluting, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_defeat.png (1920x1080)
+```
+defeat scene, ruined camp, smoke, tattered banner, setting sun, somber mood, 1920x1080 --v 6 --ar 16:9
+```
+
+### scenes_cutscene_guanyu.png (1920x1080)
+```
+dramatic moment, Guan Yu on Red Hare, crescent blade raised, Yan Liang falling, dynamic pose, 2.5D isometric, 1920x1080 --v 6 --ar 16:9
+```
+

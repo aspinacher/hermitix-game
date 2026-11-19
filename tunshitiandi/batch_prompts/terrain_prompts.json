@@ -1,0 +1,197 @@
+{
+  "metadata": {
+    "generated": "2026-11-20",
+    "project": "TunShiTianDi",
+    "batch": "terrain_tiles",
+    "total_prompts": 98,
+    "specs": {
+      "projection": "2.5D isometric 2:1",
+      "lighting": "top-left 45 degrees",
+      "base_size": "128x128",
+      "background": "transparent",
+      "style": "hand-painted Three Kingdoms strategy game"
+    }
+  },
+  "categories": [
+    {
+      "category": "terrain",
+      "subcategory": "grassland",
+      "prompts": [
+        "2.5D isometric seamless tile grassland, Three Kingdoms style, lush green grass with subtle height variation, scattered wildflowers, soft soil patches, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile grassland, Three Kingdoms style, dry summer grass yellowish green, fewer flowers, subtle height variation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile grassland, Three Kingdoms style, spring fresh grass vibrant, dew drops, subtle height variation, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "dirt",
+      "prompts": [
+        "2.5D isometric seamless tile dirt ground, Three Kingdoms style, compacted earth with subtle cracks, small pebbles, footprints texture, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt ground, Three Kingdoms style, wet mud after rain, darker, reflective puddles, compacted earth texture, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt ground, Three Kingdoms style, dry cracked earth, desert border transition, deep fissures, top-down orthographic projection 2:1 ratio, warm directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "desert",
+      "prompts": [
+        "2.5D isometric seamless tile desert sand, Three Kingdoms style, fine golden sand dunes texture, wind ripples, scattered dry grass tufts, bleached bones half-buried, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile desert sand, Three Kingdoms style, rocky desert, gravel mixed with sand, scattered stones, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile desert sand, Three Kingdoms style, oasis edge, damp sand transition to grass, water reflection, palm tree shadows, top-down orthographic projection 2:1 ratio, harsh top lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "rock",
+      "prompts": [
+        "2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, layered sedimentary rock, moss in crevices, jagged edges, scree slopes, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, volcanic basalt, dark porous texture, sharp edges, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile rocky mountain terrain, Three Kingdoms style, snow-capped peak transition, icy rock, frost in crevices, top-down orthographic projection 2:1 ratio, cool directional lighting from top-left, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "snow",
+      "prompts": [
+        "2.5D isometric seamless tile snow covered ground, Three Kingdoms style, pristine white snow with subtle blue shadows, wind-swept drifts, frozen grass tips poking through, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile snow covered ground, Three Kingdoms style, compacted snow path, grayish, footprints, tire tracks, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile snow covered ground, Three Kingdoms style, icy surface, reflective, cracks, blue-white glare, top-down orthographic projection 2:1 ratio, cool diffuse lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "marsh",
+      "prompts": [
+        "2.5D isometric seamless tile marsh wetland, Three Kingdoms style, dark waterlogged soil, reeds and cattails, lily pads, methane bubbles, murky green-brown water patches, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile marsh wetland, Three Kingdoms style, shallow water, more visible reeds, tall grass, dragonflies, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile marsh wetland, Three Kingdoms style, peat bog, darker, sparse vegetation, scattered stunted trees, top-down orthographic projection 2:1 ratio, muted directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "farmland",
+      "prompts": [
+        "2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, neat crop rows (wheat/rice), irrigation ditches, rich dark soil ridges, scarecrow silhouette, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, harvest season, golden wheat ready, combine harvester tracks, stacked sheaves, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile cultivated farmland, Three Kingdoms style, freshly plowed, bare ridges, dark turned earth, furrow lines straight, top-down orthographic projection 2:1 ratio, warm golden hour lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "transitions",
+      "transitions": [
+        {
+          "from": "grass",
+          "to": "dirt",
+          "prompt": "grass transitioning to dirt, organic curved boundary, soil mixing into grass roots"
+        },
+        {
+          "from": "grass",
+          "to": "rock",
+          "prompt": "grass meeting rocky outcrop, soil thinning, moss on stone edges"
+        },
+        {
+          "from": "grass",
+          "to": "sand",
+          "prompt": "grassland fading into desert, sand blowing over grass tips"
+        },
+        {
+          "from": "grass",
+          "to": "snow",
+          "prompt": "grass covered by advancing snow line, frost on blades"
+        },
+        {
+          "from": "grass",
+          "to": "marsh",
+          "prompt": "grassland becoming waterlogged, reeds invading"
+        },
+        {
+          "from": "grass",
+          "to": "farm",
+          "prompt": "wild grass meeting cultivated rows, fence posts"
+        },
+        {
+          "from": "dirt",
+          "to": "rock",
+          "prompt": "compacted earth meeting bedrock, scree slope"
+        },
+        {
+          "from": "dirt",
+          "to": "sand",
+          "prompt": "dry earth cracking into sand dunes"
+        },
+        {
+          "from": "dirt",
+          "to": "snow",
+          "prompt": "frozen dirt, ice crystals in cracks"
+        },
+        {
+          "from": "dirt",
+          "to": "marsh",
+          "prompt": "muddy ground turning to standing water"
+        },
+        {
+          "from": "dirt",
+          "to": "farm",
+          "prompt": "path worn into dirt, leading to fields"
+        },
+        {
+          "from": "rock",
+          "to": "snow",
+          "prompt": "rocky peak snow line, ice in crevices"
+        },
+        {
+          "from": "rock",
+          "to": "marsh",
+          "prompt": "rocky shore, water pooling in hollows"
+        },
+        {
+          "from": "sand",
+          "to": "marsh",
+          "prompt": "coastal wetland, salt crust on sand"
+        },
+        {
+          "from": "sand",
+          "to": "farm",
+          "prompt": "desert agriculture, irrigation turning sand to soil"
+        },
+        {
+          "from": "farm",
+          "to": "marsh",
+          "prompt": "paddy fields, flooded crop rows"
+        }
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "roads",
+      "prompts": [
+        "2.5D isometric seamless tile dirt road, Three Kingdoms style, worn earthen path, wheel ruts, packed center, loose gravel edges, straight east-west orientation, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt road, Three Kingdoms style, worn earthen path, wheel ruts, packed center, loose gravel edges, straight north-south orientation, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt road, Three Kingdoms style, curved turn southeast, natural widening, worn earthen path, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt road, Three Kingdoms style, four-way intersection, center packed, worn earthen paths crossing, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile dirt road, Three Kingdoms style, three-way junction, worn earthen paths, top-down orthographic projection 2:1 ratio, warm directional lighting, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "rivers",
+      "prompts": [
+        "2.5D isometric seamless tile river water, Three Kingdoms style, flowing blue-green water, subtle foam lines indicating current north-south, pebbles visible in shallows, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile river water, Three Kingdoms style, flowing blue-green water, subtle foam lines indicating current east-west, pebbles visible in shallows, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile river water, Three Kingdoms style, curved bend northeast, flowing blue-green water, foam on outer bank, reeds, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile river water, Three Kingdoms style, river fork, two streams dividing, foam lines, reeds on banks, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1",
+        "2.5D isometric seamless tile river water, Three Kingdoms style, river confluence, two streams merging, foam lines, reeds, top-down orthographic projection 2:1 ratio, specular highlights animated, hand-painted strategy game aesthetic, transparent background, 128x128, tileable edges --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "terrain",
+      "subcategory": "bridges",
+      "prompts": [
+        "2.5D isometric wooden bridge, Three Kingdoms style, arched timber structure, rope railings, weathered planks, stone abutments, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, warm lighting, transparent background --v 6 --ar 2:1",
+        "2.5D isometric stone arch bridge, Three Kingdoms style, curved stone arch, stone railings, weathered blocks, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, cool lighting, transparent background --v 6 --ar 2:1",
+        "2.5D isometric pontoon bridge, Three Kingdoms style, floating wooden platforms, rope connections, flexible, spans 2 tiles (256x128), top-down orthographic projection 2:1 ratio, warm lighting, transparent background --v 6 --ar 2:1"
+      ]
+    }
+  ]
+}

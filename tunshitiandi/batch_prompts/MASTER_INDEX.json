@@ -1,0 +1,88 @@
+{
+  "generated": "2026-11-20",
+  "project": "TunShiTianDi",
+  "description": "Complete batch prompt collection for 2.5D Three Kingdoms game asset generation",
+  "totalFiles": 6,
+  "batches": [
+    {
+      "name": "Terrain Tiles",
+      "file": "terrain_prompts.json",
+      "txtFile": "terrain_prompts.txt",
+      "csvFile": "terrain_prompts.csv",
+      "count": 98,
+      "priority": 1,
+      "description": "基础地形、过渡瓦片、道路、河流、桥梁 - 地图编辑器核心依赖"
+    },
+    {
+      "name": "Buildings & Props",
+      "file": "building_prompts.json",
+      "txtFile": "building_prompts.txt",
+      "csvFile": "building_prompts.csv",
+      "count": 25,
+      "priority": 2,
+      "description": "民居、兵营、铁匠、市场、粮仓、箭塔、城门、宫殿、装饰物"
+    },
+    {
+      "name": "Character Animations - Shu Core (5)",
+      "file": "character_animations_shu_core.json",
+      "txtFile": "character_animations_shu_core.txt",
+      "csvFile": "character_animations_shu_core.csv",
+      "count": 30,
+      "priority": 3,
+      "description": "刘备、关羽、张飞、赵云、诸葛亮 - 5 动作 × 4 方向 + 立绘"
+    },
+    {
+      "name": "Character Animations - Wei/Wu/Other (14)",
+      "file": "character_animations_wei_wu_other.json",
+      "txtFile": "character_animations_wei_wu_other.txt",
+      "csvFile": "character_animations_wei_wu_other.csv",
+      "count": 84,
+      "priority": 4,
+      "description": "曹魏4名、东吴4名、群雄5名 - 完整武将阵容"
+    },
+    {
+      "name": "Effects, UI & Backgrounds",
+      "file": "effects_ui_backgrounds.json",
+      "txtFile": "effects_ui_backgrounds.txt",
+      "csvFile": "effects_ui_backgrounds.csv",
+      "count": 71,
+      "priority": 5,
+      "description": "技能特效、战斗特效、环境粒子、UI图标、品质框、按钮、场景背景"
+    },
+    {
+      "name": "Generic Units (8 types)",
+      "file": "generic_units_prompts.json",
+      "txtFile": "generic_units_prompts.txt",
+      "csvFile": "generic_units_prompts.csv",
+      "count": 0,
+      "priority": 6,
+      "description": "待生成：步兵、精锐、轻骑、重骑、弓兵、弩兵、攻城、军师 - 复用基础模型"
+    }
+  ],
+  "grandTotal": 308,
+  "specs": {
+    "projection": "2.5D Isometric 2:1",
+    "lighting": "Top-left 45 degrees",
+    "frameSize": "128x128",
+    "portraitSize": "256x256",
+    "directions": 4,
+    "background": "Transparent",
+    "style": "Hand-painted Three Kingdoms strategy game",
+    "negativePrompt": "low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing"
+  },
+  "outputStructure": {
+    "game/assets/sprites/terrain/": "基础地形、过渡、道路、河流、桥梁",
+    "game/assets/sprites/buildings/": "建筑（按占用格分类）",
+    "game/assets/sprites/props/": "装饰物（树、岩石、旗帜、井、碑、篝火、栅栏）",
+    "game/assets/sprites/characters/<name>/": "每武将独立文件夹，含 6 个 spritesheet + atlases/",
+    "game/assets/sprites/effects/skills/": "技能特效",
+    "game/assets/sprites/effects/combat/": "战斗特效",
+    "game/assets/sprites/effects/ambient/": "环境粒子",
+    "game/assets/sprites/ui/resources/": "资源图标",
+    "game/assets/sprites/ui/units/": "兵种图标",
+    "game/assets/sprites/ui/tech/": "科技图标",
+    "game/assets/sprites/ui/frames/": "品质头像框",
+    "game/assets/sprites/ui/buttons/": "按钮/面板九宫格",
+    "game/assets/backgrounds/": "标题、载入、结算、过场图"
+  }
+}

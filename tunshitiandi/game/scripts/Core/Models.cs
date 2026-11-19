@@ -158,6 +158,7 @@ public class SaveData
     public List<string> LearnedTactics { get; set; } = new();
     public string TownReturnMap { get; set; } = "";
     public List<SaveGeneral>? PartyBackup { get; set; }   // 双线切换时备份的编队
+    public int PlayThrough { get; set; }   // 多周目计数
     public int TownReturnX { get; set; }
     public int TownReturnY { get; set; }
     public string StrategistId { get; set; } = "";

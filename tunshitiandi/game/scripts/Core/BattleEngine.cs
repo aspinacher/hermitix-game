@@ -19,14 +19,14 @@ public class BattleSpec
     public bool CanFlee { get; set; } = true;
     public bool StoryBattle { get; set; }   // 剧情劣势战
 
-    public static BattleSpec FromInfo(Data db, BattleInfo info)
+    public static BattleSpec FromInfo(Data db, BattleInfo info, int playThrough = 0)
     {
         var spec = new BattleSpec { Name = info.Name, CanFlee = info.CanFlee, StoryBattle = info.StoryBattle };
         foreach (var id in info.Enemies)
         {
             var def = db.GetGeneral(id);
             if (def == null) continue;
-            var g = new GeneralState { Id = id, Def = def, Level = 1, Weapon = def.Weapon, Armor = def.Armor };
+            var g = new GeneralState { Id = id, Def = def, Level = 1 + playThrough * 10, Weapon = def.Weapon, Armor = def.Armor };
             g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
             spec.Enemies.Add(g);
         }

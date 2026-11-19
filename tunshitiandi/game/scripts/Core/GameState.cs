@@ -28,6 +28,7 @@ public class GameState
     // ===== 军师与计略 SP 池 [吞2 机制：军师设定后方可使用谋略；SP 为全队共享池] =====
     public string StrategistId { get; set; } = "";
     public List<GeneralState> PartyBackup { get; set; } = new();   // 双线切换备份编队
+    public int PlayThrough { get; set; }   // 多周目计数（0=初周目）
     public int SpPool { get; set; }
     public int SpMax { get; set; }
 
@@ -125,6 +126,26 @@ public class GameState
         PartyBackup.Clear();
         AutoAppointStrategist();
         RecomputeSp();
+    }
+    /// 多周目开始：保留等级/装备/金/成就/外观，重置章节 FLAG 与位置，周目+1 [New Game+]
+    public void StartNewPlayThrough()
+    {
+        PlayThrough++;
+        Flags.Clear();
+        LearnedTactics.Clear();
+        VisitedTowns.Clear();
+        TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
+        Provisions = 0;
+        SpPool = SpMax;
+        Map = "xuzhou"; X = 10; Y = 8;
+        Flags.Add("pt" + PlayThrough);   // 周目标记（pt1=二周目, pt2=三周目）——解锁隐藏内容
+        // 世界观主题自动切换（每周目一个完全不同的世界）
+        var th = WorldTheme.Current(PlayThrough);
+        Settings.SetEnvStyle(th.EnvStyle);
+        Settings.SetArtStyle(th.ArtStyle);
+        var db = Main.I.Db;
+        if (db != null && db.Chapters.Count > 0) Flags.Add(db.Chapters[0].StartFlag);
+        AutoAppointStrategist();
     }
 
         public string? Equip(Data db, GeneralState g, string slot, string itemId)
@@ -271,6 +292,7 @@ public class GameState
             PartyBackup = PartyBackup.Select(ToGeneral).ToList(),
             Bag = Bag.Select(kv => new BagEntry { Id = kv.Key, Count = kv.Value }).ToList(),
             StrategistId = StrategistId,
+            PlayThrough = PlayThrough,
             AchUnlocked = Ach.Unlocked.ToList(),
             AchClaimed = Ach.Claimed.ToList(),
             AchAccepted = Ach.Accepted.ToList(),
@@ -288,6 +310,7 @@ public class GameState
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
         Chapter = sd.Chapter; Gold = sd.Gold; Provisions = sd.Provisions;
         Map = sd.Map; X = sd.X; Y = sd.Y;
+        PlayThrough = sd.PlayThrough;
         TownReturnMap = sd.TownReturnMap; TownReturnX = sd.TownReturnX; TownReturnY = sd.TownReturnY;
         PartyBackup.Clear();
         if (sd.PartyBackup != null)

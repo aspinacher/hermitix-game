@@ -1,0 +1,144 @@
+{
+  "metadata": {
+    "generated": "2026-11-20",
+    "project": "TunShiTianDi",
+    "batch": "buildings_props",
+    "specs": {
+      "projection": "2.5D isometric 2:1",
+      "lighting": "top-left 45 degrees",
+      "background": "transparent",
+      "style": "hand-painted Three Kingdoms strategy game"
+    },
+    "total_prompts": 25
+  },
+  "categories": [
+    {
+      "category": "buildings",
+      "subcategory": "farm_house",
+      "size": "128x192",
+      "variants": 3,
+      "basePrompt": "2.5D isometric Three Kingdoms peasant house, 1x1 tile (128x192), thatched roof with ridge ornament, whitewashed mud walls, wooden door, small shuttered window, smoking chimney, vegetable patch beside, warm top-left lighting, transparent background, game-ready asset --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms peasant house, 1x1 tile (128x192), thatched roof with ridge ornament, whitewashed mud walls, wooden door, small shuttered window, smoking chimney, vegetable patch beside, warm top-left lighting, transparent background, game-ready asset --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms wealthier peasant house, 1x1 tile (128x192), tiled ceramic roof with upturned eaves, whitewashed walls, wooden lattice door, paper windows, stone foundation, smoking chimney, small garden, warm top-left lighting, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms southern bamboo hut, 1x1 tile (128x192), raised on stilts, bamboo walls and floor, thatched roof, ladder entrance, tropical plants around, warm humid lighting, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "barracks",
+      "size": "256x256",
+      "variants": 2,
+      "basePrompt": "2.5D isometric Three Kingdoms barracks, 2x2 tiles (256x256), rectangular compound, wooden palisade wall, gate with watchtower, drill ground inside, weapon racks, banner poles flying faction flag, campfires, warm top-left lighting, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms barracks, 2x2 tiles (256x256), rectangular compound, wooden palisade wall, gate with watchtower, drill ground inside, weapon racks, banner poles flying faction flag, campfires, warm top-left lighting, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms stone fortress barracks, 2x2 tiles (256x256), stone walls with crenellations, heavy timber gate, guard towers at corners, interior parade ground, permanent garrison feel, cool lighting, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "forge",
+      "size": "128x192",
+      "variants": 2,
+      "basePrompt": "2.5D isometric Three Kingdoms blacksmith forge, 1x1 tile (128x192), stone hearth with bellows, anvil outside, weapon/armor displays on walls, spark particles, chimney with heavy smoke, warm orange glow from forge, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms blacksmith forge, 1x1 tile (128x192), stone hearth with bellows, anvil outside, weapon/armor displays on walls, spark particles, chimney with heavy smoke, warm orange glow from forge, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms weapons workshop, 1x1 tile (128x192), multiple forges, grinding wheel, weapon racks full, armor stands, master smith at work, apprentices, warm industrial lighting, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "market",
+      "size": "256x256",
+      "variants": 2,
+      "basePrompt": "2.5D isometric Three Kingdoms marketplace, 2x2 tiles (256x256), open courtyard, covered stalls with colorful awnings, goods displayed (silk, pottery, grain), merchant NPCs, stone paving, fountain center, warm bustling atmosphere, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms marketplace, 2x2 tiles (256x256), open courtyard, covered stalls with colorful awnings, goods displayed (silk, pottery, grain), merchant NPCs, stone paving, fountain center, warm bustling atmosphere, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms night market, 2x2 tiles (256x256), lanterns hanging, food stalls with steam, silk merchants, lantern light reflections on wet stone, vibrant night atmosphere, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "granary",
+      "size": "128x192",
+      "variants": 2,
+      "basePrompt": "2.5D isometric Three Kingdoms granary, 1x1 tile (128x192), raised wooden floor on stilts, tiled roof with ventilation, heavy timber door with seal, rat guards, grain sacks stacked inside visible, warm lighting, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms granary, 1x1 tile (128x192), raised wooden floor on stilts, tiled roof with ventilation, heavy timber door with seal, rat guards, grain sacks stacked inside visible, warm lighting, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms military supply depot, 1x1 tile (128x192), stone foundation, reinforced doors, weapon crates, arrow barrels, armor racks visible, guard posted, cool lighting, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "tower",
+      "size": "128x256",
+      "variants": 3,
+      "basePrompt": "2.5D isometric Three Kingdoms arrow tower, 1x1 tile (128x256), tapered wooden tower, platform with crenellations, archer silhouette, rope ladder, faction banner atop, stone base, defensive stakes around, transparent background --v 6 --ar 1:2",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms arrow tower, 1x1 tile (128x256), tapered wooden tower, platform with crenellations, archer silhouette, rope ladder, faction banner atop, stone base, defensive stakes around, transparent background --v 6 --ar 1:2",
+        "2.5D isometric Three Kingdoms stone watchtower, 1x1 tile (128x256), square stone tower, arrow slits, flat roof with crenellations, signal fire brazier, stone stairs, transparent background --v 6 --ar 1:2",
+        "2.5D isometric Three Kingdoms beacon tower, 1x1 tile (128x256), tall brick tower, large signal fire platform, smoke rising, drum for signals, flag poles, Han dynasty style, transparent background --v 6 --ar 1:2"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "gate",
+      "size": "256x256",
+      "variants": 2,
+      "basePrompt": "2.5D isometric Three Kingdoms city gate, 2x2 tiles (256x256), massive timber doors with iron bands, gatehouse with murder holes, guardian statues flanking, portcullis detail, stone archway, faction colors, imposing scale, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms city gate, 2x2 tiles (256x256), massive timber doors with iron bands, gatehouse with murder holes, guardian statues flanking, portcullis detail, stone archway, faction colors, imposing scale, transparent background --v 6 --ar 1:1",
+        "2.5D isometric Three Kingdoms mountain pass fortress gate, 2x2 tiles (256x256), carved into rock, heavy stone doors, watchtowers integrated into cliffs, chain boom across path, strategic chokepoint, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "buildings",
+      "subcategory": "palace",
+      "size": "384x384",
+      "variants": 1,
+      "basePrompt": "2.5D isometric Three Kingdoms imperial palace, 3x3 tiles (384x384), multi-building complex, glazed tile roofs with dragon ridges, red columns, golden ornamented eaves, courtyards with pine/crane, throne hall central, defensive walls, grand scale, transparent background --v 6 --ar 1:1",
+      "variantPrompts": [
+        "2.5D isometric Three Kingdoms imperial palace, 3x3 tiles (384x384), multi-building complex, glazed tile roofs with dragon ridges, red columns, golden ornamented eaves, courtyards with pine/crane, throne hall central, defensive walls, grand scale, transparent background --v 6 --ar 1:1"
+      ]
+    },
+    {
+      "category": "props",
+      "subcategory": "trees_rocks",
+      "size": "128x128",
+      "items": [
+        {
+          "name": "pine_tree",
+          "prompt": "2.5D isometric pine tree, Three Kingdoms style, conical shape, layered needles, snow on branches option, distinct silhouette, warm top-left lighting, transparent background, 128x128 --v 6 --ar 1:1"
+        },
+        {
+          "name": "bamboo_grove",
+          "prompt": "2.5D isometric bamboo grove, Three Kingdoms style, tall slender stalks, dense leaves, swaying animation ready, clumped arrangement, warm humid lighting, transparent background, 128x128 --v 6 --ar 1:1"
+        },
+        {
+          "name": "boulder",
+          "prompt": "2.5D isometric weathered boulder, Three Kingdoms style, moss patches, lichen, irregular silhouette, cracked surface, cool lighting, transparent background, 128x128 --v 6 --ar 1:1"
+        },
+        {
+          "name": "faction_banner",
+          "prompt": "2.5D isometric faction banner, Three Kingdoms style, silk, pole, wind fluttering, faction color/emblem (provide 3 versions: green/gold, blue/gold, red/gold), transparent background, 64x128 --v 6 --ar 1:2"
+        },
+        {
+          "name": "well",
+          "prompt": "2.5D isometric stone well, Three Kingdoms style, wooden crank, bucket, mossy bricks, water reflection, circular opening, warm lighting, transparent background, 64x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "stele",
+          "prompt": "2.5D isometric stone stele, Three Kingdoms style, inscribed, moss in grooves, turtle base (bixi), rectangular tablet, cool lighting, transparent background, 64x128 --v 6 --ar 1:2"
+        },
+        {
+          "name": "campfire",
+          "prompt": "2.5D isometric campfire, Three Kingdoms style, logs, glowing embers, smoke particles, animated frames ready, warm golden light, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "fence",
+          "prompt": "2.5D isometric wooden fence segment, Three Kingdoms style, horizontal rails, posts, weathered, 1 tile segment (128x64), connectable ends, transparent background --v 6 --ar 2:1"
+        }
+      ]
+    }
+  ]
+}

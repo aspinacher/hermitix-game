@@ -1,5 +1,5 @@
 {
-  "app.title": "Destiny of an Emperor · Remake",
+  "app.title": "Romance of the Three Kingdoms: Eight Cycles",
   "app.subtitle": "TSTD v0.3 · P2 Battle System",
   "app.footnote": "A study remake of the FC classic Destiny of an Emperor · original assets",
   "title.menu": "Main Menu",
@@ -131,7 +131,7 @@
   "status.title": "Title: {0}",
   "ach.viewProgress": "View progress",
   "style.makeCustom": "Make/edit my custom style",
-  "style.customMade": "Custom template created: {0} (edit freely, then pick "My custom style" to apply)",
+  "style.customMade": "Custom template created: {0} (edit freely, then pick 'My custom style' to apply)",
   "style.customFail": "Failed to create template!",
   "menu.provisionGone": "Provisions were removed in Destiny of an Emperor II.",
   "battle.noStrategist": "No strategist appointed — tactics unavailable! (Set one at the depot; auto before P4)",

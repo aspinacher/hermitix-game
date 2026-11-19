@@ -1,0 +1,744 @@
+# Generic Units - Instantiated (8 Types × 4 Factions × 4 Animations)
+# Generated: 2026-11-20
+# Unit Types: 8 | Factions: 4 | Animations: 4 each
+# Total: 128 spritesheets
+# Specs: 2.5D Isometric 2:1, Top-left lighting, 128x128/frame, 4 dir (S,SE,E,NE), Transparent BG
+# Negative Prompt (apply to all):
+# low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing
+
+
+## Conscript Spearman (Shu)
+
+### char_conscript_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Conscript Spearman idle animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, green-brown hanfu, gold accents, benevolent, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Conscript Spearman walk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, green-brown hanfu, gold accents, benevolent, spear, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Conscript Spearman atk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, green-brown hanfu, gold accents, benevolent, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Conscript Spearman hurt animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, green-brown hanfu, gold accents, benevolent, spear, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Conscript Spearman (Wei)
+
+### char_conscript_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Conscript Spearman idle animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, blue robes, silver armor, disciplined, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Conscript Spearman walk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, blue robes, silver armor, disciplined, spear, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Conscript Spearman atk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, blue robes, silver armor, disciplined, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Conscript Spearman hurt animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, blue robes, silver armor, disciplined, spear, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Conscript Spearman (Wu)
+
+### char_conscript_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Conscript Spearman idle animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, red armor, black accents, naval motifs, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Conscript Spearman walk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, red armor, black accents, naval motifs, spear, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Conscript Spearman atk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, red armor, black accents, naval motifs, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Conscript Spearman hurt animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, red armor, black accents, naval motifs, spear, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Conscript Spearman (Other)
+
+### char_conscript_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Conscript Spearman idle animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, earth tones, mercenary look, practical, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Conscript Spearman walk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, earth tones, mercenary look, practical, spear, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Conscript Spearman atk animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, earth tones, mercenary look, practical, spear, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_conscript_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Conscript Spearman hurt animation, Three Kingdoms, conscript spearman, simple leather armor, faction color sash, wooden spear, tired but determined, earth tones, mercenary look, practical, spear, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Elite Infantry (Shu)
+
+### char_elite_infantry_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Elite Infantry idle animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, green-brown hanfu, gold accents, benevolent, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Elite Infantry walk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, green-brown hanfu, gold accents, benevolent, ji halberd, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Elite Infantry atk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, green-brown hanfu, gold accents, benevolent, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Elite Infantry hurt animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, green-brown hanfu, gold accents, benevolent, ji halberd, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Elite Infantry (Wei)
+
+### char_elite_infantry_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Elite Infantry idle animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, blue robes, silver armor, disciplined, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Elite Infantry walk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, blue robes, silver armor, disciplined, ji halberd, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Elite Infantry atk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, blue robes, silver armor, disciplined, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Elite Infantry hurt animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, blue robes, silver armor, disciplined, ji halberd, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Elite Infantry (Wu)
+
+### char_elite_infantry_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Elite Infantry idle animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, red armor, black accents, naval motifs, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Elite Infantry walk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, red armor, black accents, naval motifs, ji halberd, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Elite Infantry atk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, red armor, black accents, naval motifs, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Elite Infantry hurt animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, red armor, black accents, naval motifs, ji halberd, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Elite Infantry (Other)
+
+### char_elite_infantry_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Elite Infantry idle animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, earth tones, mercenary look, practical, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Elite Infantry walk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, earth tones, mercenary look, practical, ji halberd, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Elite Infantry atk animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, earth tones, mercenary look, practical, ji halberd, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_elite_infantry_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Elite Infantry hurt animation, Three Kingdoms, elite infantry, lamellar armor, tower shield, ji halberd, disciplined formation, veteran bearing, earth tones, mercenary look, practical, ji halberd, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Light Cavalry (Shu)
+
+### char_light_cavalry_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Light Cavalry idle animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, green-brown hanfu, gold accents, benevolent, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Light Cavalry walk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, green-brown hanfu, gold accents, benevolent, curved saber, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Light Cavalry atk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, green-brown hanfu, gold accents, benevolent, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Light Cavalry hurt animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, green-brown hanfu, gold accents, benevolent, curved saber, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Light Cavalry (Wei)
+
+### char_light_cavalry_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Light Cavalry idle animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, blue robes, silver armor, disciplined, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Light Cavalry walk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, blue robes, silver armor, disciplined, curved saber, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Light Cavalry atk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, blue robes, silver armor, disciplined, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Light Cavalry hurt animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, blue robes, silver armor, disciplined, curved saber, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Light Cavalry (Wu)
+
+### char_light_cavalry_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Light Cavalry idle animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, red armor, black accents, naval motifs, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Light Cavalry walk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, red armor, black accents, naval motifs, curved saber, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Light Cavalry atk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, red armor, black accents, naval motifs, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Light Cavalry hurt animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, red armor, black accents, naval motifs, curved saber, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Light Cavalry (Other)
+
+### char_light_cavalry_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Light Cavalry idle animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, earth tones, mercenary look, practical, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Light Cavalry walk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, earth tones, mercenary look, practical, curved saber, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Light Cavalry atk animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, earth tones, mercenary look, practical, curved saber, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_light_cavalry_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Light Cavalry hurt animation, Three Kingdoms, light cavalry, curved saber, barded horse, flowing scarf, hit-and-run specialist, nomad style, earth tones, mercenary look, practical, curved saber, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Heavy Cavalry (Cataphract) (Shu)
+
+### char_heavy_cavalry_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Heavy Cavalry (Cataphract) idle animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, green-brown hanfu, gold accents, benevolent, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Heavy Cavalry (Cataphract) walk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, green-brown hanfu, gold accents, benevolent, heavy lance, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Heavy Cavalry (Cataphract) atk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, green-brown hanfu, gold accents, benevolent, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Heavy Cavalry (Cataphract) hurt animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, green-brown hanfu, gold accents, benevolent, heavy lance, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Heavy Cavalry (Cataphract) (Wei)
+
+### char_heavy_cavalry_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Heavy Cavalry (Cataphract) idle animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, blue robes, silver armor, disciplined, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Heavy Cavalry (Cataphract) walk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, blue robes, silver armor, disciplined, heavy lance, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Heavy Cavalry (Cataphract) atk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, blue robes, silver armor, disciplined, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Heavy Cavalry (Cataphract) hurt animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, blue robes, silver armor, disciplined, heavy lance, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Heavy Cavalry (Cataphract) (Wu)
+
+### char_heavy_cavalry_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Heavy Cavalry (Cataphract) idle animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, red armor, black accents, naval motifs, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Heavy Cavalry (Cataphract) walk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, red armor, black accents, naval motifs, heavy lance, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Heavy Cavalry (Cataphract) atk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, red armor, black accents, naval motifs, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Heavy Cavalry (Cataphract) hurt animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, red armor, black accents, naval motifs, heavy lance, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Heavy Cavalry (Cataphract) (Other)
+
+### char_heavy_cavalry_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Heavy Cavalry (Cataphract) idle animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, earth tones, mercenary look, practical, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Heavy Cavalry (Cataphract) walk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, earth tones, mercenary look, practical, heavy lance, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Heavy Cavalry (Cataphract) atk animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, earth tones, mercenary look, practical, heavy lance, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_heavy_cavalry_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Heavy Cavalry (Cataphract) hurt animation, Three Kingdoms, cataphract, full plate armor, heavy lance, fully armored horse, unstoppable charge, iron wall, earth tones, mercenary look, practical, heavy lance, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Archer (Shu)
+
+### char_archer_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Archer idle animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, green-brown hanfu, gold accents, benevolent, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Archer walk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, green-brown hanfu, gold accents, benevolent, composite bow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Archer atk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, green-brown hanfu, gold accents, benevolent, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Archer hurt animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, green-brown hanfu, gold accents, benevolent, composite bow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Archer (Wei)
+
+### char_archer_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Archer idle animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, blue robes, silver armor, disciplined, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Archer walk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, blue robes, silver armor, disciplined, composite bow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Archer atk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, blue robes, silver armor, disciplined, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Archer hurt animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, blue robes, silver armor, disciplined, composite bow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Archer (Wu)
+
+### char_archer_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Archer idle animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, red armor, black accents, naval motifs, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Archer walk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, red armor, black accents, naval motifs, composite bow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Archer atk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, red armor, black accents, naval motifs, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Archer hurt animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, red armor, black accents, naval motifs, composite bow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Archer (Other)
+
+### char_archer_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Archer idle animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, earth tones, mercenary look, practical, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Archer walk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, earth tones, mercenary look, practical, composite bow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Archer atk animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, earth tones, mercenary look, practical, composite bow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_archer_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Archer hurt animation, Three Kingdoms, archer, composite bow, quiver, leather vest, focused aim, feathered arrows, silent death, earth tones, mercenary look, practical, composite bow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Crossbowman (Shu)
+
+### char_crossbowman_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Crossbowman idle animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, green-brown hanfu, gold accents, benevolent, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Crossbowman walk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, green-brown hanfu, gold accents, benevolent, repeating crossbow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Crossbowman atk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, green-brown hanfu, gold accents, benevolent, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Crossbowman hurt animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, green-brown hanfu, gold accents, benevolent, repeating crossbow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Crossbowman (Wei)
+
+### char_crossbowman_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Crossbowman idle animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, blue robes, silver armor, disciplined, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Crossbowman walk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, blue robes, silver armor, disciplined, repeating crossbow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Crossbowman atk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, blue robes, silver armor, disciplined, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Crossbowman hurt animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, blue robes, silver armor, disciplined, repeating crossbow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Crossbowman (Wu)
+
+### char_crossbowman_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Crossbowman idle animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, red armor, black accents, naval motifs, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Crossbowman walk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, red armor, black accents, naval motifs, repeating crossbow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Crossbowman atk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, red armor, black accents, naval motifs, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Crossbowman hurt animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, red armor, black accents, naval motifs, repeating crossbow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Crossbowman (Other)
+
+### char_crossbowman_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Crossbowman idle animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, earth tones, mercenary look, practical, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Crossbowman walk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, earth tones, mercenary look, practical, repeating crossbow, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Crossbowman atk animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, earth tones, mercenary look, practical, repeating crossbow, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_crossbowman_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Crossbowman hurt animation, Three Kingdoms, crossbowman, repeating crossbow (zhuge nu), pavise shield, kneeling pose, mechanical precision, earth tones, mercenary look, practical, repeating crossbow, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Siege Engineer (Shu)
+
+### char_siege_engineer_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Siege Engineer idle animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, green-brown hanfu, gold accents, benevolent, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Siege Engineer walk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, green-brown hanfu, gold accents, benevolent, traction trebuchet, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Siege Engineer atk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, green-brown hanfu, gold accents, benevolent, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Siege Engineer hurt animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, green-brown hanfu, gold accents, benevolent, traction trebuchet, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Siege Engineer (Wei)
+
+### char_siege_engineer_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Siege Engineer idle animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, blue robes, silver armor, disciplined, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Siege Engineer walk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, blue robes, silver armor, disciplined, traction trebuchet, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Siege Engineer atk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, blue robes, silver armor, disciplined, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Siege Engineer hurt animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, blue robes, silver armor, disciplined, traction trebuchet, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Siege Engineer (Wu)
+
+### char_siege_engineer_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Siege Engineer idle animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, red armor, black accents, naval motifs, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Siege Engineer walk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, red armor, black accents, naval motifs, traction trebuchet, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Siege Engineer atk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, red armor, black accents, naval motifs, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Siege Engineer hurt animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, red armor, black accents, naval motifs, traction trebuchet, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Siege Engineer (Other)
+
+### char_siege_engineer_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Siege Engineer idle animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, earth tones, mercenary look, practical, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Siege Engineer walk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, earth tones, mercenary look, practical, traction trebuchet, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Siege Engineer atk animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, earth tones, mercenary look, practical, traction trebuchet, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_siege_engineer_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Siege Engineer hurt animation, Three Kingdoms, siege engineer, traction trebuchet, leather apron, tools, rope measurements, physics master, earth tones, mercenary look, practical, traction trebuchet, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Strategist (Shu)
+
+### char_strategist_shu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Strategist idle animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, green-brown hanfu, gold accents, benevolent, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_shu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Strategist walk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, green-brown hanfu, gold accents, benevolent, feather fan commands, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_shu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Strategist atk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, green-brown hanfu, gold accents, benevolent, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_shu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Shu Strategist hurt animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, green-brown hanfu, gold accents, benevolent, feather fan commands, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Strategist (Wei)
+
+### char_strategist_wei_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Strategist idle animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, blue robes, silver armor, disciplined, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wei_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Strategist walk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, blue robes, silver armor, disciplined, feather fan commands, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wei_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Strategist atk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, blue robes, silver armor, disciplined, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wei_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wei Strategist hurt animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, blue robes, silver armor, disciplined, feather fan commands, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Strategist (Wu)
+
+### char_strategist_wu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Strategist idle animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, red armor, black accents, naval motifs, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Strategist walk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, red armor, black accents, naval motifs, feather fan commands, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Strategist atk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, red armor, black accents, naval motifs, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_wu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Wu Strategist hurt animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, red armor, black accents, naval motifs, feather fan commands, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+
+## Strategist (Other)
+
+### char_strategist_other_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Strategist idle animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, earth tones, mercenary look, practical, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_other_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Strategist walk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, earth tones, mercenary look, practical, feather fan commands, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_other_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Strategist atk animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, earth tones, mercenary look, practical, feather fan commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_strategist_other_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Other Strategist hurt animation, Three Kingdoms, strategist, feather fan, scholar robe, no weapon, calm gesture, reads battlefield like book, earth tones, mercenary look, practical, feather fan commands, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+

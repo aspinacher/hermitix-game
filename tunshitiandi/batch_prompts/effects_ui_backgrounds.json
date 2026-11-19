@@ -1,0 +1,450 @@
+{
+  "metadata": {
+    "generated": "2026-11-20",
+    "project": "TunShiTianDi",
+    "batch": "effects_ui_backgrounds",
+    "specs": {
+      "projection": "2.5D isometric 2:1",
+      "lighting": "top-left 45 degrees",
+      "background": "transparent",
+      "style": "hand-painted Three Kingdoms strategy game"
+    },
+    "total_prompts": 71
+  },
+  "categories": [
+    {
+      "category": "effects",
+      "subcategory": "skills",
+      "items": [
+        {
+          "name": "fireball",
+          "size": "128x128",
+          "frames": 8,
+          "prompt": "2.5D isometric fireball spell effect, Three Kingdoms, swirling flames, ember trails, explosive impact, orange-red gradient, transparent background, 128x128, 8 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "firewall",
+          "size": "128x256",
+          "frames": 12,
+          "prompt": "2.5D isometric wall of fire spell, Three Kingdoms, vertical curtain of roaring flames, heat distortion, continuous burn, transparent background, 128x256, 12 frames --v 6 --ar 1:2"
+        },
+        {
+          "name": "meteor_shower",
+          "size": "256x256",
+          "frames": 16,
+          "prompt": "2.5D isometric meteor shower spell, Three Kingdoms, flaming rocks falling, smoke trails, impact craters, area of effect, transparent background, 256x256, 16 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "ice_spikes",
+          "size": "64x128",
+          "frames": 8,
+          "prompt": "2.5D isometric ice spikes spell, Three Kingdoms, crystalline blue spikes erupting, frost particles, freezing vapor, transparent background, 64x128, 8 frames --v 6 --ar 1:2"
+        },
+        {
+          "name": "lightning_bolt",
+          "size": "64x256",
+          "frames": 6,
+          "prompt": "2.5D isometric lightning bolt spell, Three Kingdoms, jagged electric arc, blinding flash, ozone glow, thunder crack, transparent background, 64x256, 6 frames --v 6 --ar 1:4"
+        },
+        {
+          "name": "healing_aura",
+          "size": "128x128",
+          "frames": 12,
+          "prompt": "2.5D isometric healing aura, Three Kingdoms, soft green-gold particles rising, gentle pulse, soothing light, loopable, transparent background, 128x128, 12 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "divine_shield",
+          "size": "128x128",
+          "frames": 8,
+          "prompt": "2.5D isometric divine shield buff, Three Kingdoms, golden geometric barrier, shimmering hexagons, holy light, loopable, transparent background, 128x128, 8 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "poison_cloud",
+          "size": "128x128",
+          "frames": 16,
+          "prompt": "2.5D isometric poison cloud debuff, Three Kingdoms, sickly green-purple miasma, swirling, skull motes, loopable, transparent background, 128x128, 16 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "summoning_circle",
+          "size": "128x128",
+          "frames": 12,
+          "prompt": "2.5D isometric summoning circle, Three Kingdoms, runic glyphs glowing, particle vortex, dimensional rift, transparent background, 128x128, 12 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "blood_rage",
+          "size": "128x128",
+          "frames": 8,
+          "prompt": "2.5D isometric blood rage buff, Three Kingdoms, red mist, pulsing veins, dark aura, feral glow, loopable, transparent background, 128x128, 8 frames --v 6 --ar 1:1"
+        }
+      ]
+    },
+    {
+      "category": "effects",
+      "subcategory": "combat",
+      "items": [
+        {
+          "name": "slash_hit",
+          "size": "64x64",
+          "frames": 6,
+          "prompt": "2.5D isometric slash hit effect, Three Kingdoms, white flash, curved motion blur, sparks, impact lines, transparent background, 64x64, 6 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "thrust_hit",
+          "size": "64x64",
+          "frames": 5,
+          "prompt": "2.5D isometric thrust hit effect, Three Kingdoms, sharp linear flash, penetration spark, dust puff, transparent background, 64x64, 5 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "blunt_impact",
+          "size": "96x96",
+          "frames": 7,
+          "prompt": "2.5D isometric blunt impact effect, Three Kingdoms, shockwave ring, debris spray, screen shake indicator, transparent background, 96x96, 7 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "arrow_impact",
+          "size": "48x48",
+          "frames": 4,
+          "prompt": "2.5D isometric arrow impact effect, Three Kingdoms, shaft sticking, splinter wood, small blood mist, transparent background, 48x48, 4 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "explosion",
+          "size": "128x128",
+          "frames": 10,
+          "prompt": "2.5D isometric explosion effect, Three Kingdoms, fireball expansion, shockwave, smoke mushroom, debris, transparent background, 128x128, 10 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "parry_spark",
+          "size": "64x64",
+          "frames": 4,
+          "prompt": "2.5D isometric parry spark effect, Three Kingdoms, metallic clang, angled deflection lines, white flash, transparent background, 64x64, 4 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "dizzy_stars",
+          "size": "48x48",
+          "frames": 8,
+          "prompt": "2.5D isometric dizzy stars effect, Three Kingdoms, spinning birds/stars, circular orbit, cartoon style, loopable, transparent background, 48x48, 8 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "knockback_dust",
+          "size": "96x64",
+          "frames": 5,
+          "prompt": "2.5D isometric knockback dust cloud, Three Kingdoms, sliding feet marks, impact crater, dust plume, transparent background, 96x64, 5 frames --v 6 --ar 3:2"
+        }
+      ]
+    },
+    {
+      "category": "effects",
+      "subcategory": "ambient",
+      "items": [
+        {
+          "name": "wind_leaves",
+          "size": "64x64",
+          "frames": 12,
+          "prompt": "2.5D isometric wind leaves, Three Kingdoms, autumn colors, spiraling descent, seamless loop, transparent background, 64x64, 12 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "water_ripples",
+          "size": "128x64",
+          "frames": 8,
+          "prompt": "2.5D isometric water ripples, Three Kingdoms, caustics, subtle foam, seamless loop, transparent background, 128x64, 8 frames --v 6 --ar 2:1"
+        },
+        {
+          "name": "campfire_embers",
+          "size": "48x48",
+          "frames": 12,
+          "prompt": "2.5D isometric campfire embers, Three Kingdoms, golden sparks rising, fading, warm glow, seamless loop, transparent background, 48x48, 12 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "chimney_smoke",
+          "size": "64x96",
+          "frames": 16,
+          "prompt": "2.5D isometric chimney smoke, Three Kingdoms, gray plumes, wind drift, dissipating, seamless loop, transparent background, 64x96, 16 frames --v 6 --ar 2:3"
+        },
+        {
+          "name": "incense_smoke",
+          "size": "32x96",
+          "frames": 12,
+          "prompt": "2.5D isometric incense smoke, Three Kingdoms, thin vertical wisps, sacred atmosphere, seamless loop, transparent background, 32x96, 12 frames --v 6 --ar 1:3"
+        },
+        {
+          "name": "snowflakes",
+          "size": "64x64",
+          "frames": 16,
+          "prompt": "2.5D isometric snowflakes, Three Kingdoms, varied shapes, gentle drift, accumulation, seamless loop, transparent background, 64x64, 16 frames --v 6 --ar 1:1"
+        },
+        {
+          "name": "sandstorm",
+          "size": "128x64",
+          "frames": 12,
+          "prompt": "2.5D isometric sandstorm, Three Kingdoms, coarse grains, horizontal streaks, haze, seamless loop, transparent background, 128x64, 12 frames --v 6 --ar 2:1"
+        }
+      ]
+    },
+    {
+      "category": "ui",
+      "subcategory": "resources",
+      "items": [
+        {
+          "name": "gold",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon gold coin, Three Kingdoms, round square-hole cash coin (ban liang / wu zhu), gold metallic sheen, subtle embossed characters, thin dark rim, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "food",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon grain/food, Three Kingdoms, rice sheaf bundle, golden husks, red silk binding, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "wood",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon wood/logs, Three Kingdoms, stacked timber logs, bark texture, axe mark ends, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "iron",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon iron ore, Three Kingdoms, rough metallic chunks, dark gray with rust streaks, crystalline facets, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "population",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon population, Three Kingdoms, minimalist helmet silhouette, faction color accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "morale",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon morale, Three Kingdoms, command flag/tally, tiger tally (hu fu) shape, gold/bronze, transparent background, 64x64 --v 6 --ar 1:1"
+        }
+      ]
+    },
+    {
+      "category": "ui",
+      "subcategory": "units",
+      "items": [
+        {
+          "name": "infantry",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon infantry, Three Kingdoms, simplified helmet + spear silhouette, green accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "cavalry",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon cavalry, Three Kingdoms, horse head profile + lance, orange accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "archer",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon archer, Three Kingdoms, bow drawn profile, blue accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "strategist",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon strategist, Three Kingdoms, feather fan + scroll, purple accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "siege",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon siege, Three Kingdoms, trebuchet silhouette, brown accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "navy",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon navy, Three Kingdoms, warship sail + oar, teal accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "shield",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon shield, Three Kingdoms, tower shield front view, gray accent, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "special",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon special, Three Kingdoms, mythical beast silhouette (qilin/phoenix), red accent, transparent background, 64x64 --v 6 --ar 1:1"
+        }
+      ]
+    },
+    {
+      "category": "ui",
+      "subcategory": "tech",
+      "items": [
+        {
+          "name": "metallurgy",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon metallurgy, Three Kingdoms, furnace, hammer anvil, molten metal pour, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "horse_breeding",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon horse breeding, Three Kingdoms, horse head, horseshoe, saddle, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "crossbow_making",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon crossbow making, Three Kingdoms, crossbow mechanism, technical drawing style, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "wall_fortification",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon wall fortification, Three Kingdoms, stone wall section, mortar, crenellation, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "irrigation",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon irrigation, Three Kingdoms, water wheel, irrigation channel, rice plant, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "commerce",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon commerce, Three Kingdoms, scale balance, coin stack, silk bolt, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "diplomacy",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon diplomacy, Three Kingdoms, tally stick, scroll seal, handshake, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "espionage",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon espionage, Three Kingdoms, eye, shadow figure, listening horn, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "formation",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon formation, Three Kingdoms, battle formation diagram, flags, grid, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "medicine",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon medicine, Three Kingdoms, mortar pestle, herb leaf, red cross, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "ritual",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon ritual, Three Kingdoms, incense burner, jade bi disk, heavenly mandate, transparent background, 64x64 --v 6 --ar 1:1"
+        },
+        {
+          "name": "recruitment",
+          "size": "64x64",
+          "prompt": "2.5D isometric UI icon recruitment, Three Kingdoms, notice board, brush pen, talent scroll, transparent background, 64x64 --v 6 --ar 1:1"
+        }
+      ]
+    },
+    {
+      "category": "ui",
+      "subcategory": "frames",
+      "items": [
+        {
+          "name": "frame_common",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame common, Three Kingdoms, simple iron band, gray steel, transparent background, 96x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "frame_uncommon",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame uncommon, Three Kingdoms, bronze band, green jade inlay, transparent background, 96x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "frame_rare",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame rare, Three Kingdoms, silver band, blue sapphire, engraved cloud pattern, transparent background, 96x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "frame_epic",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame epic, Three Kingdoms, gold band, red ruby, dragon motif, transparent background, 96x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "frame_legendary",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame legendary, Three Kingdoms, imperial jade, five-claw dragon, glowing aura, transparent background, 96x96 --v 6 --ar 1:1"
+        },
+        {
+          "name": "frame_mythic",
+          "size": "96x96",
+          "prompt": "2.5D isometric UI portrait frame mythic, Three Kingdoms, rainbow iridescent, phoenix/dragon intertwine, particle glow, transparent background, 96x96 --v 6 --ar 1:1"
+        }
+      ]
+    },
+    {
+      "category": "ui",
+      "subcategory": "buttons",
+      "items": [
+        {
+          "name": "btn_normal",
+          "size": "128x48",
+          "prompt": "2.5D isometric UI button normal, Three Kingdoms, stone slab texture, carved edges, faction color accent line, transparent background, 128x48 --v 6 --ar 8:3"
+        },
+        {
+          "name": "btn_hover",
+          "size": "128x48",
+          "prompt": "2.5D isometric UI button hover, Three Kingdoms, stone slab, subtle glow, brighter accent, transparent background, 128x48 --v 6 --ar 8:3"
+        },
+        {
+          "name": "btn_pressed",
+          "size": "128x48",
+          "prompt": "2.5D isometric UI button pressed, Three Kingdoms, inset depth, darker, transparent background, 128x48 --v 6 --ar 8:3"
+        },
+        {
+          "name": "btn_disabled",
+          "size": "128x48",
+          "prompt": "2.5D isometric UI button disabled, Three Kingdoms, cracked, desaturated, transparent background, 128x48 --v 6 --ar 8:3"
+        },
+        {
+          "name": "panel_dialog",
+          "size": "256x192",
+          "prompt": "2.5D isometric UI panel dialog, Three Kingdoms, paper/silk texture, wooden frame, corner brackets, nine-slice ready, transparent background, 256x192 --v 6 --ar 4:3"
+        },
+        {
+          "name": "panel_tooltip",
+          "size": "256x96",
+          "prompt": "2.5D isometric UI panel tooltip, Three Kingdoms, parchment, brush calligraphy area, simple border, transparent background, 256x96 --v 6 --ar 8:3"
+        }
+      ]
+    },
+    {
+      "category": "backgrounds",
+      "subcategory": "scenes",
+      "items": [
+        {
+          "name": "title_screen",
+          "size": "1920x1080",
+          "prompt": "epic Three Kingdoms landscape, Yangtze River, misty mountains, ancient city silhouette, dawn light, faction banners flying, cinematic 2.5D isometric view, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "menu_background",
+          "size": "1920x1080",
+          "prompt": "Three Kingdoms map table, bamboo scroll unfurled, brush and ink, seal stamps, candle light, top-down isometric, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "loading_shu",
+          "size": "1920x1080",
+          "prompt": "Shu Han campaign map, Sichuan basin, cloud mountains, plank roads, green banner, loading bar placeholder, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "loading_wei",
+          "size": "1920x1080",
+          "prompt": "Wei campaign map, Central Plains, Yellow River, grand capital Luoyang, blue banner, loading bar placeholder, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "loading_wu",
+          "size": "1920x1080",
+          "prompt": "Wu campaign map, Jiangnan water towns, rivers, lakes, red banner, naval fleet, loading bar placeholder, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "victory",
+          "size": "1920x1080",
+          "prompt": "victory scene, celebrating troops, golden light, confetti, faction banner raised, commander saluting, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "defeat",
+          "size": "1920x1080",
+          "prompt": "defeat scene, ruined camp, smoke, tattered banner, setting sun, somber mood, 1920x1080 --v 6 --ar 16:9"
+        },
+        {
+          "name": "cutscene_guanyu",
+          "size": "1920x1080",
+          "prompt": "dramatic moment, Guan Yu on Red Hare, crescent blade raised, Yan Liang falling, dynamic pose, 2.5D isometric, 1920x1080 --v 6 --ar 16:9"
+        }
+      ]
+    }
+  ]
+}

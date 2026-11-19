@@ -1,0 +1,470 @@
+# Character Animations - Wei, Wu & Other Factions
+# Generated: 2026-11-20
+# Characters: 14 (4 Wei + 4 Wu + 5 Other)
+# Total: 84 spritesheets
+# Specs: 2.5D Isometric 2:1, Top-left lighting, 128x128/frame, 4 dir (S,SE,E,NE), Transparent BG
+# Negative Prompt (apply to all):
+# low quality, worst quality, bad anatomy, bad proportions, blurry, out of focus, watermark, signature, text, logo, username, border, frame, margin, padding, perspective distortion, non-isometric, 3d render, photorealistic, photograph, realistic lighting, global illumination, ray tracing, octane render, unreal engine, unity, low resolution, pixelated, jagged edges, aliasing, noise, grain, artifacts, compression artifacts, jpeg artifacts, chromatic aberration, lens flare, bloom, glare, vignette, depth of field, motion blur, camera shake, overexposed, underexposed, harsh shadows, blown highlights, clipped shadows, color banding, posterization, quantization, dithering, moire, interpolation, upscaling artifacts, waifu2x, esrgan, background, solid color background, white background, black background, colored background, gradient background, pattern background, noise background, not transparent, opaque background, alpha channel missing
+
+
+## Cao Cao (WEI)
+
+### char_caocao_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Cao Cao idle animation, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, straight sword (jian), precise measured strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_caocao_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Cao Cao walk animation, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, straight sword (jian), precise measured strikes, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_caocao_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Cao Cao atk animation, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, straight sword (jian), precise measured strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_caocao_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Cao Cao hurt animation, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, straight sword (jian), precise measured strikes, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_caocao_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Cao Cao die animation, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, straight sword (jian), precise measured strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_caocao_portrait_256x256.png
+```
+2.5D isometric portrait Cao Cao, Three Kingdoms, middle-aged warlord, blue robes with gold trim, sharp calculating eyes, short beard, folding fan, sword at waist, blue-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Sima Yi (WEI)
+
+### char_simayi_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sima Yi idle animation, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, feather fan for commands, spectral energy projection, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_simayi_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sima Yi walk animation, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, feather fan for commands, spectral energy projection, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_simayi_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sima Yi atk animation, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, feather fan for commands, spectral energy projection, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_simayi_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sima Yi hurt animation, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, feather fan for commands, spectral energy projection, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_simayi_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sima Yi die animation, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, feather fan for commands, spectral energy projection, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_simayi_portrait_256x256.png
+```
+2.5D isometric portrait Sima Yi, Three Kingdoms, pale scholar, purple-silver robes, crane feather cloak, deep inscrutable eyes, feather fan or duster, wolf-like gaze, purple-silver color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhang Liao (WEI)
+
+### char_zhangliao_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Liao idle animation, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, twin halberds (shuang ji), sweeping circular attacks, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangliao_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Liao walk animation, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, twin halberds (shuang ji), sweeping circular attacks, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangliao_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Liao atk animation, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, twin halberds (shuang ji), sweeping circular attacks, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangliao_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Liao hurt animation, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, twin halberds (shuang ji), sweeping circular attacks, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangliao_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Liao die animation, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, twin halberds (shuang ji), sweeping circular attacks, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangliao_portrait_256x256.png
+```
+2.5D isometric portrait Zhang Liao, Three Kingdoms, stern veteran general, silver-white armor with red accents, twin halberds (shuang ji), imposing scarred face, Flying General aura, silver-white-red color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Xu Huang (WEI)
+
+### char_xuhuang_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Xu Huang idle animation, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, great battle axe (fu), devastating cleaving power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_xuhuang_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Xu Huang walk animation, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, great battle axe (fu), devastating cleaving power, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_xuhuang_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Xu Huang atk animation, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, great battle axe (fu), devastating cleaving power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_xuhuang_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Xu Huang hurt animation, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, great battle axe (fu), devastating cleaving power, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_xuhuang_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Xu Huang die animation, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, great battle axe (fu), devastating cleaving power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_xuhuang_portrait_256x256.png
+```
+2.5D isometric portrait Xu Huang, Three Kingdoms, massive warrior, yellow-brown armor, great axe (fu), loyal honest face, thick beard, mountain-like presence, yellow-brown-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Sun Quan (WU)
+
+### char_sunquan_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sun Quan idle animation, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, imperial sword (bao jian), authoritative strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_sunquan_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sun Quan walk animation, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, imperial sword (bao jian), authoritative strikes, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_sunquan_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sun Quan atk animation, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, imperial sword (bao jian), authoritative strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_sunquan_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sun Quan hurt animation, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, imperial sword (bao jian), authoritative strikes, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_sunquan_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Sun Quan die animation, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, imperial sword (bao jian), authoritative strikes, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_sunquan_portrait_256x256.png
+```
+2.5D isometric portrait Sun Quan, Three Kingdoms, square jaw, large mouth, blue-red imperial robes, imperial sword, tiger-like bearing, Jiangdong ruler, red-blue-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhou Yu (WU)
+
+### char_zhouyu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhou Yu idle animation, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, feather fan commands fire, naval tactics, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhouyu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhou Yu walk animation, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, feather fan commands fire, naval tactics, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhouyu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhou Yu atk animation, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, feather fan commands fire, naval tactics, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhouyu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhou Yu hurt animation, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, feather fan commands fire, naval tactics, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhouyu_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhou Yu die animation, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, feather fan commands fire, naval tactics, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhouyu_portrait_256x256.png
+```
+2.5D isometric portrait Zhou Yu, Three Kingdoms, handsome young commander, blue-white robes, feather fan, elegant scholar-general, fire attack mastermind, blue-white-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Lu Xun (WU)
+
+### char_luxun_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Xun idle animation, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, fire talismans, strategic commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_luxun_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Xun walk animation, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, fire talismans, strategic commands, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_luxun_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Xun atk animation, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, fire talismans, strategic commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_luxun_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Xun hurt animation, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, fire talismans, strategic commands, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_luxun_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Xun die animation, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, fire talismans, strategic commands, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_luxun_portrait_256x256.png
+```
+2.5D isometric portrait Lu Xun, Three Kingdoms, youthful prodigy, white robes, fire attack gestures, humble posture, rising star, burning camps master, white-red-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Gan Ning (WU)
+
+### char_ganning_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Gan Ning idle animation, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, curved dao (dao), bell jingles with each strike, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_ganning_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Gan Ning walk animation, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, curved dao (dao), bell jingles with each strike, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_ganning_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Gan Ning atk animation, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, curved dao (dao), bell jingles with each strike, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_ganning_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Gan Ning hurt animation, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, curved dao (dao), bell jingles with each strike, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_ganning_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Gan Ning die animation, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, curved dao (dao), bell jingles with each strike, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_ganning_portrait_256x256.png
+```
+2.5D isometric portrait Gan Ning, Three Kingdoms, flamboyant pirate, jingle bells on armor, curved dao, wild grin, Jinfan Bandit, bow on ship prow, orange-black-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Lu Bu (OTHER)
+
+### char_lvbu_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Bu idle animation, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, sky-piercing halberd (fangtian huaji), reality-splitting power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_lvbu_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Bu walk animation, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, sky-piercing halberd (fangtian huaji), reality-splitting power, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_lvbu_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Bu atk animation, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, sky-piercing halberd (fangtian huaji), reality-splitting power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_lvbu_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Bu hurt animation, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, sky-piercing halberd (fangtian huaji), reality-splitting power, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_lvbu_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Lu Bu die animation, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, sky-piercing halberd (fangtian huaji), reality-splitting power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_lvbu_portrait_256x256.png
+```
+2.5D isometric portrait Lu Bu, Three Kingdoms, war god, red hare horse, sky-piercing halberd (fangtian huaji), unmatched martial prowess, fearsome presence, red-black-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Diao Chan (OTHER)
+
+### char_diaochan_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Diao Chan idle animation, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, silk ribbon dance, illusion charm, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_diaochan_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Diao Chan walk animation, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, silk ribbon dance, illusion charm, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_diaochan_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Diao Chan atk animation, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, silk ribbon dance, illusion charm, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_diaochan_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Diao Chan hurt animation, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, silk ribbon dance, illusion charm, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_diaochan_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Diao Chan die animation, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, silk ribbon dance, illusion charm, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_diaochan_portrait_256x256.png
+```
+2.5D isometric portrait Diao Chan, Three Kingdoms, peerless beauty, red dancing silk, closed moon shame flowers, fan or silk ribbon, mesmerizing grace, red-pink-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Huang Zhong (SHU)
+
+### char_huangzhong_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Huang Zhong idle animation, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, composite bow (nu), never misses, penetrates armor, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huangzhong_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Huang Zhong walk animation, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, composite bow (nu), never misses, penetrates armor, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huangzhong_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Huang Zhong atk animation, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, composite bow (nu), never misses, penetrates armor, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huangzhong_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Huang Zhong hurt animation, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, composite bow (nu), never misses, penetrates armor, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huangzhong_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Huang Zhong die animation, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, composite bow (nu), never misses, penetrates armor, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huangzhong_portrait_256x256.png
+```
+2.5D isometric portrait Huang Zhong, Three Kingdoms, white-bearded veteran, powerful composite bow, old but vigorous, yellow armor, archer god, yellow-white-gold color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zhang Jiao (OTHER)
+
+### char_zhangjiao_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Jiao idle animation, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, talismans summon lightning, thunder god power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangjiao_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Jiao walk animation, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, talismans summon lightning, thunder god power, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangjiao_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Jiao atk animation, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, talismans summon lightning, thunder god power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangjiao_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Jiao hurt animation, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, talismans summon lightning, thunder god power, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangjiao_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zhang Jiao die animation, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, talismans summon lightning, thunder god power, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zhangjiao_portrait_256x256.png
+```
+2.5D isometric portrait Zhang Jiao, Three Kingdoms, Yellow Turban leader, talismans, thunder magic, wild hair, crazed prophet eyes, heavenly mandate claim, yellow-black-green color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Hua Tuo (OTHER)
+
+### char_huatuo_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Hua Tuo idle animation, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, medical tools, poison/heal duality, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huatuo_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Hua Tuo walk animation, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, medical tools, poison/heal duality, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huatuo_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Hua Tuo atk animation, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, medical tools, poison/heal duality, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huatuo_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Hua Tuo hurt animation, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, medical tools, poison/heal duality, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huatuo_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Hua Tuo die animation, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, medical tools, poison/heal duality, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_huatuo_portrait_256x256.png
+```
+2.5D isometric portrait Hua Tuo, Three Kingdoms, divine physician, qingnang scroll, medicine box, benevolent white beard, five animal frolics, life and death, green-white-brown color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+
+
+## Zuo Ci (OTHER)
+
+### char_zuoci_idle_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zuo Ci idle animation, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, five thunders talismans, crane summon, immortality arts, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zuoci_walk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zuo Ci walk animation, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, five thunders talismans, crane summon, immortality arts, 4 directions (S, SE, E, NE), 8 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zuoci_atk_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zuo Ci atk animation, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, five thunders talismans, crane summon, immortality arts, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zuoci_hurt_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zuo Ci hurt animation, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, five thunders talismans, crane summon, immortality arts, 4 directions (S, SE, E, NE), 3 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zuoci_die_4dir_128x128.png
+```
+2.5D isometric sprite sheet Zuo Ci die animation, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, five thunders talismans, crane summon, immortality arts, 4 directions (S, SE, E, NE), 6 frames each, 128x128 per frame, transparent background, consistent top-left lighting --v 6 --ar 4:1
+```
+
+### char_zuoci_portrait_256x256.png
+```
+2.5D isometric portrait Zuo Ci, Three Kingdoms, immortal hermit, feather robe, crane companion, five thunders orthodoxy, elusive, transcendent, white-silver-blue color scheme, transparent background, 256x256 --v 6 --ar 1:1
+```
+

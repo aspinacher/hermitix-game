@@ -136,7 +136,7 @@ public partial class Main : Node
     /// 进入战斗：结算/招降后按胜负回调。
     public void StartBattle(BattleInfo info, System.Action<BattleResult>? onWinCustom = null)
     {
-        var spec = BattleSpec.FromInfo(Db, info);
+        var spec = BattleSpec.FromInfo(Db, info, State.PlayThrough);
         var scene = new BattleScene();
         scene.Setup(spec, res =>
         {
