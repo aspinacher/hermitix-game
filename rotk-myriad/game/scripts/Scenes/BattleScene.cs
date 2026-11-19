@@ -24,6 +24,7 @@ public partial class BattleScene : Control
     private readonly List<Label> _enemyHps = new();
     private readonly List<Label> _playerRows = new();
     private readonly List<Label> _marks = new();
+    private FcBattle _fc = null!;
 
     public void Setup(BattleSpec spec, System.Action<BattleResult> onEnd)
     {
@@ -35,32 +36,37 @@ public partial class BattleScene : Control
 
     public override void _Ready()
     {
-        AddChild(UiKit.Panel(new Vector2(0, 0), new Vector2(960, 720), new Color(0.05f, 0.06f, 0.09f)));
-        AddChild(UiKit.Label(_spec.Name, 15, new Vector2(20, 12), UiKit.TextDim));
+        var fc = new FcBattle();
+        fc.Setup(_spec, _engine.Enemies, _engine.Players);
+        AddChild(fc);
+        _fc = fc;
 
         for (int i = 0; i < _engine.Enemies.Count; i++)
         {
-            var y = 70 + i * 64;
-            var mark = UiKit.Label("▶", 20, new Vector2(120, y), UiKit.Accent);
+            // 敌人布局：立绘 560+(i%2)*190 / 60+(i/2)*210（与 FcBattle 一致），名/HP 在立绘下方
+            float ex = 560 + (i % 2) * 190f;
+            float ey = 60 + (i / 2) * 210f;
+            var mark = UiKit.Label("▶", 20, new Vector2(ex - 26, ey + 100), UiKit.Accent);
             mark.Visible = false;
             AddChild(mark);
             _marks.Add(mark);
-            var name = UiKit.Label("", 20, new Vector2(150, y), new Color(0.95f, 0.55f, 0.45f));
+            var name = UiKit.Label("", 18, new Vector2(ex + 30, ey + 238), new Color(0.95f, 0.55f, 0.45f));
             AddChild(name);
             _enemyNames.Add(name);
-            var hp = UiKit.Label("", 16, new Vector2(150, y + 28), UiKit.TextDim);
+            var hp = UiKit.Label("", 15, new Vector2(ex + 30, ey + 260), UiKit.TextDim);
             AddChild(hp);
             _enemyHps.Add(hp);
         }
 
         for (int i = 0; i < _engine.Players.Count; i++)
         {
-            var row = UiKit.Label("", 18, new Vector2(540, 400 + i * 42));
+            // 玩家状态：右侧竖排（我方小兵在左下横排，FcBattle 绘制）
+            var row = UiKit.Label("", 16, new Vector2(700, 470 + i * 26), UiKit.TextDim);
             AddChild(row);
             _playerRows.Add(row);
         }
 
-        _logLabel = UiKit.Label("", 19, new Vector2(60, 644));
+        _logLabel = UiKit.Label("", 19, new Vector2(60, 660));
         AddChild(_logLabel);
     }
 
@@ -123,6 +129,7 @@ public partial class BattleScene : Control
     {
         for (int i = 0; i < _marks.Count; i++)
             _marks[i].Visible = _sub == "targetEnemy" && i == _targetIdx;
+        if (_sub == "targetEnemy") _fc?.SetCursor(_targetIdx);
     }
 
     private static int NextAlive(List<Battler> list, int idx, int dir)
