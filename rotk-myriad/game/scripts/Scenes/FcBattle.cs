@@ -44,11 +44,11 @@ public partial class FcBattle : Node2D
         for (int i = 0; i < _enemies.Count && i < 4; i++)
         {
             var e = _enemies[i];
-            float px = 560 + (i % 2) * 190f;
-            float py = 60 + (i / 2) * 210f;
-            float s = 3.2f;                       // 像素单位缩放（64x72 -> 205x230）
-            bool dead = e.Hp <= 0;
-            FcPortrait.Draw(this, new Vector2(px, py), s, e.Id, dead);
+            float px = 600 + (i % 2) * 172f;
+            float py = 46 + (i / 2) * 186f;
+            float s = 2.4f;                       // 像素单位缩放（64x72 -> 205x230）
+            bool dead = e.Gen.Hp <= 0;
+            FcPortrait.Draw(this, new Vector2(px, py), s, e.Gen.Id, dead);
             // 选中光标
             if (i == _cursor)
             {

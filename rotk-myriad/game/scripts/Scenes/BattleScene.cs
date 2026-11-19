@@ -44,16 +44,16 @@ public partial class BattleScene : Control
         for (int i = 0; i < _engine.Enemies.Count; i++)
         {
             // 敌人布局：立绘 560+(i%2)*190 / 60+(i/2)*210（与 FcBattle 一致），名/HP 在立绘下方
-            float ex = 560 + (i % 2) * 190f;
-            float ey = 60 + (i / 2) * 210f;
-            var mark = UiKit.Label("▶", 20, new Vector2(ex - 26, ey + 100), UiKit.Accent);
+        float ex = 600 + (i % 2) * 172f;
+            float ey = 46 + (i / 2) * 186f;
+            var mark = UiKit.Label("▶", 20, new Vector2(ex - 22, ey + 72), UiKit.Accent);
             mark.Visible = false;
             AddChild(mark);
             _marks.Add(mark);
-            var name = UiKit.Label("", 18, new Vector2(ex + 30, ey + 238), new Color(0.95f, 0.55f, 0.45f));
+            var name = UiKit.Label("", 18, new Vector2(ex + 26, ey + 172), new Color(0.95f, 0.55f, 0.45f));
             AddChild(name);
             _enemyNames.Add(name);
-            var hp = UiKit.Label("", 15, new Vector2(ex + 30, ey + 260), UiKit.TextDim);
+            var hp = UiKit.Label("", 15, new Vector2(ex + 26, ey + 194), UiKit.TextDim);
             AddChild(hp);
             _enemyHps.Add(hp);
         }
@@ -61,7 +61,7 @@ public partial class BattleScene : Control
         for (int i = 0; i < _engine.Players.Count; i++)
         {
             // 玩家状态：右侧竖排（我方小兵在左下横排，FcBattle 绘制）
-            var row = UiKit.Label("", 16, new Vector2(700, 470 + i * 26), UiKit.TextDim);
+            var row = UiKit.Label("", 16, new Vector2(660, 468 + i * 26), UiKit.TextDim);
             AddChild(row);
             _playerRows.Add(row);
         }

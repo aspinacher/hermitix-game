@@ -80,6 +80,25 @@ public partial class Main : Node
             State.Flags.Add(f2);
         State.Gold = 2000;
         if (mapId == "title" || string.IsNullOrEmpty(mapId)) ShowTitle();
+        if (mapId == "battle")
+        {
+            // P2 战斗画面验收：构造测试战（刘备军 vs 曹操军）→ BattleScene → 截图
+            State.NewGame(Db);
+            State.Flags.Add("ch1_begin");
+            State.AddGeneral(Db, "liuBei"); State.AddGeneral(Db, "guanYu"); State.AddGeneral(Db, "zhangFei"); State.AddGeneral(Db, "zhaoYun");
+            var info = new BattleInfo { Name = "测试·曹操军", CanFlee = true, Enemies = new List<string> { "caoCao", "zhangLiao", "xuChu" } };
+            var bs = BattleSpec.FromInfo(Db, info);
+            var sc = new BattleScene();
+            sc.Setup(bs, _ => { });
+            SwitchScene(sc);
+            await ToSignal(GetTree().CreateTimer(2.0), "timeout");
+            var imgB = GetViewport().GetTexture().GetImage();
+            imgB.SavePng(pngPath);
+            GD.Print("[SHOT] battle saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         else EnterMap(mapId, x, y);
         GD.Print("[SHOTFLOW] mapId=" + mapId + " kids=" + GetChildren().Count);
         await ToSignal(GetTree().CreateTimer(1.0), "timeout");
