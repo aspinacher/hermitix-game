@@ -35,14 +35,35 @@ public partial class MapScene : Node2D
         _encGrace = 3;
     }
 
-    private Vector2 Origin()
+    private const float WorldTile = 24f;
+
+    /// 当前格像素：室内图自适应放大铺满窗口；世界图固定 24px + 摄像机跟随
+    private float CurTile()
     {
-        float ox = System.Math.Max(8f, (960f - _map.W * Tile) / 2f);
-        float oy = System.Math.Max(34f, (720f - _map.H * Tile) / 2f);
-        return new Vector2(ox, oy);
+        if (_map == null) return WorldTile;
+        if (_map.IsWorld) return WorldTile;
+        float tx = (960f - 16f) / _map.W;
+        float ty = (720f - 76f) / _map.H;
+        return (float)System.Math.Floor(System.Math.Min(tx, ty));
     }
 
-    private Vector2 TileTopLeft(int x, int y) => Origin() + new Vector2(x * Tile, y * Tile);
+    /// 绘制原点：室内图居中；世界图摄像机跟随玩家（夹紧到地图边界），地图小于视口时居中
+    private Vector2 Origin()
+    {
+        float t = CurTile();
+        float mw = _map.W * t, mh = _map.H * t;
+        if (!_map.IsWorld)
+            return new Vector2((960f - mw) / 2f, 40f + (720f - 76f - mh) / 2f);
+        // 世界图：以玩家为中心
+        var st = Main.I.State;
+        float px = (st.X + 0.5f) * t, py = (st.Y + 0.5f) * t;
+        float ox = px - 960f / 2f, oy = py - 720f / 2f;
+        if (mw <= 960f) ox = (960f - mw) / 2f; else ox = System.Math.Clamp(ox, 0f, mw - 960f);
+        if (mh <= 720f) oy = (720f - mh) / 2f; else oy = System.Math.Clamp(oy, 0f, mh - 720f);
+        return new Vector2(-ox, -oy);
+    }
+
+    private Vector2 TileTopLeft(int x, int y) => Origin() + new Vector2(x * CurTile(), y * CurTile());
 
     private bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < _map.W && y < _map.H;
 
@@ -370,13 +391,14 @@ public partial class MapScene : Node2D
             for (int x = 0; x < _map.W && x < row.Length; x++)
             {
                 char c = row[x];
-                var cell = origin + new Vector2(x * Tile, y * Tile);
+                var cell = origin + new Vector2(x * CurTile(), y * CurTile());
                 var color = TileColor(c, env);
                 if (c == '#')
                 {
-                    // 2.5D：先画墙面立面，再画墙顶
-                    DrawRect(new Rect2(cell + new Vector2(0, Tile - env.WallHeight), new Vector2(Tile, env.WallHeight)), env.WallFace, true);
-                    DrawRect(new Rect2(cell, new Vector2(Tile, Tile - env.WallHeight + 2)), env.Wall, true);
+                    // 2.5D：先画墙面立面，再画墙顶（立面高按格尺寸比例缩放）
+                    float wh = env.WallHeight * (CurTile() / 24f);
+                    DrawRect(new Rect2(cell + new Vector2(0, CurTile() - wh), new Vector2(CurTile(), wh)), env.WallFace, true);
+                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile() - wh + 2)), env.Wall, true);
                 }
                 else
                 {
@@ -387,8 +409,8 @@ public partial class MapScene : Node2D
             foreach (var n in _map.Npcs)
             {
                 if (n.Y != y) continue;
-                DrawCharacter(origin + new Vector2(n.X * Tile, n.Y * Tile), false, "", env, art);
-                var wcell = origin + new Vector2(n.X * Tile, n.Y * Tile);
+                DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, "", env, art);
+                var wcell = origin + new Vector2(n.X * CurTile(), n.Y * CurTile());
                 if (n.Role == "wanderer")
                 {
                     DrawString(Main.I.CnFont, wcell + new Vector2(7, -2), "✦", HorizontalAlignment.Left, -1, 13, new Color(0.75f, 0.5f, 1f));
@@ -402,7 +424,7 @@ public partial class MapScene : Node2D
         {
             var target = Main.I.Db.GetMap(e.ToMap);
             if (target == null) continue;
-            DrawString(Main.I.CnFont, origin + new Vector2(e.X * Tile - 6, e.Y * Tile + Tile + 14),
+            DrawString(Main.I.CnFont, origin + new Vector2(e.X * CurTile() - 6, e.Y * CurTile() + Tile + 14),
                 target.Name, HorizontalAlignment.Left, -1, 13, UiKit.Accent);
         }
 
@@ -410,7 +432,7 @@ public partial class MapScene : Node2D
         foreach (var t in _map.Triggers)
         {
             if (st.Flags.Contains(t.Flag)) continue;
-            DrawString(Main.I.CnFont, origin + new Vector2(t.X * Tile + 8, t.Y * Tile + Tile - 6),
+            DrawString(Main.I.CnFont, origin + new Vector2(t.X * CurTile() + 8, t.Y * CurTile() + Tile - 6),
                 "!", HorizontalAlignment.Left, -1, 18, new Color(1f, 0.3f, 0.25f));
         }
 
