@@ -9,11 +9,11 @@ namespace Tstd.Scenes;
 public partial class FcBattle : Node2D
 {
     private BattleSpec _spec = null!;
-    private IReadOnlyList<GeneralState> _enemies = null!;
-    private IReadOnlyList<GeneralState> _players = null!;
+    private IReadOnlyList<Battler> _enemies = null!;
+    private IReadOnlyList<Battler> _players = null!;
     private int _cursor;
 
-    public void Setup(BattleSpec spec, IReadOnlyList<GeneralState> enemies, IReadOnlyList<GeneralState> players)
+    public void Setup(BattleSpec spec, IReadOnlyList<Battler> enemies, IReadOnlyList<Battler> players)
     {
         _spec = spec;
         _enemies = enemies;
