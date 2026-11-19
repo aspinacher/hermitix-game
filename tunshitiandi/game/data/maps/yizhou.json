@@ -25,7 +25,7 @@
   "Npcs": [],
   "Triggers": [
     {
-      "X": 10, "Y": 7, "Flag": "t_luofengpo", "NeedFlag": "ch5_end",
+      "X": 10, "Y": 7, "Flag": "t_luofengpo", "NeedFlag": "t_changsha",
       "Before": [
         "进川山道，两旁林木茂密——",
         "伏兵四起！庞统所骑白马中箭，乱箭齐发——",
