@@ -1,0 +1,74 @@
+{
+  "Id": "hanzhong",
+  "Name": "汉中",
+  "IsWorld": true,
+  "W": 40, "H": 16,
+  "Tiles": [
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,ffff,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    ",......................................m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+  ],
+  "Exits": [ { "X": 0, "Y": 7, "ToMap": "yizhou", "ToX": 16, "ToY": 11 } ],
+  "Npcs": [],
+  "Triggers": [
+    {
+      "X": 12, "Y": 7, "Flag": "t_zhanghe", "NeedFlag": "ch6_end",
+      "Before": [ "天荡山前。张郃引军拦截：", "『刘备匹夫！丞相有令，拿下！』" ],
+      "Battle": { "Name": "张郃之战", "Enemies": [ "zhangHe", "huangJinBing", "huangJinBing" ], "CanFlee": true },
+      "SetFlag": "t_zhanghe", "Gold": 300,
+      "After": [ "张郃败退天荡山。火烧山寨——韩浩出战！" ]
+    },
+    {
+      "X": 20, "Y": 7, "Flag": "t_hanhao", "NeedFlag": "t_zhanghe",
+      "Before": [ "天荡山寨内火起。韩浩仓促应战：", "『休想夺我天荡山！』" ],
+      "Battle": { "Name": "韩浩之战", "Enemies": [ "hanHao", "huangJinBing", "huangJinBing" ], "CanFlee": true },
+      "SetFlag": "t_hanhao", "Gold": 300,
+      "After": [ "天荡山已取！前方就是定军山——夏侯渊本阵。" ]
+    },
+    {
+      "X": 28, "Y": 7, "Flag": "t_xiahouYuan", "NeedFlag": "t_hanhao",
+      "Before": [
+        "定军山。夏侯渊亲率本阵迎战——",
+        "黄忠：『主公，某愿斩夏侯渊头颅献于麾下！』",
+        "法正山顶挥旗为号——黄忠一马当先，刀劈夏侯渊！"
+      ],
+      "Battle": { "Name": "定军山·夏侯渊战", "Enemies": [ "xiaHouYuan", "huangJinBing", "huangJinBing" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "t_xiahouYuan", "Gold": 500,
+      "LeaveIds": [],
+      "After": [
+        "黄忠阵斩夏侯渊！曹军大溃——",
+        "『吾虎步关右所向无前，今为老卒所斩……』"
+      ]
+    },
+    {
+      "X": 36, "Y": 7, "Flag": "ch7_end", "NeedFlag": "t_xiahouYuan",
+      "Before": [
+        "曹操亲率大军来争汉中——",
+        "刘备：『曹操虽来，无能为也。汉中必为我所有！』",
+        "（对峙数月，曹军粮尽退走——刘备自立汉中王，封五虎上将！）",
+        "—— 第七章 定军山之战 完 ——",
+        "（第八章 关羽大意失荆州：制作中）"
+      ],
+      "Battle": { "Name": "汉中·曹操亲征", "Enemies": [ "caoCao", "zhangLiao", "xuChu" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "ch7_end",
+      "Gold": 800,
+      "After": [ "刘备自立汉中王。封关羽/张飞/赵云/马超/黄忠为五虎上将。" ]
+    }
+  ],
+  "Encounters": [
+    { "Name": "曹军游兵", "Chars": [ ",", "f" ], "Enemies": [ "huangJinBing", "huangJinBing" ], "Rate": 8 }
+  ]
+}
