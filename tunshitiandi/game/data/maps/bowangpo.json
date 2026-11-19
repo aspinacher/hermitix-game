@@ -43,7 +43,7 @@
       "Battle": { "Name": "火烧博望·夏侯惇战", "Enemies": [ "xiaHouDun", "huangJinBing", "huangJinBing" ], "CanFlee": false },
       "SetFlag": "t_xiahoudun", "Gold": 300,
       "After": [
-        "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！",
+        "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！"
       ]
     }
   ],

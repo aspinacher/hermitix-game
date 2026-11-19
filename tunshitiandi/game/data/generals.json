@@ -46,5 +46,13 @@
   { "Id": "hanXuan", "Name": "韩玄", "Str": 90, "Int": 75, "Hp": 190, "Enemy": true, "Bio": "长沙太守。" },
   { "Id": "liuDu", "Name": "刘度", "Str": 85, "Int": 90, "Hp": 180, "Enemy": true, "Bio": "零陵太守。" },
   { "Id": "xingDaoRong", "Name": "邢道荣", "Str": 145, "Int": 60, "Hp": 290, "Enemy": true, "Bio": "零陵上将军。" },
-  { "Id": "liuXian", "Name": "刘贤", "Str": 115, "Int": 80, "Hp": 220, "Enemy": true, "Bio": "刘度之子。" }
+  { "Id": "liuXian", "Name": "刘贤", "Str": 115, "Int": 80, "Hp": 220, "Enemy": true, "Bio": "刘度之子。" },
+  { "Id": "pangTong", "Name": "庞统", "Str": 70, "Int": 250, "Hp": 175, "GrowHp": 50, "GrowStr": 0, "GrowInt": 4, "Enemy": false, "Bio": "凤雏先生，与卧龙齐名。" },
+  { "Id": "faZheng", "Name": "法正", "Str": 75, "Int": 215, "Hp": 165, "GrowHp": 46, "GrowStr": 0, "GrowInt": 3, "Enemy": false, "Bio": "蜀中谋主，孝直奇谋。" },
+  { "Id": "yanYan", "Name": "严颜", "Str": 165, "Int": 100, "Hp": 360, "GrowHp": 82, "GrowStr": 2, "GrowInt": 1, "Enemy": false, "Bio": "巴郡老将，断头将军。" },
+  { "Id": "maChao", "Name": "马超", "Str": 198, "Int": 130, "Hp": 410, "GrowHp": 95, "GrowStr": 3, "GrowInt": 2, "Enemy": false, "Bio": "西凉锦马超，神威天将。" },
+  { "Id": "maDai", "Name": "马岱", "Str": 155, "Int": 105, "Hp": 300, "GrowHp": 75, "GrowStr": 2, "GrowInt": 1, "Enemy": false, "Bio": "马超族弟。" },
+  { "Id": "zhangRen", "Name": "张任", "Str": 170, "Int": 125, "Hp": 390, "Enemy": true, "Bio": "刘璋麾下第一名将，忠烈不降。" },
+  { "Id": "liuZhang", "Name": "刘璋", "Str": 70, "Int": 140, "Hp": 420, "Enemy": true, "Bio": "益州牧，暗弱仁柔。" },
+  { "Id": "wuYi", "Name": "吴懿", "Str": 135, "Int": 100, "Hp": 270, "Enemy": true, "Bio": "蜀中宿将。" }
 ]

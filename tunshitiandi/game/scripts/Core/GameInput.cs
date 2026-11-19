@@ -30,7 +30,7 @@ public static class GameInput
         _ => a.ToString()
     };
 
-    public static IReadOnlyList<GBinding> Bindings(GAct a) => Map[a];
+    public static IReadOnlyList<GBinding> Bindings(GAct a) { if (!_loaded) LoadBindings(); return Map[a]; }
 
     public static void LoadBindings()
     {
@@ -145,6 +145,7 @@ public static class GameInput
     /// 动作是否按住（方向类动作额外合并摇杆轴）。
     public static bool Down(GAct act)
     {
+        if (!_loaded) LoadBindings();   // 惰性初始化：任意入口先加载绑定
         foreach (var b in Map[act]) if (BindingDown(b)) return true;
         if (act == GAct.Left && Axis(0, JoyAxis.LeftX) < -0.5f) return true;
         if (act == GAct.Right && Axis(0, JoyAxis.LeftX) > 0.5f) return true;

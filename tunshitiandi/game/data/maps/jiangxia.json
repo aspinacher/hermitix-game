@@ -21,7 +21,8 @@
   ],
   "Exits": [
     { "X": 9, "Y": 12, "ToMap": "chibi", "ToX": 1, "ToY": 7 },
-    { "X": 15, "Y": 11, "ToMap": "jingnan", "ToX": 1, "ToY": 7 }
+    { "X": 15, "Y": 11, "ToMap": "jingnan", "ToX": 1, "ToY": 7 },
+    { "X": 16, "Y": 11, "ToMap": "yizhou", "ToX": 1, "ToY": 7 }
   ],
   "Npcs": [
     {
