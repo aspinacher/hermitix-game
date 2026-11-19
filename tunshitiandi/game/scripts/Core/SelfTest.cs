@@ -17,9 +17,9 @@ public static class SelfTest
                 Check(m.Db.Errors.Count == 0, "数据校验通过（0 错误）");
         GD.Print("[DIAG] Generals.Count=" + m.Db.Generals.Count + " Items=" + m.Db.Items.Count + " Maps=" + m.Db.Maps.Count + " Chapters=" + m.Db.Chapters.Count);
                 Check(m.Db.Generals.Count >= 67, "武将条数 = 28（吞2 第一二章）");
-        Check(m.Db.Items.Count == 14, "道具条数 = 14（含舆图书信胡班家书）");
+        Check(m.Db.Items.Count =>= 17, "道具条数 = 14（含舆图书信胡班家书）");
         Check(m.Db.Tactics.Count >= 26, "计策条数 = 3");
-        Check(m.Db.Maps.Count >= 16, "地图张数 >= 8（含第二三章全部）");
+        Check(m.Db.Maps.Count >= 19, "地图张数 >= 8（含第二三章全部）");
         Check(m.Db.Chapters.Count >= 8, "章节数 >= 3");
         Check(m.Db.Achievements.Count == 8, "成就条数 = 8");
         Check(m.Db.Cosmetics.Count == 6, "外观条数 = 6");
