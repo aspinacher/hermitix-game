@@ -1,0 +1,81 @@
+{
+  "Id": "jingzhou",
+  "Name": "荆州·麦城",
+  "IsWorld": true,
+  "W": 40, "H": 16,
+  "Tiles": [
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,ffff,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    ",......................................m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+  ],
+  "Exits": [ { "X": 0, "Y": 7, "ToMap": "hanzhong", "ToX": 36, "ToY": 7 } ],
+  "Npcs": [],
+  "Triggers": [
+    {
+      "X": 10, "Y": 7, "Flag": "t_baiyi", "NeedFlag": "ch7_end",
+      "Before": [
+        "关羽北伐樊城，水淹七军威震华夏——",
+        "然而东吴吕蒙白衣渡江，糜芳傅士仁献城投降——",
+        "荆州失守！关羽腹背受敌，退走麦城！",
+        "（关羽单人线：PartyMode single:guanYu）"
+      ],
+      "SetFlag": "t_baiyi",
+      "PartyMode": "single:guanYu",
+      "After": [ "麦城孤城，援兵不至——突围！" ]
+    },
+    {
+      "X": 18, "Y": 7, "Flag": "t_macheng", "NeedFlag": "t_baiyi",
+      "Before": [ "麦城突围。潘璋马忠设伏于临沮小路——" ],
+      "Battle": { "Name": "麦城突围·潘璋马忠战", "Enemies": [ "panZhang", "maZhong", "huangJinBing" ], "CanFlee": false },
+      "SetFlag": "t_macheng", "Gold": 0,
+      "After": [ "潘璋马忠败退。前有朱然截击——" ]
+    },
+    {
+      "X": 26, "Y": 7, "Flag": "t_linzhu", "NeedFlag": "t_macheng",
+      "Before": [
+        "临沮。朱然率军截住去路——",
+        "（关羽父子被擒，宁死不降——遇害。）",
+        "『羽善待士卒而骄于士大夫，以短取败，理数之常也。』"
+      ],
+      "Battle": { "Name": "临沮·朱然截击", "Enemies": [ "zhuRan", "huangJinBing" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "t_linzhu",
+      "After": [
+        "一代武圣，魂断临沮……",
+        "（复仇线开始：PartyMode restore + 成都称帝 + 张飞遇刺 + 猇亭夷陵）"
+      ]
+    },
+    {
+      "X": 34, "Y": 7, "Flag": "t_yiling", "NeedFlag": "t_linzhu",
+      "Before": [
+        "成都。刘备称帝，倾国之兵为关羽报仇——",
+        "张飞遇刺，范疆张达投吴。刘备亲征猇亭——",
+        "陆逊大都督火烧连营七百里！",
+        "赵云接应，退守白帝城——",
+        "白帝城托孤：『君才十倍曹丕……嗣子可辅则辅之，如其不才，君可自取。』",
+        "诸葛亮：『臣敢竭股肱之力，效忠贞之节，继之以死！』",
+        "—— 第八章 关羽大意失荆州 完 ——",
+        "—— 《吞食天地2 诸葛孔明传》复刻版 全篇终 ——",
+        "感谢试玩！北伐篇待续……"
+      ],
+      "Battle": { "Name": "夷陵·陆逊大都督", "Enemies": [ "luXun", "sunHuan", "lvMeng" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "ch8_end",
+      "After": [ "全篇终" ]
+    }
+  ],
+  "Encounters": [
+    { "Name": "吴军游兵", "Chars": [ ",", "f" ], "Enemies": [ "huangJinBing", "huangJinBing" ], "Rate": 8 }
+  ]
+}

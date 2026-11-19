@@ -59,5 +59,11 @@
   { "Id": "zhangHe", "Name": "张郃", "Str": 165, "Int": 120, "Hp": 370, "Enemy": true, "Bio": "曹操五子良将，巧变料势。" },
   { "Id": "hanHao", "Name": "韩浩", "Str": 130, "Int": 80, "Hp": 250, "Enemy": true, "Bio": "天荡山守将。" },
   { "Id": "caoXiu", "Name": "曹休", "Str": 140, "Int": 100, "Hp": 280, "Enemy": true, "Bio": "曹操族子。" },
-  { "Id": "caoHong", "Name": "曹洪", "Str": 160, "Int": 80, "Hp": 340, "Enemy": true, "Bio": "曹操族弟，舍命救主。" }
+  { "Id": "caoHong", "Name": "曹洪", "Str": 160, "Int": 80, "Hp": 340, "Enemy": true, "Bio": "曹操族弟，舍命救主。" },
+  { "Id": "lvMeng", "Name": "吕蒙", "Str": 155, "Int": 165, "Hp": 340, "Enemy": true, "Bio": "吴下阿蒙，白衣渡江。" },
+  { "Id": "luXun", "Name": "陆逊", "Str": 110, "Int": 230, "Hp": 280, "Enemy": true, "Bio": "东吴大都督，火烧连营。" },
+  { "Id": "panZhang", "Name": "潘璋", "Str": 130, "Int": 75, "Hp": 240, "Enemy": true, "Bio": "东吴部将，擒关羽者。" },
+  { "Id": "maZhong", "Name": "马忠", "Str": 110, "Int": 65, "Hp": 200, "Enemy": true, "Bio": "潘璋部将，擒关羽父子的执行者。" },
+  { "Id": "zhuRan", "Name": "朱然", "Str": 135, "Int": 110, "Hp": 260, "Enemy": true, "Bio": "东吴名将，截击关羽。" },
+  { "Id": "sunHuan", "Name": "孙桓", "Str": 140, "Int": 115, "Hp": 250, "Enemy": true, "Bio": "东吴宗室，夷陵先锋。" }
 ]

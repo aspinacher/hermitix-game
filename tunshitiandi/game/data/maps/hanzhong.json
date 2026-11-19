@@ -21,7 +21,7 @@
     "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
   ],
-  "Exits": [ { "X": 0, "Y": 7, "ToMap": "yizhou", "ToX": 16, "ToY": 11 } ],
+  "Exits": [ { "X": 0, "Y": 7, "ToMap": "jingzhou", "ToX": 1, "ToY": 7 } ],
   "Npcs": [],
   "Triggers": [
     {
