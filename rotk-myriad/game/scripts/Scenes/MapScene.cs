@@ -416,7 +416,7 @@ public partial class MapScene : Node2D
                     case '#': FcTile.Wall(this, rect, CurTile()); break;
                     case 'D': FcTile.Door(this, rect, CurTile()); break;
                     case 'W': FcTile.Well(this, rect, CurTile()); break;
-                    case ',': FcTile.Grass(this, rect, CurTile(), x, y); break;
+                    case ',': FcTile.Grass(this, rect, CurTile(), x, y, _map.IsWorld ? 0.4f : 1f); break;
                     case '/': FcTile.Road(this, rect, CurTile(), x, y); break;
                     case 'm': FcTile.Mountain(this, rect, CurTile()); break;
                     case 'f': FcTile.Forest(this, rect, CurTile()); break;

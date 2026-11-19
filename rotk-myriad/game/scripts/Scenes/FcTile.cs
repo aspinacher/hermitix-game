@@ -149,43 +149,62 @@ public static class FcTile
 
 
     /// 草地：精修——双色草底+多层草簇+三色野花丛+明暗微地形
-    public static void Grass(Node2D d, Rect2 c, float t, int gx, int gy)
+    /// 草地：density 1=城内精修 / 0.4=世界图素雅（草簇/野花/微地形按密度缩放）
+    public static void Grass(Node2D d, Rect2 c, float t, int gx, int gy, float density = 1f)
     {
         float u = lw(t);
-        // 双色草底（斜向两块，微地形感）
         d.DrawRect(c, new Color(0.34f, 0.60f, 0.28f), true);
         d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.5f), new Vector2(t, t * 0.5f)), new Color(0.30f, 0.55f, 0.25f), true);
-        // 深色斑块（自然草地感，固定随机 2 块）
+        if (density < 1f)
+        {
+        if (density < 1f)
+        {
+            // 世界图（FC 原版偏素）：双色底 + 1/2 概率 2 根草
+            var g1 = new Color(0.24f, 0.48f, 0.20f);
+            uint hg = Hash(gx, gy, 7);
+            if (hg % 2 == 0)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    uint h = Hash(gx, gy, (uint)k);
+                    float px = c.Position.X + (h % 1000) / 1000f * (t - t * 0.2f) + t * 0.1f;
+                    float py = c.Position.Y + ((h >> 10) % 1000) / 1000f * (t - t * 0.25f) + t * 0.12f;
+                    d.DrawLine(new Vector2(px, py), new Vector2(px, py - t * 0.16f), g1, u);
+                    d.DrawLine(new Vector2(px, py), new Vector2(px + t * 0.06f, py - t * 0.11f), g1, u);
+                }
+            }
+            return;
+        }
+        
+        // 深色斑块（自然草地感）
         uint hb = Hash(gx, gy, 77);
         d.DrawRect(new Rect2(c.Position + new Vector2((hb % 40) / 100f * t, ((hb >> 8) % 40) / 100f * t), new Vector2(t * 0.3f, t * 0.2f)), new Color(0.27f, 0.50f, 0.23f), true);
         // 草簇（5-7 根三笔小草，两色分层）
-        var g1 = new Color(0.24f, 0.48f, 0.20f);
-        var g2 = new Color(0.42f, 0.68f, 0.34f);
+        var gc1 = new Color(0.24f, 0.48f, 0.20f);
+        var gc2 = new Color(0.42f, 0.68f, 0.34f);
         int tufts = 5 + (int)(Hash(gx, gy, 1) % 3);
         for (int k = 0; k < tufts; k++)
         {
             uint h = Hash(gx, gy, (uint)k);
             float px = c.Position.X + (h % 1000) / 1000f * (t - t * 0.2f) + t * 0.1f;
             float py = c.Position.Y + ((h >> 10) % 1000) / 1000f * (t - t * 0.25f) + t * 0.12f;
-            var col = (h >> 20) % 2 == 0 ? g1 : g2;
+            var col = (h >> 20) % 2 == 0 ? gc1 : gc2;
             d.DrawLine(new Vector2(px, py), new Vector2(px - t * 0.05f, py - t * 0.14f), col, u);
             d.DrawLine(new Vector2(px, py), new Vector2(px, py - t * 0.17f), col, u);
             d.DrawLine(new Vector2(px, py), new Vector2(px + t * 0.05f, py - t * 0.13f), col, u);
         }
-        // 野花丛（白/黄/粉三色，概率出现）
+        // 野花丛
         uint hf = Hash(gx, gy, 88);
-        if (hf % 3 == 0)
+        if (hf % 6 == 0)
         {
-            var fc = hf % 6 == 0 ? new Color(0.95f, 0.92f, 0.95f) : hf % 6 == 2 ? new Color(0.95f, 0.85f, 0.40f) : new Color(0.90f, 0.60f, 0.80f);
+            var fc = hf % 3 == 0 ? new Color(0.95f, 0.92f, 0.95f) : hf % 3 == 1 ? new Color(0.95f, 0.85f, 0.40f) : new Color(0.90f, 0.60f, 0.80f);
             float fx = c.Position.X + (hf % 55) / 100f * t + t * 0.15f;
             float fy = c.Position.Y + ((hf >> 6) % 55) / 100f * t + t * 0.15f;
             d.DrawCircle(new Vector2(fx, fy), t * 0.045f, fc);
-            d.DrawCircle(new Vector2(fx + t * 0.12f, fy + t * 0.08f), t * 0.035f, fc);
         }
     }
 
 
-    /// 道路：精修——土底双层+双车辙+碎石板带+路边草侵
     public static void Road(Node2D d, Rect2 c, float t, int gx, int gy)
     {
         float u = lw(t);
