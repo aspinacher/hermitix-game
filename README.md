@@ -4,4 +4,4 @@
 
 - 公共要求（平台/输入/目录/质量门）：[docs/00-公共游戏开发要求.md](<docs/00-公共游戏开发要求.md>)
 - 当前游戏：
-  - [tunshitiandi/](<tunshitiandi/README.md>) —— 吞食天地·复刻版（Godot 4.7.2 mono + .NET 8）
+  - [tunshitiandi/](<tunshitiandi/README.md>) —— 三国演义·万相书（Godot 4.7.2 mono + .NET 8）
