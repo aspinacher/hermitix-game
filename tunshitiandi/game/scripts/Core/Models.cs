@@ -1,0 +1,231 @@
+using System.Collections.Generic;
+
+namespace Tstd.Core;
+
+// ===== 数据定义（JSON 反序列化目标，字段名与 JSON 一致）=====
+
+public class GeneralDef : HasId
+{
+    public string Name { get; set; } = "";
+    public int Str { get; set; }       // 武力 0-255
+    public int Int { get; set; }       // 智力 0-255
+    public int Hp { get; set; }        // 初始兵力上限
+    public int GrowHp { get; set; }
+    public int GrowStr { get; set; }
+    public int GrowInt { get; set; }
+    public bool Leader { get; set; }
+    public bool Enemy { get; set; }
+    public string Weapon { get; set; } = "";
+    public string Armor { get; set; } = "";
+    public string Bio { get; set; } = "";
+}
+
+public class ItemDef : HasId
+{
+    public string Name { get; set; } = "";
+    public string Type { get; set; } = "";   // weapon / armor / consume / key
+    public int Atk { get; set; }
+    public int Def { get; set; }
+    public string Effect { get; set; } = ""; // heal / revive / crit / teleport / provision
+    public int Value { get; set; }
+    public int Price { get; set; }
+    public string Desc { get; set; } = "";
+}
+
+public class TacticDef : HasId
+{
+    public string Name { get; set; } = "";
+    public string School { get; set; } = ""; // fire / water / earth / heal / support / special
+    public int Mp { get; set; }
+    public double Power { get; set; }
+    public string Target { get; set; } = "one"; // one / allEnemies / oneAlly / allAllies / self
+    public int LearnLevel { get; set; }
+    public int? IntMin { get; set; }   // 军师智力区间，null = 无门槛
+    public int? IntMax { get; set; }
+    public string Desc { get; set; } = "";
+}
+
+public class NpcDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string Name { get; set; } = "";
+    public string Role { get; set; } = "plain"; // plain / shop / itemShop / inn / pub / depot / office / palace
+    public List<string> Dialog { get; set; } = new();
+    public string? RequiresFlag { get; set; }
+    public string? SetFlag { get; set; }
+    public List<string>? LeaveIds { get; set; }
+    public List<string>? JoinIds { get; set; }
+    public int GiveGold { get; set; }
+    public int GiveProvisions { get; set; }
+    public List<string>? GiveItems { get; set; }  // 形如 "itemId:count"
+    public List<string>? DialogAfter { get; set; }
+}
+
+public class ExitDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string ToMap { get; set; } = "";
+    public int ToX { get; set; }
+    public int ToY { get; set; }
+}
+
+public class TriggerDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string Flag { get; set; } = "";       // 完成标记（一次性依据）
+    public List<string> Before { get; set; } = new();
+    public List<string>? JoinIds { get; set; }
+    public string? SetFlag { get; set; }
+    public int GiveGold { get; set; }
+    public int GiveProvisions { get; set; }
+    public List<string>? GiveItems { get; set; }
+    public BattleInfo? Battle { get; set; }   // 固定战：胜利后才结算奖励与旗标
+    public string? NeedFlag { get; set; }     // 门控：该旗标存在时才触发
+    public List<string>? LeaveIds { get; set; }
+    public string? PartyMode { get; set; }   // 双线切换：single:<武将Id> 切单人线；restore 恢复备份队伍
+    public List<string> After { get; set; } = new();
+}
+
+public class EncounterDef
+{
+    public string Name { get; set; } = "";
+    public List<string> Chars { get; set; } = new();  // 触发的 tile 字符
+    public List<string> Enemies { get; set; } = new();
+    public int Rate { get; set; }                     // 1-100 每步触发概率 %
+    public int Exp { get; set; }
+    public int Gold { get; set; }
+}
+
+public class MapDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public bool IsWorld { get; set; }
+    public int W { get; set; }
+    public int H { get; set; }
+    public List<string> Tiles { get; set; } = new();
+    public List<ExitDef> Exits { get; set; } = new();
+    public List<NpcDef> Npcs { get; set; } = new();
+    public List<TriggerDef> Triggers { get; set; } = new();
+    public List<EncounterDef> Encounters { get; set; } = new();
+}
+
+public class ChapterDef
+{
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string StartFlag { get; set; } = "";
+    public string EndFlag { get; set; } = "";
+    public List<string> Intro { get; set; } = new();
+}
+
+// ===== 运行时状态 =====
+
+public class GeneralState
+{
+    public string Id { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int Exp { get; set; }
+    public int Hp { get; set; }
+    public int Msp { get; set; }
+    public string Weapon { get; set; } = "";
+    public string Armor { get; set; } = "";
+    public string Mount { get; set; } = "";   // 坐骑
+    public GeneralDef Def { get; set; } = new();
+
+    public int MaxHp => Def.Hp + Def.GrowHp * (Level - 1);
+    public int MaxMsp => 8 + 4 * Level + Def.Int / 10;
+    public bool IsStrategist => Formulas.IsStrategist(Def);
+}
+
+// ===== 存档 DTO =====
+
+public class SaveData
+{
+    public int SaveVersion { get; set; } = 1;
+    public string SavedAt { get; set; } = "";
+    public int Chapter { get; set; }
+    public List<string> Flags { get; set; } = new();
+    public int Gold { get; set; }
+    public int Provisions { get; set; }
+    public string Map { get; set; } = "";
+    public int X { get; set; }
+    public int Y { get; set; }
+    public List<string> VisitedTowns { get; set; } = new();
+    public List<string> LearnedTactics { get; set; } = new();
+    public string TownReturnMap { get; set; } = "";
+    public List<SaveGeneral>? PartyBackup { get; set; }   // 双线切换时备份的编队
+    public int TownReturnX { get; set; }
+    public int TownReturnY { get; set; }
+    public string StrategistId { get; set; } = "";
+        public List<string> AchUnlocked { get; set; } = new();
+    public List<string> AchClaimed { get; set; } = new();
+    public List<string> AchAccepted { get; set; } = new();
+    public List<string> AchCosmetics { get; set; } = new();
+    public Dictionary<string, string> AchEquipped { get; set; } = new();
+    public Dictionary<string, int> AchStats { get; set; } = new();
+    public List<SaveGeneral> Party { get; set; } = new();
+    public List<SaveGeneral> Reserve { get; set; } = new();
+    public List<BagEntry> Bag { get; set; } = new();
+}
+
+public class SaveGeneral
+{
+    public string Id { get; set; } = "";
+    public int Level { get; set; }
+    public int Exp { get; set; }
+    public int Hp { get; set; }
+    public int Msp { get; set; }
+    public string Weapon { get; set; } = "";
+    public string Armor { get; set; } = "";
+    public string Mount { get; set; } = "";
+}
+
+public class BagEntry
+{
+    public string Id { get; set; } = "";
+    public int Count { get; set; }
+}
+
+// ===== 公式（docs/03 §2/§6/§7）=====
+
+public static class Formulas
+{
+    private static readonly System.Random Rnd = new();
+
+    public static int ExpNeed(int level) => 30 * level;
+
+    public static double NextDouble(double a, double b) => a + Rnd.NextDouble() * (b - a);
+
+    public static bool IsStrategist(GeneralDef d) => d.Int > d.Str;
+
+    /// 物理伤害 [吞2 原版公式，docs/07 §5]：威力×(2560/守备)/256×兵力/256×65/256×乱数×等级系数
+    public static int PhysDamage(GeneralState atk, int atkWeaponPower, GeneralState def, int defArmorPower)
+    {
+        double wp = atkWeaponPower > 0 ? atkWeaponPower : 1;
+        double defEff = System.Math.Max(4, defArmorPower + def.Level);
+        double v = wp * (2560.0 / defEff) / 256.0;
+        v *= System.Math.Max(1, atk.Hp) / 256.0;
+        v *= 65.0 / 256.0;
+        v *= (20 + Rnd.Next(11)) / 20.0;          // 乱数 20~30 → 0.78~1.17 等效
+        v *= 2 + (atk.Level - 1) * 0.025;
+        return System.Math.Max(1, (int)System.Math.Round(v));
+    }
+
+    /// 策略伤害 [吞2 原版公式]：威力 × 军师智力/256 × 乱数(0.6~1.4)
+    public static int TacticDamage(GeneralState caster, double power, GeneralState target)
+    {
+        double v = power * System.Math.Max(caster.Def.Str, caster.Def.Int) / 256.0 * (0.6 + Rnd.NextDouble() * 0.8);
+        return System.Math.Max(1, (int)System.Math.Round(v));
+    }
+
+    /// 计策成功率 [复刻采用]：clamp(55+(施智−目智)×0.4+军师参战加成10, 30, 95)
+    public static int TacticSuccess(int casterInt, int targetInt, bool strategistInBattle)
+    {
+        int v = (int)(55 + (casterInt - targetInt) * 0.4 + (strategistInBattle ? 10 : 0));
+        return System.Math.Clamp(v, 30, 95);
+    }
+}

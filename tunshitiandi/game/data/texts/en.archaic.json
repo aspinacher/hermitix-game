@@ -1,0 +1,16 @@
+{
+  "_styleName": "Archaic",
+  "battle.start": "The hosts are drawn — the battle of {0} begins!",
+  "battle.round": "—— Turn {0} ——",
+  "battle.attack": "{0} smites {1} for {2} damage.",
+  "battle.crit": "A mighty blow!",
+  "battle.defeated": "{0} is cast down!",
+  "battle.defend": "{0} plants the shield and stands fast.",
+  "battle.tacticHit": "{0} works \"{2}\" upon {1} for {3} damage.",
+  "battle.tacticMiss": "{0}'s \"{1}\" goes astray.",
+  "battle.tacticHeal": "{0} mends {1}'s host by {3} with \"{2}\".",
+  "battle.fleeOk": "Thou slippest away whole!",
+  "battle.fleeFail": "The way is barred — thou canst not flee!",
+  "battle.win": "Victory! {0} experience and {1} gold are won.",
+  "sys.defeat": "The host is slain... borne back to the nearest town, half the gold lost."
+}

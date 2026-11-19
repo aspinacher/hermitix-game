@@ -1,0 +1,9 @@
+# Godot
+game/.godot/
+# .NET
+bin/
+obj/
+*.user
+# 导出产物
+export/
+*.pck

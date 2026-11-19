@@ -1,0 +1,76 @@
+{
+  "Id": "jingnan",
+  "Name": "荆南",
+  "IsWorld": true,
+  "W": 44, "H": 16,
+  "Tiles": [
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    ",..........................................m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+  ],
+  "Exits": [ { "X": 0, "Y": 7, "ToMap": "jiangxia", "ToX": 9, "ToY": 12 } ],
+  "Npcs": [],
+  "Triggers": [
+    {
+      "X": 10, "Y": 7, "Flag": "t_lingling", "NeedFlag": "ch4_end",
+      "Before": [
+        "零陵城下。太守刘度遣上将军邢道荣出战：",
+        "『吾有上将军邢道荣，敢与刘皇叔决一死战！』"
+      ],
+      "Battle": { "Name": "零陵·邢道荣战", "Enemies": [ "xingDaoRong", "liuXian", "huangJinBing" ], "CanFlee": true },
+      "SetFlag": "t_lingling", "Gold": 200,
+      "After": [ "邢道荣被擒诈降复叛，终被赵云一枪刺死。零陵平定！" ]
+    },
+    {
+      "X": 18, "Y": 7, "Flag": "t_guiyang", "NeedFlag": "t_lingling",
+      "Before": [
+        "桂阳太守赵范开城出降，却欲以寡嫂樊氏许配赵云：",
+        "赵云：『大丈夫何患无妻，但此事岂可如此！』",
+        "赵范惭惧，部将陈应鲍隆却举兵抗拒——"
+      ],
+      "Battle": { "Name": "桂阳·陈应鲍隆战", "Enemies": [ "zhaoFan", "huangJinBing", "huangJinBing" ], "CanFlee": true },
+      "SetFlag": "t_guiyang", "Gold": 200,
+      "After": [ "桂阳平定。赵范复守其地。" ]
+    },
+    {
+      "X": 26, "Y": 7, "Flag": "t_wuling", "NeedFlag": "t_guiyang",
+      "Before": [ "武陵太守金旋拒战，亲率兵出城迎战：", "『刘备假仁假义，安敢犯我城池！』" ],
+      "Battle": { "Name": "武陵·金旋战", "Enemies": [ "jinXuan", "huangJinBing", "huangJinBing" ], "CanFlee": true },
+      "SetFlag": "t_wuling", "Gold": 200,
+      "After": [ "金旋败亡，武陵平定。只剩长沙——" ]
+    },
+    {
+      "X": 34, "Y": 7, "Flag": "t_changsha", "NeedFlag": "t_wuling",
+      "Before": [
+        "长沙城下。老将黄忠披挂出战——",
+        "关羽与黄忠大战百合，不分胜负！次日再战，黄忠马失前蹄，关羽义释之；",
+        "黄忠箭射盔缨报不杀之恩。韩玄疑其通敌，喝令推出斩首——",
+        "魏延拔刀而起，杀韩玄，献长沙城！"
+      ],
+      "Battle": { "Name": "长沙·黄忠战", "Enemies": [ "huangZhong" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "t_changsha",
+      "JoinIds": [ "huangZhong", "weiYan" ],
+      "After": [
+        "黄忠、魏延归顺！荆南四郡平定！",
+        "—— 第五章 平定荆南 完 ——",
+        "（第六章 入主西川：制作中）"
+      ]
+    }
+  ],
+  "Encounters": [
+    { "Name": "荆南游兵", "Chars": [ ",", "f" ], "Enemies": [ "huangJinBing", "huangJinBing" ], "Rate": 8 }
+  ]
+}

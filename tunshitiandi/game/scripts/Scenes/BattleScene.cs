@@ -1,0 +1,343 @@
+using System.Collections.Generic;
+using Godot;
+using Tstd.Core;
+using Tstd.Ui;
+
+namespace Tstd.Scenes;
+
+/// 回合制战斗场景：渲染战斗双方与日志，驱动 BattleEngine 并处理结算/招降。
+public partial class BattleScene : Control
+{
+    private BattleEngine _engine = null!;
+    private BattleSpec _spec = null!;
+    private System.Action<BattleResult> _onEnd = null!;
+
+    private readonly List<string> _pending = new();
+    private float _timer;
+    private string _sub = "";          // "" | targetEnemy | targetAlly
+    private int _targetIdx;
+    private string _tacticId = "";
+    private string _itemId = "";
+
+    private Label _logLabel = null!;
+    private readonly List<Label> _enemyNames = new();
+    private readonly List<Label> _enemyHps = new();
+    private readonly List<Label> _playerRows = new();
+    private readonly List<Label> _marks = new();
+
+    public void Setup(BattleSpec spec, System.Action<BattleResult> onEnd)
+    {
+        _spec = spec;
+        _onEnd = onEnd;
+        _engine = new BattleEngine(Main.I.Db, Main.I.State, spec);
+        _pending.AddRange(_engine.TakeLog());
+    }
+
+    public override void _Ready()
+    {
+        AddChild(UiKit.Panel(new Vector2(0, 0), new Vector2(960, 720), new Color(0.05f, 0.06f, 0.09f)));
+        AddChild(UiKit.Label(_spec.Name, 15, new Vector2(20, 12), UiKit.TextDim));
+
+        for (int i = 0; i < _engine.Enemies.Count; i++)
+        {
+            var y = 70 + i * 64;
+            var mark = UiKit.Label("▶", 20, new Vector2(120, y), UiKit.Accent);
+            mark.Visible = false;
+            AddChild(mark);
+            _marks.Add(mark);
+            var name = UiKit.Label("", 20, new Vector2(150, y), new Color(0.95f, 0.55f, 0.45f));
+            AddChild(name);
+            _enemyNames.Add(name);
+            var hp = UiKit.Label("", 16, new Vector2(150, y + 28), UiKit.TextDim);
+            AddChild(hp);
+            _enemyHps.Add(hp);
+        }
+
+        for (int i = 0; i < _engine.Players.Count; i++)
+        {
+            var row = UiKit.Label("", 18, new Vector2(540, 400 + i * 42));
+            AddChild(row);
+            _playerRows.Add(row);
+        }
+
+        _logLabel = UiKit.Label("", 19, new Vector2(60, 644));
+        AddChild(_logLabel);
+    }
+
+    public override void _Process(double delta)
+    {
+        RefreshRows();
+        if (Main.I.Ui.IsBlocked) return;
+
+        if (_pending.Count > 0)
+        {
+            _timer += (float)delta;
+            if (_timer >= 0.55f || GameInput.JustPressed(GAct.Confirm))
+            {
+                _timer = 0f;
+                _logLabel.Text = _pending[0];
+                _pending.RemoveAt(0);
+                if (_pending.Count == 0) OnLogDrained();
+            }
+            return;
+        }
+
+        if (_engine.Ended) { Finish(); return; }
+
+        if (_sub == "targetEnemy" || _sub == "targetAlly")
+        {
+            var list = _sub == "targetEnemy" ? _engine.Enemies : _engine.Players;
+            if (GameInput.JustPressed(GAct.Down)) _targetIdx = NextAlive(list, _targetIdx, 1);
+            else if (GameInput.JustPressed(GAct.Up)) _targetIdx = NextAlive(list, _targetIdx, -1);
+            else if (GameInput.JustPressed(GAct.Confirm)) { CommitTarget(); return; }
+            else if (GameInput.JustPressed(GAct.Cancel)) { _sub = ""; ShowCommandMenu(); return; }
+            UpdateMarks();
+        }
+    }
+
+    private void RefreshRows()
+    {
+        for (int i = 0; i < _enemyNames.Count && i < _engine.Enemies.Count; i++)
+        {
+            var b = _engine.Enemies[i];
+            _enemyNames[i].Text = b.Alive ? b.Name : L.T("battle.defeated", b.Name);
+            _enemyHps[i].Text = b.Alive ? b.Gen.Hp + " / " + b.Gen.MaxHp : "";
+        }
+        for (int i = 0; i < _playerRows.Count && i < _engine.Players.Count; i++)
+        {
+            var b = _engine.Players[i];
+            string tag = "";
+            var st = Main.I.State;
+            if (st.Ach.Equipped.TryGetValue("aura", out var cid))
+            {
+                var c = Main.I.Db.GetCosmetic(cid);
+                if (c != null) tag = "◆";
+            }
+            _playerRows[i].Text = (b.Alive ? (i == _engine.CommandIndex && _engine.Phase == "Command" ? "▶ " : "　") : "✕ ")
+                + tag + b.Name + "　兵力 " + System.Math.Max(0, b.Gen.Hp) + "/" + b.Gen.MaxHp
+                 + (b.Defending ? "　[防]" : "");
+        }
+    }
+
+    private void UpdateMarks()
+    {
+        for (int i = 0; i < _marks.Count; i++)
+            _marks[i].Visible = _sub == "targetEnemy" && i == _targetIdx;
+    }
+
+    private static int NextAlive(List<Battler> list, int idx, int dir)
+    {
+        int n = list.Count;
+        for (int k = 1; k <= n; k++)
+        {
+            int j = ((idx + dir * k) % n + n) % n;
+            if (list[j].Alive) return j;
+        }
+        return idx;
+    }
+
+    private void OnLogDrained()
+    {
+        if (_engine.Ended) { Finish(); return; }
+        if (_engine.Phase == "EnemyLog")
+        {
+            _engine.Continue();
+            _pending.AddRange(_engine.TakeLog());
+        }
+        else if (_engine.Phase == "Command")
+        {
+            ShowCommandMenu();
+        }
+    }
+
+    private void ShowCommandMenu()
+    {
+        UpdateMarks();
+        var c = _engine.Current();
+        Main.I.Ui.ShowMenu(L.T("cmd.title", c.Name),
+            new List<string> { L.T("cmd.attack"), L.T("cmd.tactic"), L.T("cmd.item"), L.T("cmd.formation"), L.T("cmd.defend"), L.T("cmd.auto"), L.T("cmd.flee") },
+            i =>
+            {
+                switch (i)
+                {
+                    case 0: _sub = "targetEnemy"; _targetIdx = NextAlive(_engine.Enemies, 0, 0); break;
+                    case 1: ShowTacticMenu(); break;
+                    case 2: ShowItemMenu(); break;
+                    case 3: ShowFormationMenu(); break;
+                    case 4: Act(() => _engine.ChooseDefend()); break;
+                    case 5: Act(() => _engine.ChooseAuto()); break;
+                    case 6: Act(() => _engine.ChooseFlee()); break;
+                }
+            },
+            onCancel: null,
+            pos: new Vector2(40, 220), size: new Vector2(200, 52 + 34 * 7));
+    }
+
+    private void ShowTacticMenu()
+    {
+        var st = Main.I.State;
+        var c = _engine.Current();
+        var opts = new List<string>();
+        var ids = new List<string>();
+        foreach (var tid in st.LearnedTactics)
+        {
+            var t = Main.I.Db.GetTactic(tid);
+            if (t == null || t.School == "assist") continue;   // 辅助类效果待实装，暂不入菜单
+            opts.Add(t.Name + "　MP " + t.Mp + (c.Gen.Msp < t.Mp ? "（不足）" : ""));
+            ids.Add(t.Id);
+        }
+        if (opts.Count == 0)
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("battle.noMp") }, ShowCommandMenu);
+            return;
+        }
+        Main.I.Ui.ShowMenu(L.T("cmd.pickTactic", Main.I.State.SpPool, Main.I.State.SpMax), opts,
+            i =>
+            {
+                if (Main.I.State.SpPool < (Main.I.Db.GetTactic(ids[i])?.Mp ?? 999)) { ShowTacticMenu(); return; }
+                _tacticId = ids[i];
+                var t = Main.I.Db.GetTactic(_tacticId)!;
+                if (t.School == "heal")
+                {
+                    _sub = "targetAlly";
+                    _targetIdx = NextAlive(_engine.Players, 0, 0);
+                }
+                else
+                {
+                    _sub = "targetEnemy";
+                    _targetIdx = NextAlive(_engine.Enemies, 0, 0);
+                }
+            },
+            () => ShowCommandMenu(),
+            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
+    }
+
+    private void ShowFormationMenu()
+    {
+        var forms = new List<string> { "baima", "chongfang", "heyi", "fangyuan" };
+        var opts = new List<string>();
+        foreach (var f in forms) opts.Add((f == _engine.Formation ? "▶ " : "　") + L.T("f." + f));
+        opts.Add(L.T("f.none"));
+        Main.I.Ui.ShowMenu(L.T("cmd.formation"), opts,
+            i =>
+            {
+                if (i >= forms.Count) { Act(() => _engine.ChooseFormation("")); return; }
+                string fid = forms[i];
+                Act(() => _engine.ChooseFormation(fid));
+            },
+            () => ShowCommandMenu(),
+            pos: new Vector2(40, 200), size: new Vector2(280, 52 + 32 * opts.Count));
+    }
+
+    private void ShowItemMenu()
+    {
+        var st = Main.I.State;
+        var opts = new List<string>();
+        var ids = new List<string>();
+        foreach (var kv in st.Bag)
+        {
+            var it = Main.I.Db.GetItem(kv.Key);
+            if (it == null || it.Type != "consume") continue;
+            if (it.Effect != "heal" && it.Effect != "revive" && it.Effect != "crit") continue;
+            opts.Add(it.Name + " ×" + kv.Value);
+            ids.Add(it.Id);
+        }
+        if (opts.Count == 0)
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("menu.bagEmpty") }, ShowCommandMenu);
+            return;
+        }
+        Main.I.Ui.ShowMenu(L.T("menu.bagTitle"), opts,
+            i => { _itemId = ids[i]; _sub = "targetAlly"; _targetIdx = NextAlive(_engine.Players, 0, 0); },
+            () => ShowCommandMenu(),
+            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
+    }
+
+    private void CommitTarget()
+    {
+        if (_sub == "targetEnemy")
+        {
+            if (_tacticId.Length > 0)
+            {
+                string tid = _tacticId; _tacticId = "";
+                Act(() => _engine.ChooseTactic(tid, _targetIdx));
+            }
+            else Act(() => _engine.ChooseAttack(_targetIdx));
+        }
+        else if (_sub == "targetAlly")
+        {
+            if (_itemId.Length > 0)
+            {
+                string iid = _itemId; _itemId = "";
+                Act(() => _engine.ChooseItem(iid, _targetIdx));
+            }
+            else
+            {
+                string tid = _tacticId; _tacticId = "";
+                Act(() => _engine.ChooseTactic(tid, _targetIdx));
+            }
+        }
+        _sub = "";
+    }
+
+    private void Act(System.Action a)
+    {
+        a();
+        _pending.AddRange(_engine.TakeLog());
+        UpdateMarks();
+        if (_pending.Count == 0) OnLogDrained();
+    }
+
+    private void Finish()
+    {
+        var res = _engine.Result;
+        var msgs = new List<string>(res.SettleMsgs);
+        msgs.AddRange(Main.I.CheckAchievements());
+
+        var next = new Queue<System.Action>();
+        for (int i = res.Offers.Count - 1; i >= 0; i--)
+        {
+            var offer = res.Offers[i];
+            var offerMsg = offer.Mode switch
+            {
+                "free" => L.T("surrender.free", offer.EnemyName),
+                "gold" => L.T("surrender.gold", offer.EnemyName, offer.GoldCost),
+                _ => L.T("surrender.mount", offer.EnemyName)
+            };
+            var captured = offer;
+            var later = i == res.Offers.Count - 1 ? (System.Action)(() => _onEnd(res)) : next.Dequeue();
+            next.Enqueue(() =>
+            {
+                Main.I.Ui.ShowMenu(L.T("surrender.title", captured.EnemyName),
+                    new List<string> { offerMsg, L.T("surrender.accept"), L.T("surrender.refuse") },
+                    j =>
+                    {
+                        if (j == 1) AcceptOffer(captured);
+                        later();
+                    },
+                    () => later(),
+                    pos: new Vector2(240, 300), size: new Vector2(480, 150));
+            });
+        }
+        if (next.Count > 0) Main.I.Ui.ShowMessages(msgs, next.Dequeue());
+        else Main.I.Ui.ShowMessages(msgs, () => _onEnd(res));
+    }
+
+    private void AcceptOffer(SurrenderOffer offer)
+    {
+        var st = Main.I.State;
+        if (offer.Mode == "gold" && st.Gold < offer.GoldCost) return;
+        if (offer.Mode == "gold") st.Gold -= offer.GoldCost;
+        if (offer.Mode == "mount") st.RemoveItem("mingMa", 1);
+        st.AddGeneral(Main.I.Db, offer.EnemyId);
+        _engine.Result.JoinedNames.Add(offer.EnemyName);
+        var joinMsgs = new List<string> { L.T("surrender.joined", offer.EnemyName) };
+        if (offer.Mode == "gold") joinMsgs.Add(L.T("surrender.paid", offer.GoldCost));
+        Main.I.Ui.ShowMessages(joinMsgs);
+    }
+
+    public override void _Draw()
+    {
+        DrawRect(new Rect2(0, 340, 960, 3), UiKit.PanelBorder);
+    }
+}

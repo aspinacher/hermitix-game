@@ -1,0 +1,244 @@
+using System.Collections.Generic;
+using Godot;
+using Tstd.Core;
+
+namespace Tstd.Ui;
+
+/// 设施界面（Overlays 扩展）：商店（买/卖）、宿屋、编成所。
+public static partial class Overlays
+{
+    // ===== 商店 =====
+    public static void OpenShop(Main main)
+    {
+        main.Ui.ShowMenu(L.T("shop.title"),
+            new List<string> { L.T("shop.buy"), L.T("shop.sell"), L.T("shop.leave") },
+            i =>
+            {
+                if (i == 0) ShopBuy(main);
+                else if (i == 1) ShopSell(main);
+                else OpenFieldMenu(main);
+            },
+            () => OpenFieldMenu(main),
+            pos: new Vector2(600, 90));
+    }
+
+    private static void ShopBuy(Main main)
+    {
+        var st = main.State;
+        var opts = new List<string>();
+        var ids = new List<string>();
+        foreach (var it in main.Db.Items.Values)
+        {
+            if (it.Price <= 0 || it.Type == "key" || it.Type == "mount") continue;
+            opts.Add(it.Name + "　" + it.Price + "金　" + it.Desc);
+            ids.Add(it.Id);
+        }
+        main.Ui.ShowMenu(L.T("shop.buy"), opts,
+            i =>
+            {
+                var it = main.Db.GetItem(ids[i]);
+                if (it == null) { ShopBuy(main); return; }
+                if (st.Gold < it.Price)
+                {
+                    main.Ui.ShowMessages(new List<string> { L.T("sys.noGold", it.Price) }, () => ShopBuy(main));
+                    return;
+                }
+                st.Gold -= it.Price;
+                st.AddItem(it.Id, 1);
+                main.Ui.ShowMessages(new List<string> { L.T("shop.bought", it.Name, it.Price) }, () => ShopBuy(main));
+            },
+            () => OpenShop(main),
+            pos: new Vector2(80, 90), size: new Vector2(800, 52 + 30 * System.Math.Min(opts.Count, 14)));
+    }
+
+    private static void ShopSell(Main main)
+    {
+        var st = main.State;
+        var opts = new List<string>();
+        var ids = new List<string>();
+        foreach (var kv in st.Bag)
+        {
+            var it = main.Db.GetItem(kv.Key);
+            if (it == null || it.Price <= 0 || it.Type == "key") continue;
+            opts.Add(it.Name + " ×" + kv.Value + "　→ " + it.Price / 2 + "金");
+            ids.Add(it.Id);
+        }
+        if (opts.Count == 0)
+        {
+            main.Ui.ShowMessages(new List<string> { L.T("menu.bagEmpty") }, () => OpenShop(main));
+            return;
+        }
+        main.Ui.ShowMenu(L.T("shop.sell"), opts,
+            i =>
+            {
+                var it = main.Db.GetItem(ids[i]);
+                if (it != null && st.RemoveItem(ids[i], 1))
+                {
+                    st.Gold += it.Price / 2;
+                    main.Ui.ShowMessages(new List<string> { L.T("shop.sold", it.Name, it.Price / 2) }, () => ShopSell(main));
+                }
+                else ShopSell(main);
+            },
+            () => OpenShop(main),
+            pos: new Vector2(600, 90));
+    }
+
+    // ===== 宿屋 =====
+    public static void OpenInn(Main main)
+    {
+        const int price = 20;
+        main.Ui.ShowMenu(L.T("inn.offer", price),
+            new List<string> { L.T("surrender.accept"), L.T("surrender.refuse") },
+            j =>
+            {
+                if (j != 0) { OpenFieldMenu(main); return; }
+                if (main.State.Gold < price)
+                {
+                    main.Ui.ShowMessages(new List<string> { L.T("sys.noGold", price) }, () => OpenFieldMenu(main));
+                    return;
+                }
+                main.State.Gold -= price;
+                main.State.HealAll();
+                main.State.SpPool = main.State.SpMax;
+                main.Ui.ShowMessages(new List<string> { L.T("inn.done") }, () => OpenFieldMenu(main));
+            },
+            () => OpenFieldMenu(main),
+            pos: new Vector2(240, 300), size: new Vector2(480, 150));
+    }
+
+    // ===== 编成所 =====
+    public static void OpenDepot(Main main)
+    {
+        var st = main.State;
+        var opts = new List<string>();
+        for (int i = 0; i < st.Party.Count; i++)
+        {
+            var g = st.Party[i];
+            string tag = i < 5 ? "[战] " : "[预] ";
+            if (g.Id == st.StrategistId) tag += "[军] ";
+            opts.Add(tag + g.Def.Name + " Lv" + g.Level);
+        }
+        foreach (var g in st.Reserve) opts.Add("[编] " + g.Def.Name + " Lv" + g.Level);
+        opts.Add(L.T("depot.close"));
+        main.Ui.ShowMenu(L.T("depot.title"), opts,
+            i =>
+            {
+                if (i >= st.Party.Count + st.Reserve.Count) { OpenFieldMenu(main); return; }
+                if (i < st.Party.Count) DepotMemberMenu(main, i);
+                else DepotReserveMenu(main, i - st.Party.Count);
+            },
+            () => OpenFieldMenu(main),
+            pos: new Vector2(80, 90), size: new Vector2(820, 60 + 30 * opts.Count));
+    }
+
+    private static void DepotMemberMenu(Main main, int idx)
+    {
+        var st = main.State;
+        var g = st.Party[idx];
+        var opts = new List<string> { L.T("depot.out"), L.T("depot.strategist"), L.T("depot.dismiss"), L.T("depot.close") };
+        main.Ui.ShowMenu(L.T("depot.title") + " · " + g.Def.Name, opts,
+            i =>
+            {
+                switch (i)
+                {
+                    case 0:
+                        st.MoveToReserve(idx);
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        break;
+                    case 1:
+                        st.SetStrategist(g.Id);
+                        var s = st.Strategist();
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", s?.Def.Name ?? L.T("ach.none")) }, () => OpenDepot(main));
+                        break;
+                    case 2:
+                        st.Dismiss(g.Id);
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        break;
+                    default: OpenDepot(main); break;
+                }
+            },
+            () => OpenDepot(main),
+            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 4));
+    }
+
+    private static void DepotReserveMenu(Main main, int idx)
+    {
+        var st = main.State;
+        var g = st.Reserve[idx];
+        main.Ui.ShowMenu(L.T("depot.title") + " · " + g.Def.Name,
+            new List<string> { L.T("depot.in"), L.T("depot.dismiss"), L.T("depot.close") },
+            i =>
+            {
+                switch (i)
+                {
+                    case 0:
+                        st.MoveToParty(idx);
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        break;
+                    case 1:
+                        st.Dismiss(g.Id);
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        break;
+                    default: OpenDepot(main); break;
+                }
+            },
+            () => OpenDepot(main),
+            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 3));
+    }
+    /// 装备槽更换：列出背包中对应类型的装备。
+    public static void OpenEquipSlot(Main main, GeneralState g, string slot)
+    {
+        var st = main.State;
+        var opts = new List<string> { L.T("equip.keep") };
+        var ids = new List<string>();
+        foreach (var kv in st.Bag)
+        {
+            var it = main.Db.GetItem(kv.Key);
+            if (it == null) continue;
+            bool match = slot == "weapon" ? it.Type == "weapon" : slot == "armor" ? it.Type == "armor" : it.Type == "mount";
+            if (!match) continue;
+            opts.Add(it.Name + " ×" + kv.Value + "　" + it.Desc);
+            ids.Add(it.Id);
+        }
+        main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name), opts,
+            i =>
+            {
+                if (i == 0) { OpenStatus(main); return; }
+                var err = st.Equip(main.Db, g, slot, ids[i - 1]);
+                var it = main.Db.GetItem(ids[i - 1]);
+                main.Ui.ShowMessages(new List<string> { err == null ? L.T("equip.done", g.Def.Name, it?.Name ?? "") : L.T(err) }, () => OpenStatus(main));
+            },
+            () => OpenStatus(main),
+            pos: new Vector2(300, 110), size: new Vector2(560, 52 + 30 * System.Math.Min(opts.Count, 14)));
+    }
+
+    /// 神行符：传送至已到访城镇。
+    public static void OpenTeleport(Main main)
+    {
+        var st = main.State;
+        var opts = new List<string>();
+        var targets = new List<(string Map, int X, int Y)>();
+        foreach (var tid in st.VisitedTowns)
+        {
+            var map = main.Db.GetMap(tid);
+            if (map == null || map.IsWorld || map.Exits.Count == 0) continue;
+            var e = map.Exits[0];
+            opts.Add(map.Name);
+            targets.Add((tid, e.ToX, e.ToY));
+        }
+        if (opts.Count == 0)
+        {
+            main.Ui.ShowMessages(new List<string> { L.T("teleport.none") }, () => OpenBag(main));
+            return;
+        }
+        main.Ui.ShowMenu(L.T("teleport.title"), opts,
+            i =>
+            {
+                if (!st.RemoveItem("shenXingFu", 1)) { main.Ui.ShowMessages(new List<string> { L.T("menu.bagEmpty") }, () => OpenBag(main)); return; }
+                var t = targets[i];
+                Main.I.EnterMap(t.Map, t.X, t.Y);
+            },
+            () => OpenBag(main),
+            pos: new Vector2(320, 130), size: new Vector2(340, 52 + 32 * opts.Count));
+    }
+}

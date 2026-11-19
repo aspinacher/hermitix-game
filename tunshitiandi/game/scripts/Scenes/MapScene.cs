@@ -1,0 +1,473 @@
+using System.Collections.Generic;
+using Godot;
+using System.Linq;
+using Tstd.Core;
+using Tstd.Ui;
+
+namespace Tstd.Scenes;
+
+/// 瓦片地图引擎（2.5D 伪立体）：场景风格调色 + 立体墙面 + 角色画风立绘 + Y 排序；
+/// 行走/碰撞/出口/触发器(含固定战)/NPC/遇敌/兵粮。
+public partial class MapScene : Node2D
+{
+    private const int Tile = 24;
+
+    private MapDef _map = null!;
+    private int _px, _py;
+    private Vector2 _drawPos;
+    private bool _moving;
+    private float _moveT;
+    private Vector2 _from, _to;
+    private int _faceX = 1, _faceY = 0;
+    private bool _exitLock;
+    private int _encGrace;
+    private readonly Dictionary<string, NpcDef> _npcs = new();
+
+    public void Setup(MapDef map, int x, int y)
+    {
+        _map = map;
+        _px = x; _py = y;
+        _drawPos = TileTopLeft(x, y);
+        _npcs.Clear();
+        foreach (var n in map.Npcs) _npcs[n.X + "," + n.Y] = n;
+        _exitLock = IsExitTile(x, y);
+        SpawnWanderer(x, y);
+        _encGrace = 3;
+    }
+
+    private Vector2 Origin()
+    {
+        float ox = System.Math.Max(8f, (960f - _map.W * Tile) / 2f);
+        float oy = System.Math.Max(34f, (720f - _map.H * Tile) / 2f);
+        return new Vector2(ox, oy);
+    }
+
+    private Vector2 TileTopLeft(int x, int y) => Origin() + new Vector2(x * Tile, y * Tile);
+
+    private bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < _map.W && y < _map.H;
+
+    private bool Blocked(int x, int y)
+    {
+        if (!InBounds(x, y)) return true;
+        char c = _map.Tiles[y][x];
+        if (_map.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W')) return true;
+        if (_npcs.ContainsKey(x + "," + y)) return true;
+        return false;
+    }
+
+    private bool IsExitTile(int x, int y) => _map.Exits.Exists(e => e.X == x && e.Y == y);
+
+    public override void _Process(double delta)
+    {
+        QueueRedraw();
+        if (Main.I.Ui.IsBlocked) return;
+
+        if (_moving)
+        {
+            _moveT += (float)delta / 0.13f;
+            if (_moveT >= 1f)
+            {
+                _moving = false;
+                _drawPos = _to;
+                OnArrive();
+            }
+            else _drawPos = _from.Lerp(_to, _moveT);
+            return;
+        }
+
+        if (GameInput.JustPressed(GAct.Menu)) { Main.I.OpenFieldMenu(); return; }
+        if (GameInput.JustPressed(GAct.QuickSave)) { Main.I.QuickSave(); return; }
+        if (GameInput.JustPressed(GAct.QuickLoad)) { Main.I.QuickLoad(); return; }
+        if (GameInput.JustPressed(GAct.Confirm)) { Interact(); return; }
+
+        var (dx, dy) = GameInput.DirHeld();
+        if (dx == 0 && dy == 0) return;
+        _faceX = dx; _faceY = dy;
+        int nx = _px + dx, ny = _py + dy;
+        if (Blocked(nx, ny)) return;
+        _moving = true;
+        _moveT = 0f;
+        _from = TileTopLeft(_px, _py);
+        _px = nx; _py = ny;
+        _to = TileTopLeft(nx, ny);
+    }
+
+    private void OnArrive()
+    {
+        var st = Main.I.State;
+        st.X = _px; st.Y = _py;
+        char c = _map.Tiles[_py][_px];
+
+        if (!_exitLock)
+        {
+            var exit = _map.Exits.Find(e => e.X == _px && e.Y == _py);
+            if (exit != null) { Main.I.EnterMap(exit.ToMap, exit.ToX, exit.ToY); return; }
+        }
+        if (!IsExitTile(_px, _py)) _exitLock = false;
+
+        if (_map.IsWorld)
+        {
+            // 吞2 已废除兵粮系统 [docs/03 §3]
+        }
+
+        var trig = _map.Triggers.Find(t => t.X == _px && t.Y == _py && !st.Flags.Contains(t.Flag)
+            && (t.NeedFlag == null || st.Flags.Contains(t.NeedFlag)));
+        if (trig != null) { RunTrigger(trig); return; }
+
+        if (_map.IsWorld)
+        {
+            if (_encGrace > 0) _encGrace--;
+            else
+            {
+                foreach (var enc in _map.Encounters)
+                {
+                    if (!enc.Chars.Contains(c.ToString())) continue;
+                    if (Formulas.NextDouble(0, 100) < enc.Rate)
+                    {
+                        Main.I.Ui.ShowMessages(new List<string> { L.T("map.encounter", enc.Name) });
+                        Main.I.StartBattle(new BattleInfo { Name = enc.Name, Enemies = enc.Enemies, CanFlee = true });
+                        _encGrace = 3;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private void RunTrigger(TriggerDef t)
+    {
+        var st = Main.I.State;
+        void RunPlain()
+        {
+            Main.I.Ui.ShowMessages(t.Before, () =>
+            {
+                ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);
+            if (!string.IsNullOrEmpty(t.PartyMode))
+            {
+                if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
+                else if (t.PartyMode == "restore") st.ExitSoloLine();
+            }
+                Main.I.Ui.ShowMessages(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems),
+                    () => Main.I.Ui.ShowMessages(t.After));
+            });
+        }
+        if (t.Battle != null)
+        {
+            Main.I.Ui.ShowMessages(t.Before, () =>
+            {
+                Main.I.StartBattle(t.Battle, res =>
+                {
+                    ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag);
+                    var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
+                    msgs.AddRange(Main.I.CheckAchievements());
+                    Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
+                });
+            });
+        }
+        else RunPlain();
+    }
+
+    private void Interact()
+    {
+        int tx = _px + _faceX, ty = _py + _faceY;
+        if (_npcs.TryGetValue(tx + "," + ty, out var npc)) RunNpc(npc);
+    }
+
+    /// 游方奇人：随机现身，接取成就任务 / 领取外观奖励 / 给出传闻。
+    private void SpawnWanderer(int px, int py)
+    {
+        if (!_map.IsWorld) return;
+        var st = Main.I.State;
+        if (!AchievementService.HasWork(st, Main.I.Db)) return;
+        var rnd = new System.Random();
+        for (int tries = 0; tries < 200; tries++)
+        {
+            int wx = rnd.Next(1, _map.W - 1);
+            int wy = rnd.Next(1, _map.H - 1);
+            char c = _map.Tiles[wy][wx];
+            if (c != ',' && c != '.') continue;
+            if (System.Math.Abs(wx - px) + System.Math.Abs(wy - py) < 6) continue;
+            if (_npcs.ContainsKey(wx + "," + wy)) continue;
+            if (_map.Exits.Exists(e => e.X == wx && e.Y == wy)) continue;
+            if (_map.Triggers.Exists(t => t.X == wx && t.Y == wy)) continue;
+            _npcs[wx + "," + wy] = new NpcDef { X = wx, Y = wy, Name = "游方奇人", Role = "wanderer" };
+            break;
+        }
+    }
+
+    private void WandererDialog()
+    {
+        var st = Main.I.State;
+        var db = Main.I.Db;
+        var lines = new List<string> { L.T("wanderer.greet") };
+        if (st.Ach.HasClaimable)
+        {
+            lines.Add(L.T("wanderer.claimLead"));
+            Main.I.Ui.ShowMessages(lines, () =>
+            {
+                var claimMsgs = AchievementService.ClaimAll(st, db);
+                Main.I.Ui.ShowMessages(claimMsgs, WandererQuestOrHint);
+            });
+            return;
+        }
+        WandererQuestOrHint();
+    }
+
+    private void WandererQuestOrHint()
+    {
+        var st = Main.I.State;
+        var db = Main.I.Db;
+        var sug = AchievementService.Suggest(st, db);
+        if (sug == null)
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("wanderer.greet"), L.T("ach.empty") });
+            return;
+        }
+        var lines = new List<string> { L.T("wanderer.hintLead"), sug.QuestIntro };
+        Main.I.Ui.ShowMenu(L.T("wanderer.greet"), new List<string>(lines),
+            i => { if (i == 0 && !st.Ach.Accepted.Contains(sug.Id)) { st.Ach.Accepted.Add(sug.Id); Main.I.Ui.ShowMessages(new List<string> { L.T("wanderer.accepted", sug.Name) }); } },
+            () => { },
+            pos: new Vector2(120, 260), size: new Vector2(720, 200));
+    }
+
+    private void RunNpc(NpcDef n)
+    {
+        if (n.Role == "wanderer") { WandererDialog(); return; }
+        if (n.Role == "training") { TrainingDialog(); return; }
+        if (n.Role == "shop" || n.Role == "itemShop") { Overlays.OpenShop(Main.I); return; }
+        if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
+        if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
+        var st = Main.I.State;
+        bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
+        bool gated = n.RequiresFlag != null && !st.Flags.Contains(n.RequiresFlag);
+        var lines = pending ? n.Dialog : (n.DialogAfter != null ? n.DialogAfter : n.Dialog);
+        if (gated) lines = n.Dialog;
+        var shown = new List<string>(lines);
+        if (n.Role != "plain") shown.Add(L.T("menu.p4"));
+
+        Main.I.Ui.ShowMessages(shown, () =>
+        {
+            if (!pending) return;
+            ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
+            var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
+            msgs.AddRange(Main.I.CheckAchievements());
+            Main.I.Ui.ShowMessages(msgs, () =>
+            {
+                if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
+            });
+        });
+    }
+
+    /// 训练所 [吞2]：付费练兵，全军升一级；价格随次数递增。
+    private void TrainingDialog()
+    {
+        var st = Main.I.State;
+        int uses = st.Ach.Stats.TryGetValue("trained", out var t2) ? t2 : 0;
+        int price = 300 + 200 * uses;
+        Main.I.Ui.ShowMenu(L.T("training.offer", price),
+            new List<string> { L.T("surrender.accept"), L.T("surrender.refuse") },
+            j =>
+            {
+                if (j != 0) return;
+                if (st.Gold < price) { Main.I.Ui.ShowMessages(new List<string> { L.T("training.noGold", price) }); return; }
+                st.Gold -= price;
+                st.Ach.Bump("trained");
+                foreach (var g in st.Party.Concat(st.Reserve))
+                {
+                    if (g.Level >= 50) continue;
+                    g.Level++;
+                    g.Hp += g.Def.GrowHp;
+                    if (g.Hp > g.MaxHp) g.Hp = g.MaxHp;
+                }
+                Main.I.State.AutoAppointStrategist();
+                Main.I.State.RecomputeSp();
+                Main.I.State.SpPool = Main.I.State.SpMax;
+                Main.I.Ui.ShowMessages(new List<string> { L.T("training.done") });
+            },
+            () => { },
+            pos: new Vector2(240, 300), size: new Vector2(480, 150));
+    }
+
+    private static void ApplyGains(GameState st, List<string>? joinIds, int gold, int provisions, List<string>? items, string? setFlag, List<string>? leaveIds = null)
+    {
+        if (joinIds != null)
+            foreach (var id in joinIds)
+                if (!st.HasGeneral(id)) st.AddGeneral(Main.I.Db, id);
+        if (gold > 0) st.Gold += gold;
+        if (provisions > 0) st.Provisions += provisions;
+        if (items != null)
+            foreach (var s in items)
+            {
+                var p = s.Split(':');
+                st.AddItem(p[0], p.Length > 1 ? int.Parse(p[1]) : 1);
+            }
+        if (leaveIds != null)
+            foreach (var id in leaveIds)
+            {
+                var g = st.Party.FirstOrDefault(x => x.Id == id) ?? st.Reserve.FirstOrDefault(x => x.Id == id);
+                if (g == null) continue;
+                if (g.Weapon.Length > 0) st.AddItem(g.Weapon, 1);   // 装备自动转交 [吞2]
+                if (g.Armor.Length > 0) st.AddItem(g.Armor, 1);
+                st.Party.RemoveAll(x => x.Id == id);
+                st.Reserve.RemoveAll(x => x.Id == id);
+            }
+        if (setFlag != null) st.Flags.Add(setFlag);
+    }
+
+    private static List<string> GainMessages(List<string>? joinIds, int gold, int provisions, List<string>? items)
+    {
+        var msgs = new List<string>();
+        if (joinIds != null)
+            foreach (var id in joinIds)
+            {
+                var g = Main.I.Db.GetGeneral(id);
+                if (g != null) msgs.Add(L.T("gain.join", g.Name));
+            }
+        if (gold > 0) msgs.Add(L.T("gain.gold", gold));
+        if (provisions > 0) msgs.Add(L.T("gain.provisions", provisions));
+        if (items != null)
+            foreach (var s in items)
+            {
+                var p = s.Split(':');
+                var it = Main.I.Db.GetItem(p[0]);
+                string tail = p.Length > 1 && p[1] != "1" ? L.T("gain.itemCount", p[1]) : "";
+                msgs.Add(L.T("gain.item", it?.Name ?? p[0], tail));
+            }
+        return msgs;
+    }
+
+    // ===== 2.5D 绘制 =====
+
+    private Color TileColor(char c, EnvStyleDef env)
+    {
+        if (_map.IsWorld)
+        {
+            return c switch
+            {
+                ',' => env.Grass, '.' => env.Road, 'f' => env.Forest, 'm' => env.Mountain,
+                'w' => env.Water, 'b' => env.Bridge, 'T' => env.Town, 'C' => env.Castle,
+                _ => new Color(0.9f, 0.2f, 0.8f)
+            };
+        }
+        return c switch
+        {
+            '.' => env.Floor, '#' => env.Wall, 'D' => env.Door, 'W' => env.Well,
+            _ => new Color(0.9f, 0.2f, 0.8f)
+        };
+    }
+
+    public override void _Draw()
+    {
+        if (_map == null) return;
+        var st = Main.I.State;
+        var env = EnvStyles.Current();
+        var art = ArtStyles.Current();
+        var origin = Origin();
+
+        for (int y = 0; y < _map.H && y < _map.Tiles.Count; y++)
+        {
+            string row = _map.Tiles[y];
+            for (int x = 0; x < _map.W && x < row.Length; x++)
+            {
+                char c = row[x];
+                var cell = origin + new Vector2(x * Tile, y * Tile);
+                var color = TileColor(c, env);
+                if (c == '#')
+                {
+                    // 2.5D：先画墙面立面，再画墙顶
+                    DrawRect(new Rect2(cell + new Vector2(0, Tile - env.WallHeight), new Vector2(Tile, env.WallHeight)), env.WallFace, true);
+                    DrawRect(new Rect2(cell, new Vector2(Tile, Tile - env.WallHeight + 2)), env.Wall, true);
+                }
+                else
+                {
+                    DrawRect(new Rect2(cell, new Vector2(Tile, Tile)), color, true);
+                }
+            }
+            // 本行的 NPC（Y 排序：随行绘制）
+            foreach (var n in _map.Npcs)
+            {
+                if (n.Y != y) continue;
+                DrawCharacter(origin + new Vector2(n.X * Tile, n.Y * Tile), false, "", env, art);
+                var wcell = origin + new Vector2(n.X * Tile, n.Y * Tile);
+                if (n.Role == "wanderer")
+                {
+                    DrawString(Main.I.CnFont, wcell + new Vector2(7, -2), "✦", HorizontalAlignment.Left, -1, 13, new Color(0.75f, 0.5f, 1f));
+                    DrawArc(wcell + new Vector2(Tile / 2f, Tile / 2f), 11f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
+                }
+            }
+        }
+
+        // 城镇/关隘名称
+        foreach (var e in _map.Exits)
+        {
+            var target = Main.I.Db.GetMap(e.ToMap);
+            if (target == null) continue;
+            DrawString(Main.I.CnFont, origin + new Vector2(e.X * Tile - 6, e.Y * Tile + Tile + 14),
+                target.Name, HorizontalAlignment.Left, -1, 13, UiKit.Accent);
+        }
+
+        // 未完成触发器
+        foreach (var t in _map.Triggers)
+        {
+            if (st.Flags.Contains(t.Flag)) continue;
+            DrawString(Main.I.CnFont, origin + new Vector2(t.X * Tile + 8, t.Y * Tile + Tile - 6),
+                "!", HorizontalAlignment.Left, -1, 18, new Color(1f, 0.3f, 0.25f));
+        }
+
+        // 玩家（最后绘制，确保在最上层）
+        DrawCharacter(origin + _drawPos, true, "", env, art);
+
+        // HUD
+        DrawString(Main.I.CnFont, new Vector2(12, 24),
+            _map.Name + (_map.IsWorld ? L.T("map.worldSuffix") : ""),
+            HorizontalAlignment.Left, -1, 15, UiKit.Accent);
+        DrawString(Main.I.CnFont, new Vector2(12, 708),
+            L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            HorizontalAlignment.Left, -1, 14, UiKit.TextDim);
+        DrawString(Main.I.CnFont, new Vector2(12, 688),
+            L.T("map.hudKeys", L.T("menu.keyConfirm"), GameInput.Describe(GAct.Confirm), L.T("menu.keyCancel"), GameInput.Describe(GAct.Cancel), L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            HorizontalAlignment.Left, -1, 12, UiKit.TextDim);
+    }
+
+    /// 角色立绘（伪 2.5D 占位）：落影 + 成就光环 + 身体/头部 + 描边，参数随角色画风切换。
+    private void DrawCharacter(Vector2 cell, bool isPlayer, string _, EnvStyleDef env, ArtStyleDef art)
+    {
+        var center = cell + new Vector2(Tile / 2f, Tile / 2f);
+        var st = Main.I.State;
+
+        // 落影
+        drawShadow(center + new Vector2(0, Tile / 2f - 3), art.ShadowAlpha);
+
+        // 成就光环（玩家 + 已装备 aura 外观）
+        if (isPlayer && st.Ach.Equipped.TryGetValue("aura", out var cid))
+        {
+            var c = Main.I.Db.GetCosmetic(cid);
+            if (c != null)
+            {
+                var col = new Color(c.ColorHex) { A = 0.85f };
+                DrawArc(center + new Vector2(0, Tile / 2f - 3), 9.5f, 0, 6.28318f, 24, col, 2.4f, false);
+            }
+        }
+
+        if (art.Silhouette)
+        {
+            DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Cloth, true);
+            DrawCircle(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, art.Cloth);
+            DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Line, false, art.Outline);
+            return;
+        }
+
+        var cloth = isPlayer ? art.Cloth : art.Cloth2;
+        DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), cloth, true);
+        DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Line, false, art.Outline);
+        DrawCircle(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, art.Skin);
+        DrawArc(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, 0, 6.28318f, 16, art.Line, art.Outline * 0.6f, false);
+    }
+
+    private void drawShadow(Vector2 p, float alpha)
+    {
+        DrawSetTransform(p, 0f, new Vector2(1f, 0.38f));
+        DrawCircle(Vector2.Zero, 8f, new Color(0f, 0f, 0f, alpha));
+        DrawSetTransform(p, 0f, Vector2.One);
+    }
+}

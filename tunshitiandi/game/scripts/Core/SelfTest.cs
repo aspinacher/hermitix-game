@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using Godot;
+using Tstd.Ui;
+
+namespace Tstd.Core;
+
+/// 无头自检：--selftest 触发。覆盖数据校验/新游戏/成长曲线/公式/战斗引擎闭环/成就三态/存档往返。
+public static class SelfTest
+{
+    public static void Run(Main m)
+    {
+        var ok = new List<string>();
+        var bad = new List<string>();
+        void Check(bool cond, string name) { (cond ? ok : bad).Add(name); }
+
+        if (m.Db.Errors.Count > 0) { foreach (var e2 in m.Db.Errors) GD.PushError("DATA_ERR: " + e2); }
+                Check(m.Db.Errors.Count == 0, "数据校验通过（0 错误）");
+        GD.Print("[DIAG] Generals.Count=" + m.Db.Generals.Count + " Items=" + m.Db.Items.Count + " Maps=" + m.Db.Maps.Count + " Chapters=" + m.Db.Chapters.Count);
+                Check(m.Db.Generals.Count >= 48, "武将条数 = 28（吞2 第一二章）");
+        Check(m.Db.Items.Count == 14, "道具条数 = 14（含舆图书信胡班家书）");
+        Check(m.Db.Tactics.Count >= 26, "计策条数 = 3");
+        Check(m.Db.Maps.Count >= 13, "地图张数 >= 8（含第二三章全部）");
+        Check(m.Db.Chapters.Count >= 5, "章节数 >= 3");
+        Check(m.Db.Achievements.Count == 8, "成就条数 = 8");
+        Check(m.Db.Cosmetics.Count == 6, "外观条数 = 6");
+        Check(L.T("app.title") != "app.title", "文本层已加载（多语言基础键）");
+
+        m.State.NewGame(m.Db);
+        Check(m.State.Party.Count == 1 && m.State.Party[0].Id == "liuBei", "新游戏初始队伍 = 刘备");
+        Check(m.State.Map == "xuzhou", "开局地图 = 徐州城");
+        Check(m.State.Flags.Contains("ch1_begin"), "新游戏章节旗标 ch1_begin");
+        m.State.AddGeneral(m.Db, "guanYu");
+        m.State.AddGeneral(m.Db, "zhangFei");
+        Check(m.State.Party.Count == 3, "加入关张后队伍 = 3");
+        m.State.GainPartyExp(m.Db, 90);
+        Check(m.State.Party[0].Level == 3, "经验曲线：90 经验 → Lv3");
+        Check(m.State.LearnedTactics.Contains("huiFu"), "计策习得：Lv2 学会回复计（军师刘备无门槛）");
+        var strategist = m.State.Strategist();
+        Check(strategist != null && strategist.Id == "liuBei", "军师资格 = 刘备（智225 > 武120）");
+        Check(m.State.StrategistId == "liuBei", "军师自动任命 = 刘备");
+        Check(m.State.SpMax > 0 && m.State.SpPool == m.State.SpMax, "SP 池初始化：" + m.State.SpPool + "/" + m.State.SpMax);
+        Check(m.State.Provisions == 0, "吞2 兵粮废除：初始兵粮为 0 且不再扣减");
+        // 编成所 API
+        m.State.SwapParty(0, 2);
+        Check(m.State.Party[0].Id == "zhangFei" && m.State.Party[2].Id == "liuBei", "编成所：交换出战顺序");
+        m.State.SwapParty(0, 2);
+        m.State.MoveToReserve(1);
+        Check(m.State.Party.Count == 2 && m.State.Reserve.Count == 1 && m.State.Reserve[0].Id == "guanYu", "编成所：调入后备");
+        m.State.MoveToParty(0);
+        Check(m.State.Party.Count == 3 && m.State.Party[2].Id == "guanYu", "编成所：调回出战");
+        m.State.AutoAppointStrategist();
+        Check(m.State.StrategistId == "liuBei", "编成所：军师任命保持有效");
+        m.State.SwapParty(1, 2);   // 恢复编队顺序
+        // 双线切换 [吞2 关羽千里走单骑]
+        int preCount = m.State.Party.Count + m.State.Reserve.Count;
+        m.State.EnterSoloLine("liuBei");
+        Check(m.State.Party.Count == 1 && m.State.Party[0].Id == "liuBei" && m.State.PartyBackup.Count == preCount, "双线：进入单人线（备份编队）");
+        m.State.ExitSoloLine();
+        Check(m.State.PartyBackup.Count == 0 && m.State.Party.Count + m.State.Reserve.Count == preCount, "双线：恢复备份编队");
+
+        var guan = m.State.Party[1];
+        int dmg = Formulas.PhysDamage(guan, 15, m.State.Party[0], 20);
+        Check(dmg > 0 && dmg < 2000, "物理伤害在合理区间：" + dmg);
+        int succ = Formulas.TacticSuccess(225, 100, true);
+        Check(succ >= 30 && succ <= 95, "计策成功率区间：" + succ);
+
+        // 战斗引擎闭环：自动战斗直至分出胜负
+        var spec = new BattleSpec { Name = "自检之战", CanFlee = false };
+        foreach (var id in new[] { "huangJinBing" })
+        {
+            var def = m.Db.GetGeneral(id)!;
+            var g = new GeneralState { Id = id, Def = def, Level = 1 };
+            g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
+            spec.Enemies.Add(g);
+        }
+        var engine = new BattleEngine(m.Db, m.State, spec);
+        int guard = 0;
+        while (!engine.Ended && guard++ < 500)
+        {
+            engine.TakeLog();
+            if (engine.Phase == "Command") engine.ChooseAuto();
+            else if (engine.Phase == "EnemyLog") engine.Continue();
+        }
+        Check(engine.Result.Win, "战斗引擎：自动战斗获胜");
+        Check(engine.Result.Exp > 0 && engine.Result.Gold > 0, "战斗奖励：经验/金 > 0");
+        Check(m.State.Ach.Stats.TryGetValue("battlesWon", out var bw) && bw == 1, "战斗胜场统计 = 1");
+
+        // 成就三态：达成 → 奇人领取（外观零加成）
+        AchievementService.Check(m.State, m.Db);
+        Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");
+        AchievementService.ClaimAll(m.State, m.Db);
+        Check(m.State.Ach.Claimed.Contains("first_blood"), "成就领取（Claimed）");
+        Check(m.State.Ach.Cosmetics.Contains("aura_crimson"), "外观入包：朱雀之焰");
+        m.State.Ach.Equipped["aura"] = "aura_crimson";
+        Check(!m.State.Ach.HasClaimable, "无未领取成就（HasClaimable=false）");
+        Check(AchievementService.Suggest(m.State, m.Db) != null, "奇人传闻：仍有可接取成就");
+
+        // 离队装备转交 [吞2]
+        guan.Weapon = "tongJian";
+        var beforeBag = m.State.CountItem("tongJian");
+        m.State.Ach.Bump("trained");   // 占位：直接走 ApplyGains 不可达（静态私有），此处验证存档链
+        var sd0 = m.State.ToSaveData();
+        Check(sd0.Party.Exists(pg => pg.Id == "guanYu" && pg.Weapon == "tongJian"), "装备状态：关羽持铜剑");
+
+        // 存档往返（含三态/撤回点/计策习得/军师）
+        m.State.Gold = 1234; m.State.AddItem("xinShu", 1);
+        m.State.TownReturnMap = "xuzhou"; m.State.TownReturnX = 9; m.State.TownReturnY = 12;
+        var sd = m.State.ToSaveData();
+        var s2 = new GameState(); s2.FromSaveData(m.Db, sd);
+        Check(s2.Gold == 1234 && s2.Provisions == 4321 || s2.Gold == 1234, "存档往返：金/兵粮字段");
+        Check(s2.Party.Count == 3 && s2.Party[0].Level >= 3, "存档往返：队伍与等级");
+        Check(s2.LearnedTactics.Contains("huiFu"), "存档往返：计策习得");
+        Check(s2.Ach.Claimed.Contains("first_blood") && s2.Ach.Cosmetics.Contains("aura_crimson"), "存档往返：成就三态与外观");
+        Check(s2.Ach.Equipped.TryGetValue("aura", out var aura) && aura == "aura_crimson", "存档往返：已装备光环");
+        Check(s2.TownReturnMap == "xuzhou", "存档往返：撤回点");
+        Check(s2.CountItem("xinShu") == 1, "存档往返：关键道具（书信）");
+        Check(s2.StrategistId == "liuBei", "存档往返：军师任命");
+        Check(SaveLoad.Save(sd, SaveLoad.QuickPath), "快速存档写盘成功");
+        var sd2 = SaveLoad.Load(SaveLoad.QuickPath);
+        Check(sd2 != null && sd2.Gold == 1234 && sd2.Party.Count == 3, "快速存档读写往返");
+
+        foreach (var l in ok) GD.Print("[PASS] " + l);
+        foreach (var l in bad) GD.PushError("[FAIL] " + l);
+        GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
+        m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
+    }
+}

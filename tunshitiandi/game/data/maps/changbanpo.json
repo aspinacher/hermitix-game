@@ -1,0 +1,55 @@
+{
+  "Id": "changbanpo",
+  "Name": "长坂坡",
+  "IsWorld": true,
+  "W": 40, "H": 16,
+  "Tiles": [
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    ",..............................m,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+  ],
+  "Exits": [ { "X": 0, "Y": 8, "ToMap": "xinye", "ToX": 9, "ToY": 12 } ],
+  "Npcs": [],
+  "Triggers": [
+    {
+      "X": 12, "Y": 8, "Flag": "t_changban1",
+      "Before": [ "曹操大军追至！携民渡江的队伍被冲散——", "（赵云单骑返回敌阵，寻找二位夫人与阿斗……）" ],
+      "Battle": { "Name": "长坂坡·追兵一", "Enemies": [ "huangJinBing", "huangJinBing", "huangJinBing" ], "CanFlee": false },
+      "SetFlag": "t_changban1", "Gold": 100,
+      "After": [ "击退追兵。赵云怀抱阿斗杀出重围归来！" ]
+    },
+    {
+      "X": 22, "Y": 8, "Flag": "t_changban2", "NeedFlag": "t_changban1",
+      "Before": [ "第二波追兵而至！", "（张飞挺矛立于当阳桥：『燕人张翼德在此！谁敢与我决一死战！』）" ],
+      "Battle": { "Name": "当阳桥·张飞断后", "Enemies": [ "zhangLiao", "huangJinBing" ], "CanFlee": false, "StoryBattle": true },
+      "SetFlag": "t_changban2",
+      "After": [
+        "张飞一声怒喝，夏侯杰坠马而亡，曹军倒退三十里！",
+        "（即便战况不利，断后亦告成功——剧情推进。）",
+        "『速往江夏投刘琦！』"
+      ]
+    },
+    {
+      "X": 32, "Y": 8, "Flag": "t_jiangxia_go", "NeedFlag": "t_changban2",
+      "Before": [ "渡口舟船已备，一行人往江夏而去……", "—— 第三章 卧龙觉醒 完 ——", "（第四章 赤壁之战：制作中）" ],
+      "SetFlag": "t_jiangxia_go",
+      "After": [ "江夏，刘琦已备船相迎。" ]
+    }
+  ],
+  "Encounters": [
+    { "Name": "曹军骑兵", "Chars": [ ",", "f" ], "Enemies": [ "huangJinBing", "huangJinBing" ], "Rate": 9 }
+  ]
+}

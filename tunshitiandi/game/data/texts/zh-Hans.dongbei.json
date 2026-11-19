@@ -1,0 +1,23 @@
+{
+  "_styleName": "东北话",
+  "battle.start": "「{0}」这就开整！",
+  "battle.round": "—— 第 {0} 回合，整就完了 ——",
+  "battle.attack": "{0} 给 {1} 一家伙，削掉 {2} 血！",
+  "battle.crit": "我滴妈，暴击了老铁！",
+  "battle.defeated": "{0} 完犊子了！",
+  "battle.defend": "{0} 缩脖抱膀防守呢！",
+  "battle.tacticHit": "{0} 整了个「{2}」招呼 {1}，掉 {3} 血！",
+  "battle.tacticMiss": "{0} 那「{1}」放歪了，啥也没碰着。",
+  "battle.tacticHeal": "{0} 给 {1} 整了口「{2}」，回了 {3} 血，杠杠的！",
+  "battle.fleeOk": "撒丫子跑出来了！",
+  "battle.fleeFail": "没跑利索，让人摁住了！",
+  "battle.fleeNo": "这仗不能怂，必须刚！",
+  "battle.win": "赢麻了老铁！经验 {0}、金 {1} 到手！",
+  "gain.join": "{0}：老铁带我玩，入了！",
+  "gain.gold": "捡着 {0} 金，发财了！",
+  "gain.provisions": "整到 {0} 兵粮，饿不着了！",
+  "sys.defeat": "全折里头了……被拉回城里，还搭进去一半家当。",
+  "surrender.free": "{0}：大哥，入伙呗！",
+  "surrender.gold": "{0}：投降行，先整 {1} 金意思意思。",
+  "surrender.joined": "{0} 麻溜入伙了！"
+}

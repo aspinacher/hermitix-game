@@ -1,0 +1,18 @@
+# Godot
+**/.godot/
+# .NET
+**/bin/
+**/obj/
+*.user
+# 导出产物
+**/export/
+*.pck
+
+# 大文件排除（导出模板/安装包）
+.tools/
+tunshitiandi/dist/
+*.tpz
+*.zip
+*.exe
+*.pck
+

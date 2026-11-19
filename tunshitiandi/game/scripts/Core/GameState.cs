@@ -1,0 +1,331 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Tstd.Core;
+
+/// 全局游戏状态：队伍/背包/旗标/位置/经济/计策习得。场景无关，纯逻辑。
+public class GameState
+{
+    public const int PartyMax = 7;
+
+    public int Chapter { get; set; } = 1;
+    public HashSet<string> Flags { get; } = new();
+    public HashSet<string> LearnedTactics { get; } = new();   // 计策全队共享习得 [docs/03 §6]
+    public int Gold { get; set; }
+    public int Provisions { get; set; }
+    public string Map { get; set; } = "";
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string TownReturnMap { get; set; } = "";           // 全灭撤回点（最近到访城镇）
+    public int TownReturnX { get; set; }
+    public int TownReturnY { get; set; }
+    public List<string> VisitedTowns { get; } = new();
+    public List<GeneralState> Party { get; } = new();
+    public List<GeneralState> Reserve { get; } = new();
+    public Dictionary<string, int> Bag { get; } = new();
+    public AchieveState Ach { get; } = new();   // 成就与外观状态
+
+    // ===== 军师与计略 SP 池 [吞2 机制：军师设定后方可使用谋略；SP 为全队共享池] =====
+    public string StrategistId { get; set; } = "";
+    public List<GeneralState> PartyBackup { get; set; } = new();   // 双线切换备份编队
+    public int SpPool { get; set; }
+    public int SpMax { get; set; }
+
+    /// 任命军师（智力>武力者方可）；空串=解除。
+    public void SetStrategist(string id)
+    {
+        StrategistId = id.Length == 0 || HasGeneral(id) ? id : StrategistId;
+        RecomputeSp();
+    }
+
+    /// 空缺时自动任命智力最高的合格者（QoL；编成所可手动改，P4）。
+    public void AutoAppointStrategist()
+    {
+        if (StrategistId.Length > 0 && HasGeneral(StrategistId)) { RecomputeSp(); return; }
+        GeneralState? best = null;
+        foreach (var g in Party)
+        {
+            if (!g.IsStrategist) continue;
+            if (best == null || g.Def.Int > best.Def.Int) best = g;
+        }
+        StrategistId = best?.Id ?? "";
+        RecomputeSp();
+    }
+
+    /// SP 上限由军师智力与等级决定 [复刻采用]。
+    public void RecomputeSp()
+    {
+        var s = Strategist();
+        if (s == null || s.Id != StrategistId) { SpMax = 0; SpPool = 0; return; }
+        SpMax = 20 + s.Def.Int / 5 + s.Level * 2;
+        SpPool = SpMax;   // 重算即回满（任命/升级/读档时机触发；战斗内不重算）
+        if (SpPool < SpMax && SpPool == 0) SpPool = SpMax;   // 保底：任命后立即可用
+    }
+
+    // ===== 编成所 API [吞2：出战=编队前5位；军师独立任命] =====
+
+    public bool SwapParty(int a, int b)
+    {
+        if (a < 0 || b < 0 || a >= Party.Count || b >= Party.Count || a == b) return false;
+        (Party[a], Party[b]) = (Party[b], Party[a]);
+        return true;
+    }
+
+    public bool MoveToReserve(int partyIdx)
+    {
+        if (partyIdx < 0 || partyIdx >= Party.Count || Party.Count <= 1) return false;
+        if (Party[partyIdx].Id == StrategistId) StrategistId = "";
+        Reserve.Add(Party[partyIdx]);
+        Party.RemoveAt(partyIdx);
+        AutoAppointStrategist();
+        return true;
+    }
+
+    public bool MoveToParty(int reserveIdx)
+    {
+        if (reserveIdx < 0 || reserveIdx >= Reserve.Count || Party.Count >= PartyMax) return false;
+        Party.Add(Reserve[reserveIdx]);
+        Reserve.RemoveAt(reserveIdx);
+        AutoAppointStrategist();
+        return true;
+    }
+
+    public bool Dismiss(string id)
+    {
+        var g = Party.FirstOrDefault(x => x.Id == id) ?? Reserve.FirstOrDefault(x => x.Id == id);
+        if (g == null) return false;
+        if (g.Weapon.Length > 0) AddItem(g.Weapon, 1);
+        if (g.Armor.Length > 0) AddItem(g.Armor, 1);
+        Party.RemoveAll(x => x.Id == id);
+        Reserve.RemoveAll(x => x.Id == id);
+        if (StrategistId == id) AutoAppointStrategist();
+
+        return true;
+    }
+
+        /// 更换装备：槽位 weapon/armor/mount；旧装备回包，新装备出包。返回 null=成功，否则为错误文案键。
+    /// 双线切换：进入单人线（备份编队，只留指定武将）[吞2 关羽千里走单骑]
+    public void EnterSoloLine(string soloId)
+    {
+        if (PartyBackup.Count > 0) return;   // 已在线中
+        PartyBackup = Party.Concat(Reserve).ToList();
+        var solo = Party.FirstOrDefault(x => x.Id == soloId) ?? PartyBackup.FirstOrDefault(x => x.Id == soloId);
+        if (solo == null) { PartyBackup.Clear(); return; }
+        Party.Clear(); Reserve.Clear();
+        Party.Add(solo);
+        if (StrategistId.Length > 0 && StrategistId != soloId) { StrategistId = ""; SpPool = 0; SpMax = 0; }
+    }
+
+    /// 双线切换：恢复备份编队（回到主线）
+    public void ExitSoloLine()
+    {
+        if (PartyBackup.Count == 0) return;
+        Party.Clear(); Reserve.Clear();
+        foreach (var g in PartyBackup) { Party.Add(g); }
+        PartyBackup.Clear();
+        AutoAppointStrategist();
+        RecomputeSp();
+    }
+
+        public string? Equip(Data db, GeneralState g, string slot, string itemId)
+    {
+        var it = db.GetItem(itemId);
+        if (it == null) return "status.none";
+        string wantType = slot == "weapon" ? "weapon" : slot == "armor" ? "armor" : "mount";
+        if (it.Type != wantType) return "equip.wrongType";
+        if (CountItem(itemId) < 1) return "sys.noItem";
+        string old = slot == "weapon" ? g.Weapon : slot == "armor" ? g.Armor : g.Mount;
+        if (old.Length > 0) AddItem(old, 1);
+        RemoveItem(itemId, 1);
+        if (slot == "weapon") g.Weapon = itemId;
+        else if (slot == "armor") g.Armor = itemId;
+        else g.Mount = itemId;
+        return null;
+    }
+
+    public void NewGame(Data db)
+    {
+        Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
+        Chapter = 1; Gold = 0; Provisions = 0;
+        TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
+        Flags.Add("ch1_begin");
+        InitTactics(db);
+        AddGeneral(db, "liuBei");
+        AutoAppointStrategist();
+        Map = "xuzhou"; X = 10; Y = 8;
+    }
+
+    /// 初始计策：习得等级 <= 1 直接掌握。
+    public void InitTactics(Data db)
+    {
+        LearnedTactics.Clear();
+        foreach (var t in db.Tactics.Values)
+            if (t.LearnLevel <= 1) LearnedTactics.Add(t.Id);
+    }
+
+    public GeneralState AddGeneral(Data db, string id)
+    {
+        var def = db.GetGeneral(id) ?? new GeneralDef { Id = id, Name = id };
+        var g = new GeneralState { Id = id, Def = def, Level = 1, Exp = 0, Weapon = def.Weapon, Armor = def.Armor };
+        g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
+        if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);
+        Ach.Bump("generalsJoined");
+        AutoAppointStrategist();
+        return g;
+    }
+
+    public bool HasGeneral(string id) =>
+        Party.Any(g => g.Id == id) || Reserve.Any(g => g.Id == id);
+
+    /// 军师候选：行军队伍中智力>武力者，取智力最高 [docs/03 §1]
+    public GeneralState? Strategist()
+    {
+        GeneralState? best = null;
+        foreach (var g in Party)
+        {
+            if (!g.IsStrategist) continue;
+            if (best == null || g.Def.Int > best.Def.Int) best = g;
+        }
+        return best;
+    }
+
+    public void AddItem(string id, int count) => Bag[id] = CountItem(id) + count;
+
+    public bool RemoveItem(string id, int count)
+    {
+        int cur = CountItem(id);
+        if (cur < count) return false;
+        if (cur - count <= 0) Bag.Remove(id); else Bag[id] = cur - count;
+        return true;
+    }
+
+    public int CountItem(string id) => Bag.TryGetValue(id, out int n) ? n : 0;
+
+    public void HealAll()
+    {
+        foreach (var g in Party.Concat(Reserve)) { g.Hp = g.MaxHp; g.Msp = g.MaxMsp; }
+    }
+
+    /// 全队（含预备）获得经验；升级走曲线并按军师智力门槛习得计策 [docs/03 §2/§6]
+    public List<string> GainPartyExp(Data db, int exp)
+    {
+        var msgs = new List<string>();
+        foreach (var g in Party.Concat(Reserve))
+        {
+            int oldLevel = g.Level;
+            g.Exp += exp;
+            while (g.Level < 50 && g.Exp >= Formulas.ExpNeed(g.Level))
+            {
+                g.Exp -= Formulas.ExpNeed(g.Level);
+                g.Level++;
+                g.Hp += g.Def.GrowHp;
+                g.Msp += 4;
+                if (g.Hp > g.MaxHp) g.Hp = g.MaxHp;
+                if (g.Msp > g.MaxMsp) g.Msp = g.MaxMsp;
+                msgs.Add(L.T("levelup.msg", g.Def.Name, g.Level, g.Def.GrowHp));
+            }
+            for (int lv = oldLevel + 1; lv <= g.Level; lv++)
+            {
+                foreach (var t in db.Tactics.Values)
+                {
+                    if (t.LearnLevel != lv || LearnedTactics.Contains(t.Id)) continue;
+                    var s = Strategist();
+                    bool ok = s != null
+                        && (t.IntMin == null || s.Def.Int >= t.IntMin)
+                        && (t.IntMax == null || s.Def.Int <= t.IntMax);
+                    if (ok)
+                    {
+                        LearnedTactics.Add(t.Id);
+                        msgs.Add(L.T("levelup.tactic", t.Name, s!.Def.Name));
+                    }
+                    else
+                    {
+                        msgs.Add(L.T("levelup.tacticMissed", t.Name, lv));
+                    }
+                }
+            }
+        }
+        return msgs;
+    }
+
+    /// 兵粮为 0 的行军惩罚：每步全队兵力 -1%（最低 1）[docs/03 §3]
+    public void StarveStep()
+    {
+        foreach (var g in Party) if (g.Hp > 1) g.Hp = 1 + g.Hp * 99 / 100;
+    }
+
+    public SaveData ToSaveData()
+    {
+        return new SaveData
+        {
+            SaveVersion = 1,
+            SavedAt = Godot.Time.GetDatetimeStringFromSystem(),
+            Chapter = Chapter, Gold = Gold, Provisions = Provisions,
+            Map = Map, X = X, Y = Y,
+            Flags = Flags.ToList(),
+            LearnedTactics = LearnedTactics.ToList(),
+            TownReturnMap = TownReturnMap, TownReturnX = TownReturnX, TownReturnY = TownReturnY,
+            VisitedTowns = VisitedTowns.ToList(),
+            Party = Party.Select(ToGeneral).ToList(),
+            Reserve = Reserve.Select(ToGeneral).ToList(),
+            PartyBackup = PartyBackup.Select(ToGeneral).ToList(),
+            Bag = Bag.Select(kv => new BagEntry { Id = kv.Key, Count = kv.Value }).ToList(),
+            StrategistId = StrategistId,
+            AchUnlocked = Ach.Unlocked.ToList(),
+            AchClaimed = Ach.Claimed.ToList(),
+            AchAccepted = Ach.Accepted.ToList(),
+            AchCosmetics = Ach.Cosmetics.ToList(),
+            AchEquipped = Ach.Equipped.ToDictionary(kv => kv.Key, kv => kv.Value),
+            AchStats = Ach.Stats.ToDictionary(kv => kv.Key, kv => kv.Value)
+        };
+    }
+
+    private static SaveGeneral ToGeneral(GeneralState g) => new()
+    { Id = g.Id, Level = g.Level, Exp = g.Exp, Hp = g.Hp, Msp = g.Msp, Weapon = g.Weapon, Armor = g.Armor, Mount = g.Mount };
+
+    public void FromSaveData(Data db, SaveData sd)
+    {
+        Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
+        Chapter = sd.Chapter; Gold = sd.Gold; Provisions = sd.Provisions;
+        Map = sd.Map; X = sd.X; Y = sd.Y;
+        TownReturnMap = sd.TownReturnMap; TownReturnX = sd.TownReturnX; TownReturnY = sd.TownReturnY;
+        PartyBackup.Clear();
+        if (sd.PartyBackup != null)
+            foreach (var pg in sd.PartyBackup)
+            {
+                var def = db.GetGeneral(pg.Id);
+                if (def == null) continue;
+                var g2 = new GeneralState { Id = pg.Id, Def = def, Level = pg.Level };
+                g2.Exp = pg.Exp; g2.Hp = System.Math.Clamp(pg.Hp, 1, g2.MaxHp); g2.Msp = System.Math.Clamp(pg.Msp, 0, g2.MaxMsp);
+                g2.Weapon = pg.Weapon; g2.Armor = pg.Armor; g2.Mount = pg.Mount;
+                PartyBackup.Add(g2);
+            }
+        foreach (var f in sd.Flags) Flags.Add(f);
+        foreach (var t in sd.LearnedTactics) LearnedTactics.Add(t);
+        foreach (var t in sd.VisitedTowns) VisitedTowns.Add(t);
+        foreach (var b in sd.Bag) Bag[b.Id] = b.Count;
+        foreach (var s in sd.Party) Party.Add(RestoreGeneral(db, s));
+        foreach (var s in sd.Reserve) Reserve.Add(RestoreGeneral(db, s));
+        foreach (var kv in sd.AchEquipped) Ach.Equipped[kv.Key] = kv.Value;
+        foreach (var kv in sd.AchStats) Ach.Stats[kv.Key] = kv.Value;
+        foreach (var u in sd.AchUnlocked) Ach.Unlocked.Add(u);
+        foreach (var u in sd.AchClaimed) Ach.Claimed.Add(u);
+        StrategistId = sd.StrategistId;
+        AutoAppointStrategist();
+        RecomputeSp();
+        SpPool = SpMax;   // 读档回满（简化）
+                foreach (var u in sd.AchAccepted) Ach.Accepted.Add(u);
+        foreach (var c in sd.AchCosmetics) Ach.Cosmetics.Add(c);
+        if (LearnedTactics.Count == 0) InitTactics(db);
+    }
+
+    private static GeneralState RestoreGeneral(Data db, SaveGeneral s)
+    {
+        var def = db.GetGeneral(s.Id) ?? new GeneralDef { Id = s.Id, Name = s.Id };
+        var g = new GeneralState { Id = s.Id, Def = def, Level = s.Level, Exp = s.Exp, Weapon = s.Weapon, Armor = s.Armor };
+        g.Hp = System.Math.Clamp(s.Hp, 1, g.MaxHp);
+        g.Msp = System.Math.Clamp(s.Msp, 0, g.MaxMsp);
+        g.Mount = s.Mount;
+        return g;
+    }
+}

@@ -1,0 +1,381 @@
+using System.Collections.Generic;
+
+namespace Tstd.Core;
+
+/// 战斗配置数据（地图触发器/遭遇的敌方声明，docs/05）。
+public class BattleInfo
+{
+    public string Name { get; set; } = "";
+    public List<string> Enemies { get; set; } = new();
+    public bool CanFlee { get; set; } = true;
+    public bool StoryBattle { get; set; }   // 剧情劣势战：撤退/败北均推进剧情
+}
+
+/// 传入引擎的战斗规格（敌方武将以临时 GeneralState 构建）。
+public class BattleSpec
+{
+    public string Name { get; set; } = "";
+    public List<GeneralState> Enemies { get; set; } = new();
+    public bool CanFlee { get; set; } = true;
+    public bool StoryBattle { get; set; }   // 剧情劣势战
+
+    public static BattleSpec FromInfo(Data db, BattleInfo info)
+    {
+        var spec = new BattleSpec { Name = info.Name, CanFlee = info.CanFlee, StoryBattle = info.StoryBattle };
+        foreach (var id in info.Enemies)
+        {
+            var def = db.GetGeneral(id);
+            if (def == null) continue;
+            var g = new GeneralState { Id = id, Def = def, Level = 1, Weapon = def.Weapon, Armor = def.Armor };
+            g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
+            spec.Enemies.Add(g);
+        }
+        return spec;
+    }
+}
+
+/// 战后招降要约。
+public class SurrenderOffer
+{
+    public string EnemyId { get; set; } = "";
+    public string EnemyName { get; set; } = "";
+    public string Mode { get; set; } = "free"; // free | gold | mount
+    public int GoldCost { get; set; }
+}
+
+public class BattleResult
+{
+    public bool Win { get; set; }
+    public bool Fled { get; set; }
+    public int Exp { get; set; }
+    public int Gold { get; set; }
+    public List<string> SettleMsgs { get; set; } = new();
+    public List<SurrenderOffer> Offers { get; set; } = new();
+    public List<string> JoinedNames { get; set; } = new();
+}
+
+/// 参战者包装（玩家与敌方通用）。
+public class Battler
+{
+    public bool IsPlayer { get; set; }
+    public GeneralState Gen { get; set; } = null!;
+    public string Name => Gen.Def.Name;
+    public bool Defending { get; set; }
+    public bool CritNext { get; set; }
+    public bool Alive => Gen.Hp > 0;
+}
+
+/// 回合制战斗引擎（纯逻辑，可无头测试）。Phase:
+/// Command（等待玩家指令）→ EnemyLog（敌方行动播报）→ Won / Lost / Fled。
+public class BattleEngine
+{
+    private readonly Data _db;
+    private readonly GameState _st;
+    private readonly BattleSpec _spec;
+    private readonly System.Random _rnd = new();
+    private readonly List<string> _log = new();
+
+    public List<Battler> Players { get; } = new();
+    public List<Battler> Enemies { get; } = new();
+    public int Round { get; private set; } = 1;
+
+    public string Formation { get; private set; } = "";   // "" | baima | chongfang | heyi | fangyuan
+
+    /// 军师设阵 [吞2：军师设定后方可使用阵形]。
+    public void ChooseFormation(string id)
+    {
+        if (Phase != "Command") return;
+        var s = _st.Strategist();
+        if (s == null || _st.StrategistId.Length == 0) { Say(L.T("battle.noStrategist")); return; }
+        Formation = id;
+        Say(L.T("battle.formationSet", s.Def.Name, L.T("f." + id)));
+        AdvanceCommand();
+    }
+    public string Phase { get; private set; } = "Command";
+    public int CommandIndex { get; private set; }
+    public BattleResult Result { get; } = new();
+
+    public BattleEngine(Data db, GameState st, BattleSpec spec)
+    {
+        _db = db; _st = st; _spec = spec;
+        int n = System.Math.Min(5, st.Party.Count);   // 出战 = 编队前 5 位 [docs/03 §7]
+        for (int i = 0; i < n; i++) Players.Add(new Battler { IsPlayer = true, Gen = st.Party[i] });
+        foreach (var e in spec.Enemies) Enemies.Add(new Battler { IsPlayer = false, Gen = e });
+        Say(spec.Name.Length > 0 ? L.T("battle.start", spec.Name) : L.T("battle.startPlain"));
+    }
+
+    public List<string> TakeLog() { var l = new List<string>(_log); _log.Clear(); return l; }
+    private void Say(string s) => _log.Add(s);
+
+    public bool HasLog => _log.Count > 0;
+    public bool Ended => Phase == "Won" || Phase == "Lost" || Phase == "Fled";
+
+    public Battler Current() => Players[CommandIndex];
+
+    private int WeaponAtk(Battler b) => b.Gen.Weapon.Length > 0 ? (_db.GetItem(b.Gen.Weapon)?.Atk ?? 0) : 0;
+    private int ArmorDef(Battler b) => b.Gen.Armor.Length > 0 ? (_db.GetItem(b.Gen.Armor)?.Def ?? 0) : 0;
+
+    private Battler? FirstAlive(List<Battler> list)
+    {
+        foreach (var b in list) if (b.Alive) return b;
+        return null;
+    }
+
+    // ===== 玩家指令 =====
+
+    public void ChooseAttack(int enemyIdx)
+    {
+        if (Phase != "Command") return;
+        var a = Current();
+        var d = Enemies[enemyIdx];
+        if (!d.Alive) return;
+        bool crit = a.CritNext || _rnd.NextDouble() < (Formation == "heyi" ? 0.15 : 0.05);
+        a.CritNext = false;
+        int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
+        if (Formation == "chongfang") dmg = dmg * 5 / 4;   // 冲方阵：我方伤害+25% [复刻采用]
+        if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
+        if (crit) dmg *= 2;
+        d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
+        Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
+        if (!d.Alive) Say(L.T("battle.defeated", d.Name));
+        CheckEnd();
+        if (!Ended) AdvanceCommand();
+    }
+
+    public void ChooseDefend()
+    {
+        if (Phase != "Command") return;
+        Current().Defending = true;
+        Say(L.T("battle.defend", Current().Name));
+        AdvanceCommand();
+    }
+
+    public bool ChooseTactic(string tacticId, int targetIdx)
+    {
+        if (Phase != "Command") return false;
+        var t = _db.GetTactic(tacticId);
+        var c = Current();
+        var strategist = _st.Strategist();
+        var strategistD = strategist!.Def;   // 军师已确认存在
+        if (strategist == null || strategist.Id != _st.StrategistId) { Say(L.T("battle.noStrategist")); return false; }
+        if (t == null || _st.SpPool < t.Mp) return false;   // 军师施放，消耗共享 SP [吞2]
+        _st.SpPool -= t.Mp;   // 未命中也消耗 [docs/03 §6]
+
+        if (t.School == "heal")
+        {
+            var target = Players[targetIdx];
+            if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
+            int heal = (int)(System.Math.Max(c.Gen.Def.Str, c.Gen.Def.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));
+            int before = target.Gen.Hp;
+            target.Gen.Hp = System.Math.Min(target.Gen.MaxHp, target.Gen.Hp + heal);
+            Say(L.T("battle.tacticHeal", strategist.Def.Name, target.Name, t.Name, target.Gen.Hp - before));
+            AdvanceCommand();
+            return true;
+        }
+        if (t.School == "support" || t.School == "special")
+        {
+            c.CritNext = true;
+            Say(L.T("battle.tacticCritNext", c.Name, t.Name));
+            AdvanceCommand();
+            return true;
+        }
+        var d = Enemies[targetIdx];
+        if (!d.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
+        bool strategistInBattle = Players.Exists(p => p.Gen.Id == strategistD.Id && p.Alive);
+        int succ = Formulas.TacticSuccess(strategistD.Int, d.Gen.Def.Int, true);
+        if (_rnd.Next(100) < succ)
+        {
+            int dmg = Formulas.TacticDamage(c.Gen, t.Power, d.Gen);
+            if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
+            d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
+            Say(L.T("battle.tacticHit", strategistD.Name, d.Name, t.Name, dmg));
+            if (!d.Alive) Say(L.T("battle.defeated", d.Name));
+        }
+        else Say(L.T("battle.tacticMiss", strategistD.Name, t.Name));
+        CheckEnd();
+        if (!Ended) AdvanceCommand();
+        return true;
+    }
+
+    public bool ChooseItem(string itemId, int playerIdx)
+    {
+        if (Phase != "Command") return false;
+        var it = _db.GetItem(itemId);
+        var target = Players[playerIdx];
+        if (it == null || it.Type != "consume" || !_st.RemoveItem(itemId, 1)) return false;
+        if (it.Effect == "heal")
+        {
+            int before = target.Gen.Hp;
+            target.Gen.Hp = System.Math.Min(target.Gen.MaxHp, target.Gen.Hp + it.Value);
+            Say(L.T("battle.itemHeal", target.Name, it.Name, target.Gen.Hp - before));
+        }
+        else if (it.Effect == "revive")
+        {
+            target.Gen.Hp = System.Math.Max(1, target.Gen.MaxHp / 2);
+            Say(L.T("battle.itemRevive", target.Name, it.Name));
+        }
+        else if (it.Effect == "crit")
+        {
+            target.CritNext = true;
+            Say(L.T("battle.itemCrit", target.Name, it.Name));
+        }
+        AdvanceCommand();
+        return true;
+    }
+
+    public void ChooseAuto()
+    {
+        if (Phase != "Command") return;
+        for (int i = CommandIndex; i < Players.Count; i++)
+        {
+            var a = Players[i];
+            if (!a.Alive) continue;
+            var d = FirstAlive(Enemies);
+            if (d == null) break;
+            bool crit = a.CritNext || _rnd.NextDouble() < (Formation == "heyi" ? 0.15 : 0.05);
+            a.CritNext = false;
+            int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
+            if (Formation == "chongfang") dmg = dmg * 5 / 4;
+            if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
+            if (crit) dmg *= 2;
+            d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
+            Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
+            if (!d.Alive) Say(L.T("battle.defeated", d.Name));
+            if (CheckEnd()) return;
+        }
+        StartEnemyPhase();
+    }
+
+    public void ChooseFlee()
+    {
+        if (Phase != "Command") return;
+        if (!_spec.CanFlee) { Say(L.T("battle.fleeNo")); AdvanceCommand(); return; }
+        if (_rnd.NextDouble() < 0.70)
+        {
+            Say(L.T("battle.fleeOk"));
+            Phase = "Fled";
+            Result.Fled = true;
+        }
+        else
+        {
+            Say(L.T("battle.fleeFail"));
+            AdvanceCommand();
+        }
+    }
+
+    private void AdvanceCommand()
+    {
+        int i = CommandIndex + 1;
+        while (i < Players.Count && !Players[i].Alive) i++;
+        if (i >= Players.Count) StartEnemyPhase();
+        else CommandIndex = i;
+    }
+
+    private void StartEnemyPhase()
+    {
+        Phase = "EnemyLog";
+        if (Formation == "baima" && Round == 1) { Say(L.T("battle.formationFirst")); return; }   // 白马阵首回合先制
+        Say(L.T("battle.enemyPhase"));
+        foreach (var e in Enemies)
+        {
+            if (!e.Alive) continue;
+            var target = PickPlayerTarget();
+            if (target == null) { CheckEnd(); return; }
+            var fire = _db.GetTactic("lianHuo");
+            if (e.Gen.Def.Int >= 120 && fire != null && Round % 2 == 0 && e.Gen.Msp >= fire.Mp)
+            {
+                e.Gen.Msp -= fire.Mp;
+                int succ = Formulas.TacticSuccess(e.Gen.Def.Int, target.Gen.Def.Int, false);
+                if (_rnd.Next(100) < succ)
+                {
+                    int dmg = Formulas.TacticDamage(e.Gen, fire.Power, target.Gen);
+                    if (target.Defending) dmg = System.Math.Max(1, dmg / 2);
+                    target.Gen.Hp = System.Math.Max(0, target.Gen.Hp - dmg);
+                    Say(L.T("battle.tacticHit", e.Name, target.Name, fire.Name, dmg));
+                }
+                else Say(L.T("battle.tacticMiss", e.Name, fire.Name));
+            }
+            else
+            {
+        int dmg = Formulas.PhysDamage(e.Gen, WeaponAtk(e), target.Gen, ArmorDef(target));
+        if (Formation == "chongfang") dmg = dmg * 23 / 20;   // 冲方阵代价：承受+15%
+        if (Formation == "fangyuan") dmg = dmg * 4 / 5;      // 方圆阵：承受-20%
+                if (target.Defending) dmg = System.Math.Max(1, dmg / 2);
+                target.Gen.Hp = System.Math.Max(0, target.Gen.Hp - dmg);
+                Say(L.T("battle.attack", e.Name, target.Name, dmg));
+            }
+            if (!target.Alive) Say(L.T("battle.targetDown", target.Name));
+            if (CheckEnd()) return;
+        }
+    }
+
+    private Battler? PickPlayerTarget()
+    {
+        int total = 0;
+        for (int i = 0; i < Players.Count; i++)
+        {
+            if (!Players[i].Alive) continue;
+            total += i < 2 ? 2 : 1;
+        }
+        if (total == 0) return null;
+        int r = _rnd.Next(total);
+        for (int i = 0; i < Players.Count; i++)
+        {
+            if (!Players[i].Alive) continue;
+            int w = i < 2 ? 2 : 1;
+            if (r < w) return Players[i];
+            r -= w;
+        }
+        return null;
+    }
+
+    public void Continue()
+    {
+        if (Phase != "EnemyLog") return;
+        Round++;
+        foreach (var p in Players) p.Defending = false;
+        foreach (var e in Enemies) e.Defending = false;
+        int idx = 0;
+        while (idx < Players.Count && !Players[idx].Alive) idx++;
+        if (idx >= Players.Count) { Phase = "Lost"; return; }
+        CommandIndex = idx;
+        Phase = "Command";
+        Say(L.T("battle.round", Round));
+    }
+
+    private bool CheckEnd()
+    {
+        if (FirstAlive(Enemies) == null) { WinBattle(); return true; }
+        if (FirstAlive(Players) == null) { Phase = "Lost"; return true; }
+        return false;
+    }
+
+    private void WinBattle()
+    {
+        Phase = "Won";
+        Result.Win = true;
+        _st.Ach.Bump("battlesWon");
+        int totalHp = 0;
+        foreach (var e in _spec.Enemies) totalHp += e.MaxHp;
+        Result.Exp = (int)(totalHp * 0.3);
+        Result.Gold = (int)(totalHp * 0.5);
+        _st.Gold += Result.Gold;
+        Result.SettleMsgs.Add(L.T("battle.win", Result.Exp, Result.Gold));
+        Result.SettleMsgs.AddRange(_st.GainPartyExp(_db, Result.Exp));
+        // 招降要约 [docs/03 §7]
+        foreach (var e in Enemies)
+        {
+            if (!e.Gen.Def.Enemy) continue;
+            if (e.Gen.Def.Name.Contains("兵")) continue;
+            double r = _rnd.NextDouble();
+            if (r < 0.25) Result.Offers.Add(new SurrenderOffer { EnemyId = e.Gen.Id, EnemyName = e.Name, Mode = "free" });
+            else if (r < 0.70)
+            {
+                int cost = System.Math.Max(50, _st.Gold * 30 / 100);
+                Result.Offers.Add(new SurrenderOffer { EnemyId = e.Gen.Id, EnemyName = e.Name, Mode = "gold", GoldCost = cost });
+            }
+            else if (_st.CountItem("mingMa") > 0)
+                Result.Offers.Add(new SurrenderOffer { EnemyId = e.Gen.Id, EnemyName = e.Name, Mode = "mount" });
+        }
+    }
+}
