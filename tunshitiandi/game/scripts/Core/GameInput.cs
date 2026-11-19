@@ -32,6 +32,8 @@ public static class GameInput
 
     public static IReadOnlyList<GBinding> Bindings(GAct a) { if (!_loaded) LoadBindings(); return Map[a]; }
 
+    static GameInput() => LoadBindings();   // 静态构造器：首次访问本类任何成员前绑定必就绪
+
     public static void LoadBindings()
     {
         if (_loaded) return;

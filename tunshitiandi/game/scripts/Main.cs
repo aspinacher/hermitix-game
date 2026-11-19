@@ -28,6 +28,18 @@ public partial class Main : Node
         State = new GameState();
         var userArgs = OS.GetCmdlineUserArgs();
         if (userArgs != null && System.Array.IndexOf(userArgs, "--selftest") >= 0) { SelfTest.Run(this); return; }
+        foreach (var a in userArgs ?? System.Array.Empty<string>())
+        {
+            if (a.StartsWith("--shot="))
+            {
+                var parts = a.Substring(7).Split(',');
+                ShotFlow(parts.Length > 0 ? parts[0] : "user://shot.png",
+                         parts.Length > 1 ? parts[1] : null,
+                         parts.Length > 2 ? int.Parse(parts[2]) : 0,
+                         parts.Length > 3 ? int.Parse(parts[3]) : 0);
+                return;
+            }
+        }
         if (Db.Errors.Count > 0) { ShowDataErrors(); return; }
         ShowTitle();
     }
@@ -58,7 +70,36 @@ public partial class Main : Node
 
     public void ShowTitle() => SwitchScene(new TitleScene());
 
-    public void NewGame()
+    /// 自动视觉验收：新游戏→进指定地图→渲染2秒→viewport截图→退出
+    private async void ShotFlow(string pngPath, string? mapId, int x, int y)
+    {
+        State.NewGame(Db);
+        if (Db.Chapters.Count > 0) State.Flags.Add(Db.Chapters[0].StartFlag);
+        // 预置测试便利：全 FLAG 解锁 + 少量资源，便于截取任意章节画面
+        foreach (var f2 in new[] { "t_caocao_talk", "t_guanzhang", "t_jiling", "t_yuanyin", "t_yuanshu", "t_chezhou", "t_caocao_battle", "t_map", "ch1_end", "ch2_begin", "t_lingling", "t_guiyang", "t_wuling", "t_changsha", "ch5_end", "t_luofengpo", "t_zhangren1", "t_machao_join", "ch6_end" })
+            State.Flags.Add(f2);
+        State.Gold = 2000;
+        if (mapId == "title" || string.IsNullOrEmpty(mapId)) ShowTitle();
+        else EnterMap(mapId, x, y);
+        GD.Print("[SHOTFLOW] mapId=" + mapId + " kids=" + GetChildren().Count);
+        await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+        GD.Print("[SHOTFLOW] after1s kids=" + GetChildren().Count + " cur=" + (GetTree().CurrentScene?.Name ?? "null"));
+        await ToSignal(GetTree().CreateTimer(2.0), "timeout");
+        var img = GetViewport().GetTexture().GetImage();
+        img.SavePng(pngPath);
+        // 像素采样诊断：地板区/可疑深灰区/墙区
+        var pts = new[] { (480, 120), (480, 300), (480, 420), (200, 150), (700, 620) };
+        foreach (var (sx, sy) in pts)
+        {
+            var c = img.GetPixel(sx, sy);
+            GD.Print($"[PIX] ({sx},{sy}) = R{c.R8} G{c.G8} B{c.B8}");
+        }
+        GD.Print("[SHOT] saved " + pngPath);
+        await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+        GetTree().Quit();
+    }
+
+        public void NewGame()
     {
         State.NewGame(Db);
         var lines = new List<string>();

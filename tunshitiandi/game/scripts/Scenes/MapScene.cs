@@ -54,13 +54,13 @@ public partial class MapScene : Node2D
         float mw = _map.W * t, mh = _map.H * t;
         if (!_map.IsWorld)
             return new Vector2((960f - mw) / 2f, 40f + (720f - 76f - mh) / 2f);
-        // 世界图：以玩家为中心
+        // 世界图：地图小于视口→居中（正 origin）；大于视口→摄像机跟随玩家（负 origin 夹紧）
         var st = Main.I.State;
         float px = (st.X + 0.5f) * t, py = (st.Y + 0.5f) * t;
-        float ox = px - 960f / 2f, oy = py - 720f / 2f;
-        if (mw <= 960f) ox = (960f - mw) / 2f; else ox = System.Math.Clamp(ox, 0f, mw - 960f);
-        if (mh <= 720f) oy = (720f - mh) / 2f; else oy = System.Math.Clamp(oy, 0f, mh - 720f);
-        return new Vector2(-ox, -oy);
+        float ox, oy;
+        if (mw <= 960f) ox = (960f - mw) / 2f; else ox = -System.Math.Clamp(px - 480f, 0f, mw - 960f);
+        if (mh <= 720f) oy = (720f - mh) / 2f; else oy = -System.Math.Clamp(py - 360f, 0f, mh - 720f);
+        return new Vector2(ox, oy);
     }
 
     private Vector2 TileTopLeft(int x, int y) => Origin() + new Vector2(x * CurTile(), y * CurTile());
@@ -384,6 +384,7 @@ public partial class MapScene : Node2D
         var env = EnvStyles.Current();
         var art = ArtStyles.Current();
         var origin = Origin();
+        GD.Print($"[DRAW] map={_map.Id} tile={CurTile()} origin={origin} W={_map.W} H={_map.H} rows={_map.Tiles.Count}");
 
         for (int y = 0; y < _map.H && y < _map.Tiles.Count; y++)
         {
@@ -402,11 +403,12 @@ public partial class MapScene : Node2D
                 }
                 else
                 {
-                    DrawRect(new Rect2(cell, new Vector2(Tile, Tile)), color, true);
+                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile())), color, true);
+                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile())), new Color(0f, 0f, 0f, 0.18f), false, 1f);
                 }
             }
             // 本行的 NPC（Y 排序：随行绘制）
-            foreach (var n in _map.Npcs)
+            try { foreach (var n in _map.Npcs)
             {
                 if (n.Y != y) continue;
                 DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, "", env, art);
@@ -414,9 +416,10 @@ public partial class MapScene : Node2D
                 if (n.Role == "wanderer")
                 {
                     DrawString(Main.I.CnFont, wcell + new Vector2(7, -2), "✦", HorizontalAlignment.Left, -1, 13, new Color(0.75f, 0.5f, 1f));
-                    DrawArc(wcell + new Vector2(Tile / 2f, Tile / 2f), 11f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
+                    DrawArc(wcell + new Vector2(CurTile() / 2f, CurTile() / 2f), CurTile() * 0.46f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
                 }
-            }
+            } } catch (System.Exception ex) { GD.PrintErr("[DRAW_NPC_ERR] row " + y + ": " + ex.Message); }
+            GD.Print($"[DRAW_ROW] y={y} done");
         }
 
         // 城镇/关隘名称
@@ -424,7 +427,7 @@ public partial class MapScene : Node2D
         {
             var target = Main.I.Db.GetMap(e.ToMap);
             if (target == null) continue;
-            DrawString(Main.I.CnFont, origin + new Vector2(e.X * CurTile() - 6, e.Y * CurTile() + Tile + 14),
+            DrawString(Main.I.CnFont, origin + new Vector2(e.X * CurTile() - 6, e.Y * CurTile() + CurTile() + 14),
                 target.Name, HorizontalAlignment.Left, -1, 13, UiKit.Accent);
         }
 
@@ -432,7 +435,7 @@ public partial class MapScene : Node2D
         foreach (var t in _map.Triggers)
         {
             if (st.Flags.Contains(t.Flag)) continue;
-            DrawString(Main.I.CnFont, origin + new Vector2(t.X * CurTile() + 8, t.Y * CurTile() + Tile - 6),
+            DrawString(Main.I.CnFont, origin + new Vector2(t.X * CurTile() + 8, t.Y * CurTile() + CurTile() - 6),
                 "!", HorizontalAlignment.Left, -1, 18, new Color(1f, 0.3f, 0.25f));
         }
 
@@ -490,6 +493,6 @@ public partial class MapScene : Node2D
     {
         DrawSetTransform(p, 0f, new Vector2(1f, 0.38f));
         DrawCircle(Vector2.Zero, CurTile()*0.17f, new Color(0f, 0f, 0f, alpha));
-        DrawSetTransform(p, 0f, Vector2.One);
+        DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 }
