@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="三国演义·八相轮回录"
+config/name="三国演义·万相书"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "C#")
 config/icon="res://icon.svg"
