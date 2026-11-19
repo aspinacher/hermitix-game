@@ -454,11 +454,11 @@ public partial class MapScene : Node2D
     /// 角色立绘（伪 2.5D 占位）：落影 + 成就光环 + 身体/头部 + 描边，参数随角色画风切换。
     private void DrawCharacter(Vector2 cell, bool isPlayer, string _, EnvStyleDef env, ArtStyleDef art)
     {
-        var center = cell + new Vector2(Tile / 2f, Tile / 2f);
+        var center = cell + new Vector2(CurTile() / 2f, CurTile() / 2f);
         var st = Main.I.State;
 
         // 落影
-        drawShadow(center + new Vector2(0, Tile / 2f - 3), art.ShadowAlpha);
+        drawShadow(center + new Vector2(0, CurTile() / 2f - 3), art.ShadowAlpha);
 
         // 成就光环（玩家 + 已装备 aura 外观）
         if (isPlayer && st.Ach.Equipped.TryGetValue("aura", out var cid))
@@ -467,29 +467,29 @@ public partial class MapScene : Node2D
             if (c != null)
             {
                 var col = new Color(c.ColorHex) { A = 0.85f };
-                DrawArc(center + new Vector2(0, Tile / 2f - 3), 9.5f, 0, 6.28318f, 24, col, 2.4f, false);
+                DrawArc(center + new Vector2(0, CurTile() / 2f - 3), CurTile()*0.20f, 0, 6.28318f, 24, col, 2.4f, false);
             }
         }
 
         if (art.Silhouette)
         {
-            DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Cloth, true);
-            DrawCircle(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, art.Cloth);
-            DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Line, false, art.Outline);
+            DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Cloth, true);
+            DrawCircle(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, art.Cloth);
+            DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Line, false, art.Outline);
             return;
         }
 
         var cloth = isPlayer ? art.Cloth : art.Cloth2;
-        DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), cloth, true);
-        DrawRect(new Rect2(center + new Vector2(-6, -14), new Vector2(12, 14)), art.Line, false, art.Outline);
-        DrawCircle(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, art.Skin);
-        DrawArc(center + new Vector2(0, -17), 3f + 5f * art.HeadRatio, 0, 6.28318f, 16, art.Line, art.Outline * 0.6f, false);
+        DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), cloth, true);
+        DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Line, false, art.Outline);
+        DrawCircle(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, art.Skin);
+        DrawArc(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, 0, 6.28318f, 16, art.Line, art.Outline * 0.6f, false);
     }
 
     private void drawShadow(Vector2 p, float alpha)
     {
         DrawSetTransform(p, 0f, new Vector2(1f, 0.38f));
-        DrawCircle(Vector2.Zero, 8f, new Color(0f, 0f, 0f, alpha));
+        DrawCircle(Vector2.Zero, CurTile()*0.17f, new Color(0f, 0f, 0f, alpha));
         DrawSetTransform(p, 0f, Vector2.One);
     }
 }
