@@ -401,27 +401,28 @@ public partial class MapScene : Node2D
         var env = EnvStyles.Current();
         var art = ArtStyles.Current();
         var origin = Origin();
-        GD.Print($"[DRAW] map={_map.Id} tile={CurTile()} origin={origin} W={_map.W} H={_map.H} rows={_map.Tiles.Count}");
-
+        int frame = (int)(Time.GetTicksMsec() / 400) % 2;   // 水/动画帧
         for (int y = 0; y < _map.H && y < _map.Tiles.Count; y++)
         {
             string row = _map.Tiles[y];
             for (int x = 0; x < _map.W && x < row.Length; x++)
             {
-                char c = row[x];
+                char ch = row[x];
                 var cell = origin + new Vector2(x * CurTile(), y * CurTile());
-                var color = TileColor(c, env);
-                if (c == '#')
+                var rect = new Rect2(cell, new Vector2(CurTile(), CurTile()));
+                switch (ch)
                 {
-                    // 2.5D：先画墙面立面，再画墙顶（立面高按格尺寸比例缩放）
-                    float wh = env.WallHeight * (CurTile() / 24f);
-                    DrawRect(new Rect2(cell + new Vector2(0, CurTile() - wh), new Vector2(CurTile(), wh)), env.WallFace, true);
-                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile() - wh + 2)), env.Wall, true);
-                }
-                else
-                {
-                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile())), color, true);
-                    DrawRect(new Rect2(cell, new Vector2(CurTile(), CurTile())), new Color(0f, 0f, 0f, 0.18f), false, 1f);
+                    case '.': FcTile.Floor(this, rect, CurTile()); break;
+                    case '#': FcTile.Wall(this, rect, CurTile()); break;
+                    case 'D': FcTile.Door(this, rect, CurTile()); break;
+                    case 'W': FcTile.Well(this, rect, CurTile()); break;
+                    case ',': FcTile.Grass(this, rect, CurTile(), x, y); break;
+                    case '/': FcTile.Road(this, rect, CurTile(), x, y); break;
+                    case 'm': FcTile.Mountain(this, rect, CurTile()); break;
+                    case 'f': FcTile.Forest(this, rect, CurTile()); break;
+                    case 'w': FcTile.Water(this, rect, CurTile(), frame + x + y, x, y); break;
+                    case 'b': FcTile.Road(this, rect, CurTile(), x, y); break;   // 桥=石板路
+                    default:  FcTile.Grass(this, rect, CurTile(), x, y); break; // T/C 城郭在出口层有名称标识
                 }
             }
             // 本行的 NPC（Y 排序：随行绘制）
@@ -436,7 +437,6 @@ public partial class MapScene : Node2D
                     DrawArc(wcell + new Vector2(CurTile() / 2f, CurTile() / 2f), CurTile() * 0.46f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
                 }
             } } catch (System.Exception ex) { GD.PrintErr("[DRAW_NPC_ERR] row " + y + ": " + ex.Message); }
-            GD.Print($"[DRAW_ROW] y={y} done");
         }
 
         // 城镇/关隘名称
@@ -474,11 +474,10 @@ public partial class MapScene : Node2D
     /// 角色立绘（伪 2.5D 占位）：落影 + 成就光环 + 身体/头部 + 描边，参数随角色画风切换。
     private void DrawCharacter(Vector2 cell, bool isPlayer, string _, EnvStyleDef env, ArtStyleDef art)
     {
-        var center = cell + new Vector2(CurTile() / 2f, CurTile() / 2f);
         var st = Main.I.State;
 
         // 落影
-        drawShadow(center + new Vector2(0, CurTile() / 2f - 3), art.ShadowAlpha);
+        drawShadow(cell + new Vector2(CurTile() / 2f, CurTile() - 4), art.ShadowAlpha);
 
         // 成就光环（玩家 + 已装备 aura 外观）
         if (isPlayer && st.Ach.Equipped.TryGetValue("aura", out var cid))
@@ -487,23 +486,16 @@ public partial class MapScene : Node2D
             if (c != null)
             {
                 var col = new Color(c.ColorHex) { A = 0.85f };
-                DrawArc(center + new Vector2(0, CurTile() / 2f - 3), CurTile()*0.20f, 0, 6.28318f, 24, col, 2.4f, false);
+                DrawArc(cell + new Vector2(CurTile() / 2f, CurTile() * 0.82f), CurTile() * 0.26f, 0, 6.28318f, 24, col, 2.4f, false);
             }
         }
 
-        if (art.Silhouette)
-        {
-            DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Cloth, true);
-            DrawCircle(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, art.Cloth);
-            DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Line, false, art.Outline);
-            return;
-        }
-
-        var cloth = isPlayer ? art.Cloth : art.Cloth2;
-        DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), cloth, true);
-        DrawRect(new Rect2(center + new Vector2(-CurTile()*0.13f, -CurTile()*0.30f), new Vector2(CurTile()*0.26f, CurTile()*0.30f)), art.Line, false, art.Outline);
-        DrawCircle(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, art.Skin);
-        DrawArc(center + new Vector2(0, -CurTile()*0.36f), CurTile()*0.13f + CurTile()*0.10f * art.HeadRatio, 0, 6.28318f, 16, art.Line, art.Outline * 0.6f, false);
+        // 精美像素小人：按身份选调色板（主公/武将/军师/百姓/敌兵），行走帧随移动
+        var pal = isPlayer ? FcChar.Lord() : FcChar.Enemy();
+        int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;
+        int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
+        if (!isPlayer) facing = 0;   // NPC 面向镜头
+        FcChar.Draw(this, cell, CurTile(), facing, frame, pal);
     }
 
     private void drawShadow(Vector2 p, float alpha)
