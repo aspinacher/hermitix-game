@@ -1,0 +1,252 @@
+[
+ {
+  "file": "effect_skills_fireball",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_firewall",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_meteor_shower",
+  "frames": 16,
+  "cell_w": 128.0,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_ice_spikes",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_lightning_bolt",
+  "frames": 6,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_healing_aura",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_divine_shield",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_poison_cloud",
+  "frames": 16,
+  "cell_w": 128.0,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_summoning_circle",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_skills_blood_rage",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_slash_hit",
+  "frames": 6,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_thrust_hit",
+  "frames": 5,
+  "cell_w": 204.8,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_blunt_impact",
+  "frames": 7,
+  "cell_w": 146.28571428571428,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_arrow_impact",
+  "frames": 4,
+  "cell_w": 128.0,
+  "sheet": [
+   512,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_explosion",
+  "frames": 10,
+  "cell_w": 204.8,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_parry_spark",
+  "frames": 4,
+  "cell_w": 128.0,
+  "sheet": [
+   512,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_dizzy_stars",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_combat_knockback_dust",
+  "frames": 5,
+  "cell_w": 204.8,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_wind_leaves",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_water_ripples",
+  "frames": 8,
+  "cell_w": 128.0,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_campfire_embers",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_chimney_smoke",
+  "frames": 16,
+  "cell_w": 128.0,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_incense_smoke",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_snowflakes",
+  "frames": 16,
+  "cell_w": 128.0,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ },
+ {
+  "file": "effect_ambient_sandstorm",
+  "frames": 12,
+  "cell_w": 170.66666666666666,
+  "sheet": [
+   2048,
+   512
+  ],
+  "cat": "effects"
+ }
+]
