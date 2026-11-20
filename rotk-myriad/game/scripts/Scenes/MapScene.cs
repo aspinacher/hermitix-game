@@ -35,7 +35,7 @@ public partial class MapScene : Node2D
         _encGrace = 3;
     }
 
-    private const float WorldTile = 24f;
+    private const float WorldTile = 36f;   // 星露谷比例（16px 源 ×2.25 视觉）
 
     /// 当前格像素：室内图自适应放大铺满窗口；世界图固定 24px + 摄像机跟随
     private float CurTile()
@@ -496,7 +496,7 @@ public partial class MapScene : Node2D
         int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
         if (!isPlayer) facing = 0;   // NPC 面向镜头
         // 放大 1.18 倍视觉格（脚底仍对齐格中心）
-        float vt = CurTile() * 1.18f;
+        float vt = CurTile() * 1.9f;   // 星露谷比例：角色≈2 格高
         var vcell = cell + new Vector2((CurTile() - vt) / 2f, CurTile() - vt);
         FcChar.Draw(this, vcell, vt, facing, frame, pal);
     }
