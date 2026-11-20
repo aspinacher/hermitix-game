@@ -254,8 +254,9 @@ public class BattleEngine
     {
         var aliveP = Players.FindAll(x => x.Alive);
         if (aliveP.Count == 0) return 0.40;
-        double mySpd = aliveP.Average(x => x.Gen.Def.Speed);
-        double foeSpd = Enemies.Count > 0 ? Enemies.Average(x => x.Gen.Def.Speed) : 0;
+        double mySpd = aliveP.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).DefaultIfEmpty(60).Average();
+        var foeSpdList = Enemies.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).ToList();
+        double foeSpd = foeSpdList.Count > 0 ? foeSpdList.Average() : 60;
         double diff = (mySpd - foeSpd) / 10.0 * 0.05;
         return Math.Clamp(0.70 + diff, 0.40, 0.95);
     }
