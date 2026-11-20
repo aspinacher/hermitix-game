@@ -15,8 +15,8 @@ public partial class FcBattle : Node2D
 
     // ===== P2-2 演出状态 =====
     private readonly List<(float v, Vector2 pos, float t, bool crit, bool heal)> _dmgs = new();
-    private readonly float[] _flash = new float[8];      // 受击闪白计时（前4敌/后4我）
-    private readonly float[] _lunge = new float[8];      // 攻击前冲计时
+    private readonly float[] _flash = new float[12];     // 受击闪白计时（前4敌/后8我）
+    private readonly float[] _lunge = new float[12];     // 攻击前冲计时
     private int _frameCount;
 
     /// 敌方受击弹数字
@@ -53,6 +53,8 @@ public partial class FcBattle : Node2D
     }
 
     public void SetCursor(int idx) => _cursor = idx;
+
+    public override void _Process(double delta) => QueueRedraw();   // 每帧重绘（伤害数字/闪白/前冲需要）
 
     public override void _Draw()
     {
@@ -122,7 +124,7 @@ public partial class FcBattle : Node2D
             if (_flash[4 + i] > 0f)
             {
                 // 受击闪白：角色区域白块
-                DrawRect(new Rect2(px - 6, py - 26, 46, 44), new Color(1f, 1f, 1f, 0.55f), true);
+                DrawRect(new Rect2(px - 2, py - 22, 38, 40), new Color(1f, 1f, 1f, 0.32f), true);
             }
         }
         // 2) 伤害数字（上浮渐隐）
