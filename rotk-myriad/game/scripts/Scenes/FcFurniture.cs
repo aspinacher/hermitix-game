@@ -29,14 +29,17 @@ public static class FcFurniture
         Shadow(d, O, u, 5.5f);
         switch (kind)
         {
-            case "t": // 方桌：桌面+四腿+木纹
-                R(2.4f, 7.2f, 11.2f, 3.0f, wood2);        // 桌沿暗
-                R(2.4f, 6.8f, 11.2f, 1.8f, woodHi);       // 桌面（厚）
-                R(2.4f, 7.0f, 11.2f, 0.4f, new Color(1, 1, 1, 0.18f));
-                L(5.4f, 7.6f, 5.4f, 8.6f, wood2, 0.5f); L(10.6f, 7.6f, 10.6f, 8.6f, wood2, 0.5f); // 桌面板缝
-                R(3.2f, 9.4f, 1.6f, 4.2f, wood); R(11.2f, 9.4f, 1.6f, 4.2f, wood); // 四腿
-                R(3.2f, 12.6f, 1.6f, 1.0f, dark); R(11.2f, 12.6f, 1.6f, 1.0f, dark); // 腿脚
-                R(3.2f, 9.4f, 1.6f, 0.5f, new Color(1, 1, 1, 0.12f));
+            case "t": // 方桌：亮木主导+厚桌面+细四腿+桌上书卷
+                R(3.4f, 10.0f, 1.2f, 3.6f, wood); R(11.4f, 10.0f, 1.2f, 3.6f, wood); // 细腿
+                R(3.4f, 13.0f, 1.2f, 0.8f, dark); R(11.4f, 13.0f, 1.2f, 0.8f, dark);
+                R(2.4f, 7.6f, 11.2f, 2.6f, wood2);        // 桌沿暗（薄）
+                R(2.4f, 6.6f, 11.2f, 2.2f, woodHi);       // 桌面（厚亮主导）
+                R(2.4f, 6.6f, 11.2f, 0.5f, new Color(1, 1, 1, 0.22f));
+                L(5.4f, 7.4f, 5.4f, 8.8f, wood2, 0.5f); L(10.6f, 7.4f, 10.6f, 8.8f, wood2, 0.5f); // 板缝
+                R(4.6f, 5.0f, 2.2f, 1.6f, new Color(0.90f, 0.88f, 0.78f));   // 桌上书卷
+                R(4.6f, 5.0f, 2.2f, 0.5f, new Color(1, 1, 1, 0.4f));
+                L(5.7f, 5.0f, 5.7f, 6.6f, new Color(0.55f, 0.42f, 0.28f), 0.4f); // 卷绳
+                R(9.4f, 5.4f, 1.4f, 1.2f, new Color(0.55f, 0.35f, 0.25f));  // 茶杯
                 break;
             case "c": // 圆凳：座面+三足
                 C(8, 8.4f, 3.4f, woodHi);
@@ -62,10 +65,10 @@ public static class FcFurniture
             case "b": // 床：框+被+枕
                 R(1.4f, 7.2f, 13.2f, 6.6f, wood2);
                 R(1.4f, 7.2f, 13.2f, 0.8f, woodHi);
-                R(2.2f, 8.0f, 3.0f, 5.4f, new Color(0.92f, 0.90f, 0.82f));   // 枕
-                R(2.2f, 8.0f, 3.0f, 1.2f, new Color(1, 1, 1, 0.4f));
-                R(5.4f, 8.2f, 8.8f, 5.0f, cloth);                            // 被
-                R(5.4f, 8.2f, 8.8f, 1.2f, cloth2);
+                R(2.0f, 7.8f, 3.2f, 5.6f, new Color(0.94f, 0.92f, 0.85f));   // 枕（亮）
+                R(2.0f, 7.8f, 3.2f, 1.2f, new Color(1, 1, 1, 0.5f));
+                R(5.2f, 8.0f, 9.2f, 5.4f, cloth);                            // 被（大）
+                R(5.2f, 8.0f, 9.2f, 1.4f, cloth2);
                 L(8.6f, 8.2f, 8.6f, 13.2f, cloth2, 0.5f);                    // 被缝
                 R(1.4f, 13.2f, 13.2f, 0.8f, dark);
                 break;
