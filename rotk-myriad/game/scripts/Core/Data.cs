@@ -126,10 +126,10 @@ public class Data
         m.IsWorld ? ",.fbTC".Contains(c) : ".D".Contains(c);
 
     private static bool BlockedTile(MapDef m, char c) =>
-        m.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W');
+        m.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W' || "TCKBXZGYLSsPpVvHhRr".Contains(c));
 
     private static string LegalChars(MapDef m) =>
-        m.IsWorld ? ",.fmwTbC" : "#.DW";
+        m.IsWorld ? ",.fmwTbC" : "#.DWTCKBXZGYLSsPpVvHhRr";
 
     private void Validate()
     {

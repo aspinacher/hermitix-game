@@ -71,7 +71,7 @@ public partial class MapScene : Node2D
     {
         if (!InBounds(x, y)) return true;
         char c = _map.Tiles[y][x];
-        if (_map.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W' || "TCKBXZGYL".IndexOf(c) >= 0)) return true;
+        if (_map.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W' || "TCKBXZGYLSsPpVvHhRr".IndexOf(c) >= 0)) return true;
         if (_npcs.ContainsKey(x + "," + y)) return true;
         return false;
     }
@@ -394,6 +394,20 @@ public partial class MapScene : Node2D
         };
     }
 
+    /// 3D 模式下的 2D HUD（底部状态条：金/队伍/位置/按键提示）
+    private void DrawHudOnly2D()
+    {
+        var st = Main.I.State;
+        DrawRect(new Rect2(0, 640, 960, 80), new Color(0.08f, 0.09f, 0.13f, 0.92f), true);
+        DrawRect(new Rect2(0, 640, 960, 2), new Color(0.55f, 0.65f, 0.9f), true);
+        DrawString(Main.I.CnFont, new Vector2(24, 660), "金 " + st.Gold, HorizontalAlignment.Left, -1, 18, new Color(0.95f, 0.85f, 0.45f));
+        string party = st.Party.Count > 0 ? st.Party[0].Def.Name : "";
+        for (int i = 1; i < st.Party.Count; i++) party += " / " + st.Party[i].Def.Name;
+        DrawString(Main.I.CnFont, new Vector2(150, 660), "队伍 " + party, HorizontalAlignment.Left, -1, 18, new Color(0.85f, 0.88f, 0.95f));
+        DrawString(Main.I.CnFont, new Vector2(640, 660), _map.Name + " " + st.X + "," + st.Y, HorizontalAlignment.Left, -1, 18, new Color(0.7f, 0.75f, 0.85f));
+        DrawString(Main.I.CnFont, new Vector2(24, 688), "确认键=Z / Enter / Space  取消键=X / Esc  打开菜单=按键设置", HorizontalAlignment.Left, -1, 13, new Color(0.55f, 0.6f, 0.7f));
+    }
+
     public override void _Draw()
     {
         if (_map == null) return;
@@ -416,11 +430,11 @@ public partial class MapScene : Node2D
                     case '#': FcTile.Wall(this, rect, CurTile()); break;
                     case 'D': FcTile.Door(this, rect, CurTile()); break;
                     case 'W': FcTile.Well(this, rect, CurTile()); break;
-                    case ',': FcTile.Grass(this, rect, CurTile(), x, y, _map.IsWorld ? 0.4f : 1f); break;
+                    case ',': FcHd.GrassHd(this, rect, CurTile(), x, y); break;
                     case '/': FcTile.Road(this, rect, CurTile(), x, y); break;
                     case 'm': FcTile.Mountain(this, rect, CurTile()); break;
                     case 'f': FcTile.Forest(this, rect, CurTile()); break;
-                    case 'w': FcTile.Water(this, rect, CurTile(), frame + x + y, x, y); break;
+                    case 'w': FcHd.WaterHd(this, rect, CurTile(), frame + x + y, x, y); break;
                     case 'b': FcTile.Road(this, rect, CurTile(), x, y); break;   // 桥=石板路
                     case 'T': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "t"); break;
                     case 'C': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "c"); break;
@@ -431,6 +445,12 @@ public partial class MapScene : Node2D
                     case 'G': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "w"); break;
                     case 'Y': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "y"); break;
                     case 'L': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "l"); break;
+                    case 'S': FcHd.StoneWall(this, rect, CurTile()); break;
+                    case 'p': FcHd.PalaceRoof(this, rect, CurTile()); break;
+                    case 'v': FcHd.PalaceWall(this, rect, CurTile()); break;
+                    case 's': FcHd.Shop(this, rect, CurTile(), "店"); break;
+                    case 'h': FcHd.Tree(this, rect, CurTile()); break;
+                    case 'r': FcHd.Lamp(this, rect, CurTile()); break;
                     default:  FcTile.Grass(this, rect, CurTile(), x, y); break; // T/C 城郭在出口层有名称标识
                 }
             }

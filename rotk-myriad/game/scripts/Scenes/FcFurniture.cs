@@ -30,11 +30,11 @@ public static class FcFurniture
         switch (kind)
         {
             case "t": // 方桌：亮木主导+厚桌面+细四腿+桌上书卷
-                R(3.4f, 10.0f, 1.2f, 3.6f, wood); R(11.4f, 10.0f, 1.2f, 3.6f, wood); // 细腿
-                R(3.4f, 13.0f, 1.2f, 0.8f, dark); R(11.4f, 13.0f, 1.2f, 0.8f, dark);
-                R(2.4f, 7.6f, 11.2f, 2.6f, wood2);        // 桌沿暗（薄）
-                R(2.4f, 6.6f, 11.2f, 2.2f, woodHi);       // 桌面（厚亮主导）
-                R(2.4f, 6.6f, 11.2f, 0.5f, new Color(1, 1, 1, 0.22f));
+                R(3.4f, 10.4f, 1.2f, 3.2f, wood); R(11.4f, 10.4f, 1.2f, 3.2f, wood); // 细腿
+                R(3.4f, 13.2f, 1.2f, 0.6f, dark); R(11.4f, 13.2f, 1.2f, 0.6f, dark);
+                R(2.4f, 8.4f, 11.2f, 2.0f, wood2);        // 桌沿暗（薄 2.0）
+                R(2.4f, 6.2f, 11.2f, 2.4f, new Color(0.80f, 0.60f, 0.36f)); // 桌面（暖亮宽主导）
+                R(2.4f, 6.2f, 11.2f, 0.5f, new Color(1, 1, 1, 0.25f));
                 L(5.4f, 7.4f, 5.4f, 8.8f, wood2, 0.5f); L(10.6f, 7.4f, 10.6f, 8.8f, wood2, 0.5f); // 板缝
                 R(4.6f, 5.0f, 2.2f, 1.6f, new Color(0.90f, 0.88f, 0.78f));   // 桌上书卷
                 R(4.6f, 5.0f, 2.2f, 0.5f, new Color(1, 1, 1, 0.4f));
