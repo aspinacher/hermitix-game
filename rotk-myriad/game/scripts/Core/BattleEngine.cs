@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 
+using System.Linq;
+using System;
+
 namespace Tstd.Core;
 
 /// 战斗配置数据（地图触发器/遭遇的敌方声明，docs/05）。
@@ -246,11 +249,22 @@ public class BattleEngine
         StartEnemyPhase();
     }
 
+    /// 撤退成功率（2026-11-21 ffsky 速度维接入）：基础 70% + 速度差修正（双方存活均速，每 10 点差 ±5%），钳制 40%~95%
+    public double FleeChance()
+    {
+        var aliveP = Players.FindAll(x => x.Alive);
+        if (aliveP.Count == 0) return 0.40;
+        double mySpd = aliveP.Average(x => x.Gen.Def.Speed);
+        double foeSpd = Enemies.Count > 0 ? Enemies.Average(x => x.Gen.Def.Speed) : 0;
+        double diff = (mySpd - foeSpd) / 10.0 * 0.05;
+        return Math.Clamp(0.70 + diff, 0.40, 0.95);
+    }
+
     public void ChooseFlee()
     {
         if (Phase != "Command") return;
         if (!_spec.CanFlee) { Say(L.T("battle.fleeNo")); AdvanceCommand(); return; }
-        if (_rnd.NextDouble() < 0.70)
+        if (_rnd.NextDouble() < FleeChance())
         {
             Say(L.T("battle.fleeOk"));
             Phase = "Fled";
