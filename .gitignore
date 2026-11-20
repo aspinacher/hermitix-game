@@ -41,5 +41,8 @@ dist/
 Thumbs.db
 desktop.ini
 
+# ROM 合规研究产物（本地产物不入库：渲染样本/解析报告；ROM 本体不复制进仓库）
+.rom-research/
+
 # 大素材（走 Gitee Release 分发，本地保留）
 rotk-myriad/game/assets/_releases/
