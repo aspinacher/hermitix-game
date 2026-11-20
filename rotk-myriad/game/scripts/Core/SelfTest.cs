@@ -36,7 +36,7 @@ public static class SelfTest
         Check(m.State.Party[0].Level == 3, "经验曲线：90 经验 → Lv3");
         Check(m.State.LearnedTactics.Contains("huiFu"), "计策习得：Lv2 学会回复计（军师刘备无门槛）");
         var strategist = m.State.Strategist();
-        Check(strategist != null && strategist.Id == "liuBei", "军师资格 = 刘备（智225 > 武120）");
+        Check(strategist != null && strategist.Id == "liuBei", "军师资格 = 刘备（智200 > 武130，原版初始值）");
         Check(m.State.StrategistId == "liuBei", "军师自动任命 = 刘备");
         Check(m.State.SpMax > 0 && m.State.SpPool == m.State.SpMax, "SP 池初始化：" + m.State.SpPool + "/" + m.State.SpMax);
         Check(m.State.Provisions == 0, "吞2 兵粮废除：初始兵粮为 0 且不再扣减");
