@@ -10,10 +10,7 @@ public partial class TitleScene : Control
 {
     public override void _Ready()
     {
-        AddChild(UiKit.Panel(new Vector2(0, 0), new Vector2(960, 720), new Color(0.06f, 0.07f, 0.10f)));
-        AddChild(UiKit.Panel(new Vector2(0, 338), new Vector2(960, 3), UiKit.PanelBorder));
-        AddChild(UiKit.Label(L.T("app.title"), 52, new Vector2(318, 176), UiKit.Accent));
-        AddChild(UiKit.Label(L.T("app.subtitle"), 18, new Vector2(398, 258), UiKit.TextDim));
+        AddChild(new FcTitle());
         AddChild(UiKit.Label(L.T("app.footnote"), 13, new Vector2(286, 668), UiKit.TextDim));
 
         Main.I.Ui.ShowMenu(L.T("title.menu"),

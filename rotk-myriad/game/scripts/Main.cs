@@ -79,7 +79,7 @@ public partial class Main : Node
         foreach (var f2 in new[] { "t_caocao_talk", "t_guanzhang", "t_jiling", "t_yuanyin", "t_yuanshu", "t_chezhou", "t_caocao_battle", "t_map", "ch1_end", "ch2_begin", "t_lingling", "t_guiyang", "t_wuling", "t_changsha", "ch5_end", "t_luofengpo", "t_zhangren1", "t_machao_join", "ch6_end" })
             State.Flags.Add(f2);
         State.Gold = 2000;
-        if (mapId == "title" || string.IsNullOrEmpty(mapId)) ShowTitle();
+        if (mapId == "title" || string.IsNullOrEmpty(mapId)) { ShowTitle(); await ToSignal(GetTree().CreateTimer(2.0), "timeout"); var imgT = GetViewport().GetTexture().GetImage(); imgT.SavePng(pngPath); GD.Print("[SHOT] title saved " + pngPath); await ToSignal(GetTree().CreateTimer(0.3), "timeout"); GetTree().Quit(); return; }
         if (mapId == "battle")
         {
             // P2 战斗画面验收：构造测试战（刘备军 vs 曹操军）→ BattleScene → 截图
