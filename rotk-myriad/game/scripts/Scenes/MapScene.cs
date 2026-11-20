@@ -71,7 +71,7 @@ public partial class MapScene : Node2D
     {
         if (!InBounds(x, y)) return true;
         char c = _map.Tiles[y][x];
-        if (_map.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W')) return true;
+        if (_map.IsWorld ? (c == 'm' || c == 'w') : (c == '#' || c == 'W' || "TCKBXZGYL".IndexOf(c) >= 0)) return true;
         if (_npcs.ContainsKey(x + "," + y)) return true;
         return false;
     }
@@ -422,6 +422,15 @@ public partial class MapScene : Node2D
                     case 'f': FcTile.Forest(this, rect, CurTile()); break;
                     case 'w': FcTile.Water(this, rect, CurTile(), frame + x + y, x, y); break;
                     case 'b': FcTile.Road(this, rect, CurTile(), x, y); break;   // 桥=石板路
+                    case 'T': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "t"); break;
+                    case 'C': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "c"); break;
+                    case 'K': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "k"); break;
+                    case 'B': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "b"); break;
+                    case 'X': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "x"); break;
+                    case 'Z': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "z"); break;
+                    case 'G': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "w"); break;
+                    case 'Y': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "y"); break;
+                    case 'L': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "l"); break;
                     default:  FcTile.Grass(this, rect, CurTile(), x, y); break; // T/C 城郭在出口层有名称标识
                 }
             }
@@ -429,7 +438,7 @@ public partial class MapScene : Node2D
             try { foreach (var n in _map.Npcs)
             {
                 if (n.Y != y) continue;
-                DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, "", env, art);
+                DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, n.Name, env, art, n.Role);
                 var wcell = origin + new Vector2(n.X * CurTile(), n.Y * CurTile());
                 if (n.Role == "wanderer")
                 {
@@ -472,7 +481,7 @@ public partial class MapScene : Node2D
     }
 
     /// 角色立绘（伪 2.5D 占位）：落影 + 成就光环 + 身体/头部 + 描边，参数随角色画风切换。
-    private void DrawCharacter(Vector2 cell, bool isPlayer, string _, EnvStyleDef env, ArtStyleDef art)
+    private void DrawCharacter(Vector2 cell, bool isPlayer, string name, EnvStyleDef env, ArtStyleDef art, string role = "")
     {
         var st = Main.I.State;
 
@@ -491,14 +500,31 @@ public partial class MapScene : Node2D
         }
 
         // 精美像素小人：按身份选调色板（主公/武将/军师/百姓/敌兵），行走帧随移动
-        var pal = isPlayer ? FcChar.Lord() : FcChar.Enemy();
         int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;
         int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
         if (!isPlayer) facing = 0;   // NPC 面向镜头
-        // 放大 1.18 倍视觉格（脚底仍对齐格中心）
-        float vt = CurTile() * 1.9f;   // 星露谷比例：角色≈2 格高
+        // 星露谷比例：角色≈2 格高（脚底对齐格中心）
+        float vt = CurTile() * 1.9f;
         var vcell = cell + new Vector2((CurTile() - vt) / 2f, CurTile() - vt);
-        FcChar.Draw(this, vcell, vt, facing, frame, pal);
+        if (isPlayer)
+        {
+            FcChar.Draw(this, vcell, vt, facing, frame, FcChar.Lord());
+        }
+        else
+        {
+            // NPC 职业造型差异化（铁匠/药师/老板娘/训练师/军师/文人/百姓）
+            FcJob.Draw(this, vcell, vt, string.IsNullOrEmpty(role) ? "common" : role, frame);
+        }
+
+        // 辨识度：NPC 头顶名牌（白字+深色偏移描边）
+        if (!isPlayer && !string.IsNullOrEmpty(name))
+        {
+            var np = new Vector2(vcell.X + vt * 0.5f, vcell.Y - vt * 0.06f);
+            int sz = Mathf.Max(11, (int)(vt * 0.10f));
+            foreach (var off in new[] { new Vector2(-1.5f, -1.5f), new Vector2(1.5f, -1.5f), new Vector2(-1.5f, 1.5f), new Vector2(1.5f, 1.5f) })
+                DrawString(Main.I.CnFont, np + off, name, HorizontalAlignment.Center, -1, sz, new Color(0.08f, 0.07f, 0.06f));
+            DrawString(Main.I.CnFont, np, name, HorizontalAlignment.Center, -1, sz, new Color(1f, 0.98f, 0.92f));
+        }
     }
 
     private void drawShadow(Vector2 p, float alpha)
