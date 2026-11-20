@@ -11,7 +11,7 @@ public static class FcWindow
     private static readonly Color TitleBg = new(0.22f, 0.36f, 0.75f);  // 标题栏
 
     /// 基础 FC 窗口（四层：白外/蓝内/蓝黑底/内亮线）
-    public static void Box(Node2D d, Rect2 r, float lineW = 2f)
+    public static void Box(CanvasItem d, Rect2 r, float lineW = 2f)
     {
         d.DrawRect(r, Bg, true);
         d.DrawRect(r, Mid, false, lineW);
@@ -22,7 +22,7 @@ public static class FcWindow
     }
 
     /// 带标题栏的 FC 窗口
-    public static void BoxWithTitle(Node2D d, Rect2 r, string title, Font font, float lineW = 2f)
+    public static void BoxWithTitle(CanvasItem d, Rect2 r, string title, Font font, float lineW = 2f)
     {
         Box(d, r, lineW);
         d.DrawRect(new Rect2(r.Position + new Vector2(lineW, lineW), new Vector2(r.Size.X - lineW * 2, 26)), TitleBg, true);

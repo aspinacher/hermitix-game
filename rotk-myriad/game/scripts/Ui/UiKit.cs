@@ -20,8 +20,12 @@ public static class UiKit
         return l;
     }
 
-    public static ColorRect Panel(Vector2 pos, Vector2 size, Color color)
-        => new() { Position = pos, Size = size, Color = color };
+    /// FC 窗口面板（双线边框+蓝黑底；color 参数保留兼容但不再绘制纯色底）
+    public static FcPanel Panel(Vector2 pos, Vector2 size, Color? color = null)
+    {
+        var p = new FcPanel { Position = pos, Size = size, Color = new Color(0, 0, 0, 0) };
+        return p;
+    }
 }
 
 /// 键盘沿检测（直接轮询 Key，避免手写 project.godot 输入映射）。
