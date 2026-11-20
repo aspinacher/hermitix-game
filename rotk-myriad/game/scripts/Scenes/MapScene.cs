@@ -523,8 +523,8 @@ public partial class MapScene : Node2D
         int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;
         int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
         if (!isPlayer) facing = 0;   // NPC 面向镜头
-        // 星露谷比例：角色≈2 格高（脚底对齐格中心）
-        float vt = CurTile() * 1.9f;
+        // FC 原版比例：角色≈1.5 格高（16x24 sprite，2026-11-21 ROM 实测校正，撤回星露谷 1.9）
+        float vt = CurTile() * 1.5f;
         var vcell = cell + new Vector2((CurTile() - vt) / 2f, CurTile() - vt);
         if (isPlayer)
         {

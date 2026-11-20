@@ -76,51 +76,73 @@ public static class FcHd
         d.DrawRect(new Rect2(c.Position.X + t * 0.30f, c.Position.Y + t * 0.80f, t * 0.40f, t * 0.10f), new Color(0.85f, 0.70f, 0.30f), true);
     }
 
-    // ===== 店铺（土墙+深褐瓦顶+招牌位+大门）=====
+    // ===== 店铺（原版实测3格高：基座1+屋身2，褐瓦顶+黑匾+中门+双竖窗）=====
     public static void Shop(Node2D d, Rect2 c, float t, string sign = "")
     {
         float u = Mathf.Max(1f, t / 24f);
-        d.DrawRect(c, new Color(0.78f, 0.60f, 0.36f), true);            // 土墙
-        // 深褐瓦顶（上半）
-        float rh = t * 0.34f;
-        d.DrawRect(new Rect2(c.Position.X, c.Position.Y, t, rh), new Color(0.34f, 0.20f, 0.12f), true);
-        for (int k = 0; k < 5; k++)                                        // 瓦垄
+        float x0 = c.Position.X, y0 = c.Position.Y;      // 底部格（基座）左上角
+        float H1 = t;                                      // 基座高
+        float H2 = t;                                      // 屋身高
+        float yB = y0;                                     // 基座顶
+        float yM = y0 - t;                                 // 屋身顶
+        float yT = y0 - t * 2f;                            // 瓦顶顶
+        // —— 顶格：深褐瓦顶（坡檐+瓦垄）——
+        d.DrawRect(new Rect2(x0, yT, t, H1 * 0.55f), new Color(0.34f, 0.20f, 0.12f), true);
+        d.DrawRect(new Rect2(x0 - u, yT + H1 * 0.45f, t + u * 2, H1 * 0.22f), new Color(0.28f, 0.16f, 0.09f), true); // 檐口出沿
+        for (int k = 0; k < 5; k++)
         {
-            float wx = c.Position.X + t * (0.08f + k * 0.20f);
-            d.DrawRect(new Rect2(wx, c.Position.Y + rh * 0.25f, t * 0.10f, rh * 0.6f), new Color(0.46f, 0.28f, 0.16f), true);
+            float wx = x0 + t * (0.10f + k * 0.19f);
+            d.DrawRect(new Rect2(wx, yT + H1 * 0.08f, t * 0.09f, H1 * 0.34f), new Color(0.46f, 0.28f, 0.16f), true);
         }
-        d.DrawRect(new Rect2(c.Position.X, c.Position.Y + rh, t, u * 0.9f), new Color(0.20f, 0.12f, 0.07f), true); // 檐线
-        // 门（黑洞）
-        float dw = t * 0.34f; float dx = c.Position.X + (t - dw) / 2f;
-        d.DrawRect(new Rect2(dx, c.Position.Y + t * 0.50f, dw, t * 0.50f), new Color(0.14f, 0.09f, 0.06f), true);
-        d.DrawRect(new Rect2(dx, c.Position.Y + t * 0.50f, dw, u * 0.7f), new Color(0.55f, 0.42f, 0.24f), true); // 门楣
-        // 招牌位（白底黑字）
+        d.DrawRect(new Rect2(x0, yT + H1 * 0.66f, t, u * 0.7f), new Color(0.20f, 0.12f, 0.07f), true); // 檐线
+        // 黑匾位（白字）
         if (sign.Length > 0)
         {
-            float sw = t * 0.52f; float sx = c.Position.X + (t - sw) / 2f; float sy = c.Position.Y + rh + t * 0.06f;
-            d.DrawRect(new Rect2(sx - u, sy - u, sw + u * 2, t * 0.16f + u * 2), new Color(0.25f, 0.18f, 0.10f), true);
-            d.DrawRect(new Rect2(sx, sy, sw, t * 0.16f), new Color(0.93f, 0.89f, 0.78f), true);
-            d.DrawString(Main.I.CnFont, new Vector2(sx + sw / 2f, sy + t * 0.16f), sign,
-                HorizontalAlignment.Center, -1, Mathf.Max(9, (int)(t * 0.13f)), new Color(0.12f, 0.10f, 0.08f));
+            float sw = t * 0.46f; float sx = x0 + (t - sw) / 2f; float sy = yT + H1 * 0.12f;
+            d.DrawRect(new Rect2(sx - u, sy - u, sw + u * 2, t * 0.30f + u * 2), new Color(0.10f, 0.07f, 0.05f), true);
+            d.DrawRect(new Rect2(sx, sy, sw, t * 0.30f), new Color(0.93f, 0.89f, 0.78f), true);
+            d.DrawString(Main.I.CnFont, new Vector2(sx + sw / 2f, sy + t * 0.30f), sign,
+                HorizontalAlignment.Center, -1, Mathf.Max(9, (int)(t * 0.22f)), new Color(0.10f, 0.08f, 0.06f));
         }
+        // —— 中格：土墙身躯 + 中门 + 双竖窗 ——
+        d.DrawRect(new Rect2(x0, yM, t, H2), new Color(0.78f, 0.60f, 0.36f), true);
+        d.DrawRect(new Rect2(x0, yM, t, u * 0.7f), new Color(0.86f, 0.70f, 0.46f), true); // 顶部亮沿
+        d.DrawRect(new Rect2(x0, yM + H2 - u * 0.7f, t, u * 0.7f), new Color(0.52f, 0.38f, 0.22f), true); // 底部暗线
+        // 门（中下，黑洞+木楣）
+        float dw = t * 0.30f; float dx = x0 + (t - dw) / 2f;
+        d.DrawRect(new Rect2(dx - u, yM + H2 * 0.28f, dw + u * 2, H2 * 0.60f + u), new Color(0.42f, 0.28f, 0.15f), true); // 门框
+        d.DrawRect(new Rect2(dx, yM + H2 * 0.34f, dw, H2 * 0.54f), new Color(0.13f, 0.09f, 0.07f), true);            // 门洞
+        // 双竖窗
+        float ww = t * 0.16f; float wy = yM + H2 * 0.30f; float wh = H2 * 0.42f;
+        d.DrawRect(new Rect2(x0 + t * 0.12f, wy, ww, wh), new Color(0.42f, 0.28f, 0.15f), true);
+        d.DrawRect(new Rect2(x0 + t * 0.12f + u, wy + u, ww - u * 2, wh - u * 2), new Color(0.15f, 0.11f, 0.09f), true);
+        d.DrawRect(new Rect2(x0 + t * 0.72f, wy, ww, wh), new Color(0.42f, 0.28f, 0.15f), true);
+        d.DrawRect(new Rect2(x0 + t * 0.72f + u, wy + u, ww - u * 2, wh - u * 2), new Color(0.15f, 0.11f, 0.09f), true);
+        // —— 底格：砖石基座（浅灰横砖）——
+        d.DrawRect(new Rect2(x0, yB, t, H1 * 0.72f), new Color(0.60f, 0.58f, 0.55f), true);
+        d.DrawRect(new Rect2(x0, yB, t, u * 0.6f), new Color(0.72f, 0.70f, 0.66f), true);
+        d.DrawRect(new Rect2(x0, yB + H1 * 0.60f, t, u * 0.6f), new Color(0.42f, 0.40f, 0.38f), true);
+        d.DrawRect(new Rect2(x0, yB + H1 * 0.72f, t, H1 * 0.28f), new Color(0, 0, 0, 0.18f), true); // 接地阴影
     }
 
-    // ===== 圆树（深绿三层冠+棕干+黑轮廓）=====
-    public static void Tree(Node2D d, Rect2 c, float t)
+public static void Tree(Node2D d, Rect2 c, float t)
     {
         float u = Mathf.Max(1f, t / 24f);
-        var cx = c.Position.X + t * 0.5f; var cy = c.Position.Y + t * 0.42f;
-        // 干
-        d.DrawRect(new Rect2(c.Position.X + t * 0.42f, c.Position.Y + t * 0.55f, t * 0.16f, t * 0.42f), new Color(0.40f, 0.27f, 0.14f), true);
-        // 轮廓+冠（三层圆）
+        float x0 = c.Position.X, y0 = c.Position.Y;      // 底部格左上角
+        var cx = x0 + t * 0.5f;
+        var cyTop = y0 - t * 0.45f;                        // 冠心在上一格
+        // 干（跨底格）
+        d.DrawRect(new Rect2(cx - t * 0.08f, y0 - t * 0.35f, t * 0.16f, t * 0.9f), new Color(0.40f, 0.27f, 0.14f), true);
+        d.DrawRect(new Rect2(cx - t * 0.05f, y0 - t * 0.35f, t * 0.05f, t * 0.9f), new Color(0.52f, 0.36f, 0.20f), true);
+        // 冠（三层圆，深绿深轮廓）
         var outline = new Color(0.08f, 0.14f, 0.08f);
-        d.DrawCircle(new Vector2(cx, cy), t * 0.40f, outline);
-        d.DrawCircle(new Vector2(cx, cy), t * 0.36f, new Color(0.20f, 0.48f, 0.22f));
-        d.DrawCircle(new Vector2(cx - t * 0.10f, cy - t * 0.10f), t * 0.20f, new Color(0.30f, 0.62f, 0.28f));
-        d.DrawCircle(new Vector2(cx + t * 0.12f, cy + t * 0.06f), t * 0.16f, new Color(0.16f, 0.42f, 0.20f));
+        d.DrawCircle(new Vector2(cx, cyTop), t * 0.44f, outline);
+        d.DrawCircle(new Vector2(cx, cyTop), t * 0.39f, new Color(0.20f, 0.48f, 0.22f));
+        d.DrawCircle(new Vector2(cx - t * 0.11f, cyTop - t * 0.11f), t * 0.22f, new Color(0.30f, 0.62f, 0.28f));
+        d.DrawCircle(new Vector2(cx + t * 0.13f, cyTop + t * 0.07f), t * 0.17f, new Color(0.16f, 0.42f, 0.20f));
         // 底部投影
-        d.DrawSetTransform(new Vector2(cx, c.Position.Y + t * 0.95f), 0f, new Vector2(1f, 0.3f));
-        d.DrawCircle(Vector2.Zero, t * 0.28f, new Color(0, 0, 0, 0.3f));
+        d.DrawSetTransform(new Vector2(cx, y0 + t * 0.95f), 0f, new Vector2(1f, 0.3f));
+        d.DrawCircle(Vector2.Zero, t * 0.30f, new Color(0, 0, 0, 0.3f));
         d.DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 
