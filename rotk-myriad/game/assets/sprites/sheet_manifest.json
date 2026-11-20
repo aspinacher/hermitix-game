@@ -252,9 +252,9 @@
  {
   "file": "char_conscript_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -262,7 +262,7 @@
  {
   "file": "char_conscript_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -272,9 +272,9 @@
  {
   "file": "char_conscript_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -282,9 +282,9 @@
  {
   "file": "char_conscript_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -292,9 +292,9 @@
  {
   "file": "char_conscript_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -302,7 +302,7 @@
  {
   "file": "char_conscript_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -312,9 +312,9 @@
  {
   "file": "char_conscript_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -322,9 +322,9 @@
  {
   "file": "char_conscript_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -332,9 +332,9 @@
  {
   "file": "char_conscript_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -342,7 +342,7 @@
  {
   "file": "char_conscript_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -352,9 +352,9 @@
  {
   "file": "char_conscript_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -362,9 +362,9 @@
  {
   "file": "char_conscript_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -372,9 +372,9 @@
  {
   "file": "char_conscript_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -382,7 +382,7 @@
  {
   "file": "char_conscript_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -392,9 +392,9 @@
  {
   "file": "char_conscript_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -402,9 +402,9 @@
  {
   "file": "char_conscript_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -412,9 +412,9 @@
  {
   "file": "char_elite_infantry_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -422,7 +422,7 @@
  {
   "file": "char_elite_infantry_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -432,9 +432,9 @@
  {
   "file": "char_elite_infantry_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -442,9 +442,9 @@
  {
   "file": "char_elite_infantry_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -452,9 +452,9 @@
  {
   "file": "char_elite_infantry_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -462,7 +462,7 @@
  {
   "file": "char_elite_infantry_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -472,9 +472,9 @@
  {
   "file": "char_elite_infantry_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -482,9 +482,9 @@
  {
   "file": "char_elite_infantry_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -492,9 +492,9 @@
  {
   "file": "char_elite_infantry_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -502,7 +502,7 @@
  {
   "file": "char_elite_infantry_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -512,9 +512,9 @@
  {
   "file": "char_elite_infantry_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -522,9 +522,9 @@
  {
   "file": "char_elite_infantry_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -532,9 +532,9 @@
  {
   "file": "char_elite_infantry_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -542,7 +542,7 @@
  {
   "file": "char_elite_infantry_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -552,9 +552,9 @@
  {
   "file": "char_elite_infantry_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -562,9 +562,9 @@
  {
   "file": "char_elite_infantry_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -572,9 +572,9 @@
  {
   "file": "char_light_cavalry_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -582,7 +582,7 @@
  {
   "file": "char_light_cavalry_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -592,9 +592,9 @@
  {
   "file": "char_light_cavalry_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -602,9 +602,9 @@
  {
   "file": "char_light_cavalry_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -612,9 +612,9 @@
  {
   "file": "char_light_cavalry_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -622,7 +622,7 @@
  {
   "file": "char_light_cavalry_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -632,9 +632,9 @@
  {
   "file": "char_light_cavalry_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -642,9 +642,9 @@
  {
   "file": "char_light_cavalry_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -652,9 +652,9 @@
  {
   "file": "char_light_cavalry_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -662,7 +662,7 @@
  {
   "file": "char_light_cavalry_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -672,9 +672,9 @@
  {
   "file": "char_light_cavalry_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -682,9 +682,9 @@
  {
   "file": "char_light_cavalry_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -692,9 +692,9 @@
  {
   "file": "char_light_cavalry_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -702,7 +702,7 @@
  {
   "file": "char_light_cavalry_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -712,9 +712,9 @@
  {
   "file": "char_light_cavalry_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -722,9 +722,9 @@
  {
   "file": "char_light_cavalry_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -732,9 +732,9 @@
  {
   "file": "char_heavy_cavalry_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -742,7 +742,7 @@
  {
   "file": "char_heavy_cavalry_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -752,9 +752,9 @@
  {
   "file": "char_heavy_cavalry_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -762,9 +762,9 @@
  {
   "file": "char_heavy_cavalry_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -772,9 +772,9 @@
  {
   "file": "char_heavy_cavalry_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -782,7 +782,7 @@
  {
   "file": "char_heavy_cavalry_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -792,9 +792,9 @@
  {
   "file": "char_heavy_cavalry_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -802,9 +802,9 @@
  {
   "file": "char_heavy_cavalry_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -812,9 +812,9 @@
  {
   "file": "char_heavy_cavalry_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -822,7 +822,7 @@
  {
   "file": "char_heavy_cavalry_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -832,9 +832,9 @@
  {
   "file": "char_heavy_cavalry_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -842,9 +842,9 @@
  {
   "file": "char_heavy_cavalry_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -852,9 +852,9 @@
  {
   "file": "char_heavy_cavalry_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -862,7 +862,7 @@
  {
   "file": "char_heavy_cavalry_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -872,9 +872,9 @@
  {
   "file": "char_heavy_cavalry_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -882,9 +882,9 @@
  {
   "file": "char_heavy_cavalry_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -892,9 +892,9 @@
  {
   "file": "char_archer_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -902,7 +902,7 @@
  {
   "file": "char_archer_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -912,9 +912,9 @@
  {
   "file": "char_archer_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -922,9 +922,9 @@
  {
   "file": "char_archer_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -932,9 +932,9 @@
  {
   "file": "char_archer_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -942,7 +942,7 @@
  {
   "file": "char_archer_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -952,9 +952,9 @@
  {
   "file": "char_archer_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -962,9 +962,9 @@
  {
   "file": "char_archer_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -972,9 +972,9 @@
  {
   "file": "char_archer_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -982,7 +982,7 @@
  {
   "file": "char_archer_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -992,9 +992,9 @@
  {
   "file": "char_archer_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1002,9 +1002,9 @@
  {
   "file": "char_archer_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1012,9 +1012,9 @@
  {
   "file": "char_archer_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1022,7 +1022,7 @@
  {
   "file": "char_archer_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1032,9 +1032,9 @@
  {
   "file": "char_archer_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1042,9 +1042,9 @@
  {
   "file": "char_archer_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1052,9 +1052,9 @@
  {
   "file": "char_crossbowman_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1062,7 +1062,7 @@
  {
   "file": "char_crossbowman_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1072,9 +1072,9 @@
  {
   "file": "char_crossbowman_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1082,9 +1082,9 @@
  {
   "file": "char_crossbowman_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1092,9 +1092,9 @@
  {
   "file": "char_crossbowman_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1102,7 +1102,7 @@
  {
   "file": "char_crossbowman_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1112,9 +1112,9 @@
  {
   "file": "char_crossbowman_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1122,9 +1122,9 @@
  {
   "file": "char_crossbowman_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1132,9 +1132,9 @@
  {
   "file": "char_crossbowman_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1142,7 +1142,7 @@
  {
   "file": "char_crossbowman_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1152,9 +1152,9 @@
  {
   "file": "char_crossbowman_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1162,9 +1162,9 @@
  {
   "file": "char_crossbowman_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1172,9 +1172,9 @@
  {
   "file": "char_crossbowman_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1182,7 +1182,7 @@
  {
   "file": "char_crossbowman_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1192,9 +1192,9 @@
  {
   "file": "char_crossbowman_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1202,9 +1202,9 @@
  {
   "file": "char_crossbowman_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1212,9 +1212,9 @@
  {
   "file": "char_siege_engineer_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1222,7 +1222,7 @@
  {
   "file": "char_siege_engineer_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1232,9 +1232,9 @@
  {
   "file": "char_siege_engineer_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1242,9 +1242,9 @@
  {
   "file": "char_siege_engineer_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1252,9 +1252,9 @@
  {
   "file": "char_siege_engineer_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1262,7 +1262,7 @@
  {
   "file": "char_siege_engineer_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1272,9 +1272,9 @@
  {
   "file": "char_siege_engineer_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1282,9 +1282,9 @@
  {
   "file": "char_siege_engineer_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1292,9 +1292,9 @@
  {
   "file": "char_siege_engineer_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1302,7 +1302,7 @@
  {
   "file": "char_siege_engineer_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1312,9 +1312,9 @@
  {
   "file": "char_siege_engineer_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1322,9 +1322,9 @@
  {
   "file": "char_siege_engineer_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1332,9 +1332,9 @@
  {
   "file": "char_siege_engineer_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1342,7 +1342,7 @@
  {
   "file": "char_siege_engineer_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1352,9 +1352,9 @@
  {
   "file": "char_siege_engineer_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1362,9 +1362,9 @@
  {
   "file": "char_siege_engineer_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1372,9 +1372,9 @@
  {
   "file": "char_strategist_shu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1382,7 +1382,7 @@
  {
   "file": "char_strategist_shu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1392,9 +1392,9 @@
  {
   "file": "char_strategist_shu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1402,9 +1402,9 @@
  {
   "file": "char_strategist_shu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1412,9 +1412,9 @@
  {
   "file": "char_strategist_wei_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1422,7 +1422,7 @@
  {
   "file": "char_strategist_wei_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1432,9 +1432,9 @@
  {
   "file": "char_strategist_wei_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1442,9 +1442,9 @@
  {
   "file": "char_strategist_wei_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1452,9 +1452,9 @@
  {
   "file": "char_strategist_wu_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1462,7 +1462,7 @@
  {
   "file": "char_strategist_wu_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1472,9 +1472,9 @@
  {
   "file": "char_strategist_wu_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1482,9 +1482,9 @@
  {
   "file": "char_strategist_wu_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
@@ -1492,9 +1492,9 @@
  {
   "file": "char_strategist_other_idle_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1502,7 +1502,7 @@
  {
   "file": "char_strategist_other_walk_4dir_128x128",
   "frames": 8,
-  "cell_w": 128.0,
+  "cell_w": 128,
   "sheet": [
    1024,
    512
@@ -1512,9 +1512,9 @@
  {
   "file": "char_strategist_other_atk_4dir_128x128",
   "frames": 6,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   1024,
+   768,
    512
   ],
   "cat": "units"
@@ -1522,11 +1522,961 @@
  {
   "file": "char_strategist_other_hurt_4dir_128x128",
   "frames": 3,
-  "cell_w": 170.66666666666666,
+  "cell_w": 128,
   "sheet": [
-   512,
+   384,
    512
   ],
   "cat": "units"
+ },
+ {
+  "file": "char_liubei_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_liubei_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_liubei_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_liubei_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_liubei_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_guanyu_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_guanyu_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_guanyu_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_guanyu_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_guanyu_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangfei_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangfei_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangfei_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangfei_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangfei_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhaoyun_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhaoyun_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhaoyun_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhaoyun_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhaoyun_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhugeliang_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhugeliang_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhugeliang_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhugeliang_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhugeliang_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_caocao_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_caocao_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_caocao_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_caocao_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_caocao_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_simayi_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_simayi_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_simayi_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_simayi_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_simayi_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangliao_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangliao_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangliao_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangliao_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangliao_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_xuhuang_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_xuhuang_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_xuhuang_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_xuhuang_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_xuhuang_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_sunquan_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_sunquan_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_sunquan_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_sunquan_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_sunquan_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhouyu_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhouyu_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhouyu_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhouyu_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhouyu_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_luxun_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_luxun_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_luxun_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_luxun_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_luxun_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_ganning_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_ganning_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_ganning_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_ganning_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_ganning_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_lvbu_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_lvbu_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_lvbu_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_lvbu_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_lvbu_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_diaochan_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_diaochan_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_diaochan_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_diaochan_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_diaochan_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huangzhong_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huangzhong_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huangzhong_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huangzhong_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huangzhong_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangjiao_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangjiao_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangjiao_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangjiao_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zhangjiao_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huatuo_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huatuo_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huatuo_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huatuo_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_huatuo_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zuoci_idle_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zuoci_walk_4dir_128x128",
+  "frames": 8,
+  "cell_w": 128,
+  "sheet": [
+   1024,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zuoci_atk_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zuoci_hurt_4dir_128x128",
+  "frames": 3,
+  "cell_w": 128,
+  "sheet": [
+   384,
+   512
+  ],
+  "cat": "characters"
+ },
+ {
+  "file": "char_zuoci_die_4dir_128x128",
+  "frames": 6,
+  "cell_w": 128,
+  "sheet": [
+   768,
+   512
+  ],
+  "cat": "characters"
  }
 ]

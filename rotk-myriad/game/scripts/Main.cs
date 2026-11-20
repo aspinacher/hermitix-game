@@ -91,7 +91,11 @@ public partial class Main : Node
             var sc = new BattleScene();
             sc.Setup(bs, _ => { });
             SwitchScene(sc);
-            await ToSignal(GetTree().CreateTimer(2.0), "timeout");
+            await ToSignal(GetTree().CreateTimer(0.35), "timeout");
+            if (sc is BattleScene bsc) { bsc.DemoDamage(0, 268); bsc.DemoLunge(0); }
+            await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+            if (sc is BattleScene bsc2) { bsc2.DemoPlayerDamage(1, 96); }
+            await ToSignal(GetTree().CreateTimer(0.55), "timeout");
             var imgB = GetViewport().GetTexture().GetImage();
             imgB.SavePng(pngPath);
             GD.Print("[SHOT] battle saved " + pngPath);

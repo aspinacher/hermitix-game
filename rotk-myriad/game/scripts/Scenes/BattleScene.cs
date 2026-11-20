@@ -25,6 +25,8 @@ public partial class BattleScene : Control
     private readonly List<Label> _playerRows = new();
     private readonly List<Label> _marks = new();
     private FcBattle _fc = null!;
+    private readonly List<int> _prevEnemyHp = new();
+    private readonly List<int> _prevPlayerHp = new();
 
     public void Setup(BattleSpec spec, System.Action<BattleResult> onEnd)
     {
@@ -101,15 +103,31 @@ public partial class BattleScene : Control
         }
     }
 
-    private void RefreshRows()
+    /// P2-2 视觉验收演示（--shot battle 用）
+    public void DemoDamage(int enemyIdx, int v) => _fc?.PopupEnemyDamage(enemyIdx, v, false, false);
+    public void DemoPlayerDamage(int playerIdx, int v) => _fc?.PopupPlayerDamage(playerIdx, v, false, false);
+    public void DemoLunge(int playerIdx) => _fc?.Lunge(playerIdx);
+
+        private void RefreshRows()
     {
-        for (int i = 0; i < _enemyNames.Count && i < _engine.Enemies.Count; i++)
+        for (int i = 0; i < _engine.Enemies.Count && i < _enemyNames.Count; i++)
         {
             var b = _engine.Enemies[i];
             _enemyNames[i].Text = b.Alive ? b.Name : L.T("battle.defeated", b.Name);
             _enemyHps[i].Text = b.Alive ? b.Gen.Hp + " / " + b.Gen.MaxHp : "";
+            // P2-2：HP 变化 → 伤害数字/治疗演出
+            if (_fc != null)
+            {
+                if (i < _prevEnemyHp.Count && _prevEnemyHp[i] != b.Gen.Hp)
+                {
+                    int diff = _prevEnemyHp[i] - b.Gen.Hp;
+                    _fc.PopupEnemyDamage(i, Mathf.Abs(diff), false, diff < 0);
+                }
+                while (_prevEnemyHp.Count <= i) _prevEnemyHp.Add(b.Gen.Hp);
+                _prevEnemyHp[i] = b.Gen.Hp;
+            }
         }
-        for (int i = 0; i < _playerRows.Count && i < _engine.Players.Count; i++)
+        for (int i = 0; i < _engine.Players.Count && i < _playerRows.Count; i++)
         {
             var b = _engine.Players[i];
             string tag = "";
@@ -119,11 +137,22 @@ public partial class BattleScene : Control
                 var c = Main.I.Db.GetCosmetic(cid);
                 if (c != null) tag = "◆";
             }
-            _playerRows[i].Text = (b.Alive ? (i == _engine.CommandIndex && _engine.Phase == "Command" ? "▶ " : "　") : "✕ ")
+            _playerRows[i].Text = (b.Alive ? ((i == _engine.CommandIndex && _engine.Phase == "Command" ? "▶" : "")
                 + tag + b.Name + "　兵力 " + System.Math.Max(0, b.Gen.Hp) + "/" + b.Gen.MaxHp
-                 + (b.Defending ? "　[防]" : "");
+                + (b.Defending ? "　[防]" : "")) : L.T("battle.down"));
+            if (_fc != null)
+            {
+                if (i < _prevPlayerHp.Count && _prevPlayerHp[i] != b.Gen.Hp)
+                {
+                    int diff = _prevPlayerHp[i] - b.Gen.Hp;
+                    _fc.PopupPlayerDamage(i, Mathf.Abs(diff), false, diff < 0);
+                }
+                while (_prevPlayerHp.Count <= i) _prevPlayerHp.Add(b.Gen.Hp);
+                _prevPlayerHp[i] = b.Gen.Hp;
+            }
         }
     }
+
 
     private void UpdateMarks()
     {
