@@ -58,19 +58,42 @@ public partial class FcBattle : Node2D
 
     public override void _Draw()
     {
-        // ===== 战场背景（三型按战名 hash 选：草地/城墙/山道）=====
+        // ===== 决斗擂台（有限小地图：战斗区+围栏边界+观众席；2026-11-21 路线图 P0-3）=====
         int bgKind = (int)((uint)_spec.Name.GetHashCode() % 3);
-        var bg = bgKind switch
+        var ground = bgKind switch
         {
-            0 => new Color(0.34f, 0.55f, 0.32f),
-            1 => new Color(0.55f, 0.42f, 0.34f),
-            _ => new Color(0.42f, 0.45f, 0.42f)
+            0 => new Color(0.34f, 0.55f, 0.32f),   // 草地
+            1 => new Color(0.55f, 0.42f, 0.34f),   // 城墙土
+            _ => new Color(0.42f, 0.45f, 0.42f)    // 山道岩
         };
-        DrawRect(new Rect2(0, 0, 960, 460), bg, true);
-        // 背景装饰条带（远山/城墙/岩壁，弱对比）
-        var band = new Color(1f, 1f, 1f, 0.06f);
-        for (int i = 0; i < 6; i++)
-            DrawRect(new Rect2(0, 40 + i * 26, 960, 6), band, true);
+        // 擂台区外（暗色禁区）
+        DrawRect(new Rect2(0, 0, 960, 460), new Color(0.07f, 0.08f, 0.11f), true);
+        // 战斗区（有限小地图，格线）
+        var arena = new Rect2(64, 96, 640, 348);
+        DrawRect(arena, ground, true);
+        var grid = new Color(1f, 1f, 1f, 0.05f);
+        for (float gx = arena.Position.X; gx <= arena.End.X; gx += 64f) DrawRect(new Rect2(gx, arena.Position.Y, 1, arena.Size.Y), grid, true);
+        for (float gy = arena.Position.Y; gy <= arena.End.Y; gy += 58f) DrawRect(new Rect2(arena.Position.X, gy, arena.Size.X, 1), grid, true);
+        // 围栏边界（木桩：深褐柱+顶部浅沿）
+        for (float fx = arena.Position.X; fx <= arena.End.X; fx += 80f)
+        {
+            DrawRect(new Rect2(fx, arena.Position.Y - 6f, 10f, 12f), new Color(0.36f, 0.24f, 0.13f), true);
+            DrawRect(new Rect2(fx, arena.End.Y - 6f, 10f, 12f), new Color(0.36f, 0.24f, 0.13f), true);
+        }
+        for (float fy = arena.Position.Y; fy <= arena.End.Y; fy += 80f)
+        {
+            DrawRect(new Rect2(arena.Position.X - 6f, fy, 12f, 10f), new Color(0.36f, 0.24f, 0.13f), true);
+            DrawRect(new Rect2(arena.End.X - 6f, fy, 12f, 10f), new Color(0.36f, 0.24f, 0.13f), true);
+        }
+        // 观众席（上侧一排小人，帧计数跳动鼓掌）
+        float cheerBob = (_frameCount / 8 % 2) * 3f;
+        for (int ai = 0; ai < 12; ai++)
+        {
+            float ax = arena.Position.X + 24f + ai * 53f;
+            float ay = 44f + (ai % 2 == 0 ? cheerBob : -cheerBob);
+            var apal = ai % 3 == 0 ? FcChar.Lord() : (ai % 3 == 1 ? FcChar.Strategist() : FcChar.Civilian());
+            FcChar.Draw(this, new Vector2(ax, ay), 20f, 0, ai % 2, apal);
+        }
         // 地平线（地面与信息区分界）
         DrawRect(new Rect2(0, 460, 960, 4), new Color(0.1f, 0.1f, 0.13f), true);
 
