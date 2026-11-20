@@ -4,7 +4,6 @@ extends EditorScript
 # TileSet 自动生成工具
 # 使用方法：在 Godot 编辑器中运行此脚本，会根据 assets/sprites/terrain/ 下的图片自动生成 TileSet.tres
 
-@tool
 class_name TileSetGenerator
 
 const TERRAIN_DIR = "res://assets/sprites/terrain/"

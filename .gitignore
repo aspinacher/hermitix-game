@@ -40,3 +40,6 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 大素材（走 Gitee Release 分发，本地保留）
+rotk-myriad/game/assets/_releases/
