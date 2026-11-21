@@ -130,6 +130,14 @@ public static class SelfTest
         Check(FontLibrary.FcBitmap != null && FontLibrary.PixelEnhanced != null && FontLibrary.HdSans != null, "F2 字体加载：三套 OFL 字体全部就位");
         Check(FontLibrary.Current() == FontLibrary.FcBitmap, "F2 字体切换：默认 fc_bitmap 生效（ThemeDB 全局应用）");
 
+        // F3 FontResolver 局部覆盖（优先级 局部>全局）
+        var fBattle = FontLibrary.PixelEnhanced;
+        FontResolver.SetOverride("battle", fBattle);
+        Check(FontResolver.Resolve("battle") == fBattle && FontResolver.Resolve("dialog") == FontLibrary.FcBitmap, "F3 覆盖：battle 局部生效且 dialog 回退全局");
+        FontResolver.SetOverride("battle", null);
+        Check(FontResolver.Resolve("battle") == FontLibrary.FcBitmap && !FontResolver.HasOverride("battle"), "F3 撤销：清覆盖后回退全局");
+        Check(System.Math.Abs(FontResolver.Scale - 1.0f) < 1e-6, "F3 缩放：Scale 联动 FontScale");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");
