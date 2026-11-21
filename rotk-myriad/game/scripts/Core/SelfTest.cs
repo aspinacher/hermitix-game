@@ -143,6 +143,15 @@ public static class SelfTest
         Check(Main.I != null && Main.I.CnFont != null, "F4 接入：Main.CnFont 属性化走 FontResolver（恢复 1.0x 后可用）");
         Check(System.Math.Abs(FontResolver.Scale - 1.0f) < 1e-6, "F3 缩放：Scale 联动 FontScale");
 
+        // F7 逐句配音接入（manifest 查表：文本→id 索引 + 缺映射静音不报错）
+        VoiceService.Load();
+        Check(VoiceService.ManifestCount == 338, "F7 配音清单：338 条全量加载（实测 " + VoiceService.ManifestCount + "）");
+        Check(VoiceService.HasMapping("魏续引兵拦路："), "F7 配音索引：manifest 台词可查（文本精确匹配）");
+        Check(!VoiceService.HasMapping("不存在的台词xyz"), "F7 配音索引：非台词文本无映射（静音路径）");
+        VoiceService.SpeakText("魏续引兵拦路：");   // 开关默认关→静音路径，验证不抛异常
+        VoiceService.SpeakText("不存在的台词xyz");  // 无映射→静音
+        Check(true, "F7 静音路径：未开启/无映射均安全不抛");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

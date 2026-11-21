@@ -10,6 +10,7 @@ public class VoiceEntry
     public string Id { get; set; } = "";
     public string Style { get; set; } = "default";
     public string Domain { get; set; } = "";
+    public string Text { get; set; } = "";   // 台词原文（文本→id 索引键）
     public string Scene { get; set; } = "";
     public string Speaker { get; set; } = "";
     public string Speech { get; set; } = "";
@@ -54,6 +55,7 @@ public static class VoiceService
         Settings.Set("voiceStyleOf_" + Settings.TextStyle, style);
     }
 
+    /// 文本→语音条目索引（台词原句精确匹配；manifest 与运行时读同一 JSON，重复台词共享同音）。
     /// 加载清单 + 扫描已安装风格目录（扩展机制入口）。
     public static void Load()
     {
@@ -68,9 +70,36 @@ public static class VoiceService
         }
         catch (JsonException) { _manifest = new List<VoiceEntry>(); }
         ScanStyles();
+        RebuildTextIndex();
     }
 
-    private class VoiceManifest { public string Total { get; set; } = "0"; public List<VoiceEntry> Items { get; set; } = new(); }
+    /// 文本→语音 id 索引（台词原句精确匹配；manifest 与运行时读同一 JSON，同文台词共享同音）。
+    private static readonly Dictionary<string, string> _byText = new();
+
+    private static void RebuildTextIndex()
+    {
+        _byText.Clear();
+        if (_manifest == null) return;
+        foreach (var v in _manifest)
+            if (!string.IsNullOrEmpty(v.Text) && !_byText.ContainsKey(v.Text))
+                _byText[v.Text] = v.Id;
+    }
+
+    /// 台词条数（清单规模，自检/诊断用）。
+    public static int ManifestCount => _manifest?.Count ?? 0;
+
+    /// 是否存在该台词的语音映射（不表示音频文件已生成）。
+    public static bool HasMapping(string text) => _byText.ContainsKey(text);
+
+    /// M3-F7：按台词原句查表播放——打字机开始时触发；非台词文本/未映射/缺文件 → 静音不报错。
+    public static void SpeakText(string line)
+    {
+        if (!Enabled || string.IsNullOrEmpty(line) || _byText.Count == 0) return;
+        if (!_byText.TryGetValue(line, out var id)) return;
+        Speak(id);
+    }
+
+    private class VoiceManifest { public int Total { get; set; } public List<VoiceEntry> Items { get; set; } = new(); }
 
     /// 扫描 assets/voice/ 下的风格目录——扩展机制：新风格目录放入即被识别（零代码）。
     public static void ScanStyles()

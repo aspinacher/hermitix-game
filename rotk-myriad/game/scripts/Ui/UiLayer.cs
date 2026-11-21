@@ -73,6 +73,7 @@ public partial class MsgPanel : Control
         _chars = 0f;
         _text.VisibleCharacters = 0;
         _more.Visible = false;
+        VoiceService.SpeakText(_lines[_idx]);   // M3-F7：逐句配音（打字机开始时触发，推进/跳过由下一句 StartLine 自然接续）
     }
 
     public override void _Process(double delta)
