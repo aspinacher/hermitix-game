@@ -159,8 +159,6 @@ public static class FcTile
         d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.5f), new Vector2(t, t * 0.5f)), new Color(0x38/255f, 0x87/255f, 0x00/255f), true);
         if (density < 1f)
         {
-        if (density < 1f)
-        {
             // 世界图（FC 原版偏素）：双色底 + 1/2 概率 2 根草
             var g1 = new Color(0.24f, 0.48f, 0.20f);
             uint hg = Hash(gx, gy, 7);
@@ -204,7 +202,6 @@ public static class FcTile
             float fy = c.Position.Y + ((hf >> 6) % 55) / 100f * t + t * 0.15f;
             d.DrawCircle(new Vector2(fx, fy), t * 0.045f, fc);
         }
-    }
     }
 
 

@@ -166,12 +166,13 @@ public static void Tree(Node2D d, Rect2 c, float t)
     // ===== 高质量草地（深斑+双色+碎草点）=====
     public static void GrassHd(Node2D d, Rect2 c, float t, int gx, int gy)
     {
-        d.DrawRect(c, new Color(0.36f, 0.64f, 0.30f), true);
-        d.DrawRect(new Rect2(c.Position, new Vector2(t, t * 0.5f)), new Color(0.32f, 0.59f, 0.27f), true);
+        // NES 调色板对齐：C1A(12,147,0) 主草（与 FcTile.Grass 同族，核验报告 V2 残留修复）
+        d.DrawRect(c, new Color(0x0C/255f, 0x93/255f, 0x00/255f), true);
+        d.DrawRect(new Rect2(c.Position, new Vector2(t, t * 0.5f)), new Color(0x38/255f, 0x87/255f, 0x00/255f), true);
         // 深斑
         uint hb = Hash(gx, gy, 5);
         d.DrawRect(new Rect2(c.Position + new Vector2((hb % 42) / 100f * t, ((hb >> 8) % 42) / 100f * t),
-            new Vector2(t * 0.28f, t * 0.20f)), new Color(0.27f, 0.52f, 0.24f), true);
+            new Vector2(t * 0.28f, t * 0.20f)), new Color(0x2C/255f, 0x70/255f, 0x00/255f), true);
         // 碎草点（亮）
         float u = Mathf.Max(1f, t / 24f);
         for (int k = 0; k < 7; k++)
@@ -179,7 +180,7 @@ public static void Tree(Node2D d, Rect2 c, float t)
             uint h = Hash(gx, gy, (uint)k);
             float px = c.Position.X + (h % 1000) / 1000f * t;
             float py = c.Position.Y + ((h >> 10) % 1000) / 1000f * t;
-            d.DrawRect(new Rect2(px, py, u, u), new Color(0.46f, 0.74f, 0.38f), true);
+            d.DrawRect(new Rect2(px, py, u, u), new Color(0x2E/255f, 0xA6/255f, 0x00/255f), true);
         }
     }
 
