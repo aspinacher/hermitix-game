@@ -197,7 +197,7 @@ public static partial class Overlays
             if (it == null) continue;
             bool match = slot == "weapon" ? it.Type == "weapon" : slot == "armor" ? it.Type == "armor" : it.Type == "mount";
             if (!match) continue;
-            opts.Add(it.Name + " ×" + kv.Value + "　" + it.Desc);
+            opts.Add(TierLabel(it) + it.Name + (it.ExclusiveFor.Length > 0 ? "［専］" : "") + " ×" + kv.Value + "　" + it.Desc);
             ids.Add(it.Id);
         }
         main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name), opts,
@@ -210,6 +210,19 @@ public static partial class Overlays
             },
             () => OpenStatus(main),
             pos: new Vector2(300, 110), size: new Vector2(560, 52 + 30 * System.Math.Min(opts.Count, 14)));
+    }
+
+    /// E4 品级色标（T1 凡/T2 良/T3 精/T4 绝/T5 神——纯文本前缀，ShowMenu 无色文字用符号标识）。
+    private static string TierLabel(ItemDef it)
+    {
+        return it.Tier switch
+        {
+            2 => "［良］",
+            3 => "［精］",
+            4 => "［绝］",
+            5 => "［神］",
+            _ => ""
+        };
     }
 
     /// 神行符：传送至已到访城镇。
