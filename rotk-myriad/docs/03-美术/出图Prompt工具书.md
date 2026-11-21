@@ -461,4 +461,4 @@ output/
 
 ---
 
-*配合 10-美术规范.md 使用 | 生成后按目录结构落盘至 game/assets/sprites/ 对应子目录 | 版本同步更新
+*配合 10-美术规范.md 使用 | 生成后按目录结构落盘至 rotk-myriad/art-library/sprites/ 对应子目录（运行时接线须走素材体系方案） | 版本同步更新
