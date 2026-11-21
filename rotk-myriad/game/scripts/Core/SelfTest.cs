@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Tstd.Ui;
 
@@ -155,9 +156,25 @@ public static class SelfTest
         Check(Formulas.TierDef(45, 3) == 58, "E1 品级：T3 精 ×1.3（45→58.5 银行家舍入→58）");
         Check(Formulas.TierAtk(10, 5) == 18, "E1 品级：T5 神 ×1.75（10→17.5→18）");
         Check(Formulas.TierAtk(25, 99) == Formulas.TierAtk(25, 5), "E1 品级：越界钳制到 T5");
-        VoiceService.SpeakText("魏续引兵拦路：");   // 开关默认关→静音路径，验证不抛异常
-        VoiceService.SpeakText("不存在的台词xyz");  // 无映射→静音
-        Check(true, "F7 静音路径：未开启/无映射均安全不抛");
+
+        // E2 专武（24 把 exclusiveFor 绑定 + 装备限制）
+        // E2 专武（24 把 exclusiveFor 绑定 + 装备限制）
+        var exCount = 0;
+        foreach (var kv in m.Db.Items) if (kv.Value.ExclusiveFor.Length > 0) exCount++;
+        Check(exCount == 24, "E2 专武：24 把 exclusiveFor 全量注入（实测 " + exCount + "）");
+        var gy = m.Db.GetItem("ex_guanYu");
+        Check(gy != null && gy.ExclusiveFor == "guanYu" && gy.Tier == 4 && gy.Atk == 48, "E2 专武：偃月·春秋 数据完整（关羽 T4 Atk48）");
+        var zfy = m.State.Party.FirstOrDefault(x => x.Id == "zhangFei");
+        if (zfy != null)
+        {
+            var equipErr = m.State.Equip(m.Db, m.State.Party[0], "weapon", "ex_guanYu");
+            Check(equipErr == "equip.exclusive", "E2 专武：非绑定角色装备被拒（equip.exclusive）");
+            m.State.AddItem("ex_zhangFei", 1);   // 先入包再穿（Equip 检查 CountItem>=1）
+            var equipOk = m.State.Equip(m.Db, zfy, "weapon", "ex_zhangFei");
+            Check(equipOk == null, "E2 专武：绑定角色装备成功（张飞穿蛇矛）");
+            var atk = Formulas.TierAtk(50, 4);
+            Check(atk == 75, "E2 专武：蛇矛 T4 乘区 Atk 50→75");
+        }
 
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);

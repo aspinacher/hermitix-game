@@ -2,7 +2,8 @@
   "Id": "yingling",
   "Name": "英灵殿",
   "IsWorld": false,
-  "W": 12, "H": 10,
+  "W": 12,
+  "H": 10,
   "Tiles": [
     "############",
     "#..........#",
@@ -15,16 +16,77 @@
     "#..........#",
     "############"
   ],
-  "Exits": [ { "X": 1, "Y": 8, "ToMap": "jingzhou", "ToX": 7, "ToY": 5 } ],
+  "Exits": [
+    {
+      "X": 1,
+      "Y": 8,
+      "ToMap": "jingzhou",
+      "ToX": 7,
+      "ToY": 5
+    }
+  ],
   "Npcs": [],
   "Triggers": [
     {
-      "X": 5, "Y": 2, "Flag": "t_yl1", "NeedFlag": "pt3",
-      "Before": [ "英灵殿内，五虎战魂列阵两侧——", "关羽英灵：『四周目了。汝是带记忆最深的人。』", "关羽英灵：『接吾一刀——若能挡住，青龙偃月魂便认汝为主。』" ],
-      "Battle": { "Name": "英灵殿·关羽英灵", "Enemies": [ "guanYu" ], "CanFlee": false, "StoryBattle": true },
+      "X": 5,
+      "Y": 2,
+      "Flag": "t_yl1",
+      "NeedFlag": "pt3",
+      "Before": [
+        "英灵殿内，五虎战魂列阵两侧——",
+        "关羽英灵：『四周目了。汝是带记忆最深的人。』",
+        "关羽英灵：『接吾一刀——若能挡住，青龙偃月魂便认汝为主。』"
+      ],
+      "Battle": {
+        "Name": "英灵殿·关羽英灵",
+        "Enemies": [
+          "guanYu"
+        ],
+        "CanFlee": false,
+        "StoryBattle": true
+      },
       "SetFlag": "t_yl1",
-      "Items": [ "fangTianHuaJi" ],
-      "After": [ "关羽英灵收刀而笑：『好！不愧是破局之人。』", "（获得【方天画戟】强化版神兵——四周目专属！）" ]
+      "Items": [
+        "fangTianHuaJi"
+      ],
+      "After": [
+        "关羽英灵收刀而笑：『好！不愧是破局之人。』",
+        "（获得【方天画戟】强化版神兵——四周目专属！）"
+      ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_huangZhong",
+      "NeedFlag": "ch6_begin",
+      "Before": [
+        "山道旁一棵古松被雷劈开，树心藏着一柄宝弓。",
+        "弓上刻字：老骥伏枥，志在千里。"
+      ],
+      "GiveItems": [
+        "ex_huangZhong"
+      ],
+      "SetFlag": "hs_huangZhong",
+      "After": [
+        "树心宝弓——落日·百步！（黄忠专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_yanYan",
+      "NeedFlag": "ch6_begin",
+      "Before": [
+        "山城旧址，一位老将的断刀插在城砖中，砖上刻着：",
+        "『严颜在此，断头将军，宁死不降。』"
+      ],
+      "GiveItems": [
+        "ex_yanYan"
+      ],
+      "SetFlag": "hs_yanYan",
+      "After": [
+        "拔出断刀——巴蜀·老将！（严颜专武）"
+      ]
     }
   ],
   "Encounters": []

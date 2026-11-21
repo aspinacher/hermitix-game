@@ -2,7 +2,8 @@
   "Id": "guanyu_road",
   "Name": "千里走单骑",
   "IsWorld": true,
-  "W": 44, "H": 16,
+  "W": 44,
+  "H": 16,
   "Tiles": [
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
     "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
@@ -24,92 +25,253 @@
   "Exits": [],
   "Npcs": [
     {
-      "X": 33, "Y": 7, "Name": "普净", "Role": "plain",
+      "X": 33,
+      "Y": 7,
+      "Name": "普净",
+      "Role": "plain",
       "RequiresFlag": "t_bianxi",
       "Dialog": [
         "普净：将军别来无恙？贫僧普净，当年中岳庙有一面之缘。",
         "普净：卞喜欲害将军，左右皆刀斧手——速速离去！"
       ],
       "SetFlag": "t_pujing",
-      "DialogAfter": [ "普净：前面荥阳太守王植亦非善类，将军小心。" ]
+      "DialogAfter": [
+        "普净：前面荥阳太守王植亦非善类，将军小心。"
+      ]
     },
     {
-      "X": 5, "Y": 7, "Name": "胡华", "Role": "plain",
+      "X": 5,
+      "Y": 7,
+      "Name": "胡华",
+      "Role": "plain",
       "RequiresFlag": "t_guanyu_start",
       "SetFlag": "t_huhua",
-      "GiveItems": [ "huBanLetter:1" ],
+      "GiveItems": [
+        "huBanLetter:1"
+      ],
       "Dialog": [
         "胡华：老汉胡华，曾在关家庄为仆。",
         "胡华：前面东岭关守将孔秀乃吾子胡班上司，持此家书可保平安。"
       ],
-      "DialogAfter": [ "胡华：持家书见胡班，可免荥阳之难。" ]
+      "DialogAfter": [
+        "胡华：持家书见胡班，可免荥阳之难。"
+      ]
     },
     {
-      "X": 38, "Y": 7, "Name": "船夫", "Role": "plain",
+      "X": 38,
+      "Y": 7,
+      "Name": "船夫",
+      "Role": "plain",
       "RequiresFlag": "t_qinqi",
       "SetFlag": "t_ferry",
-      "Dialog": [ "船夫：将军是过关斩将的关将军吧？渡你过河！" ],
-      "DialogAfter": [ "船已靠岸。前方就是古城地界。" ]
+      "Dialog": [
+        "船夫：将军是过关斩将的关将军吧？渡你过河！"
+      ],
+      "DialogAfter": [
+        "船已靠岸。前方就是古城地界。"
+      ]
     }
   ],
   "Triggers": [
     {
-      "X": 10, "Y": 7, "Flag": "t_kongxiu", "NeedFlag": "t_guanyu_start",
-      "Before": [ "东岭关。守将孔秀横枪阻路：", "『无丞相文凭，不得过关！』" ],
-      "Battle": { "Name": "孔秀之战", "Enemies": [ "kongXiu", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_kongxiu", "Gold": 60,
-      "After": [ "孔秀被斩，五关第一关已过。" ]
+      "X": 10,
+      "Y": 7,
+      "Flag": "t_kongxiu",
+      "NeedFlag": "t_guanyu_start",
+      "Before": [
+        "东岭关。守将孔秀横枪阻路：",
+        "『无丞相文凭，不得过关！』"
+      ],
+      "Battle": {
+        "Name": "孔秀之战",
+        "Enemies": [
+          "kongXiu",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_kongxiu",
+      "Gold": 60,
+      "After": [
+        "孔秀被斩，五关第一关已过。"
+      ]
     },
     {
-      "X": 15, "Y": 7, "Flag": "t_hanfu", "NeedFlag": "t_kongxiu",
-      "Before": [ "洛阳太守韩福设伏于关前：", "『关羽擅杀守将，拿下！』（暗箭伤人！）" ],
-      "Battle": { "Name": "韩福之战", "Enemies": [ "hanFu", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_hanfu", "Gold": 80,
-      "After": [ "韩福败亡。关羽左臂中箭，强行拔箭继续前行。" ]
+      "X": 15,
+      "Y": 7,
+      "Flag": "t_hanfu",
+      "NeedFlag": "t_kongxiu",
+      "Before": [
+        "洛阳太守韩福设伏于关前：",
+        "『关羽擅杀守将，拿下！』（暗箭伤人！）"
+      ],
+      "Battle": {
+        "Name": "韩福之战",
+        "Enemies": [
+          "hanFu",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_hanfu",
+      "Gold": 80,
+      "After": [
+        "韩福败亡。关羽左臂中箭，强行拔箭继续前行。"
+      ]
     },
     {
-      "X": 22, "Y": 7, "Flag": "t_bianxi", "NeedFlag": "t_hanfu",
-      "Before": [ "汜水关。卞喜出关相迎，实则暗藏刀斧手：", "『关将军大驾光临，关内已备下宴席！』" ],
-      "Battle": { "Name": "卞喜之战", "Enemies": [ "bianXi", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_bianxi", "Gold": 100,
-      "After": [ "卞喜被斩。（找到镇国寺的普净可完全恢复。）" ]
+      "X": 22,
+      "Y": 7,
+      "Flag": "t_bianxi",
+      "NeedFlag": "t_hanfu",
+      "Before": [
+        "汜水关。卞喜出关相迎，实则暗藏刀斧手：",
+        "『关将军大驾光临，关内已备下宴席！』"
+      ],
+      "Battle": {
+        "Name": "卞喜之战",
+        "Enemies": [
+          "bianXi",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_bianxi",
+      "Gold": 100,
+      "After": [
+        "卞喜被斩。（找到镇国寺的普净可完全恢复。）"
+      ]
     },
     {
-      "X": 28, "Y": 7, "Flag": "t_wangzhi", "NeedFlag": "t_bianxi",
-      "Before": [ "荥阳太守王植假意殷勤，深夜却放火焚驿：", "『关羽休走！』（每回合遭受火攻！）" ],
-      "Battle": { "Name": "王植之战", "Enemies": [ "wangZhi", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_wangzhi", "Gold": 120,
-      "After": [ "王植被斩。五关已过其四。" ]
+      "X": 28,
+      "Y": 7,
+      "Flag": "t_wangzhi",
+      "NeedFlag": "t_bianxi",
+      "Before": [
+        "荥阳太守王植假意殷勤，深夜却放火焚驿：",
+        "『关羽休走！』（每回合遭受火攻！）"
+      ],
+      "Battle": {
+        "Name": "王植之战",
+        "Enemies": [
+          "wangZhi",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_wangzhi",
+      "Gold": 120,
+      "After": [
+        "王植被斩。五关已过其四。"
+      ]
     },
     {
-      "X": 35, "Y": 7, "Flag": "t_qinqi", "NeedFlag": "t_wangzhi",
-      "Before": [ "黄河渡口。秦琪勒马阻拦：", "『吾乃夏侯惇将军部将秦琪！无文凭不得渡河！』" ],
-      "Battle": { "Name": "秦琪之战", "Enemies": [ "qinQi", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_qinqi", "Gold": 150,
-      "After": [ "五关皆过，六将皆斩。渡河北去，千里寻兄。" ]
+      "X": 35,
+      "Y": 7,
+      "Flag": "t_qinqi",
+      "NeedFlag": "t_wangzhi",
+      "Before": [
+        "黄河渡口。秦琪勒马阻拦：",
+        "『吾乃夏侯惇将军部将秦琪！无文凭不得渡河！』"
+      ],
+      "Battle": {
+        "Name": "秦琪之战",
+        "Enemies": [
+          "qinQi",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_qinqi",
+      "Gold": 150,
+      "After": [
+        "五关皆过，六将皆斩。渡河北去，千里寻兄。"
+      ]
     },
     {
-      "X": 40, "Y": 7, "Flag": "t_gucheng", "NeedFlag": "t_ferry",
+      "X": 40,
+      "Y": 7,
+      "Flag": "t_gucheng",
+      "NeedFlag": "t_ferry",
       "Before": [
         "古城城下，张飞挺矛直指关羽：",
         "『你降了曹操，还有脸来见我！』",
         "城后曹将蔡阳率军追至——正是自证之时！"
       ],
-      "Battle": { "Name": "蔡阳之战", "Enemies": [ "caiYang", "huangJinBing", "huangJinBing" ], "CanFlee": false },
+      "Battle": {
+        "Name": "蔡阳之战",
+        "Enemies": [
+          "caiYang",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": false
+      },
       "SetFlag": "t_gucheng",
       "PartyMode": "restore",
-      "JoinIds": [ "zhouCang", "zhaoYun", "guanPing" ],
-      "PartyMode": "restore",
-      "JoinIds": [ "zhouCang", "zhaoYun", "guanPing" ],
+      "JoinIds": [
+        "zhouCang",
+        "zhaoYun",
+        "guanPing"
+      ],
       "After": [
         "张飞亲眼见关羽斩蔡阳自证，兄弟冰释。",
         "『大哥就在冀州袁绍处！』兄弟三人重聚在望。",
         "—— 第二章 官渡之战 完 ——",
         "（第三章 卧龙觉醒：制作中）"
       ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_maChao",
+      "NeedFlag": "ch6_begin",
+      "Before": [
+        "古道旁的石碑上刻着西凉军驻营的痕迹，土中埋着一杆铁脊枪。",
+        "出土时枪身犹带沙场的肃杀之气——锦狮之爪。"
+      ],
+      "GiveItems": [
+        "ex_maChao"
+      ],
+      "SetFlag": "hs_maChao",
+      "After": [
+        "铁脊枪出土——狮噬·铁脊！（马超专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_maDai",
+      "NeedFlag": "ch6_begin",
+      "Before": [
+        "古道岔路旁立着一座无名马桩，桩下埋着一杆从骑之枪。",
+        "枪杆朴素无纹，却沉稳可靠——如它的主人。"
+      ],
+      "GiveItems": [
+        "ex_maDai"
+      ],
+      "SetFlag": "hs_maDai",
+      "After": [
+        "从骑之枪——西凉·从骑！（马岱专武）"
+      ]
     }
   ],
   "Encounters": [
-    { "Name": "山贼", "Chars": [ ",", "f" ], "Enemies": [ "shanZeiTouMu", "huangJinBing" ], "Rate": 9 }
+    {
+      "Name": "山贼",
+      "Chars": [
+        ",",
+        "f"
+      ],
+      "Enemies": [
+        "shanZeiTouMu",
+        "huangJinBing"
+      ],
+      "Rate": 9
+    }
   ]
 }

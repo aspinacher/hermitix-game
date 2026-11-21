@@ -110,6 +110,23 @@
       "After": [
         "江夏，刘琦已备船相迎。"
       ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_weiYan",
+      "NeedFlag": "ch6_begin",
+      "Before": [
+        "长坂桥头断戟残枪遍布，一杆黑枪斜插在桥墩裂缝里。",
+        "枪杆刻着孤狼图腾——魏延旧部埋下的信物。"
+      ],
+      "GiveItems": [
+        "ex_weiYan"
+      ],
+      "SetFlag": "hs_weiYan",
+      "After": [
+        "拔出黑枪——孤狼·反骨！（魏延专武）"
+      ]
     }
   ],
   "Encounters": [

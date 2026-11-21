@@ -149,6 +149,40 @@
       "After": [
         "全篇终"
       ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_pangTong",
+      "NeedFlag": "ch4_begin",
+      "Before": [
+        "荆州酒肆角落，一个相貌丑陋的先生独自酌酒，案上放着一只铁笛。",
+        "『凤雏岂是池中物？此物赠君，权当见面礼。』"
+      ],
+      "GiveItems": [
+        "ex_pangTong"
+      ],
+      "SetFlag": "hs_pangTong",
+      "After": [
+        "接过铁笛——凤雏·连环！（庞统专武）"
+      ]
+    },
+    {
+      "X": 3,
+      "Y": 1,
+      "Flag": "hs_miZhu",
+      "NeedFlag": "ch4_begin",
+      "Before": [
+        "荆州富商宅邸，一位儒商指着案上短剑：",
+        "『糜竺散尽家财随主公起兵，唯此剑留作念想。今赠豪杰，不负平生。』"
+      ],
+      "GiveItems": [
+        "ex_miZhu"
+      ],
+      "SetFlag": "hs_miZhu",
+      "After": [
+        "接剑在手——富商·义资！（糜竺专武）"
+      ]
     }
   ],
   "Encounters": [

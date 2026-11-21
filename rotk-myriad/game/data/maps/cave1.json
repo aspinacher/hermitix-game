@@ -111,6 +111,57 @@
       ],
       "GiveGold": 300,
       "SetFlag": "cave_chest2"
+    },
+    {
+      "X": 2,
+      "Y": 2,
+      "Flag": "hs_liuBei",
+      "NeedFlag": "t_yuanyin",
+      "Before": [
+        "洞窟最深处，石壁上刻着两行古字：",
+        "『仁者无敌，德者居之。』石缝中隐约有剑光闪烁……"
+      ],
+      "GiveItems": [
+        "ex_liuBei"
+      ],
+      "SetFlag": "hs_liuBei",
+      "After": [
+        "取出一柄古朴双剑——双股剑·仁德！（刘备专武）"
+      ]
+    },
+    {
+      "X": 3,
+      "Y": 2,
+      "Flag": "hs_guanYu",
+      "NeedFlag": "ch2_begin",
+      "Before": [
+        "洞窟石台上放着一卷《春秋》，书下压着一柄长刀。",
+        "刀身映出灯火，隐有龙纹盘绕……"
+      ],
+      "GiveItems": [
+        "ex_guanYu"
+      ],
+      "SetFlag": "hs_guanYu",
+      "After": [
+        "青龙纹长刀——偃月·春秋！（关羽专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 3,
+      "Flag": "hs_zhangFei",
+      "NeedFlag": "ch2_begin",
+      "Before": [
+        "洞窟角落散落着空酒坛，坛堆后面插着一杆长矛。",
+        "矛尖犹带杀气，仿佛主人曾在此痛饮骂阵……"
+      ],
+      "GiveItems": [
+        "ex_zhangFei"
+      ],
+      "SetFlag": "hs_zhangFei",
+      "After": [
+        "雷吼长矛——蛇矛·燕吼！（张飞专武）"
+      ]
     }
   ],
   "Encounters": []

@@ -2,7 +2,8 @@
   "Id": "bowangpo",
   "Name": "博望坡",
   "IsWorld": true,
-  "W": 36, "H": 18,
+  "W": 36,
+  "H": 18,
   "Tiles": [
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
     "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
@@ -23,31 +24,112 @@
     "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
   ],
-  "Exits": [ { "X": 0, "Y": 7, "ToMap": "xinye", "ToX": 9, "ToY": 12 } ],
+  "Exits": [
+    {
+      "X": 0,
+      "Y": 7,
+      "ToMap": "xinye",
+      "ToX": 9,
+      "ToY": 12
+    }
+  ],
   "Npcs": [],
   "Triggers": [
     {
-      "X": 14, "Y": 8, "Flag": "t_yujin",
-      "Before": [ "先锋于禁、李典列阵相迎：", "『刘备！丞相有令，拿下逆贼！』" ],
-      "Battle": { "Name": "于禁李典之战", "Enemies": [ "yuJin", "liDian", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_yujin", "Gold": 180,
-      "After": [ "先锋溃败。夏侯惇亲率本队杀到——" ]
+      "X": 14,
+      "Y": 8,
+      "Flag": "t_yujin",
+      "Before": [
+        "先锋于禁、李典列阵相迎：",
+        "『刘备！丞相有令，拿下逆贼！』"
+      ],
+      "Battle": {
+        "Name": "于禁李典之战",
+        "Enemies": [
+          "yuJin",
+          "liDian",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_yujin",
+      "Gold": 180,
+      "After": [
+        "先锋溃败。夏侯惇亲率本队杀到——"
+      ]
     },
     {
-      "X": 24, "Y": 8, "Flag": "t_xiahoudun", "NeedFlag": "t_yujin",
+      "X": 24,
+      "Y": 8,
+      "Flag": "t_xiahoudun",
+      "NeedFlag": "t_yujin",
       "Before": [
         "夏侯惇提枪纵马：",
         "『刘备！诸葛村夫的诡计救不了你！』",
         "（诸葛亮羽扇轻摇：『博望坡火起——』）"
       ],
-      "Battle": { "Name": "火烧博望·夏侯惇战", "Enemies": [ "xiaHouDun", "huangJinBing", "huangJinBing" ], "CanFlee": false },
-      "SetFlag": "t_xiahoudun", "Gold": 300,
+      "Battle": {
+        "Name": "火烧博望·夏侯惇战",
+        "Enemies": [
+          "xiaHouDun",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": false
+      },
+      "SetFlag": "t_xiahoudun",
+      "Gold": 300,
       "After": [
         "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！"
+      ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_zhuGeLiang",
+      "NeedFlag": "t_huogong",
+      "Before": [
+        "博望坡余烬中，一把白羽扇插在焦土上，纤尘不染。",
+        "扇骨刻着小字：卧龙所赐，持者如吾。"
+      ],
+      "GiveItems": [
+        "ex_zhuGeLiang"
+      ],
+      "SetFlag": "hs_zhuGeLiang",
+      "After": [
+        "取起羽扇——羽扇·卧龙！（诸葛亮专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_zhaoYun",
+      "NeedFlag": "t_huogong",
+      "Before": [
+        "坡侧古松下埋着一杆银枪，枪缨如火。",
+        "枪杆刻字：龙胆。"
+      ],
+      "GiveItems": [
+        "ex_zhaoYun"
+      ],
+      "SetFlag": "hs_zhaoYun",
+      "After": [
+        "拔出银枪——龙胆·银锋！（赵云专武）"
       ]
     }
   ],
   "Encounters": [
-    { "Name": "曹军游兵", "Chars": [ ",", "f" ], "Enemies": [ "huangJinBing", "huangJinBing" ], "Rate": 9 }
+    {
+      "Name": "曹军游兵",
+      "Chars": [
+        ",",
+        "f"
+      ],
+      "Enemies": [
+        "huangJinBing",
+        "huangJinBing"
+      ],
+      "Rate": 9
+    }
   ]
 }

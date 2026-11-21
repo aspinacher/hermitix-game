@@ -160,9 +160,6 @@ public static class VoiceService
             p.Play();
             return;
         }
-        p.VolumeDb = LinearToDb(Volume);
-        p.PitchScale = Rate;
-        p.Play();
     }
 
     public static void Stop() { _player?.Stop(); }

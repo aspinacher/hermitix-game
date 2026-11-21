@@ -2,7 +2,8 @@
   "Id": "xianren",
   "Name": "仙人居",
   "IsWorld": false,
-  "W": 12, "H": 10,
+  "W": 12,
+  "H": 10,
   "Tiles": [
     "############",
     "#..........#",
@@ -15,23 +16,99 @@
     "#..........#",
     "############"
   ],
-  "Exits": [ { "X": 1, "Y": 8, "ToMap": "xuzhou", "ToX": 17, "ToY": 4 } ],
+  "Exits": [
+    {
+      "X": 1,
+      "Y": 8,
+      "ToMap": "xuzhou",
+      "ToX": 17,
+      "ToY": 4
+    }
+  ],
   "Npcs": [],
   "Triggers": [
     {
-      "X": 5, "Y": 2, "Flag": "t_xr1", "NeedFlag": "pt2",
-      "Before": [ "云雾缭绕的仙府。两名仙兵执戟拦路——", "『南华祖师有令：破吾等者，方见真仙。』" ],
-      "Battle": { "Name": "仙人居·仙兵", "Enemies": [ "huangJinBing", "huangJinBing" ], "CanFlee": false },
+      "X": 5,
+      "Y": 2,
+      "Flag": "t_xr1",
+      "NeedFlag": "pt2",
+      "Before": [
+        "云雾缭绕的仙府。两名仙兵执戟拦路——",
+        "『南华祖师有令：破吾等者，方见真仙。』"
+      ],
+      "Battle": {
+        "Name": "仙人居·仙兵",
+        "Enemies": [
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": false
+      },
       "SetFlag": "t_xr1",
-      "After": [ "仙兵化作清风散去。" ]
+      "After": [
+        "仙兵化作清风散去。"
+      ]
     },
     {
-      "X": 6, "Y": 2, "Flag": "t_xr2", "NeedFlag": "t_xr1",
-      "Before": [ "南华老仙端坐云台：『三入轮回，尘缘将满。』", "『接吾一击——若不倒，太平要术与赤兔皆归汝。』" ],
-      "Battle": { "Name": "仙人居·南华老仙", "Enemies": [ "nanHua" ], "CanFlee": false, "StoryBattle": true },
+      "X": 6,
+      "Y": 2,
+      "Flag": "t_xr2",
+      "NeedFlag": "t_xr1",
+      "Before": [
+        "南华老仙端坐云台：『三入轮回，尘缘将满。』",
+        "『接吾一击——若不倒，太平要术与赤兔皆归汝。』"
+      ],
+      "Battle": {
+        "Name": "仙人居·南华老仙",
+        "Enemies": [
+          "nanHua"
+        ],
+        "CanFlee": false,
+        "StoryBattle": true
+      },
       "SetFlag": "t_xr2",
-      "Items": [ "taiPingYaoShu", "chiTuMa" ],
-      "After": [ "南华老仙大笑：『善！天命所归。』", "（获得【太平要术】+【赤兔马】——谋略与速度冠绝天下！）" ]
+      "Items": [
+        "taiPingYaoShu",
+        "chiTuMa"
+      ],
+      "After": [
+        "南华老仙大笑：『善！天命所归。』",
+        "（获得【太平要术】+【赤兔马】——谋略与速度冠绝天下！）"
+      ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_diaoChan",
+      "NeedFlag": "ch5_begin",
+      "Before": [
+        "仙人洞深处，一面铜镜映出倾城之影，镜下压着一柄细剑。",
+        "剑鞘雕着连环纹——仿佛在诉说一段倾国的往事。"
+      ],
+      "GiveItems": [
+        "ex_diaoChan"
+      ],
+      "SetFlag": "hs_diaoChan",
+      "After": [
+        "镜下细剑——闭月·连环！（貂蝉专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_liuFeng",
+      "NeedFlag": "ch5_begin",
+      "Before": [
+        "洞中石壁刻着一头潜龙，龙首处嵌着一柄短刀。",
+        "拔出短刀，石刻潜龙仿佛活了过来——蓄势待发！"
+      ],
+      "GiveItems": [
+        "ex_liuFeng"
+      ],
+      "SetFlag": "hs_liuFeng",
+      "After": [
+        "龙首短刀——蛰龙·潜锋！（刘封专武）"
+      ]
     }
   ],
   "Encounters": []

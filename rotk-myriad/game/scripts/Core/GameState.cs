@@ -166,6 +166,7 @@ public class GameState
         if (it == null) return "status.none";
         string wantType = slot == "weapon" ? "weapon" : slot == "armor" ? "armor" : "mount";
         if (it.Type != wantType) return "equip.wrongType";
+        if (it.ExclusiveFor.Length > 0 && it.ExclusiveFor != g.Id) return "equip.exclusive";   // E2 专武绑定：非绑定角色不可穿
         if (CountItem(itemId) < 1) return "sys.noItem";
         string old = slot == "weapon" ? g.Weapon : slot == "armor" ? g.Armor : g.Mount;
         if (old.Length > 0) AddItem(old, 1);

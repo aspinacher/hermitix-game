@@ -2,7 +2,8 @@
   "Id": "longzhong",
   "Name": "隆中草庐",
   "IsWorld": false,
-  "W": 18, "H": 12,
+  "W": 18,
+  "H": 12,
   "Tiles": [
     "##################",
     "#................#",
@@ -17,11 +18,22 @@
     "#........D.......#",
     "##################"
   ],
-  "Exits": [ { "X": 9, "Y": 10, "ToMap": "xinye", "ToX": 15, "ToY": 11 } ],
+  "Exits": [
+    {
+      "X": 9,
+      "Y": 10,
+      "ToMap": "xinye",
+      "ToX": 15,
+      "ToY": 11
+    }
+  ],
   "Npcs": [],
   "Triggers": [
     {
-      "X": 9, "Y": 4, "Flag": "t_gu1", "NeedFlag": "ch3_begin",
+      "X": 9,
+      "Y": 4,
+      "Flag": "t_gu1",
+      "NeedFlag": "ch3_begin",
       "Before": [
         "草庐前，书童出门相迎：",
         "『先生今早出游去了。』",
@@ -30,7 +42,10 @@
       "SetFlag": "t_gu1"
     },
     {
-      "X": 9, "Y": 4, "Flag": "t_gu2", "NeedFlag": "t_gu1",
+      "X": 9,
+      "Y": 4,
+      "Flag": "t_gu2",
+      "NeedFlag": "t_gu1",
       "Before": [
         "冒雪再访，见一少年围炉读书——",
         "却是诸葛均。『家兄又出访去了。』",
@@ -39,18 +54,57 @@
       "SetFlag": "t_gu2"
     },
     {
-      "X": 9, "Y": 4, "Flag": "t_gu3", "NeedFlag": "t_gu2",
+      "X": 9,
+      "Y": 4,
+      "Flag": "t_gu3",
+      "NeedFlag": "t_gu2",
       "Before": [
         "第三次拜访，先生正午睡——刘备静立阶下等候。",
         "诸葛亮醒，与公纵论天下三分：",
         "『先取荆州为家，后取西川建基业，以图中原。』",
         "『亮愿效犬马之劳，随主公出山！』"
       ],
-      "JoinIds": [ "zhuGeLiang" ],
+      "JoinIds": [
+        "zhuGeLiang"
+      ],
       "SetFlag": "t_gu3",
       "After": [
         "卧龙出山！军师诸葛亮加入队伍。",
         "（回新野备战，曹军将至。）"
+      ]
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_xuShu",
+      "NeedFlag": "ch4_begin",
+      "Before": [
+        "草庐石桌上一柄短剑压着半张棋谱，旁有字条：",
+        "『元直远行，留剑赠有缘。走马荐贤，勿忘苍生。』"
+      ],
+      "GiveItems": [
+        "ex_xuShu"
+      ],
+      "SetFlag": "hs_xuShu",
+      "After": [
+        "收起短剑——剑琴·元直！（徐庶专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_siMaHui",
+      "NeedFlag": "ch4_begin",
+      "Before": [
+        "水镜山庄正堂，白眉老人微笑着递出一面古镜和一柄小剑：",
+        "『好！好！卧龙已出，此剑当赠后来者。』"
+      ],
+      "GiveItems": [
+        "ex_siMaHui"
+      ],
+      "SetFlag": "hs_siMaHui",
+      "After": [
+        "水镜先生赠剑——水镜·明鉴！（司马徽专武）"
       ]
     }
   ],

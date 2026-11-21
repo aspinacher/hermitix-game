@@ -2,7 +2,8 @@
   "Id": "baimapo",
   "Name": "白马坡",
   "IsWorld": true,
-  "W": 32, "H": 20,
+  "W": 32,
+  "H": 20,
   "Tiles": [
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
     "m,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,m",
@@ -26,33 +27,84 @@
     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
   ],
   "Exits": [
-    { "X": 0, "Y": 7, "ToMap": "jizhou", "ToX": 9, "ToY": 12 }
+    {
+      "X": 0,
+      "Y": 7,
+      "ToMap": "jizhou",
+      "ToX": 9,
+      "ToY": 12
+    }
   ],
   "Npcs": [],
   "Triggers": [
     {
-      "X": 14, "Y": 8, "Flag": "t_weixu",
-      "Before": [ "魏续引兵拦路：", "『白马坡乃曹公地界，来者何人！』" ],
-      "Battle": { "Name": "魏续之战", "Enemies": [ "weiXu", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_weixu", "Gold": 100,
-      "After": [ "魏续败退，前方便是曹军主营。" ]
+      "X": 14,
+      "Y": 8,
+      "Flag": "t_weixu",
+      "Before": [
+        "魏续引兵拦路：",
+        "『白马坡乃曹公地界，来者何人！』"
+      ],
+      "Battle": {
+        "Name": "魏续之战",
+        "Enemies": [
+          "weiXu",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_weixu",
+      "Gold": 100,
+      "After": [
+        "魏续败退，前方便是曹军主营。"
+      ]
     },
     {
-      "X": 22, "Y": 8, "Flag": "t_yuejin", "NeedFlag": "t_weixu",
-      "Before": [ "乐进横刀立马：", "『河北匹夫，也敢犯我边境！』" ],
-      "Battle": { "Name": "乐进之战", "Enemies": [ "yueJin", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_yuejin", "Gold": 120,
-      "After": [ "乐进败退。前方出现一位红脸长须的将军……" ]
+      "X": 22,
+      "Y": 8,
+      "Flag": "t_yuejin",
+      "NeedFlag": "t_weixu",
+      "Before": [
+        "乐进横刀立马：",
+        "『河北匹夫，也敢犯我边境！』"
+      ],
+      "Battle": {
+        "Name": "乐进之战",
+        "Enemies": [
+          "yueJin",
+          "huangJinBing",
+          "huangJinBing"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_yuejin",
+      "Gold": 120,
+      "After": [
+        "乐进败退。前方出现一位红脸长须的将军……"
+      ]
     },
     {
-      "X": 28, "Y": 8, "Flag": "t_mystic1", "NeedFlag": "t_yuejin",
+      "X": 28,
+      "Y": 8,
+      "Flag": "t_mystic1",
+      "NeedFlag": "t_yuejin",
       "Before": [
         "一位赤脸长须、提青龙刀的将军挡在阵前：",
         "『河北将士，可认得关某？』",
         "（此人竟与二弟关羽一般模样！）"
       ],
-      "Battle": { "Name": "神秘将军之战", "Enemies": [ "guanYu" ], "CanFlee": true },
-      "SetFlag": "t_mystic1", "LeaveIds": [ "yanLiang" ],
+      "Battle": {
+        "Name": "神秘将军之战",
+        "Enemies": [
+          "guanYu"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_mystic1",
+      "LeaveIds": [
+        "yanLiang"
+      ],
       "After": [
         "颜良措手不及，被一刀斩于马下！",
         "（颜良的装备已转交队伍。）",
@@ -60,14 +112,26 @@
       ]
     },
     {
-      "X": 28, "Y": 10, "Flag": "t_mystic2", "NeedFlag": "t_wenchou_join",
+      "X": 28,
+      "Y": 10,
+      "Flag": "t_mystic2",
+      "NeedFlag": "t_wenchou_join",
       "Before": [
         "红脸长须将军再度现身：",
         "『关某在此候多时了！』",
         "文丑拍马出战——"
       ],
-      "Battle": { "Name": "神秘将军之战·再", "Enemies": [ "guanYu" ], "CanFlee": true },
-      "SetFlag": "t_mystic2", "LeaveIds": [ "wenChou" ],
+      "Battle": {
+        "Name": "神秘将军之战·再",
+        "Enemies": [
+          "guanYu"
+        ],
+        "CanFlee": true
+      },
+      "SetFlag": "t_mystic2",
+      "LeaveIds": [
+        "wenChou"
+      ],
       "After": [
         "文丑亦被斩于马下！",
         "（文丑的装备已转交队伍。）",
@@ -75,13 +139,50 @@
       ]
     },
     {
-      "X": 28, "Y": 12, "Flag": "t_guanyu_start", "NeedFlag": "t_mystic2",
+      "X": 28,
+      "Y": 12,
+      "Flag": "t_guanyu_start",
+      "NeedFlag": "t_mystic2",
       "Before": [
         "探马来报：那红脸将军正是关羽！他挂印封金，已离曹营护嫂寻兄去了——",
         "（剧情切换：千里走单骑·关羽线开始）"
       ],
       "SetFlag": "t_guanyu_start",
       "PartyMode": "single:guanYu"
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Flag": "hs_zhuLing",
+      "NeedFlag": "ch2_begin",
+      "Before": [
+        "白马坡古驿道旁，一座废弃的烽火台下压着一杆铁枪。",
+        "枪身厚重——中垒校尉的制式装备，主人治军严谨。"
+      ],
+      "GiveItems": [
+        "ex_zhuLing"
+      ],
+      "SetFlag": "hs_zhuLing",
+      "After": [
+        "烽火台下铁枪——中垒·铁壁！（朱灵专武）"
+      ]
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Flag": "hs_luZhao",
+      "NeedFlag": "ch2_begin",
+      "Before": [
+        "白马坡乱石堆中，一柄短刃插在石缝里，刃口犹锐。",
+        "石上刻着先登二字——陷阵之士的信物。"
+      ],
+      "GiveItems": [
+        "ex_luZhao"
+      ],
+      "SetFlag": "hs_luZhao",
+      "After": [
+        "石缝短刃——先登·锐锋！（露昭专武）"
+      ]
     }
   ],
   "Encounters": []
