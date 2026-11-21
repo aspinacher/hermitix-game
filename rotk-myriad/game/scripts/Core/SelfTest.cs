@@ -115,6 +115,16 @@ public static class SelfTest
         m.State.ApplyStoryFlag("ch2_end", m.Db);
         Check(m.State.Flags.Contains("ch3_begin"), "章节推进：ch2_end 自动解锁 ch3_begin（三顾茅庐入口）");
 
+        // F1 设置持久化框架（设置菜单 M1）
+        Settings.Set("stest.int", 42);
+        Settings.Set("stest.float", 1.25f);
+        Settings.Set("stest.bool", true);
+        Settings.Set("stest.str", "你好");
+        Settings.Load();
+        Check(Settings.Get("stest.int", 0) == 42 && System.Math.Abs(Settings.Get("stest.float", 0f) - 1.25f) < 1e-6, "F1 设置持久化：int/float 写盘往返");
+        Check(Settings.Get("stest.bool", false) && Settings.Get("stest.str", "") == "你好", "F1 设置持久化：bool/string 往返");
+        Check(System.Math.Abs(Settings.FontScale - 1.0f) < 1e-6 && Settings.FontFamily == "fc_bitmap", "F1 字体设置默认值（fc_bitmap/1.0x）");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

@@ -1,18 +1,24 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json;
 using Godot;
 
 namespace Tstd.Core;
 
-/// 全局设置（持久化 user://settings.json）：语言、文本风格、角色画风、场景风格等。
+/// 全局设置（持久化 user://settings.json）：语言、文本风格、角色画风、场景风格、字体、配音等。
+/// F1（设置菜单 M1）：统一键值存储 + 类型安全 Get<T>/Set<T> + 改动即写盘 + 重启保留。
 public static class Settings
 {
     private const string Path = "user://settings.json";
+    private static readonly Dictionary<string, string> Store = new();
 
-    public static string Language { get; private set; } = "zh-Hans";
-    public static string TextStyle { get; private set; } = "default";
-    public static string ArtStyle { get; private set; } = "manga";   // 角色画风
-    public static string EnvStyle { get; private set; } = "classic"; // 场景/建筑风格
+    public static string Language { get => Get("language", "zh-Hans"); set => Set("language", value); }
+    public static string TextStyle { get => Get("textStyle", "default"); set => Set("textStyle", value); }
+    public static string ArtStyle { get => Get("artStyle", "manga"); set => Set("artStyle", value); }
+    public static string EnvStyle { get => Get("envStyle", "classic"); set => Set("envStyle", value); }
+    public static string FontFamily { get => Get("fontFamily", "fc_bitmap"); set => Set("fontFamily", value); }  // F2 字体三套之一
+    public static float FontScale { get => Get("fontScale", 1.0f); set => Set("fontScale", value); }              // F2 字号缩放（0.8/1.0/1.25/1.5）
 
     public static void Load()
     {
@@ -23,31 +29,53 @@ public static class Settings
         {
             var d = JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
             if (d == null) return;
-            if (d.TryGetValue("language", out var lang)) Language = lang;
-            if (d.TryGetValue("textStyle", out var style)) TextStyle = style;
-            if (d.TryGetValue("artStyle", out var art)) ArtStyle = art;
-            if (d.TryGetValue("envStyle", out var env)) EnvStyle = env;
+            Store.Clear();
+            foreach (var kv in d) Store[kv.Key] = kv.Value;
         }
         catch (JsonException) { }
     }
 
-    public static void SetLanguage(string lang) { Language = lang; Save(); }
-    public static void SetTextStyle(string style) { TextStyle = style; Save(); }
-    public static void SetArtStyle(string style) { ArtStyle = style; Save(); }
-    public static void SetEnvStyle(string style) { EnvStyle = style; Save(); }
+    /// 类型安全读取：键不存在或解析失败返回默认值（F1）。
+    public static T Get<T>(string key, T def)
+    {
+        if (!Store.TryGetValue(key, out var s) || s == null) return def;
+        var t = typeof(T);
+        var u = Nullable.GetUnderlyingType(t) ?? t;
+        try
+        {
+            if (u == typeof(string)) return (T)(object)s;
+            if (u == typeof(int)) return (T)(object)int.Parse(s, CultureInfo.InvariantCulture);
+            if (u == typeof(float)) return (T)(object)float.Parse(s, CultureInfo.InvariantCulture);
+            if (u == typeof(bool)) return (T)(object)bool.Parse(s);
+            return def;
+        }
+        catch (FormatException) { return def; }
+    }
+
+    /// 写入并立即落盘（F1 改动即写盘）。
+    public static void Set<T>(string key, T value)
+    {
+        string s = value switch
+        {
+            null => "",
+            string str => str,
+            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? ""
+        };
+        Store[key] = s;
+        Save();
+    }
+
+    public static void SetLanguage(string lang) => Language = lang;
+    public static void SetTextStyle(string style) => TextStyle = style;
+    public static void SetArtStyle(string style) => ArtStyle = style;
+    public static void SetEnvStyle(string style) => EnvStyle = style;
 
     public static void Save()
     {
         DirAccess.MakeDirRecursiveAbsolute("user://");
         using var f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
         if (f == null) return;
-        var d = new Dictionary<string, string>
-        {
-            { "language", Language },
-            { "textStyle", TextStyle },
-            { "artStyle", ArtStyle },
-            { "envStyle", EnvStyle }
-        };
-        f.StoreString(JsonSerializer.Serialize(d, new JsonSerializerOptions { WriteIndented = true }));
+        f.StoreString(JsonSerializer.Serialize(Store, new JsonSerializerOptions { WriteIndented = true }));
     }
 }
