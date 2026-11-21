@@ -3,6 +3,8 @@
 用 ctypes 直接驱动 mesen_libretro.dll：无头逐帧执行 + 读 CPU RAM + 捕获 framebuffer + 喂输入序列。
 用法:
   python libretro_runner.py <core.dll> <rom.nes> [frames=600] [--script input.json] [--out dir]
+  续跑（2026-11-21）: [--save-state file --state-at frame] 在第 frame 帧落 savestate;
+  [--load-state file] 从 savestate 直接续跑, 帧计数归零, 输入脚本帧号相对续跑点
 """
 import ctypes, sys, json, struct, os
 from pathlib import Path
@@ -100,12 +102,24 @@ def main():
     frames = 600
     out_dir = '.'
     script = []
+    state_at = None
+    save_state = None
+    load_state = None
+    shot_every = 60
     a = 3
     while a < len(sys.argv):
         if sys.argv[a] == '--out':
             out_dir = sys.argv[a + 1]; a += 2
         elif sys.argv[a] == '--script':
             script = json.loads(Path(sys.argv[a + 1]).read_text(encoding='utf-8')); a += 2
+        elif sys.argv[a] == '--save-state':
+            save_state = sys.argv[a + 1]; a += 2
+        elif sys.argv[a] == '--state-at':
+            state_at = int(sys.argv[a + 1]); a += 2
+        elif sys.argv[a] == '--load-state':
+            load_state = sys.argv[a + 1]; a += 2
+        elif sys.argv[a] == '--shot-every':
+            shot_every = int(sys.argv[a + 1]); a += 2
         else:
             frames = int(sys.argv[a]); a += 1
     _input['script'] = script
@@ -127,6 +141,11 @@ def main():
     core.retro_get_memory_data.restype = ctypes.c_void_p
     core.retro_get_memory_size.argtypes = [ctypes.c_uint]
     core.retro_get_memory_size.restype = ctypes.c_size_t
+    core.retro_serialize_size.restype = ctypes.c_size_t
+    core.retro_serialize.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    core.retro_serialize.restype = ctypes.c_bool
+    core.retro_unserialize.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    core.retro_unserialize.restype = ctypes.c_bool
     global _KEEP
     _KEEP = {
         'env': ENV(cb_env),
@@ -165,8 +184,14 @@ def main():
                 print('mem[%d] size=%d ptr=0x%X 非零(前64B)=%d' % (mid, sz, ptr, nz))
         except Exception as e:
             pass
-    # 前 30 帧（跳过初始化）；runner 自己计帧
-    for f in range(30):
+    # 续跑：从 savestate 恢复（帧计数归零，输入脚本帧号相对续跑点）
+    if load_state:
+        blob = Path(load_state).read_bytes()
+        sbuf = ctypes.create_string_buffer(blob, len(blob))
+        okr = core.retro_unserialize(ctypes.cast(sbuf, ctypes.c_void_p), len(blob))
+        print('load_state:', load_state, len(blob), 'bytes ok=', okr)
+    # 前 30 帧（跳过初始化）；续跑时状态已被覆盖，直接进入主循环
+    for f in range(0 if load_state else 30):
         _input['frame'] = f
         core.retro_run()
     # 逐帧：导 RAM + framebuffer
@@ -174,6 +199,12 @@ def main():
     for f in range(frames):
         _input['frame'] = f
         core.retro_run()
+        if state_at is not None and f == state_at and save_state:
+            ssz = core.retro_serialize_size()
+            sbuf2 = ctypes.create_string_buffer(ssz)
+            oks = core.retro_serialize(ctypes.cast(sbuf2, ctypes.c_void_p), ssz)
+            Path(save_state).write_bytes(sbuf2.raw if oks else b'')
+            print('save_state @f=%d: %s (%dB, ok=%s)' % (f, save_state, ssz, oks))
         if f % 60 == 0:
             # fceumm mem 映射：id2(RTC2,2048B)=NES 2KB CPU WRAM; id0=存档16KB
             for mid in (2, 0):
@@ -188,9 +219,9 @@ def main():
                     saved.append('ram_m%d_f%04d.bin (%dB)' % (mid, f, len(raw)))
                     if mid == 0:
                         break
-            if fb['px']:
-                Path(out_dir + '/fb_f%04d.raw' % f).write_bytes(fb['px'])
-                saved.append('fb_f%04d.raw (%dx%d)' % (f, fb['w'], fb['h']))
+        if fb['px'] and f % shot_every == 0:
+            Path(out_dir + '/fb_f%04d.raw' % f).write_bytes(fb['px'])
+            saved.append('fb_f%04d.raw (%dx%d)' % (f, fb['w'], fb['h']))
     print('已导出帧产物数: %d → %s' % (len(saved), out_dir))
     print('[诊断] poll_cb 调用=%d 次, state_cb 查询=%d 次' % (_diag['poll'], _diag['state']))
     for s in saved[:10]:
