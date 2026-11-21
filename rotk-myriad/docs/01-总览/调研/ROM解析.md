@@ -116,6 +116,7 @@
 - **路径 A（首选，state 续跑采帧）**：nametest3/palace.state 为城内（宫殿）场景 savestate——libretro_runner/libretro_live 载入该 state 步进采帧，即得原生 256×240 城内 framebuffer（tile 级网格比对可用）；须 DSH 捆绑 python，负载<70% 时执行。
 - **路径 B（降级，近似比对）**：orig/ 原版实拍（fm01~05.png/g01~07.jpg，femooc 网页截图）含城内场景，可做布局占位近似比对；经重编码放大，tile 级不精确——仅 A 不可行时采用。
 - 定谳判据不变：城墙/物件占位与 @026000 属性表（106 条×16 列，前 8 列有值）吻合度。
+- **路径 A 已执行 ✅（2026-11-21）**：libretro_runner `--load-state nametest3/palace.state` 续跑 600 帧（步长 60）→ `.rom-research/v4/city/` 得 **10 张原生 256×240 城内 PNG + 10 组 CPU RAM 转储（ram_m0/m2 各 2KB）**；目验 f0000=宫殿室内（砖墙/立柱/皇帝 NPC 对话窗/绿地毯），tile 级比对素材齐备。注意 CHR-RAM 未捕获（framebuffer+CPU RAM 有、VRAM 无）→ 定谳分析用 **8×8 cell 哈希签名网格**（不依赖 CHR 表）。下一步：cell 网格结构周期性与 @026000 106 条记录比对定谳。
 
 
 
