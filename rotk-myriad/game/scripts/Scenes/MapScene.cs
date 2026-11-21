@@ -332,7 +332,7 @@ public partial class MapScene : Node2D
                 st.Party.RemoveAll(x => x.Id == id);
                 st.Reserve.RemoveAll(x => x.Id == id);
             }
-        if (setFlag != null) st.Flags.Add(setFlag);
+        if (setFlag != null) st.ApplyStoryFlag(setFlag, Main.I.Db);   // 章末旗标→自动解锁下一章（章节推进链）
             if (setFlag == "ch8_end" && st.PlayThrough >= 0)
             {
                 // 通关弹多周目选项 [New Game+]

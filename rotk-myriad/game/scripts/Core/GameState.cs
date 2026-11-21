@@ -148,6 +148,18 @@ public class GameState
         AutoAppointStrategist();
     }
 
+    /// 剧情旗标落位（2026-11-21 全量数据链审计修复）：章末旗标自动解锁下一章入口。
+    /// 此前仅 ch1 链完整，ch3_begin（三顾茅庐入口）等无任何置位来源，后续章节内容永久锁死。
+    public void ApplyStoryFlag(string flag, Data db)
+    {
+        if (string.IsNullOrEmpty(flag) || Flags.Contains(flag)) return;
+        Flags.Add(flag);
+        if (db == null || db.Chapters.Count == 0) return;
+        for (int i = 0; i < db.Chapters.Count - 1; i++)
+            if (db.Chapters[i].EndFlag == flag && !Flags.Contains(db.Chapters[i + 1].StartFlag))
+                Flags.Add(db.Chapters[i + 1].StartFlag);
+    }
+
         public string? Equip(Data db, GeneralState g, string slot, string itemId)
     {
         var it = db.GetItem(itemId);

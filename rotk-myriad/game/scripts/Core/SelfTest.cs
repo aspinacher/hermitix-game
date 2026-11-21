@@ -109,6 +109,12 @@ public static class SelfTest
         double cSF = eSlow.CritChance(bSlow, bFast);
         Check(cFS >= cSF && cFS <= 0.30 && cSF >= 0.02, "会心速度维：高速攻方≥低速攻方且钳制 2%~30%（" + cFS.ToString("F2") + "/" + cSF.ToString("F2") + "）");
 
+        // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
+        m.State.ApplyStoryFlag("ch1_end", m.Db);
+        Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");
+        m.State.ApplyStoryFlag("ch2_end", m.Db);
+        Check(m.State.Flags.Contains("ch3_begin"), "章节推进：ch2_end 自动解锁 ch3_begin（三顾茅庐入口）");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

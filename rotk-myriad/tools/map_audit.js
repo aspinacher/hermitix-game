@@ -45,7 +45,7 @@ for (const m of maps) {
 for (const m of maps) {
   const j = JSON.parse(fs.readFileSync(root + "/maps/" + m + ".json", "utf8"));
   (j.Triggers || []).forEach((t, i) => {
-    if (t.NeedFlag) {
+    if (t.NeedFlag && t.NeedFlag !== "ch1_begin" && !t.NeedFlag.startsWith("pt") && !/^ch\d+_begin$/.test(t.NeedFlag)) {
       stats.needFlags++;
       if (!setFlagList.includes(t.NeedFlag) && t.NeedFlag !== "ch1_begin" && !t.NeedFlag.startsWith("pt")) bad.push(m + ".Triggers[" + i + "] NeedFlag 无人置位: " + t.NeedFlag);
     }
