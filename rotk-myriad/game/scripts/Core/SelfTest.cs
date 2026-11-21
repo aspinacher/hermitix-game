@@ -85,6 +85,30 @@ public static class SelfTest
         Check(engine.Result.Exp > 0 && engine.Result.Gold > 0, "战斗奖励：经验/金 > 0");
         Check(m.State.Ach.Stats.TryGetValue("battlesWon", out var bw) && bw == 1, "战斗胜场统计 = 1");
 
+        // 先攻/会心速度维（2026-11-21 路线图 2b 待办闭环）
+        var fastDef = new GeneralDef { Id = "tFast", Name = "疾风兵", Speed = 200, Hp = 100 };
+        var slowDef = new GeneralDef { Id = "tSlow", Name = "缓行兵", Speed = 20, Hp = 100 };
+        var fastSpec = new BattleSpec { Name = "先攻自检", CanFlee = false };
+        var fastG = new GeneralState { Id = "tFast", Def = fastDef, Level = 1 };
+        fastG.Hp = fastG.MaxHp; fastG.Msp = fastG.MaxMsp;
+        fastSpec.Enemies.Add(fastG);
+        var eFast = new BattleEngine(m.Db, m.State, fastSpec);
+        Check(eFast.Phase == "EnemyLog" && eFast.Round == 1, "先攻速度维：敌方高速→敌方先手开局（EnemyLog）");
+        eFast.TakeLog();
+        eFast.Continue();
+        Check(eFast.Phase == "Command" && eFast.Round == 1, "先攻速度维：敌方先手后转玩家阶段（同回合）");
+        var slowSpec = new BattleSpec { Name = "后攻自检", CanFlee = false };
+        var slowG = new GeneralState { Id = "tSlow", Def = slowDef, Level = 1 };
+        slowG.Hp = slowG.MaxHp; slowG.Msp = slowG.MaxMsp;
+        slowSpec.Enemies.Add(slowG);
+        var eSlow = new BattleEngine(m.Db, m.State, slowSpec);
+        Check(eSlow.Phase == "Command", "先攻速度维：敌方低速→我方先手开局（Command）");
+        var bFast = new Battler { Gen = new GeneralState { Id = "s1", Def = fastDef } };
+        var bSlow = new Battler { Gen = new GeneralState { Id = "s2", Def = slowDef } };
+        double cFS = eSlow.CritChance(bFast, bSlow);
+        double cSF = eSlow.CritChance(bSlow, bFast);
+        Check(cFS >= cSF && cFS <= 0.30 && cSF >= 0.02, "会心速度维：高速攻方≥低速攻方且钳制 2%~30%（" + cFS.ToString("F2") + "/" + cSF.ToString("F2") + "）");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

@@ -77,6 +77,8 @@ public class BattleEngine
     private readonly BattleSpec _spec;
     private readonly System.Random _rnd = new();
     private readonly List<string> _log = new();
+    private bool _enemyActedThisRound;   // 本回合敌方是否已行动（敌方先手轮=真，防重复行动）
+    private bool _awaitPlayerPhase;      // 敌方先手轮：敌方阶段播报后待玩家阶段
 
     public List<Battler> Players { get; } = new();
     public List<Battler> Enemies { get; } = new();
@@ -105,6 +107,7 @@ public class BattleEngine
         for (int i = 0; i < n; i++) Players.Add(new Battler { IsPlayer = true, Gen = st.Party[i] });
         foreach (var e in spec.Enemies) Enemies.Add(new Battler { IsPlayer = false, Gen = e });
         Say(spec.Name.Length > 0 ? L.T("battle.start", spec.Name) : L.T("battle.startPlain"));
+        if (EnemiesActFirst()) { _enemyActedThisRound = true; _awaitPlayerPhase = true; StartEnemyPhase(); }   // 先攻：敌方均速更高→敌方先手开局 [2026-11-21 速度维]
     }
 
     public List<string> TakeLog() { var l = new List<string>(_log); _log.Clear(); return l; }
@@ -132,12 +135,12 @@ public class BattleEngine
         var a = Current();
         var d = Enemies[enemyIdx];
         if (!d.Alive) return;
-        bool crit = a.CritNext || _rnd.NextDouble() < (Formation == "heyi" ? 0.15 : 0.05);
+        bool crit = a.CritNext || _rnd.NextDouble() < CritChance(a, d);
         a.CritNext = false;
         int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
         if (Formation == "chongfang") dmg = dmg * 5 / 4;   // 冲方阵：我方伤害+25% [复刻采用]
         if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
-        if (crit) dmg *= 2;
+        if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
         d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
         Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
         if (!d.Alive) Say(L.T("battle.defeated", d.Name));
@@ -235,18 +238,18 @@ public class BattleEngine
             if (!a.Alive) continue;
             var d = FirstAlive(Enemies);
             if (d == null) break;
-            bool crit = a.CritNext || _rnd.NextDouble() < (Formation == "heyi" ? 0.15 : 0.05);
+            bool crit = a.CritNext || _rnd.NextDouble() < CritChance(a, d);
             a.CritNext = false;
             int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
             if (Formation == "chongfang") dmg = dmg * 5 / 4;
             if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
-            if (crit) dmg *= 2;
+            if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
             d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
             Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
             if (!d.Alive) Say(L.T("battle.defeated", d.Name));
             if (CheckEnd()) return;
         }
-        StartEnemyPhase();
+        EndPlayerPhase();
     }
 
     /// 撤退成功率（2026-11-21 ffsky 速度维接入）：基础 70% + 速度差修正（双方存活均速，每 10 点差 ±5%），钳制 40%~95%
@@ -259,6 +262,53 @@ public class BattleEngine
         double foeSpd = foeSpdList.Count > 0 ? foeSpdList.Average() : 60;
         double diff = (mySpd - foeSpd) / 10.0 * 0.05;
         return Math.Clamp(0.70 + diff, 0.40, 0.95);
+    }
+
+    /// 会心率（2026-11-21 速度维接入）：基础 5% + 攻守速度差修正（每 10 点差 ±2%），鹤翼阵 +10%，钳制 2%~30%；任一方速度缺失按 60 计。
+    public double CritChance(Battler a, Battler d)
+    {
+        double aSpd = a.Gen.Def.Speed > 0 ? a.Gen.Def.Speed : 60;
+        double dSpd = d.Gen.Def.Speed > 0 ? d.Gen.Def.Speed : 60;
+        double p = 0.05 + (aSpd - dSpd) / 10.0 * 0.02 + (Formation == "heyi" ? 0.10 : 0);
+        return Math.Clamp(p, 0.02, 0.30);
+    }
+
+    /// 先攻（2026-11-21 速度维接入）：比较双方存活均速（缺速按 60），敌方均速更高 → 敌方先手。回合级先手：先手方整段先行动。
+    public bool EnemiesActFirst()
+    {
+        var aliveP = Players.FindAll(x => x.Alive);
+        if (aliveP.Count == 0) return false;
+        double mySpd = aliveP.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).DefaultIfEmpty(60).Average();
+        var foeList = Enemies.FindAll(x => x.Alive).Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).ToList();
+        double foeSpd = foeList.Count > 0 ? foeList.Average() : 60;
+        return foeSpd > mySpd;
+    }
+
+    private void EndPlayerPhase()
+    {
+        if (!_enemyActedThisRound) { StartEnemyPhase(); return; }
+        Round++;   // 敌方先手轮：玩家阶段收尾即入下回合（敌方不重复行动）
+        foreach (var p in Players) p.Defending = false;
+        foreach (var e in Enemies) e.Defending = false;
+        BeginRound(true);
+    }
+
+    private void BeginRound(bool announce)
+    {
+        if (announce) Say(L.T("battle.round", Round));
+        _enemyActedThisRound = false;
+        bool enemyFirst = EnemiesActFirst() && !(Formation == "baima" && Round == 1);   // 白马阵首回合保持我方先制
+        if (enemyFirst) { _enemyActedThisRound = true; _awaitPlayerPhase = true; StartEnemyPhase(); return; }
+        OpenPlayerPhase();
+    }
+
+    private void OpenPlayerPhase()
+    {
+        int idx = 0;
+        while (idx < Players.Count && !Players[idx].Alive) idx++;
+        if (idx >= Players.Count) { Phase = "Lost"; return; }
+        CommandIndex = idx;
+        Phase = "Command";
     }
 
     public void ChooseFlee()
@@ -282,7 +332,7 @@ public class BattleEngine
     {
         int i = CommandIndex + 1;
         while (i < Players.Count && !Players[i].Alive) i++;
-        if (i >= Players.Count) StartEnemyPhase();
+        if (i >= Players.Count) EndPlayerPhase();
         else CommandIndex = i;
     }
 
@@ -347,15 +397,11 @@ public class BattleEngine
     public void Continue()
     {
         if (Phase != "EnemyLog") return;
+        if (_awaitPlayerPhase) { _awaitPlayerPhase = false; OpenPlayerPhase(); return; }   // 敌方先手轮：转玩家阶段（同回合）
         Round++;
         foreach (var p in Players) p.Defending = false;
         foreach (var e in Enemies) e.Defending = false;
-        int idx = 0;
-        while (idx < Players.Count && !Players[idx].Alive) idx++;
-        if (idx >= Players.Count) { Phase = "Lost"; return; }
-        CommandIndex = idx;
-        Phase = "Command";
-        Say(L.T("battle.round", Round));
+        BeginRound(true);
     }
 
     private bool CheckEnd()
