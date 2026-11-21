@@ -133,9 +133,14 @@ public static class SelfTest
         // F3 FontResolver 局部覆盖（优先级 局部>全局）
         var fBattle = FontLibrary.PixelEnhanced;
         FontResolver.SetOverride("battle", fBattle);
-        Check(FontResolver.Resolve("battle") == fBattle && FontResolver.Resolve("dialog") == FontLibrary.FcBitmap, "F3 覆盖：battle 局部生效且 dialog 回退全局");
+        Check(FontResolver.Resolve("battle") == fBattle && FontResolver.Resolve("dialog") != fBattle, "F3 覆盖：battle 局部生效且 dialog 走全局路径");
         FontResolver.SetOverride("battle", null);
-        Check(FontResolver.Resolve("battle") == FontLibrary.FcBitmap && !FontResolver.HasOverride("battle"), "F3 撤销：清覆盖后回退全局");
+        Check(FontResolver.Resolve("battle") != fBattle && !FontResolver.HasOverride("battle"), "F3 撤销：清覆盖后回退全局路径");
+        Settings.FontScale = 1.25f;
+        var fvGlobal = FontResolver.Resolve("global") as FontVariation;
+        Check(fvGlobal != null && System.Math.Abs(fvGlobal.VariationTransform.Scale.X - 1.25f) < 1e-6, "F4 缩放：FontVariation 变换=1.25x（全局路径）");
+        Settings.FontScale = 1.0f;
+        Check(Main.I != null && Main.I.CnFont != null, "F4 接入：Main.CnFont 属性化走 FontResolver（恢复 1.0x 后可用）");
         Check(System.Math.Abs(FontResolver.Scale - 1.0f) < 1e-6, "F3 缩放：Scale 联动 FontScale");
 
         // 成就三态：达成 → 奇人领取（外观零加成）

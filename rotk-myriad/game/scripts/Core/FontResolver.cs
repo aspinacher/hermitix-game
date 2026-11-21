@@ -20,11 +20,26 @@ public static class FontResolver
     /// 是否存在 scope 级覆盖。
     public static bool HasOverride(string scopeId) => Overrides.ContainsKey(scopeId);
 
-    /// 解析：局部覆盖 > 全局（FontLibrary.Current()=字体三选一 + ThemeDB 同源）。
+    /// 解析：局部覆盖 > 全局；全局路径带 FontVariation 缩放变换（C4 四档，单点实现字号缩放，字形+步进同步缩放）。
     public static Font? Resolve(string scopeId)
     {
-        return Overrides.TryGetValue(scopeId, out var f) && f != null ? f : FontLibrary.Current();
+        if (Overrides.TryGetValue(scopeId, out var f) && f != null) return f;
+        var baseFont = FontLibrary.Current();
+        if (baseFont == null) return null;
+        float s = Settings.FontScale;
+        if (_var == null || _varScale != s || !ReferenceEquals(_varBase, baseFont))
+        {
+            _var = new FontVariation { BaseFont = baseFont };
+            _var.VariationTransform = new Transform2D(new Vector2(s, 0), new Vector2(0, s), Vector2.Zero);
+            _varScale = s;
+            _varBase = baseFont;
+        }
+        return _var;
     }
+
+    private static FontVariation? _var;      // 全局路径缩放缓存
+    private static float _varScale = -1f;
+    private static Font? _varBase;
 
     /// 字号缩放（C4 四档 0.8/1.0/1.25/1.5）：FC 自绘层 draw_string 尺寸由调用方乘此系数。
     public static float Scale => Settings.FontScale;

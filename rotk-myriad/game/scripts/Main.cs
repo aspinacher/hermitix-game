@@ -13,13 +13,12 @@ public partial class Main : Node
     public Data Db = null!;
     public GameState State = null!;
     public UiLayer Ui = null!;
-    public Font CnFont = null!;
+    public Font CnFont => FontResolver.Resolve("global")!;   // M1-F4：属性化走 FontResolver（三套字体+字号缩放）；兜底链保证非空
     private Node? _scene;
 
     public override void _Ready()
     {
         I = this;
-        CnFont = MakeFont();
         Settings.Load();
         FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
         L.Load();
@@ -45,13 +44,6 @@ public partial class Main : Node
         ShowTitle();
     }
 
-    private static Font MakeFont()
-    {
-        var f = new SystemFont();
-        // 五平台 CJK 字体回退链：Windows / macOS / Linux / Android
-        f.FontNames = new[] { "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans CN", "WenQuanYi Micro Hei", "SimHei" };
-        return f;
-    }
 
     private void ShowDataErrors()
     {

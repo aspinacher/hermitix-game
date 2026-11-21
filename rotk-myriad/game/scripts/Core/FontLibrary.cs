@@ -33,21 +33,31 @@ public static class FontLibrary
         if (f == null) return null;
         f.Antialiasing = TextServer.FontAntialiasing.None;   // 像素档关闭抗锯齿
         f.GenerateMipmaps = false;
-        f.FixedSize = px;                                     // 固定原生像素尺寸保观感
-        f.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
+        f.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;   // F4：不锁 FixedSize——draw_string 字号可变（像素 OTF 为矢量化位图，整数倍锐利）
         return f;
     }
 
     /// 当前设置对应的字体（F2 切换数据源；无文件时按 fc_bitmap→pixel_enhanced→hd_sans 兜底）。
     public static Font? Current()
     {
-        return Settings.FontFamily switch
+        FontFile? result = Settings.FontFamily switch
         {
             "pixel_enhanced" => PixelEnhanced ?? HdSans ?? FcBitmap,
             "hd_sans" => HdSans ?? FcBitmap ?? PixelEnhanced,
             _ => FcBitmap ?? HdSans ?? PixelEnhanced
         };
+        return (Font?)result ?? SysFallback();   // 三套资产全缺失→系统 CJK 链兜底（绘制侧永不返回 null）
     }
+
+    private static SystemFont? _sys;   // 兜底：资产缺失时回退系统 CJK 链（原 MakeFont 逻辑）
+    private static SystemFont SysFallback()
+    {
+        if (_sys != null) return _sys;
+        _sys = new SystemFont();
+        _sys.FontNames = new[] { "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans CN", "WenQuanYi Micro Hei", "SimHei" };
+        return _sys;
+    }
+
 
     /// F2：全局文本立即生效——Control 层 ThemeDB fallback；字号缩放由调用方按 Settings.FontScale 施加。
     public static void ApplyGlobal()
