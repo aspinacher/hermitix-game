@@ -148,7 +148,7 @@
     "Name": "纪灵",
     "Str": 155,
     "Int": 70,
-    "Hp": 420,
+    "Hp": 613,
     "Enemy": true,
     "Bio": "袁术帐下大将。",
     "Speed": 100
@@ -168,7 +168,7 @@
     "Name": "袁术",
     "Str": 190,
     "Int": 135,
-    "Hp": 480,
+    "Hp": 800,
     "Enemy": true,
     "Bio": "僭号成帝。",
     "Speed": 115
@@ -352,7 +352,7 @@
     "Name": "吕旷",
     "Str": 125,
     "Int": 55,
-    "Hp": 220,
+    "Hp": 1037,
     "Enemy": true,
     "Bio": "袁绍旧将。"
   },
@@ -479,7 +479,7 @@
     "Name": "金旋",
     "Str": 95,
     "Int": 105,
-    "Hp": 210,
+    "Hp": 1317,
     "Enemy": true,
     "Bio": "武陵太守。",
     "Speed": 55
@@ -499,7 +499,7 @@
     "Name": "刘度",
     "Str": 130,
     "Int": 95,
-    "Hp": 180,
+    "Hp": 1672,
     "Enemy": true,
     "Bio": "零陵太守。",
     "Speed": 30
@@ -509,7 +509,7 @@
     "Name": "邢道荣",
     "Str": 145,
     "Int": 60,
-    "Hp": 290,
+    "Hp": 1519,
     "Enemy": true,
     "Bio": "零陵上将军。"
   },
@@ -623,7 +623,7 @@
     "Name": "夏侯渊",
     "Str": 215,
     "Int": 150,
-    "Hp": 400,
+    "Hp": 11289,
     "Enemy": true,
     "Bio": "曹操族弟，虎步关右。",
     "Speed": 105
@@ -785,6 +785,195 @@
     "Str": 175,
     "Int": 100,
     "Hp": 1900,
+    "Speed": 72,
+    "Enemy": true
+  },
+  {
+    "Id": "zhangLiang",
+    "Name": "张梁",
+    "Str": 130,
+    "Int": 80,
+    "Hp": 259,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "chengYuanZhi",
+    "Name": "程远志",
+    "Str": 115,
+    "Int": 50,
+    "Hp": 195,
+    "Speed": 60,
+    "Enemy": true
+  },
+  {
+    "Id": "huaXiong",
+    "Name": "华雄",
+    "Str": 175,
+    "Int": 70,
+    "Hp": 439,
+    "Speed": 75,
+    "Enemy": true
+  },
+  {
+    "Id": "liSu",
+    "Name": "李肃",
+    "Str": 120,
+    "Int": 140,
+    "Hp": 299,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "dongMin",
+    "Name": "董旻",
+    "Str": 140,
+    "Int": 90,
+    "Hp": 380,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "fanChou",
+    "Name": "樊稠",
+    "Str": 150,
+    "Int": 85,
+    "Hp": 399,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "dongZhuo",
+    "Name": "董卓",
+    "Str": 165,
+    "Int": 120,
+    "Hp": 439,
+    "Speed": 55,
+    "Enemy": true
+  },
+  {
+    "Id": "jiaXu",
+    "Name": "贾诩",
+    "Str": 100,
+    "Int": 230,
+    "Hp": 418,
+    "Speed": 75,
+    "Enemy": true
+  },
+  {
+    "Id": "zhangJi",
+    "Name": "张济",
+    "Str": 145,
+    "Int": 95,
+    "Hp": 362,
+    "Speed": 68,
+    "Enemy": true
+  },
+  {
+    "Id": "leiBo",
+    "Name": "雷簿",
+    "Str": 155,
+    "Int": 90,
+    "Hp": 643,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "chenJi",
+    "Name": "陈纪",
+    "Str": 135,
+    "Int": 100,
+    "Hp": 531,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "zhangXun",
+    "Name": "张勋",
+    "Str": 160,
+    "Int": 80,
+    "Hp": 675,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "shenPei",
+    "Name": "审配",
+    "Str": 110,
+    "Int": 200,
+    "Hp": 1255,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "gaoLan",
+    "Name": "高览",
+    "Str": 170,
+    "Int": 100,
+    "Hp": 942,
+    "Speed": 72,
+    "Enemy": true
+  },
+  {
+    "Id": "gongZhi",
+    "Name": "巩志",
+    "Str": 125,
+    "Int": 110,
+    "Hp": 1197,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "yuanTan",
+    "Name": "袁谭",
+    "Str": 150,
+    "Int": 120,
+    "Hp": 1594,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "yuanXi",
+    "Name": "袁熙",
+    "Str": 140,
+    "Int": 110,
+    "Hp": 1519,
+    "Speed": 68,
+    "Enemy": true
+  },
+  {
+    "Id": "tianFeng",
+    "Name": "田丰",
+    "Str": 95,
+    "Int": 235,
+    "Hp": 1141,
+    "Speed": 65,
+    "Enemy": true
+  },
+  {
+    "Id": "yuanShang",
+    "Name": "袁尚",
+    "Str": 145,
+    "Int": 115,
+    "Hp": 1672,
+    "Speed": 70,
+    "Enemy": true
+  },
+  {
+    "Id": "lingTong",
+    "Name": "凌统",
+    "Str": 190,
+    "Int": 130,
+    "Hp": 5516,
+    "Speed": 80,
+    "Enemy": true
+  },
+  {
+    "Id": "gaoPei",
+    "Name": "高沛",
+    "Str": 180,
+    "Int": 100,
+    "Hp": 5014,
     "Speed": 72,
     "Enemy": true
   }
