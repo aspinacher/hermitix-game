@@ -29,6 +29,13 @@
       "ToMap": "jingzhou",
       "ToX": 1,
       "ToY": 7
+    },
+    {
+      "X": 8,
+      "Y": 1,
+      "ToMap": "wuzhangyuan",
+      "ToX": 8,
+      "ToY": 10
     }
   ],
   "Npcs": [],
