@@ -17,7 +17,8 @@ public static class FcTile
     /// 城内木地板：暖黄底 + 横向木纹线 + 纵向接缝
     public static void Floor(Node2D d, Rect2 c, float t)
     {
-        d.DrawRect(c, new Color(0.90f, 0.72f, 0.42f), true);
+        // NES 调色板对齐：城内地面用 FC 灰褐（C17 棕橙淡化）
+        d.DrawRect(c, new Color(0xAD/255f, 0x9E/255f, 0x88/255f), true);
         float lw = System.Math.Max(1f, t / 24f);
         // 横向木纹（三条渐深线）
         var wood = new Color(0.78f, 0.58f, 0.30f);
@@ -153,8 +154,9 @@ public static class FcTile
     public static void Grass(Node2D d, Rect2 c, float t, int gx, int gy, float density = 1f)
     {
         float u = lw(t);
-        d.DrawRect(c, new Color(0.34f, 0.60f, 0.28f), true);
-        d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.5f), new Vector2(t, t * 0.5f)), new Color(0.30f, 0.55f, 0.25f), true);
+        // NES 调色板对齐：C1A(12,147,0) 主草 + C19(56,135,0) 暗草
+        d.DrawRect(c, new Color(0x0C/255f, 0x93/255f, 0x00/255f), true);
+        d.DrawRect(new Rect2(c.Position + new Vector2(0, t * 0.5f), new Vector2(t, t * 0.5f)), new Color(0x38/255f, 0x87/255f, 0x00/255f), true);
         if (density < 1f)
         {
         if (density < 1f)
