@@ -121,6 +121,12 @@ public static class SelfTest
 
         foreach (var l in ok) GD.Print("[PASS] " + l);
         foreach (var l in bad) GD.PushError("[FAIL] " + l);
+
+    // ===== FC 原版视觉基准断言（2026-11-21 用户要求：验证机制）=====
+    Check(NesPal.C20.R8 == 255 && NesPal.C20.G8 == 255 && NesPal.C20.B8 == 255, "NES 调色板：白($20)基准值");
+    Check(NesPal.MenuBg.R8 == 0 && NesPal.MenuBg.G8 == 0 && NesPal.MenuBg.B8 == 0 && NesPal.MenuText.R8 == 255, "NES 菜单色=黑底白字（原版口径）");
+    Check(NesPal.HpBar.R8 == 0x42 && NesPal.HpBar.G8 == 0x40 && NesPal.HpBar.B8 == 0xFF, "NES 血条色=原版亮蓝($12)");
+    Check(UiKit.PanelBorder.R8 == 255 && UiKit.PanelBorder.G8 == 255 && UiKit.PanelBorder.B8 == 255, "UiKit.PanelBorder 走 NES 白（回潮防护）");
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
     }

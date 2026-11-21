@@ -1,4 +1,5 @@
 using Godot;
+using Tstd.Core;
 
 namespace Tstd.Ui;
 
@@ -6,7 +7,7 @@ namespace Tstd.Ui;
 public static class UiKit
 {
     public static readonly Color PanelBg = new(0.05f, 0.07f, 0.11f, 0.95f);
-    public static readonly Color PanelBorder = new(0.72f, 0.62f, 0.35f);
+    public static readonly Color PanelBorder = NesPal.C20;   // 原版白框（2026-11-21 视觉基准校准，原值木金/0.72,0.62,0.35 已弃）
     public static readonly Color TextMain = new(0.92f, 0.90f, 0.82f);
     public static readonly Color TextDim = new(0.62f, 0.62f, 0.60f);
     public static readonly Color Accent = new(1f, 0.84f, 0.36f);
