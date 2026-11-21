@@ -13,7 +13,7 @@
 """
 import sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 PAL = [(255, 255, 255), (170, 170, 170), (85, 85, 85), (0, 0, 0)]  # NES 灰阶
 
@@ -60,6 +60,38 @@ def render(prg, meta_off, width, rows, bank, boff, out_dir):
     p = Path(out_dir) / ('meta_bank%02d_off%04X.png' % (bank, boff))
     img.save(p)
     return str(p)
+def render_blocks(prg, meta_off, width, block_rows, bank, boff, out_dir, cols=8):
+    """逐块切分渲染：每 block_rows 行一块（默认 6 行=96B），拼 contact sheet，块序号=物件 id。"""
+    tbl_off = bank * 0x4000 + boff
+    n_tiles = 0x100
+    tiles = [tile_pixels(prg[tbl_off + i * 16: tbl_off + i * 16 + 16]) for i in range(n_tiles)]
+    total_bytes = 10178
+    block_bytes = width * block_rows
+    n_blocks = (total_bytes + block_bytes - 1) // block_bytes
+    cw, ch = width * 8, block_rows * 8
+    gap = 2
+    rows_n = (n_blocks + cols - 1) // cols
+    img = Image.new('P', (cols * (cw + gap) + gap, rows_n * (ch + 14 + gap) + gap), 3)
+    img.putpalette([c for p in PAL for c in p] + [0] * (768 - 12))
+    dr = ImageDraw.Draw(img)
+    pix = img.load()
+    for b in range(n_blocks):
+        bx = b % cols
+        by = b // cols
+        x0 = gap + bx * (cw + gap)
+        y0 = gap + by * (ch + 14 + gap)
+        for r in range(block_rows):
+            for c in range(width):
+                idx = meta_off + b * block_bytes + r * width + c
+                tid = prg[idx] if idx < meta_off + total_bytes else 0
+                t = tiles[tid]
+                for y in range(8):
+                    for x in range(8):
+                        pix[x0 + c * 8 + x, y0 + r * 8 + y] = t[y][x]
+        dr.text((x0 + 2, y0 + ch + 1), '#%02d' % b, fill=0)
+    p = Path(out_dir) / ('blocks_bank%02d_off%04X.png' % (bank, boff))
+    img.save(p)
+    return str(p), n_blocks
 
 def main():
     a = sys.argv[1:]
@@ -73,6 +105,13 @@ def main():
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     prg = read_rom(rom_path)
     assert meta_off % 16 == 0, 'meta off not 16B aligned'
+    mode = get('--mode', 'full')
+    if mode == 'blocks':
+        block_rows = int(get('--block-rows', '6'))
+        for bank, boff in banks:
+            p, nb = render_blocks(prg, meta_off, width, block_rows, bank, boff, out_dir)
+            print('rendered', p, '(%d blocks x %d rows, table bank%02d+%04X)' % (nb, block_rows, bank, boff))
+        return
     for bank, boff in banks:
         assert (bank * 0x4000 + boff) % 16 == 0, 'tile table not 16B aligned'
         p = render(prg, meta_off, width, rows, bank, boff, out_dir)
