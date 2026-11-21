@@ -125,7 +125,12 @@ public static class VoiceService
     public static IReadOnlyList<string> Styles() { if (!_scanned) ScanStyles(); return _styles; }
 
     /// 查表：该条目在当前风格下是否有可用音频文件。
-    public static bool HasAudio(string id) => FileAccess.FileExists($"res://assets/voice/{Style}/{id}.ogg");
+    public static bool HasAudio(string id)
+    {
+        foreach (var ext in new[] { ".mp3", ".ogg", ".wav" })
+            if (FileAccess.FileExists($"res://assets/voice/{Style}/{id}{ext}")) return true;
+        return false;
+    }
 
     private static AudioStreamPlayer Player()
     {
@@ -142,12 +147,19 @@ public static class VoiceService
     public static void Speak(string id)
     {
         if (!Enabled || _manifest == null) return;
-        var path = $"res://assets/voice/{Style}/{id}.ogg";
-        if (!FileAccess.FileExists(path)) return;
-        var stream = GD.Load<AudioStreamOggVorbis>(path);
-        if (stream == null) return;
-        var p = Player();
-        p.Stream = stream;
+        foreach (var ext in new[] { ".mp3", ".ogg", ".wav" })
+        {
+            var path = $"res://assets/voice/{Style}/{id}{ext}";
+            if (!FileAccess.FileExists(path)) continue;
+            var stream = GD.Load<AudioStream>(path);
+            if (stream == null) continue;
+            var p = Player();
+            p.Stream = stream;
+            p.VolumeDb = LinearToDb(Volume);
+            p.PitchScale = Rate;
+            p.Play();
+            return;
+        }
         p.VolumeDb = LinearToDb(Volume);
         p.PitchScale = Rate;
         p.Play();
