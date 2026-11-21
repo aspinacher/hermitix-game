@@ -41,6 +41,9 @@ dist/
 Thumbs.db
 desktop.ini
 
+# 复刻机制外部资产（本地放置不入库：Mesen/libretro核心/ROM副本）
+rotk-myriad/tools/vendor/
+
 # ROM 合规研究产物（本地产物不入库：渲染样本/解析报告；ROM 本体不复制进仓库）
 .rom-research/
 
