@@ -21,6 +21,7 @@ public partial class Main : Node
         I = this;
         CnFont = MakeFont();
         Settings.Load();
+        FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
         L.Load();
         Db = Data.Load();
         Ui = new UiLayer();

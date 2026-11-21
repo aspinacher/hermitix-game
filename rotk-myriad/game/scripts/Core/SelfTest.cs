@@ -125,6 +125,11 @@ public static class SelfTest
         Check(Settings.Get("stest.bool", false) && Settings.Get("stest.str", "") == "你好", "F1 设置持久化：bool/string 往返");
         Check(System.Math.Abs(Settings.FontScale - 1.0f) < 1e-6 && Settings.FontFamily == "fc_bitmap", "F1 字体设置默认值（fc_bitmap/1.0x）");
 
+        // F2 字体全局设置（三套 OFL 字体）
+        FontLibrary.Load();
+        Check(FontLibrary.FcBitmap != null && FontLibrary.PixelEnhanced != null && FontLibrary.HdSans != null, "F2 字体加载：三套 OFL 字体全部就位");
+        Check(FontLibrary.Current() == FontLibrary.FcBitmap, "F2 字体切换：默认 fc_bitmap 生效（ThemeDB 全局应用）");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

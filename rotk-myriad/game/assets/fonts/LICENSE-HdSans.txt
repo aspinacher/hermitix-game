@@ -1,0 +1,103 @@
+>
+> ⚠️ 此页面非字体下载页，仅为开发识别字体名称使用
+>
+> ⚠️ This page is not for downloading fonts; it is only used by developers to identify font names.
+
+# Source Han Sans
+
+## 📦 Package Info
+
+| Property | Value |
+|----------|-------|
+| Package Name | `@fontpkg/source-han-sans` |
+| Display Name | Source Han Sans |
+| Version | 2.005.0 |
+| Total Size | 110.38 MB |
+| File Count | 7 |
+
+## 📁 Included Files
+
+| File | Format | Size | Style |
+|------|--------|------|-------|
+| SourceHanSans-ExtraLight.otf | OTF | 14.23 MB | ExtraLight |
+| SourceHanSans-Light.otf | OTF | 15.73 MB | - |
+| SourceHanSans-Normal.otf | OTF | 15.79 MB | Normal |
+| SourceHanSans-Regular.otf | OTF | 15.79 MB | - |
+| SourceHanSans-Medium.otf | OTF | 15.81 MB | - |
+| SourceHanSans-Bold.otf | OTF | 16.21 MB | - |
+| SourceHanSans-Heavy.otf | OTF | 16.83 MB | - |
+
+## 🏷️ Font Names
+
+| Field | en | ja |
+|-------|-------|-------|
+| preferredFamily | Source Han Sans | 源ノ角ゴシック |
+| fontFamily | Source Han Sans ExtraLight | 源ノ角ゴシック ExtraLight |
+| fullName | Source Han Sans ExtraLight | 源ノ角ゴシック ExtraLight |
+| postscriptName | SourceHanSans-ExtraLight | - |
+
+## ℹ️ Font Information
+
+| Property | Value |
+|----------|-------|
+| Version | Version 2.005;addfeatures 5.0.0b21 |
+| Manufacturer | Adobe |
+| Copyright | © 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. |
+| Trademark | Source is a trademark of Adobe in the United States and/or other countries. |
+| Description | Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI 服部正貴 (production & ideograph elements); Zachary Quinn Scheuren (Variable font and overall production) |
+| License URL | http://scripts.sil.org/OFL |
+
+## 🌍 Multi-language Names
+
+### preferredFamily
+
+- **en**: Source Han Sans
+- **ja**: 源ノ角ゴシック
+
+### preferredSubfamily
+
+- **en**: ExtraLight
+- **ja**: ExtraLight
+
+### fullName
+
+- **en**: Source Han Sans ExtraLight
+- **ja**: 源ノ角ゴシック ExtraLight
+
+### postscriptName
+
+- **en**: SourceHanSans-ExtraLight
+
+### fontFamily
+
+- **en**: Source Han Sans ExtraLight
+- **ja**: 源ノ角ゴシック ExtraLight
+
+### uniqueSubfamily
+
+- **en**: 2.005;ADBO;SourceHanSans-ExtraLight;ADOBE
+
+### description
+
+- **en**: Dr. Ken Lunde (project architect, glyph set definition & overall production); Masataka HATTORI 服部正貴 (production & ideograph elements); Zachary Quinn Scheuren (Variable font and overall production)
+
+### version
+
+- **en**: Version 2.005;addfeatures 5.0.0b21
+
+### manufacturer
+
+- **en**: Adobe
+
+### trademark
+
+- **en**: Source is a trademark of Adobe in the United States and/or other countries.
+
+### copyright
+
+- **en**: © 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+### licenseURL
+
+- **en**: http://scripts.sil.org/OFL
+
