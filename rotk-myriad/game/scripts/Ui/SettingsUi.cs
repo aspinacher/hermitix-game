@@ -11,7 +11,7 @@ public static class SettingsUi
     public static void OpenSettingsMenu(Main main, System.Action? onBack = null)
     {
         main.Ui.ShowMenu(L.T("settings.title"),
-            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("settings.font"), L.T("settings.resetAll"), L.T("menu.close") },
+            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("settings.font"), L.T("settings.voice"), L.T("settings.resetAll"), L.T("menu.close") },
             i =>
             {
                 switch (i)
@@ -22,12 +22,51 @@ public static class SettingsUi
                     case 3: OpenArtStyle(main); break;
                     case 4: OpenEnvStyle(main); break;
                     case 5: OpenFont(main); break;
-                    case 6: ResetAllSettings(main); break;
+                    case 6: OpenVoice(main); break;
+                    case 7: ResetAllSettings(main); break;
                     default: (onBack ?? (() => Overlays.OpenFieldMenu(main)))(); break;
                 }
             },
             onBack ?? (() => Overlays.OpenFieldMenu(main)),
-            pos: new Vector2(300, 100), size: new Vector2(340, 52 + 34 * 8));
+            pos: new Vector2(290, 90), size: new Vector2(360, 52 + 34 * 9));
+    }
+
+    // ===== 声音（M3-F5）：配音开关/语速/音量；风格无独立项——配音与文本一起切换（2026-11-21 用户指令）=====
+    public static void OpenVoice(Main main)
+    {
+        bool on = VoiceService.Enabled;
+        var rates = new List<(float V, string Name)> { (0.9f, "慢"), (1.0f, "标准"), (1.1f, "快") };
+        var vols = new List<int> { 0, 25, 50, 75, 100 };
+        var opts = new List<string>
+        {
+            (on ? "▶ " : "　") + L.T("settings.voiceOn"),
+            L.T("settings.voiceStyleNote") + (VoiceService.Styles().Count > 1 ? "（已装 " + VoiceService.Styles().Count + " 包）" : "（未安装语音包）"),
+            L.T("settings.rate") + "：" + (rates.Find(r => System.Math.Abs(r.V - VoiceService.Rate) < 1e-4).Name ?? ""),
+            L.T("settings.volume") + "：" + VoiceService.Volume + "%",
+        };
+        main.Ui.ShowMenu(L.T("settings.voice"), opts,
+            i =>
+            {
+                if (i == 0)
+                {
+                    Settings.Set("voiceEnabled", !VoiceService.Enabled);
+                }
+                else if (i == 2)
+                {
+                    var idx = rates.FindIndex(r => System.Math.Abs(r.V - VoiceService.Rate) < 1e-4);
+                    var next = rates[(idx + 1) % rates.Count];
+                    Settings.Set("voiceRate", next.V);
+                }
+                else if (i == 3)
+                {
+                    var idx = vols.IndexOf(VoiceService.Volume);
+                    Settings.Set("voiceVolume", vols[(idx + 1) % vols.Count]);
+                }
+                OpenVoice(main);   // 重渲染（i==1 风格说明为只读行）
+            },
+            () => OpenSettingsMenu(main),
+            pos: new Vector2(280, 110), size: new Vector2(420, 60 + 32 * opts.Count));
+    }
     }
 
     // ===== 字体（M1-F9）：三套字体 + 字号四档，改动即生效（FontLibrary.ApplyGlobal + FontResolver 缩放缓存自愈）=====

@@ -21,6 +21,7 @@ public partial class Main : Node
         I = this;
         Settings.Load();
         FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
+        VoiceService.Load();  // M3-F6：配音清单加载 + 已装风格目录扫描（配音与文本一起切换）
         L.Load();
         Db = Data.Load();
         Ui = new UiLayer();

@@ -195,5 +195,11 @@
   "settings.resetDone": "已恢复默认设置",
   "font.fc_bitmap": "缝合像素（原版观感）",
   "font.pixel_enhanced": "方舟像素（增强）",
-  "font.hd_sans": "思源黑体（高清）"
+  "font.hd_sans": "思源黑体（高清）",
+  "settings.voice": "声音",
+  "settings.voiceOn": "配音：开",
+  "settings.voiceOff": "配音：关",
+  "settings.voiceStyleNote": "语音风格跟随文本风格",
+  "settings.rate": "语速",
+  "settings.volume": "音量"
 }

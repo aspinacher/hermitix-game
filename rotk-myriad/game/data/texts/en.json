@@ -195,5 +195,11 @@
   "settings.resetDone": "Settings restored to defaults",
   "font.fc_bitmap": "Fusion Pixel (classic)",
   "font.pixel_enhanced": "Ark Pixel (enhanced)",
-  "font.hd_sans": "Source Han Sans (HD)"
+  "font.hd_sans": "Source Han Sans (HD)",
+  "settings.voice": "Voice",
+  "settings.voiceOn": "Voice: ON",
+  "settings.voiceOff": "Voice: OFF",
+  "settings.voiceStyleNote": "Voice style follows text style",
+  "settings.rate": "Speech rate",
+  "settings.volume": "Volume"
 }

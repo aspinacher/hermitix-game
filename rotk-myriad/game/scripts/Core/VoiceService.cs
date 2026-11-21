@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using System.Text.Json;
+using Godot;
+
+namespace Tstd.Core;
+
+/// 配音条目（voice_manifest.json item）。
+public class VoiceEntry
+{
+    public string Id { get; set; } = "";
+    public string Style { get; set; } = "default";
+    public string Domain { get; set; } = "";
+    public string Scene { get; set; } = "";
+    public string Speaker { get; set; } = "";
+    public string Speech { get; set; } = "";
+    public int Priority { get; set; }
+    public string Status { get; set; } = "pending";
+}
+
+/// 配音引擎抽象层（设置菜单 M3-F6，C1 定稿=预生成语音包查表播放）。
+/// - 查表：res://assets/voice/{style}/{id}.ogg，缺文件静音不报错（F6 修正后验收口径）。
+/// - 扩展机制（C3 用户要求）：**新增风格零代码**——在 assets/voice/ 下放 {style}/ 目录（含 ogg+manifest 加该 style 条目），
+///   ScanStyles 即发现并在设置页出现，无需改代码。
+/// - 开关/音量/语速走 Settings（voiceEnabled/voiceVolume/voiceRate），即改即生效。
+public static class VoiceService
+{
+    private static List<VoiceEntry>? _manifest;
+    private static AudioStreamPlayer? _player;
+    private static readonly List<string> _styles = new();
+    private static bool _scanned;
+
+    public static bool Enabled => Settings.Get("voiceEnabled", false);
+    public static int Volume => Settings.Get("voiceVolume", 80);      // 0~100
+    public static float Rate => Settings.Get("voiceRate", 1.0f);      // 播放 pitch 近似语速
+    /// 语音风格跟随文本风格（2026-11-21 用户指令：配音与文本一起切换）——
+    /// 无独立语音风格设置：选文本风格 X 即自动播 voice/X/ 目录（结构化耦合，零额外操作）。
+    public static string Style => Settings.TextStyle;
+
+    /// 加载清单 + 扫描已安装风格目录（扩展机制入口）。
+    public static void Load()
+    {
+        if (!FileAccess.FileExists("res://data/voice_manifest.json")) return;
+        using var f = FileAccess.Open("res://data/voice_manifest.json", FileAccess.ModeFlags.Read);
+        if (f == null) return;
+        try
+        {
+            var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var m = JsonSerializer.Deserialize<VoiceManifest>(f.GetAsText(), opts);
+            _manifest = m?.Items ?? new List<VoiceEntry>();
+        }
+        catch (JsonException) { _manifest = new List<VoiceEntry>(); }
+        ScanStyles();
+    }
+
+    private class VoiceManifest { public string Total { get; set; } = "0"; public List<VoiceEntry> Items { get; set; } = new(); }
+
+    /// 扫描 assets/voice/ 下的风格目录——扩展机制：新风格目录放入即被识别（零代码）。
+    public static void ScanStyles()
+    {
+        _styles.Clear();
+        var dir = DirAccess.Open("res://assets/voice");
+        if (dir != null)
+        {
+            dir.ListDirBegin();
+            var n = dir.GetNext();
+            while (n != "")
+            {
+                if (dir.CurrentIsDir() && !n.StartsWith(".")) _styles.Add(n);
+                n = dir.GetNext();
+            }
+            dir.ListDirEnd();
+        }
+        if (_styles.Count == 0) _styles.Add("default");   // 无资产时保底 default（未安装=静音）
+        _scanned = true;
+    }
+
+    /// 已安装风格列表（ScanStyles 结果；设置页风格列表自动出现——扩展机制）。
+    public static IReadOnlyList<string> Styles() { if (!_scanned) ScanStyles(); return _styles; }
+
+    /// 查表：该条目在当前风格下是否有可用音频文件。
+    public static bool HasAudio(string id) => FileAccess.FileExists($"res://assets/voice/{Style}/{id}.ogg");
+
+    private static AudioStreamPlayer Player()
+    {
+        if (_player != null) return _player;
+        _player = new AudioStreamPlayer();
+        Main.I.AddChild(_player);
+        return _player;
+    }
+
+    /// 播放一条配音（查表；缺文件/开关关/清单空 → 静音不报错）。
+    public static void Speak(string id)
+    {
+        if (!Enabled || _manifest == null) return;
+        var path = $"res://assets/voice/{Style}/{id}.ogg";
+        if (!FileAccess.FileExists(path)) return;
+        var stream = GD.Load<AudioStreamOggVorbis>(path);
+        if (stream == null) return;
+        var p = Player();
+        p.Stream = stream;
+        p.VolumeDb = LinearToDb(Volume);
+        p.PitchScale = Rate;
+        p.Play();
+    }
+
+    public static void Stop() { _player?.Stop(); }
+
+    private static float LinearToDb(int vol) => vol <= 0 ? -80f : Godot.Mathf.LinearToDb(vol / 100f);
+}
