@@ -436,15 +436,15 @@ public partial class MapScene : Node2D
                     case 'f': FcTile.Forest(this, rect, CurTile()); break;
                     case 'w': FcHd.WaterHd(this, rect, CurTile(), frame + x + y, x, y); break;
                     case 'b': FcTile.Road(this, rect, CurTile(), x, y); break;   // 桥=石板路
-                    case 'T': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "t"); break;
-                    case 'C': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "c"); break;
-                    case 'K': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "k"); break;
-                    case 'B': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "b"); break;
-                    case 'X': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "x"); break;
-                    case 'Z': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "z"); break;
-                    case 'G': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "w"); break;
-                    case 'Y': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "y"); break;
-                    case 'L': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f, "l"); break;
+                    case 'T': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "t"); break;
+                    case 'C': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "c"); break;
+                    case 'K': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "k"); break;
+                    case 'B': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "b"); break;
+                    case 'X': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "x"); break;
+                    case 'Z': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "z"); break;
+                    case 'G': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "w"); break;
+                    case 'Y': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "y"); break;
+                    case 'L': FcFurniture.Draw(this, rect.Position, CurTile() * 0.9f / 16f, "l"); break;
                     case 'S': FcHd.StoneWall(this, rect, CurTile()); break;
                     case 'p': FcHd.PalaceRoof(this, rect, CurTile()); break;
                     case 'v': FcHd.PalaceWall(this, rect, CurTile()); break;
@@ -533,7 +533,7 @@ public partial class MapScene : Node2D
         else
         {
             // NPC 职业造型差异化（铁匠/药师/老板娘/训练师/军师/文人/百姓）
-            FcJob.Draw(this, vcell, vt, string.IsNullOrEmpty(role) ? "common" : role, frame);
+            FcJob.Draw(this, vcell, vt / 16f, string.IsNullOrEmpty(role) ? "common" : role, frame);   // FcJob=16 逻辑格坐标系，u=vt/16（修复：此前误传 vt 致 NPC 本体 8 倍超大画飞——核验 V5 根因）
         }
 
         // 辨识度：NPC 头顶名牌（白字+深色偏移描边）
