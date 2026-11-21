@@ -186,5 +186,14 @@
   "help.menu": "打开菜单：C（菜单内可查看状态/道具/成就/设置/存档）",
   "help.quickSave": "快速存档：F5　快速读档：F9",
   "help.battle": "战斗：选中指令后按确认执行；防御可减半伤害；阵形由军师设定",
-  "help.rebind": "改按键：菜单→设置→按键设置（支持键盘与手柄，设置即存）"
+  "help.rebind": "改按键：菜单→设置→按键设置（支持键盘与手柄，设置即存）",
+  "settings.font": "字体",
+  "settings.fontChanged": "字体已切换：{0}",
+  "settings.scale": "字号缩放",
+  "settings.scaleChanged": "字号缩放：{0}",
+  "settings.resetAll": "恢复默认设置",
+  "settings.resetDone": "已恢复默认设置",
+  "font.fc_bitmap": "缝合像素（原版观感）",
+  "font.pixel_enhanced": "方舟像素（增强）",
+  "font.hd_sans": "思源黑体（高清）"
 }

@@ -186,5 +186,14 @@
   "help.menu": "Open menu: C (status/items/achievements/settings/saves)",
   "help.quickSave": "Quick save: F5　Quick load: F9",
   "help.battle": "Battle: pick a command and confirm; Defend halves damage; Formations set by strategist",
-  "help.rebind": "Rebind keys: Menu > Settings > Key Bindings (keyboard & gamepad, saved instantly)"
+  "help.rebind": "Rebind keys: Menu > Settings > Key Bindings (keyboard & gamepad, saved instantly)",
+  "settings.font": "Font",
+  "settings.fontChanged": "Font changed: {0}",
+  "settings.scale": "Text scale",
+  "settings.scaleChanged": "Text scale: {0}",
+  "settings.resetAll": "Restore defaults",
+  "settings.resetDone": "Settings restored to defaults",
+  "font.fc_bitmap": "Fusion Pixel (classic)",
+  "font.pixel_enhanced": "Ark Pixel (enhanced)",
+  "font.hd_sans": "Source Han Sans (HD)"
 }

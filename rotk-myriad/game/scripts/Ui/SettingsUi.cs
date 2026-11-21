@@ -11,7 +11,7 @@ public static class SettingsUi
     public static void OpenSettingsMenu(Main main, System.Action? onBack = null)
     {
         main.Ui.ShowMenu(L.T("settings.title"),
-            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("menu.close") },
+            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("settings.font"), L.T("settings.resetAll"), L.T("menu.close") },
             i =>
             {
                 switch (i)
@@ -21,11 +21,64 @@ public static class SettingsUi
                     case 2: OpenTextStyle(main); break;
                     case 3: OpenArtStyle(main); break;
                     case 4: OpenEnvStyle(main); break;
+                    case 5: OpenFont(main); break;
+                    case 6: ResetAllSettings(main); break;
                     default: (onBack ?? (() => Overlays.OpenFieldMenu(main)))(); break;
                 }
             },
             onBack ?? (() => Overlays.OpenFieldMenu(main)),
-            pos: new Vector2(320, 120), size: new Vector2(320, 52 + 34 * 6));
+            pos: new Vector2(300, 100), size: new Vector2(340, 52 + 34 * 8));
+    }
+
+    // ===== 字体（M1-F9）：三套字体 + 字号四档，改动即生效（FontLibrary.ApplyGlobal + FontResolver 缩放缓存自愈）=====
+    public static void OpenFont(Main main)
+    {
+        var fonts = new List<(string Id, string Name)>
+        {
+            ("fc_bitmap", L.T("font.fc_bitmap")),
+            ("pixel_enhanced", L.T("font.pixel_enhanced")),
+            ("hd_sans", L.T("font.hd_sans")),
+        };
+        var scales = new List<(float V, string Name)>
+        {
+            (0.8f, "0.8x（小）"), (1.0f, "1.0x（标准）"), (1.25f, "1.25x（大）"), (1.5f, "1.5x（特大）"),
+        };
+        var opts = new List<string>();
+        foreach (var f in fonts) opts.Add((f.Id == Settings.FontFamily ? "▶ " : "　") + f.Name);
+        opts.Add(L.T("settings.scale") + "：" + (scales.Find(s => System.Math.Abs(s.V - Settings.FontScale) < 1e-4).Name ?? ""));
+        foreach (var s in scales) opts.Add((System.Math.Abs(s.V - Settings.FontScale) < 1e-4 ? "　　▶ " : "　　　") + s.Name);
+        main.Ui.ShowMenu(L.T("settings.font"), opts,
+            i =>
+            {
+                if (i < fonts.Count)
+                {
+                    Settings.FontFamily = fonts[i].Id;
+                    FontLibrary.ApplyGlobal();
+                    main.Ui.ShowMessages(new List<string> { L.T("settings.fontChanged", fonts[i].Name) }, () => OpenFont(main));
+                }
+                else
+                {
+                    var pick = scales[i - fonts.Count - 1];
+                    Settings.FontScale = pick.V;
+                    FontLibrary.ApplyGlobal();
+                    main.Ui.ShowMessages(new List<string> { L.T("settings.scaleChanged", pick.Name) }, () => OpenFont(main));
+                }
+            },
+            () => OpenSettingsMenu(main),
+            pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));
+    }
+
+    // ===== 恢复默认（M1-F9）：字体/字号/画风/场景/文本风格回默认（语言保留），即改即生效 =====
+    public static void ResetAllSettings(Main main)
+    {
+        Settings.FontFamily = "fc_bitmap";
+        Settings.FontScale = 1.0f;
+        Settings.ArtStyle = "manga";
+        Settings.EnvStyle = "classic";
+        Settings.TextStyle = "default";
+        FontLibrary.ApplyGlobal();
+        main.Ui.ShowMessages(new List<string> { L.T("settings.resetDone") }, () => OpenSettingsMenu(main));
+    }
     }
 
     // ===== 按键 =====
