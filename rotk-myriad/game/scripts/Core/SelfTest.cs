@@ -148,6 +148,13 @@ public static class SelfTest
         Check(VoiceService.ManifestCount == 338, "F7 配音清单：338 条全量加载（实测 " + VoiceService.ManifestCount + "）");
         Check(VoiceService.HasMapping("魏续引兵拦路："), "F7 配音索引：manifest 台词可查（文本精确匹配）");
         Check(!VoiceService.HasMapping("不存在的台词xyz"), "F7 配音索引：非台词文本无映射（静音路径）");
+
+        // E1 品级乘区（装备系统扩展方案 §2）
+        Check(Formulas.TierAtk(25, 1) == 25 && Formulas.TierDef(30, 1) == 30, "E1 品级：T1 凡 ×1.0 不变");
+        Check(Formulas.TierAtk(25, 4) == 38, "E1 品级：T4 绝 ×1.5（25→37.5→38 四舍五入）");
+        Check(Formulas.TierDef(45, 3) == 58, "E1 品级：T3 精 ×1.3（45→58.5 银行家舍入→58）");
+        Check(Formulas.TierAtk(10, 5) == 18, "E1 品级：T5 神 ×1.75（10→17.5→18）");
+        Check(Formulas.TierAtk(25, 99) == Formulas.TierAtk(25, 5), "E1 品级：越界钳制到 T5");
         VoiceService.SpeakText("魏续引兵拦路：");   // 开关默认关→静音路径，验证不抛异常
         VoiceService.SpeakText("不存在的台词xyz");  // 无映射→静音
         Check(true, "F7 静音路径：未开启/无映射均安全不抛");

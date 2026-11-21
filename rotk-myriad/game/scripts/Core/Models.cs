@@ -30,6 +30,8 @@ public class ItemDef : HasId
     public string Effect { get; set; } = ""; // heal / revive / crit / teleport / provision
     public int Value { get; set; }
     public int Price { get; set; }
+    public int Tier { get; set; } = 1;       // E1 品级：1 凡/2 良/3 精/4 绝/5 神（缺省=1 向后兼容老存档）
+    public string ExclusiveFor { get; set; } = "";  // E2 专武绑定角色 Id（空=通用装备）
     public string Desc { get; set; } = "";
 }
 
@@ -196,7 +198,22 @@ public class BagEntry
 
 public static class Formulas
 {
+
     private static readonly System.Random Rnd = new();
+    // E1 品级乘区（装备系统扩展方案 §2）：T1 凡 ×1.0 / T2 良 ×1.15 / T3 精 ×1.3 / T4 绝 ×1.5 / T5 神 ×1.75
+    private static readonly float[] TierMul = { 1f, 1f, 1.15f, 1.3f, 1.5f, 1.75f };
+
+    public static int TierAtk(int baseAtk, int tier)
+    {
+        var t = System.Math.Clamp(tier, 1, 5);
+        return (int)System.Math.Round(baseAtk * TierMul[t]);
+    }
+
+    public static int TierDef(int baseDef, int tier)
+    {
+        var t = System.Math.Clamp(tier, 1, 5);
+        return (int)System.Math.Round(baseDef * TierMul[t]);
+    }
 
     public static int ExpNeed(int level) => 30 * level;
 

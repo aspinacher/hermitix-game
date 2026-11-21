@@ -118,8 +118,8 @@ public class BattleEngine
 
     public Battler Current() => Players[CommandIndex];
 
-    private int WeaponAtk(Battler b) => b.Gen.Weapon.Length > 0 ? (_db.GetItem(b.Gen.Weapon)?.Atk ?? 0) : 0;
-    private int ArmorDef(Battler b) => b.Gen.Armor.Length > 0 ? (_db.GetItem(b.Gen.Armor)?.Def ?? 0) : 0;
+    private int WeaponAtk(Battler b) { var it = b.Gen.Weapon.Length > 0 ? _db.GetItem(b.Gen.Weapon) : null; return it != null ? Formulas.TierAtk(it.Atk, it.Tier) : 0; }
+    private int ArmorDef(Battler b) { var it = b.Gen.Armor.Length > 0 ? _db.GetItem(b.Gen.Armor) : null; return it != null ? Formulas.TierDef(it.Def, it.Tier) : 0; }
 
     private Battler? FirstAlive(List<Battler> list)
     {

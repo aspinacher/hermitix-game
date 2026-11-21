@@ -1,19 +1,145 @@
 [
-  { "Id": "gunZi", "Name": "棍子", "Type": "weapon", "Atk": 10, "Price": 20, "Desc": "趁手的木棍。" },
-  { "Id": "duanJian", "Name": "短剑", "Type": "weapon", "Atk": 15, "Price": 30, "Desc": "最基本的短剑。" },
-  { "Id": "tongJian", "Name": "铜剑", "Type": "weapon", "Atk": 25, "Price": 120, "Desc": "青铜铸就，锋利了不少。" },
-  { "Id": "piHuXiong", "Name": "皮护胸", "Type": "armor", "Def": 20, "Price": 40, "Desc": "皮质护胸。" },
-  { "Id": "touJin", "Name": "头巾", "Type": "armor", "Def": 30, "Price": 80, "Desc": "布制头巾。" },
-  { "Id": "shangYao", "Name": "伤药", "Type": "consume", "Effect": "heal", "Value": 300, "Price": 30, "Desc": "恢复单体兵力 300。" },
-  { "Id": "daShangYao", "Name": "大伤药", "Type": "consume", "Effect": "heal", "Value": 800, "Price": 80, "Desc": "恢复单体兵力 800。" },
-  { "Id": "huiXinDan", "Name": "会心丹", "Type": "consume", "Effect": "crit", "Value": 0, "Price": 100, "Desc": "战斗中下次攻击必会心。" },
-  { "Id": "shenXingFu", "Name": "神行符", "Type": "consume", "Effect": "teleport", "Value": 0, "Price": 200, "Desc": "传送到已到访城镇（P4 实装）。" },
-  { "Id": "mingMa", "Name": "名马", "Type": "mount", "Value": 10, "Price": 500, "Desc": "日行千里的好马，也是招降的硬通货。" },
-  { "Id": "xuMap", "Name": "舆图", "Type": "key", "Value": 0, "Price": 0, "Desc": "郑玄所藏山川舆图，标注了通往渡口的小路。（关键道具）" },
-  { "Id": "xinShu", "Name": "书信", "Type": "key", "Value": 0, "Price": 0, "Desc": "郑玄致袁绍的亲笔书信。（关键道具）" },
-  { "Id": "rice", "Name": "米", "Type": "consume", "Effect": "provision", "Value": 1000, "Price": 50, "Desc": "《吞食天地2》已废除兵粮，此物仅可变卖。" },
-  { "Id": "huBanLetter", "Name": "胡班家书", "Type": "key", "Value": 0, "Price": 0, "Desc": "胡华致子胡班的家书，可免荥阳之难。（关键道具）" },
-  { "Id": "fangTianHuaJi", "Name": "方天画戟", "Type": "weapon", "Atk": 60, "Price": 0, "Desc": "吕布遗宝，二周目试炼之奖——武力冠绝天下。" },
-  { "Id": "chiTuMa", "Name": "赤兔马", "Type": "mount", "Spd": 20, "Price": 0, "Desc": "人中吕布，马中赤兔——日行千里，先攻必至。" },
-  { "Id": "taiPingYaoShu", "Name": "太平要术", "Type": "armor", "Def": 45, "Price": 0, "Desc": "南华老仙亲授，三周目试炼之奖——谋略通神。" }
+  {
+    "Id": "gunZi",
+    "Name": "棍子",
+    "Type": "weapon",
+    "Atk": 10,
+    "Price": 20,
+    "Desc": "趁手的木棍。"
+  },
+  {
+    "Id": "duanJian",
+    "Name": "短剑",
+    "Type": "weapon",
+    "Atk": 15,
+    "Price": 30,
+    "Desc": "最基本的短剑。"
+  },
+  {
+    "Id": "tongJian",
+    "Name": "铜剑",
+    "Type": "weapon",
+    "Atk": 25,
+    "Price": 120,
+    "Desc": "青铜铸就，锋利了不少。"
+  },
+  {
+    "Id": "piHuXiong",
+    "Name": "皮护胸",
+    "Type": "armor",
+    "Def": 20,
+    "Price": 40,
+    "Desc": "皮质护胸。"
+  },
+  {
+    "Id": "touJin",
+    "Name": "头巾",
+    "Type": "armor",
+    "Def": 30,
+    "Price": 80,
+    "Desc": "布制头巾。"
+  },
+  {
+    "Id": "shangYao",
+    "Name": "伤药",
+    "Type": "consume",
+    "Effect": "heal",
+    "Value": 300,
+    "Price": 30,
+    "Desc": "恢复单体兵力 300。"
+  },
+  {
+    "Id": "daShangYao",
+    "Name": "大伤药",
+    "Type": "consume",
+    "Effect": "heal",
+    "Value": 800,
+    "Price": 80,
+    "Desc": "恢复单体兵力 800。"
+  },
+  {
+    "Id": "huiXinDan",
+    "Name": "会心丹",
+    "Type": "consume",
+    "Effect": "crit",
+    "Value": 0,
+    "Price": 100,
+    "Desc": "战斗中下次攻击必会心。"
+  },
+  {
+    "Id": "shenXingFu",
+    "Name": "神行符",
+    "Type": "consume",
+    "Effect": "teleport",
+    "Value": 0,
+    "Price": 200,
+    "Desc": "传送到已到访城镇（P4 实装）。"
+  },
+  {
+    "Id": "mingMa",
+    "Name": "名马",
+    "Type": "mount",
+    "Value": 10,
+    "Price": 500,
+    "Desc": "日行千里的好马，也是招降的硬通货。"
+  },
+  {
+    "Id": "xuMap",
+    "Name": "舆图",
+    "Type": "key",
+    "Value": 0,
+    "Price": 0,
+    "Desc": "郑玄所藏山川舆图，标注了通往渡口的小路。（关键道具）"
+  },
+  {
+    "Id": "xinShu",
+    "Name": "书信",
+    "Type": "key",
+    "Value": 0,
+    "Price": 0,
+    "Desc": "郑玄致袁绍的亲笔书信。（关键道具）"
+  },
+  {
+    "Id": "rice",
+    "Name": "米",
+    "Type": "consume",
+    "Effect": "provision",
+    "Value": 1000,
+    "Price": 50,
+    "Desc": "《吞食天地2》已废除兵粮，此物仅可变卖。"
+  },
+  {
+    "Id": "huBanLetter",
+    "Name": "胡班家书",
+    "Type": "key",
+    "Value": 0,
+    "Price": 0,
+    "Desc": "胡华致子胡班的家书，可免荥阳之难。（关键道具）"
+  },
+  {
+    "Id": "fangTianHuaJi",
+    "Name": "方天画戟",
+    "Type": "weapon",
+    "Atk": 60,
+    "Price": 0,
+    "Desc": "吕布遗宝，二周目试炼之奖——武力冠绝天下。",
+    "Tier": 4
+  },
+  {
+    "Id": "chiTuMa",
+    "Name": "赤兔马",
+    "Type": "mount",
+    "Spd": 20,
+    "Price": 0,
+    "Desc": "人中吕布，马中赤兔——日行千里，先攻必至。"
+  },
+  {
+    "Id": "taiPingYaoShu",
+    "Name": "太平要术",
+    "Type": "armor",
+    "Def": 45,
+    "Price": 0,
+    "Desc": "南华老仙亲授，三周目试炼之奖——谋略通神。",
+    "Tier": 3
+  }
 ]
