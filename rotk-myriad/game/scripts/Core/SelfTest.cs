@@ -158,7 +158,20 @@ public static class SelfTest
         Check(Formulas.TierAtk(25, 99) == Formulas.TierAtk(25, 5), "E1 品级：越界钳制到 T5");
 
         // E2 专武（24 把 exclusiveFor 绑定 + 装备限制）
-        // E2 专武（24 把 exclusiveFor 绑定 + 装备限制）
+        // E-HP 复利成长校验（原作吞2 兵力指数成长对齐）
+        var p0 = m.State.Party[0];
+        Check(p0.MaxHp == (int)(p0.Def.Hp * System.Math.Pow(1.12, p0.Level - 1)), "E-HP 复利：MaxHp=base×1.12^(LV-1) 通式");
+        var gyState = m.State.Party.FirstOrDefault(x => x.Id == "guanYu");
+        if (gyState != null)
+        {
+            int expectedLv20 = (int)(185 * System.Math.Pow(1.12, 19));
+            gyState.Level = 20;
+            Check(gyState.MaxHp == expectedLv20, "E-HP 复利：关羽 LV20 MaxHp=" + expectedLv20 + "（185×1.12^19）");
+            Check(gyState.MaxHp > 1500, "E-HP 复利：LV20 HP>1500（足以对抗 ch4 敌 1255HP）");
+            gyState.Level = 40;
+            Check(gyState.MaxHp > 10000, "E-HP 复利：LV40 HP>10000（足以对抗 ch8 敌 11289HP）");
+            gyState.Level = 1;
+        }
         var exCount = 0;
         foreach (var kv in m.Db.Items) if (kv.Value.ExclusiveFor.Length > 0) exCount++;
         Check(exCount == 24, "E2 专武：24 把 exclusiveFor 全量注入（实测 " + exCount + "）");

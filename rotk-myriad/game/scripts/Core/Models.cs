@@ -139,7 +139,8 @@ public class GeneralState
     public string Mount { get; set; } = "";   // 坐骑
     public GeneralDef Def { get; set; } = new();
 
-    public int MaxHp => Def.Hp + Def.GrowHp * (Level - 1);
+    // E-HP 校准：复利成长 12%/级（原作吞2 兵力指数成长——线性成长导致 ch8 敌 HP 11289 不可战胜）
+    public int MaxHp => (int)(Def.Hp * System.Math.Pow(1.12, Level - 1));
     public int MaxMsp => 8 + 4 * Level + Def.Int / 10;
     public bool IsStrategist => Formulas.IsStrategist(Def);
 }
