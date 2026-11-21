@@ -11,7 +11,7 @@ public static partial class Overlays
     {
         main.Ui.ShowMenu(
             L.T("menu.title", Main.I.Db.GetMap(main.State.Map)?.Name ?? ""),
-            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.ach"), L.T("menu.settings"), L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
+            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.ach"), L.T("menu.settings"), "训练所", L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
             i =>
             {
                 switch (i)
@@ -20,9 +20,10 @@ public static partial class Overlays
                     case 1: OpenBag(main); break;
                     case 2: OpenAchievements(main); break;
                     case 3: SettingsUi.OpenSettingsMenu(main); break;
-                    case 4: OpenHelp(main); break;
-                    case 5: OpenSave(main); break;
-                    case 6: OpenLoad(main); break;
+                    case 4: OpenTraining(main); break;   // Facilities.cs = partial Overlays 同类
+                    case 5: OpenHelp(main); break;
+                    case 6: OpenSave(main); break;
+                    case 7: OpenLoad(main); break;
                     default: break;
                 }
             },

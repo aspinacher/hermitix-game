@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Tstd.Core;
 
@@ -104,6 +105,41 @@ public static partial class Overlays
             },
             () => OpenFieldMenu(main),
             pos: new Vector2(240, 300), size: new Vector2(480, 150));
+    }
+
+    // ===== 训练所（E-P1 补原作机制：500 金练至 LV5）=====
+    public static void OpenTraining(Main main)
+    {
+        var st = main.State;
+        const int price = 500;
+        const int targetLv = 5;
+        var eligible = st.Party.Where(g => g.Level < targetLv).ToList();
+        if (eligible.Count == 0)
+        {
+            main.Ui.ShowMessages(new List<string> { "全员已达 LV" + targetLv + "，无需训练。" }, () => OpenFieldMenu(main));
+            return;
+        }
+        var names = string.Join("、", eligible.Select(g => g.Def.Name + " LV" + g.Level));
+        main.Ui.ShowMenu("训练所（" + price + " 金 → 全员 LV" + targetLv + "）\n待训：" + names,
+            new List<string> { "训练", "离开" },
+            j =>
+            {
+                if (j != 0) { OpenFieldMenu(main); return; }
+                if (st.Gold < price)
+                {
+                    main.Ui.ShowMessages(new List<string> { "金币不足（需 " + price + "）。" }, () => OpenFieldMenu(main));
+                    return;
+                }
+                st.Gold -= price;
+                int lvUp = 0;
+                foreach (var g in st.Party)
+                {
+                    while (g.Level < targetLv) { g.Level++; g.Hp += g.Def.GrowHp; lvUp++; }
+                }
+                main.Ui.ShowMessages(new List<string> { "训练完成！全员提升至 LV" + targetLv + "（共升 " + lvUp + " 级）。" }, () => OpenFieldMenu(main));
+            },
+            () => OpenFieldMenu(main),
+            pos: new Vector2(240, 280), size: new Vector2(480, 170));
     }
 
     // ===== 编成所 =====
