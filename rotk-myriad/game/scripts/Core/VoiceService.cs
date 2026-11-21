@@ -135,6 +135,9 @@ public static class VoiceService
         return _player;
     }
 
+    /// 战斗通用喊话（M3-F8）：kind=bat_atk/bat_atk_cri/bat_hurt/bat_skill/bat_flee_ok/bat_flee_fail/bat_win/bat_lose（levelup/join 待接）。
+    public static void SpeakBat(string kind) => Speak("vo_default_" + kind);
+
     /// 播放一条配音（查表；缺文件/开关关/清单空 → 静音不报错）。
     public static void Speak(string id)
     {
