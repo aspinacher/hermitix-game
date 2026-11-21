@@ -1,0 +1,29 @@
+# screenshots · 验收截图索引 [现行 | 权威 | v1.0 | 2026-11-21]
+
+> **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
+> 位置规范见 docs/04-工程/图片管理规范.md。
+
+## ch1 · 第一章徐州沉浮
+
+| 文件 | 场景 | 验收点 | 状态 |
+|---|---|---|---|
+| shot_ch1_title.png | 标题画面 | FC 三层山水+LOGO+菜单质感 | 现行 |
+| shot_ch1_world.png | world1 大地图 | 野外 tile（草/路/山/林/水）+角色比例 1.5 格 | 现行 |
+| shot_ch1_xuzhou_hd.png | 徐州城（高清块 v1） | FcHd 建筑立体/石墙/宫殿/树/灯 | 历史（商店块深灰问题版） |
+| shot_ch1_xuzhou_hd_v2.png | 徐州城（高清块 v2） | 商店 3 格高（黑匾/双窗/砖基座）+角色 1.5 格+树 2 格修正后 | **现行·终验用** |
+| shot_ch1_xuzhou_v2.png | 徐州城（FC 口径对照） | 与原版城内布局对照 | 现行 |
+| shot_ch1_battle_arena.png | 遇敌决斗擂台 | 格线战斗区+木桩围栏+观众席+立绘/横排小兵/伤害数字 | 现行 |
+
+## ch2 · 第二章官渡之战
+
+| 文件 | 场景 | 验收点 | 状态 |
+|---|---|---|---|
+| shot_ch2_jizhou.png | 冀州城 | 第二章渲染核对（复用全局口径） | 现行 |
+| shot_ch2_baimapo.png | 白马坡 | 野战场景核对 | 现行 |
+| shot_ch2_guanyu_road.png | 千里走单骑 | 长途路线场景核对 | 现行 |
+
+## 命名与产出
+
+- 命名：`shot_ch{N}_{场景}[_v{序}].png`；v 序仅用于同场景迭代（最新者标「现行」）。
+- 产出：`dotnet run -- --shot <pngPath> [mapId x y]`，pngPath 写 `../screenshots/ch{N}/...`（cwd=game/）。
+- 新章节建 ch{N}/ 子目录并在本 README 登记；废弃截图不删除，改标「历史」。

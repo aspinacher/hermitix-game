@@ -48,7 +48,7 @@ rotk-myriad/tools/vendor/
 .rom-research/
 
 # 大素材（走 Gitee Release 分发，本地保留）
-rotk-myriad/game/assets/_releases/
+rotk-myriad/_releases/
 
 # Python 工具链字节码（本地产物不入库）
 __pycache__/
