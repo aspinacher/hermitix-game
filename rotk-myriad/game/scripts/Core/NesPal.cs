@@ -1,0 +1,53 @@
+using Godot;
+
+namespace Tstd.Core;
+
+/// FC 原版 NES 16 色调色板（2026-11-21 从用户本地 ROM 实测提取，docs/03-美术/FC原版视觉基准校准.md）。
+/// 全游戏视觉硬约束：一切绘制色必须取自本表（RunCode 审查项），杜绝 Godot 全彩漂移。
+public static class NesPal
+{
+    // ===== NES 官方 16 基色（$3F 调色板 RAM 值域） =====
+    public static readonly Color C00 = C(0x66, 0x66, 0x66); // 灰
+    public static readonly Color C01 = C(0x00, 0x2A, 0x88); // 深蓝
+    public static readonly Color C02 = C(0x14, 0x12, 0xA7);
+    public static readonly Color C03 = C(0x3B, 0x00, 0xA4);
+    public static readonly Color C10 = C(0xAD, 0xAD, 0xAD); // 亮灰
+    public static readonly Color C11 = C(0x15, 0x5F, 0xD9);
+    public static readonly Color C12 = C(0x42, 0x40, 0xFF);
+    public static readonly Color C16 = C(0xB5, 0x31, 0x20); // 砖红
+    public static readonly Color C17 = C(0x99, 0x47, 0x00); // 棕橙
+    public static readonly Color C18 = C(0x6B, 0x6D, 0x00); // 橄榄
+    public static readonly Color C19 = C(0x38, 0x87, 0x00); // 深绿
+    public static readonly Color C1A = C(0x0C, 0x93, 0x00); // 绿
+    public static readonly Color C20 = C(0xFF, 0xFF, 0xFF); // 白
+    public static readonly Color C21 = C(0x64, 0xB0, 0xFF); // 天蓝
+    public static readonly Color C24 = C(0xF3, 0x6A, 0xFF);
+    public static readonly Color C26 = C(0xFE, 0x81, 0x70); // 肉粉
+    public static readonly Color C27 = C(0xEA, 0x9E, 0x22); // 橙金
+    public static readonly Color C28 = C(0xBC, 0xBE, 0x00);
+    public static readonly Color C29 = C(0x88, 0xD8, 0x00); // 亮绿
+    public static readonly Color C2A = C(0x5C, 0xE4, 0x30);
+    public static readonly Color C2D = C(0x8F, 0x8F, 0x8F); // 中灰
+    public static readonly Color C30 = C(0xFF, 0xFF, 0xFF); // 白（第三组）
+    public static readonly Color Black = C(0x00, 0x00, 0x00);
+
+    // ===== 原版场景高频组合（实测自 ROM 渲染样本，docs/ROM解析 §1） =====
+    /// 原版菜单/窗口：纯黑底+白框+白字
+    public static readonly Color MenuBg = Black;
+    public static readonly Color MenuBorder = C20;
+    public static readonly Color MenuText = C20;
+    /// 原版战斗血条蓝
+    public static readonly Color HpBar = C12;
+    public static readonly Color HpBarDim = C01;
+    /// 原版通用 UI 高亮（选中行白字）
+    public static readonly Color MenuCursor = C20;
+    /// 原版战斗地面/城墙高频色
+    public static readonly Color GroundGreen = C1A;
+    public static readonly Color WallGray = C00;
+    public static readonly Color WoodBrown = C17;
+    /// 原版皮肤色/敌军红
+    public static readonly Color Skin = C26;
+    public static readonly Color EnemyRed = C16;
+
+    static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
+}

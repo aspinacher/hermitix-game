@@ -18,9 +18,12 @@ public static class L
         LoadFile("res://data/texts/" + Settings.Language + ".json", false);
         if (Settings.Language != "zh-Hans") LoadFile("res://data/texts/zh-Hans.json", false);
         if (Settings.TextStyle != "default")
-        if (Settings.TextStyle == "custom")
-            LoadFile("user://texts/custom.json", true);   // 玩家自定义风格（部分覆盖）
-            LoadFile("res://data/texts/" + Settings.Language + "." + Settings.TextStyle + ".json", true);
+        {
+            if (Settings.TextStyle == "custom")
+                LoadFile("user://texts/custom.json", true);   // 玩家自定义风格（部分覆盖）
+            else
+                LoadFile("res://data/texts/" + Settings.Language + "." + Settings.TextStyle + ".json", true);
+        }
     }
 
     private static void LoadFile(string path, bool overrideExisting)
