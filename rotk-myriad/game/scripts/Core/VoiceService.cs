@@ -32,9 +32,27 @@ public static class VoiceService
     public static bool Enabled => Settings.Get("voiceEnabled", false);
     public static int Volume => Settings.Get("voiceVolume", 80);      // 0~100
     public static float Rate => Settings.Get("voiceRate", 1.0f);      // 播放 pitch 近似语速
-    /// 语音风格跟随文本风格（2026-11-21 用户指令：配音与文本一起切换）——
-    /// 无独立语音风格设置：选文本风格 X 即自动播 voice/X/ 目录（结构化耦合，零额外操作）。
-    public static string Style => Settings.TextStyle;
+    /// 语音包与文本风格=**多对多**（2026-11-22 用户定稿）：每个文本风格记忆一个语音包，
+    /// 多个文本风格可共用同一包；切换文本风格时语音自动跟随该风格的记忆包。
+    /// 解析顺序：记忆包(已装) → 同名包 voice/{TextStyle}/ → default 包 → 任一已装 → "default"。
+    public static string Style => ResolveStyle();
+
+    private static string ResolveStyle()
+    {
+        var installed = Styles();
+        var has = new HashSet<string>(installed);
+        var remembered = Settings.Get("voiceStyleOf_" + Settings.TextStyle, "");
+        if (has.Contains(remembered)) return remembered;
+        if (has.Contains(Settings.TextStyle)) return Settings.TextStyle;   // 同名包优先
+        if (has.Contains("default")) return "default";
+        return installed.Count > 0 ? installed[0] : "default";
+    }
+
+    /// 为当前文本风格指定语音包（多对多映射的记忆写入）。
+    public static void SetVoicePack(string style)
+    {
+        Settings.Set("voiceStyleOf_" + Settings.TextStyle, style);
+    }
 
     /// 加载清单 + 扫描已安装风格目录（扩展机制入口）。
     public static void Load()

@@ -67,7 +67,6 @@ public static class SettingsUi
             () => OpenSettingsMenu(main),
             pos: new Vector2(280, 110), size: new Vector2(420, 60 + 32 * opts.Count));
     }
-    }
 
     // ===== 字体（M1-F9）：三套字体 + 字号四档，改动即生效（FontLibrary.ApplyGlobal + FontResolver 缩放缓存自愈）=====
     public static void OpenFont(Main main)
@@ -117,7 +116,6 @@ public static class SettingsUi
         Settings.TextStyle = "default";
         FontLibrary.ApplyGlobal();
         main.Ui.ShowMessages(new List<string> { L.T("settings.resetDone") }, () => OpenSettingsMenu(main));
-    }
     }
 
     // ===== 按键 =====
