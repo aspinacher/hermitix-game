@@ -256,6 +256,7 @@ public class GameState
                 if (g.Hp > g.MaxHp) g.Hp = g.MaxHp;
                 if (g.Msp > g.MaxMsp) g.Msp = g.MaxMsp;
                 msgs.Add(L.T("levelup.msg", g.Def.Name, g.Level, g.Def.GrowHp));
+                VoiceService.SpeakBat("bat_levelup");   // M4：升级喊话（去重由节流保证——一次 Gain 多级只播一次/将）
             }
             for (int lv = oldLevel + 1; lv <= g.Level; lv++)
             {

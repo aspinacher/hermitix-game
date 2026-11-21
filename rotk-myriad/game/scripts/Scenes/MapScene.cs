@@ -313,7 +313,7 @@ public partial class MapScene : Node2D
     {
         if (joinIds != null)
             foreach (var id in joinIds)
-                if (!st.HasGeneral(id)) st.AddGeneral(Main.I.Db, id);
+                if (!st.HasGeneral(id)) { st.AddGeneral(Main.I.Db, id); VoiceService.SpeakBat("bat_join"); }   // M4：入队喊话
         if (gold > 0) st.Gold += gold;
         if (provisions > 0) st.Provisions += provisions;
         if (items != null)
