@@ -34,6 +34,7 @@ public partial class Main : Node
         Gen.MergeToData(Db);                      // 生成将/装备/秘境并入查表
         foreach (var lg in GenRuntime.InjectRealmEntries(Db, Gen))   // 秘境入口（运行时注入·不动原版数据文件）
             GD.Print("[GEN] " + lg);
+        GD.Print("[GEN] " + GenRuntime.InjectWorkshopNpc(Db));   // 天工阁掌柜（G3）
         Ui = new UiLayer();
         AddChild(Ui);
         State = new GameState();
@@ -130,6 +131,18 @@ public partial class Main : Node
             var imgB = GetViewport().GetTexture().GetImage();
             imgB.SavePng(pngPath);
             GD.Print("[SHOT] battle saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "workshop")
+        {
+            // 天工阁 UI 目验：--shot=<png>,workshop,0,0
+            GenWorkshopUi.Open(this);
+            await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+            var imgW = GetViewport().GetTexture().GetImage();
+            imgW.SavePng(pngPath);
+            GD.Print("[SHOT] workshop saved " + pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;
@@ -261,7 +274,11 @@ public partial class Main : Node
     private void SwitchScene(Node n)
     {
         GameLog.Log($"SwitchScene → {n.GetType().Name}");
-        if (_scene != null) { RemoveChild(_scene); _scene.QueueFree(); }
+        if (_scene != null)
+        {
+            if (GodotObject.IsInstanceValid(_scene)) { RemoveChild(_scene); _scene.QueueFree(); }   // 序章三卡等场景可能已自毁（ObjectDisposedException 防护）
+            _scene = null;
+        }
         _scene = n;
         AddChild(n);
     }

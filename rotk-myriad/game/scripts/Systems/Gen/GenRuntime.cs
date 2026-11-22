@@ -123,4 +123,62 @@ public static class GenRuntime
         foreach (var t in world.Triggers) if (t.X == x && t.Y == y) return true;
         return false;
     }
+
+    /// <summary>
+    /// 天工阁掌柜注入（G3）：徐州城宫殿旁一格。幂等（本图已有 Role=workshop 的 NPC 则跳过）。
+    /// 只改 Db 内存对象，不动原版数据文件（原版数据级复刻红线）。返回日志行。
+    /// </summary>
+    public static string InjectWorkshopNpc(Data db, string mapId = "xuzhou")
+    {
+        var map = db.GetMap(mapId);
+        if (map == null)
+            return "err 缺图 " + mapId;
+
+        // 幂等：本图已有天工阁掌柜（Role=workshop）→ 跳过
+        if (map.Npcs.Any(n => n.Role == "workshop"))
+            return "skip dup workshop";
+
+        // 落点：自 (9,3)（宫殿东侧）起行优先扫描，取第一个空位。条件与 InjectRealmEntries 同款：
+        // a) 可走（Data.Walkable：城内可走集只有 ".D"）；b) 不与既有 Npcs/Exits/Triggers 同格；
+        // c) 与既有 POI 曼哈顿距离 ≥2（掌柜单点 NPC，间距口径较石碑 ≥3 放宽）。
+        int px = -1, py = -1;
+        for (int y = 3; y < map.H && px < 0 && y < map.Tiles.Count; y++)
+        {
+            string row = map.Tiles[y];
+            for (int x = (y == 3 ? 9 : 0); x < map.W && x < row.Length; x++)
+            {
+                if (!Data.Walkable(map, row[x])) continue;
+                if (OccupiedByExisting(map, x, y)) continue;
+                if (!FarFromExistingMin(map, x, y, 2)) continue;
+                px = x; py = y;
+                break;
+            }
+        }
+        if (px < 0)
+            return "skip no-tile workshop";
+
+        map.Npcs.Add(new NpcDef
+        {
+            X = px,
+            Y = py,
+            Name = "天工阁掌柜",
+            Role = "workshop",
+            Dialog = new List<string>
+            {
+                "掌柜：客官可是要召募豪杰、锻造神兵？",
+                "掌柜：小店天工阁，万相皆可造。（对话即入）",
+            }
+        });
+        return "workshop npc @" + mapId + " (" + px + "," + py + ")";
+    }
+
+    /// 天工阁落点用：与既有 Exits/Npcs/Triggers 全部元素曼哈顿距离 ≥ minDist。
+    /// （InjectRealmEntries 的 FarFromExisting 固定 ≥3；不动已有方法，另立参距版。）
+    private static bool FarFromExistingMin(MapDef map, int x, int y, int minDist)
+    {
+        foreach (var e in map.Exits) if (Dist(e.X, e.Y, x, y) < minDist) return false;
+        foreach (var n in map.Npcs) if (Dist(n.X, n.Y, x, y) < minDist) return false;
+        foreach (var t in map.Triggers) if (Dist(t.X, t.Y, x, y) < minDist) return false;
+        return true;
+    }
 }

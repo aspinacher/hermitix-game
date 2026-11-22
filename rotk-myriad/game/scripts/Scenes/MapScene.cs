@@ -258,6 +258,7 @@ public partial class MapScene : Node2D
         if (n.Role == "shop" || n.Role == "itemShop") { Overlays.OpenShop(Main.I); return; }
         if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
         if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
+        if (n.Role == "workshop") { GenWorkshopUi.Open(Main.I); return; }   // 天工阁（G3）
         var st = Main.I.State;
         bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
         bool gated = n.RequiresFlag != null && !st.Flags.Contains(n.RequiresFlag);

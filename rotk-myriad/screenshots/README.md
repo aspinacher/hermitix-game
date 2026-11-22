@@ -44,9 +44,10 @@
 
 | 文件 | 场景 | 验收点 | 状态 |
 |---|---|---|---|
-| shot_gen_realm1.png | 秘境 gen_mp_0001（出生=出口格 13,27） | 程序生成洞窟：房间/走廊/灯/井+秘境石碑渲染 | **待执行**（Godot 编辑器占用窗口化渲染，编辑器空闲后补拍） |
-| shot_gen_realm2.png | 秘境 gen_mp_0002（43,25） | 同上+Difficulty2 敌带 | 待执行 |
-| shot_gen_realm3.png | 秘境 gen_mp_0003（27,13） | 同上+Difficulty3 敌带 | 待执行 |
-| shot_gen_world_entry.png | world1 入口区（出生 5,3） | 三处秘境入口+指路石碑落位（(5,2)/(8,2)/(11,2)） | 待执行 |
+| shot_gen_realm1.png | 秘境 gen_mp_0001（出生=出口格 13,27） | 程序生成洞窟：墙/地/井/灯/树/游方商人（紫标记）全渲染正确；出口落点标签「徐州·淮南」机制正确 | **现行**（G2 目验通过） |
+| shot_gen_realm2.png | 秘境 gen_mp_0002（43,25） | Difficulty2 带同构渲染 | 现行 |
+| shot_gen_realm3.png | 秘境 gen_mp_0003（27,13） | Difficulty3 带同构渲染 | 现行 |
+| shot_gen_world_entry.png | world1 入口区（出生 5,3） | 三座秘境石碑 NPC+三个入口目的地名（秘境·试炼窟1/2/3）清晰可见 | **现行**（G2 目验通过） |
+| shot_gen_workshop.png | 天工阁主菜单（ShotFlow workshop 分支） | FC 白框蓝底+金字标题+四项菜单高亮（召募新将/锻造神兵/选取名驹/离开） | **现行**（G3 目验通过） |
 
 - 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达）。

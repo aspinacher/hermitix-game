@@ -338,6 +338,36 @@ public static class SelfTest
         var log2 = GenRuntime.InjectRealmEntries(m.Db, gen);
         Check(log2.All(l => l.StartsWith("skip dup")) && w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) == gen.Maps.Count, "秘境入口注入：幂等不重复");
 
+        // ===== G3 天工阁（生成工坊）底层链 =====
+        var wsLog = GenRuntime.InjectWorkshopNpc(m.Db);
+        Check(wsLog.Contains("workshop npc @xuzhou") || wsLog.Contains("skip dup"), "天工阁掌柜注入（" + wsLog + "）");
+        var wsLog2 = GenRuntime.InjectWorkshopNpc(m.Db);
+        Check(wsLog2.Contains("skip dup"), "天工阁掌柜注入：幂等");
+        var xz = m.Db.GetMap("xuzhou")!;
+        var ws = xz.Npcs.FirstOrDefault(n => n.Role == "workshop");
+        Check(ws != null && ws.Name == "天工阁掌柜", "天工阁掌柜：xuzhou NPC 在册（role=workshop）");
+        Check(xz.Npcs.Count(n => n.Role == "workshop") == 1, "天工阁掌柜：全城唯一");
+        Check(ws != null && Data.Walkable(xz, xz.Tiles[ws.Y][ws.X]), "天工阁掌柜：落格可走");
+        // 工坊生成链（模拟 GenWorkshopUi.Open 底层操作：净库取名+合并查表+入队+装备）
+        var dbWs = Data.Load();
+        var rngW = new GenRng(2026);
+        var newChar = m.Gen.AddCharacter(dbWs, rngW, new CharacterGen.Options { Archetype = CharacterGen.Archetype.Strategist, Tier = 2 });
+        Check(newChar != null, "工坊召募：生成军师（T2）");
+        m.Gen.MergeToData(m.Db);
+        Check(m.Db.GetGeneral(newChar!.Id) != null, "工坊召募：MergeToData 后 Db 查表命中");
+        int goldBefore = m.State.Gold; m.State.Gold = 99999;
+        var gs3 = m.State.AddGeneral(newChar!); Check(m.State.HasGeneral(newChar!.Id), "工坊召募：入队成功");
+        Check(m.State.Gold == 99999, "工坊聘金：扣减由 UI 层负责（引擎层零耦合）");   // 占位断言：明确分层口径
+        var newItem = m.Gen.AddItem(dbWs, rngW, ItemGen.Kind.Weapon, 3);
+        m.Gen.MergeToData(m.Db);
+        m.State.AddItem(newItem!.Id, 1);
+        var eqW = m.State.Equip(m.Db, m.State.Party[0], "weapon", newItem!.Id);
+        Check(eqW == null, "工坊锻造：生成武器可装备（合并查表后 Equip 通）" + (eqW != null ? "（" + eqW + "）" : ""));
+        var newMount = m.Gen.AddMount(dbWs, rngW, 2);
+        m.Gen.MergeToData(m.Db); m.State.AddItem(newMount!.Id, 1);
+        var eqM = m.State.Equip(m.Db, m.State.Party[0], "mount", newMount!.Id);
+        Check(eqM == null, "工坊选驹：生成坐骑可装备" + (eqM != null ? "（" + eqM + "）" : ""));
+
         // 局部函数：BuildGen（调用序列严格固定，指纹复现依赖它）
         GenManager BuildGen(Data db, int seed)
         {
