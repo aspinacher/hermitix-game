@@ -18,9 +18,13 @@
 | shot_ch1_intro_liubei_v2.png | 开场人物介绍卡（序章第一卡·像素锚点版） | FcFace 刘备 48x48 像素复刻 0/2304（高清化前的锚点数据版） | 历史 |
 | shot_ch1_intro_guanyu_v1.png | 开场人物介绍卡（序章第二卡·像素锚点版） | FcFace 关羽 48x48 像素复刻 0/2304+原版文左头像右构图 | 历史 |
 | shot_ch1_intro_zhangfei_v1.png | 开场人物介绍卡（序章第三卡·像素锚点版） | FcFace 张飞 48x48 像素复刻 0/2304（文案暂拟待校对） | 历史 |
-| shot_ch1_intro_liuBei_v4.png | 开场人物介绍卡（序章第一卡·高清头像） | FcFaceHd 120x120 加料重绘：双翼盔+tan 脸三阶明暗+杏眼/须+米色甲金饰 | **现行** |
-| shot_ch1_intro_guanYu_v4.png | 开场人物介绍卡（序章第二卡·高清头像） | FcFaceHd：绿巾红脸+蚕眉丹凤眼+分层长须+绿袍领灰青肩甲 | **现行** |
-| shot_ch1_intro_zhangFei_v4.png | 开场人物介绍卡（序章第三卡·高清头像） | FcFaceHd：乱发飞束+环眼暴睁+齿舌吼口+虬髯点刺+金铆钉甲 | **现行** |
+| shot_ch1_intro_liuBei_v4.png | 开场人物介绍卡（序章第一卡·高清 v1） | FcFaceHd v1 初版（卡通化，被 v2 取代） | 历史 |
+| shot_ch1_intro_guanYu_v4.png | 开场人物介绍卡（序章第二卡·高清 v1） | FcFaceHd v1 初版（卡通化，被 v2 取代） | 历史 |
+| shot_ch1_intro_zhangFei_v4.png | 开场人物介绍卡（序章第三卡·高清 v1） | FcFaceHd v1 初版（卡通化，被 v2 取代） | 历史 |
+| shot_ch1_intro_liuBei_v5.png | 开场人物介绍卡（序章第一卡·演义造型） | **FcFaceHd v2**：面如冠玉+两耳垂肩+浓眉温和眼+冠金箍垂带+白锦甲（原著/央视版口径） | **现行·终验用** |
+| shot_ch1_intro_guanYu_v5.png | 开场人物介绍卡（序章第二卡·演义造型） | **FcFaceHd v2**：绿巾覆额巾结+面如重枣+卧蚕眉+丹凤眼+五绺长髯铺胸+绿袍金线甲 | **现行·终验用** |
+| shot_ch1_intro_zhangFei_v5.png | 开场人物介绍卡（序章第三卡·演义造型） | **FcFaceHd v2**：黑缨盔+豹头宽额+环眼虹膜分色+怒眉额纹+燕颔虎须实心团 | **现行·终验用** |
+| shot_ch1_introseq_s12.png | 序章三卡轮播链路 | NewGame→FcIntroSequence→第一卡（v2 造型）时序验证（introseq 模式 t=1s） | 现行 |
 
 ## ch2 · 第二章官渡之战
 

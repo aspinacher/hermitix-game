@@ -55,6 +55,10 @@ public static class NesPal
     public static readonly Color FaceSkin = C(0xF8, 0xD4, 0xA8);  // 肤色
     public static readonly Color FaceRed = C(0xF8, 0x78, 0x78);   // 红（冠缨/袍）
 
+    // ===== 演义原著形貌追加色（v2·2026-11-22）=====
+    public static readonly Color RedJujube = C(0xC0, 0x40, 0x30);  // 关羽重枣脸基准
+    public static readonly Color BrowDeep   = C(0x3A, 0x14, 0x10);  // 卧蚕眉/怒眉深褐
+    public static readonly Color IrisBrown  = C(0x7A, 0x40, 0x28);  // 张飞环眼虹膜棕
 // ===== 高清头像色阶（FcFaceHd·2026-11-22 注册）=====
     // 口径：原版 4 色抖动原型（FaceBg/White/Skin/Red）为同一色的最亮/基准档，
     // 高清重绘在其基础上补 暗部/阴影/墨线 档，全部取自 NES 16 基色同族，禁止全彩漂移。
