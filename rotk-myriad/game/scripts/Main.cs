@@ -74,6 +74,18 @@ public partial class Main : Node
             State.Flags.Add(f2);
         State.Gold = 2000;
         if (mapId == "title" || string.IsNullOrEmpty(mapId)) { ShowTitle(); await ToSignal(GetTree().CreateTimer(2.0), "timeout"); var imgT = GetViewport().GetTexture().GetImage(); imgT.SavePng(pngPath); GD.Print("[SHOT] title saved " + pngPath); await ToSignal(GetTree().CreateTimer(0.3), "timeout"); GetTree().Quit(); return; }
+        if (mapId == "introseq")
+        {
+            // 序章三卡串联验收：--shot=<png>,introseq,<第几秒>,0（截第 N 秒画面，验证轮播推进）
+            SwitchScene(new FcIntroSequence(() => { }));
+            await ToSignal(GetTree().CreateTimer(x > 0 ? x : 2), "timeout");
+            var imgS = GetViewport().GetTexture().GetImage();
+            imgS.SavePng(pngPath);
+            GD.Print("[SHOT] introseq saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId.StartsWith("face"))
         {
             // FcFace 开场头像卡验收：--shot=<png>,face[:liuBei],0,0
@@ -132,6 +144,12 @@ public partial class Main : Node
         public void NewGame()
     {
         State.NewGame(Db);
+        // 序章三卡（原版开场式样）：刘备→关羽→张飞轮播，完播进章节介绍
+        SwitchScene(new FcIntroSequence(ShowChapterIntro));
+    }
+
+    private void ShowChapterIntro()
+    {
         var lines = new List<string>();
         if (Db.Chapters.Count > 0)
         {

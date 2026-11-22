@@ -229,7 +229,7 @@ public static class FcFace
 
 /// <summary>
 /// 开场人物介绍卡（黑底 + 头像左上 + 右侧三行介绍，吞食天地开场式样）。
-/// 构图按原版 256x240 等比放大（u=8：头像 48 逻辑像素 x8 = 384 实际像素）。
+/// 高清版构图: FcFaceHd 120x120 逻辑头像(原版 48x48 形制锚点上的加料重绘) x u=3 = 360 槽位, 右侧三行文案。
 /// </summary>
 public partial class FcIntroCard : Node2D
 {
@@ -254,11 +254,62 @@ public partial class FcIntroCard : Node2D
     public override void _Draw()
     {
         DrawRect(new Rect2(0, 0, 960, 720), NesPal.FaceBg, true);
-        // 原版开场卡两种构图：头像左+文右（刘备/张飞）、文左+头像右（关羽）；u=8（48 逻辑像素 x8=384 实际像素）
-        float px = _portraitLeft ? 64f : 512f;
-        float tx = _portraitLeft ? 500f : 72f;
-        FcFace.Draw(this, new Vector2(px, 64), 8f, _id);
+        // 原版开场卡两种构图：头像左+文右（刘备/张飞）、文左+头像右（关羽）。
+        // 高清版槽位：FcFaceHd 120x120 逻辑像素 × u=3 → 360x360；文案三行竖排随槽居中。
+        float px = _portraitLeft ? 56f : 544f;
+        const float py = 176f;
+        float tx = _portraitLeft ? 468f : 76f;
+        FcFaceHd.Draw(this, new Vector2(px, py), 3f, _id);
         for (int i = 0; i < _lines.Length; i++)
-            DrawString(Main.I.CnFont, new Vector2(tx, 160 + i * 84), _lines[i], HorizontalAlignment.Left, -1, 40, NesPal.FaceWhite);
+            DrawString(Main.I.CnFont, new Vector2(tx, 306 + i * 54), _lines[i], HorizontalAlignment.Left, -1, 32, NesPal.FaceWhite);
+    }
+}
+
+/// <summary>
+/// 序章三卡时序轮播（刘备→关羽→张飞，各停 2.4s 自动切换），完播回调进入章节介绍。
+/// 用于 NewGame 开场演出与 ShotFlow introseq 验收模式（--shot=&lt;png&gt;,introseq,&lt;第几秒&gt;,0）。
+/// </summary>
+public partial class FcIntroSequence : Node2D
+{
+    private static readonly string[] Ids = { "liuBei", "guanYu", "zhangFei" };
+    private const float Dwell = 2.4f;
+
+    private readonly System.Action _onDone;
+    private Node2D? _card;
+    private int _idx = -1;
+    private double _t;
+    private bool _finished;
+
+    public FcIntroSequence(System.Action onDone) { _onDone = onDone; }
+
+    public override void _Ready() => Advance();
+
+    private void Advance()
+    {
+        if (_card != null)
+        {
+            RemoveChild(_card);
+            _card.QueueFree();
+            _card = null;
+        }
+        _idx++;
+        _t = 0;
+        if (_idx >= Ids.Length)
+        {
+            _finished = true;
+            if (IsInstanceValid(this)) QueueFree();   // 先自排队，回调切场景时避免重入
+            _onDone?.Invoke();
+            return;
+        }
+        var id = Ids[_idx];
+        _card = new FcIntroCard(id, FcIntroCard.LinesFor(id), FcIntroCard.PortraitLeftFor(id));
+        AddChild(_card);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_finished) return;
+        _t += delta;
+        if (_t >= Dwell) Advance();
     }
 }

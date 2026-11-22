@@ -15,9 +15,12 @@
 | shot_ch1_xuzhou_v2.png | 徐州城（FC 口径对照） | 与原版城内布局对照 | 现行 |
 | shot_ch1_battle_arena.png | 遇敌决斗擂台 | 格线战斗区+木桩围栏+观众席+立绘/横排小兵/伤害数字 | 现行 |
 | shot_ch1_intro_liubei_v1.png | 开场人物介绍卡（序章第一卡） | FcFace 刘备 48x48 原版像素复刻（44 号字初版布局） | 历史 |
-| shot_ch1_intro_liubei_v2.png | 开场人物介绍卡（序章第一卡） | FcFace 刘备 48x48 像素复刻 0/2304（统一 40 号字布局） | **现行** |
-| shot_ch1_intro_guanyu_v1.png | 开场人物介绍卡（序章第二卡） | FcFace 关羽 48x48 像素复刻 0/2304+原版文左头像右构图 | **现行** |
-| shot_ch1_intro_zhangfei_v1.png | 开场人物介绍卡（序章第三卡） | FcFace 张飞 48x48 像素复刻 0/2304（文案暂拟待校对） | **现行** |
+| shot_ch1_intro_liubei_v2.png | 开场人物介绍卡（序章第一卡·像素锚点版） | FcFace 刘备 48x48 像素复刻 0/2304（高清化前的锚点数据版） | 历史 |
+| shot_ch1_intro_guanyu_v1.png | 开场人物介绍卡（序章第二卡·像素锚点版） | FcFace 关羽 48x48 像素复刻 0/2304+原版文左头像右构图 | 历史 |
+| shot_ch1_intro_zhangfei_v1.png | 开场人物介绍卡（序章第三卡·像素锚点版） | FcFace 张飞 48x48 像素复刻 0/2304（文案暂拟待校对） | 历史 |
+| shot_ch1_intro_liuBei_v4.png | 开场人物介绍卡（序章第一卡·高清头像） | FcFaceHd 120x120 加料重绘：双翼盔+tan 脸三阶明暗+杏眼/须+米色甲金饰 | **现行** |
+| shot_ch1_intro_guanYu_v4.png | 开场人物介绍卡（序章第二卡·高清头像） | FcFaceHd：绿巾红脸+蚕眉丹凤眼+分层长须+绿袍领灰青肩甲 | **现行** |
+| shot_ch1_intro_zhangFei_v4.png | 开场人物介绍卡（序章第三卡·高清头像） | FcFaceHd：乱发飞束+环眼暴睁+齿舌吼口+虬髯点刺+金铆钉甲 | **现行** |
 
 ## ch2 · 第二章官渡之战
 

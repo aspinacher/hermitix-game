@@ -1,6 +1,6 @@
-# FC 人物头像复刻 · 原版像素级 [现行 | 权威 | v1.1 | 2026-11-22]
+# FC 人物头像复刻 · 原版像素级 + 高清重绘 [现行 | 权威 | v1.2 | 2026-11-22]
 
-> **目标**：一周目 FC 开场人物介绍卡（吞食天地开场式样）头像 100% 复刻。数据自原版开场截图逐像素提取，非人工临摹；提取/验收全管线入库可复现。
+> **目标**：一周目 FC 开场人物介绍卡（吞食天地开场式样）头像 100% 复刻 + 高清化。**高清口径（2026-11-22 用户定谳）**：高清=在原作基础上让角色形象展示更多细节——不是把 48x48 四色抖动原型放大（放大=抖动噪音块「一坨」），而是以原版形制/身份为锚点的加料重绘：更高逻辑分辨率（120x120）、多阶调色（NesPal HD 色阶）、连贯 shading（去抖动）、眉眼鼻口须发分层笔触、盔甲金饰细节。
 
 ## 1. 数据来源与框位
 
@@ -21,19 +21,22 @@
 
 ## 3. 组件与管线
 
-- `game/scripts/Scenes/FcFace.cs`：`FcFace`（48 行 x 48 字符像素数据 + 逐行 run-length DrawRect）+ `FcIntroCard`（黑底开场介绍卡：头像 u=8 锚定 (64,64)，右列三行介绍词，文案 LinesFor(id)）
+- `game/scripts/Scenes/FcFace.cs`：`FcFace`（48 行 x 48 字符像素数据 + 逐行 run-length DrawRect，原版 4 色抖动原型锚点数据）+ `FcIntroCard`（黑底开场介绍卡：高清槽位 u=3 → 360x360，右列三行介绍词，文案 LinesFor(id)，构图 PortraitLeftFor）
+- **`game/scripts/Scenes/FcFaceHd.cs`（v1.2 高清重绘组件）**：120x120 逻辑像素程序化绘制（R/C/E/A/L/Strand 基元），FcFaceHd.Draw(d, cell, u, id)；已收录 liuBei/guanYu/zhangFei；绘制色全部注册于 NesPal 高清头像色阶（Ink/SkinLit~Deep/RedLit~Deep/Hair*/Gold*/Green*/Armor*/Steel*/Mouth*/Leather）
 - 提取：`python tools/fcface_extract.py <src.png> <x> <y> [--cs]` → 48 行索引串（直接生成 C# 数据，零人工转抄）
 - 验收：`python tools/fcface_compare.py <shot.png> <ref48.png> <shot_x> <shot_y> <u>` → 0 不一致=完全复刻
 - 截图模式：`godot --path game -- --shot=<png>,face[:liuBei],0,0`（ShotFlow face 分支）
-- selftest 锚点：FcFace 数据完整性（48x48·色域 0-3）+ 刘备抄写保真（肤 644/红 471）
+- selftest 锚点：FcFace 数据完整性（48x48·色域 0-3）+ 刘备抄写保真（肤 644/红 471）+ 关/张抄写保真 + **FcFaceHd id 白名单 + Grid==120**（v1.2）
+- 验收口径分层（v1.2 起）：4 色原型锚点仍用 fcface_compare 判 0/2304；**高清重绘不适用逐像素一致**（信息量已超原版），验收=selftest 锚点+shot 目验+原版形制对照（双翼盔/绿巾长须/环眼吼口等身份特征保留）
 
 ## 4. 验收记录
 
-- **v1.1（2026-11-22）**：关羽/张飞同源提取入库（抄写锚点：关羽肤 252/红 293，张飞肤 302/红 353）；build 0 警 0 错+import exit 0+selftest **87 PASS**（+2 关张锚点）；三头像像素比对全部 **0/2304 完全一致**；关羽卡=原版文左头像右构图（FcIntroCard.PortraitLeftFor）；截图 shot_ch1_intro_liubei_v2 / guanyu_v1 / zhangfei_v1。**张飞卡文案原截图未含，按《三国演义》口径暂拟（豹头环眼 燕颔虎须/声若巨雷 势如奔马），待原版实拍校对。**
+- **v1.2（2026-11-22·高清重绘节点）**：用户目验 v1.1「一坨」反馈后定谳高清口径=原型基础上加细节。新增 `FcFaceHd.cs`（120x120 逻辑像素程序化三头像：刘备双翼盔/tan 脸三阶明暗/杏眼须/米色甲金饰；关羽绿巾红脸/蚕眉丹凤眼/分层长须/绿袍领灰青肩甲；张飞乱发束/环眼暴睁/齿舌吼口/虬髯点刺/金铆钉甲）+ NesPal 高清头像色阶注册 + FcIntroCard 高清槽位（u=3=360px，文案 32 号/54 行距随槽居中）；质量门 build 0 警 0 错+import 0+selftest **89 PASS**（+2 FcFaceHd 锚点）；截图 `shot_ch1_intro_{liuBei,guanYu,zhangFei}_v4.png`。教训：DrawSetTransform 缩放变换下 DrawArc 线宽被二次放大（须按 (rx+ry)/2 折算线宽），否则弧线糊成巨盘。
 - v1.0（2026-11-22，刘备）：build 0 警 0 错 / import 0 / selftest 85 PASS；像素比对 0/2304；截图 shot_ch1_intro_liubei_v1（v2 起统一 40 号字/84 行距布局）
 
 ## 5. 后续节点
 
 - [x] guanYu / zhangFei 同源提取入 FcFace（v1.1 ✅，比对 0/2304）
-- [ ] 开场三卡串联（原版时序：刘备→关羽→张飞+过场文本）接入 NewGame 序章演出
-- [ ] 对话/单挑场景头像位（FcWindow 内 48x48 缩放位）候选
+- [x] 开场三卡串联（FcIntroSequence 轮播+NewGame 接线，随 v1.2 节点落盘；introseq 截图模式可用 `--shot=<png>,introseq,<秒>,0`）
+- [ ] 对话/单挑场景头像位（FcWindow 内高清头像缩放位）候选
+- [ ] 高清头像细节轮迭代（用户目验反馈驱动）

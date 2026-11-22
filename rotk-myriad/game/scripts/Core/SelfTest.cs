@@ -235,6 +235,8 @@ public static class SelfTest
     Check(Scenes.FcFace.CountPixels("liuBei", '2') == 644 && Scenes.FcFace.CountPixels("liuBei", '3') == 471, "FcFace 刘备抄写保真（肤 644/红 471 锚点）");
     Check(Scenes.FcFace.CountPixels("guanYu", '2') == 252 && Scenes.FcFace.CountPixels("guanYu", '3') == 293, "FcFace 关羽抄写保真（肤 252/红 293 锚点）");
     Check(Scenes.FcFace.CountPixels("zhangFei", '2') == 302 && Scenes.FcFace.CountPixels("zhangFei", '3') == 353, "FcFace 张飞抄写保真（肤 302/红 353 锚点）");
+    Check(Scenes.FcFaceHd.Has("liuBei") && Scenes.FcFaceHd.Has("guanYu") && Scenes.FcFaceHd.Has("zhangFei") && !Scenes.FcFaceHd.Has("xxx"), "FcFaceHd 高清头像 id 白名单（刘关张·越界返回 false）");
+    Check(Scenes.FcFaceHd.Grid == 120, "FcFaceHd 高清逻辑网格 120x120");
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
     }
