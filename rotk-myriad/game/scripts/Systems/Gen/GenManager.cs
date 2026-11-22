@@ -13,7 +13,7 @@ namespace Tstd.Systems;
 /// （D4，从 0001 起，按各自前缀独立计数；LoadAll 后推进到已装载最大序号，防继续 Add 撞 Id）。
 /// 重名口径：takenNames=原版（db 武将∪道具名）∪本管理器已生成名（角色∪物品清单并集，跨类防撞）。
 /// 校验口径：ValidateMap 镜像 Data.Validate（行列/字符合法/阻挡常量逐字符复制，防漂移），
-/// 引用存在性扩展到本清单（生成敌将/生成物品/生成地图）；非世界图加 POI 连通性——
+/// 引用存在性扩展到本清单（生成武将/生成物品/生成地图）；非世界图加 POI 连通性——
 /// 站在阻挡格上的 POI 不参与判定（BFS 无法覆盖阻挡格；原版 cave1 墙面浮雕 hs_guanYu(3,2) 即此口径）。
 /// 确定性：AddXxx 全部随机走传入 GenRng（同 seed 同产物、指纹一致）；失败重试的换种子亦取自传入 rng。
 /// 持久化：SaveAll/LoadAll 五文件 JSON（characters/items/mounts/maps/buildings_props）；
@@ -186,7 +186,7 @@ public class GenManager
 
     /// 校验单张地图（生成图∪原版图通用）。返回错误描述列表（前缀含地图 Id），空=通过。
     /// 规则镜像 Data.Validate：行列/字符合法、NPC 越界/阻挡格/重叠、触发器越界/缺 Flag、
-    /// 出口越界/目标图/落点、遭遇率 1..100 与敌将引用；另加：触发器 Flag 本图去重、
+    /// JoinIds 引用（存在∪非敌将，NPC 与触发器同查）、出口越界/目标图/落点、遭遇率 1..100 与敌将引用；另加：触发器 Flag 本图去重、
     /// GiveItems 引用存在性、非世界图 POI 连通性（自 Exits[0] BFS，阻挡格上的 POI 不参与判定）；
     /// 引用存在性扩展：武将=原版∪本清单 Characters，物品=原版∪本清单 Items，地图=原版∪本清单 Maps。
     public List<string> ValidateMap(MapDef map, Data db)
@@ -227,6 +227,7 @@ public class GenManager
                 errors.Add(head + "NPC 站在阻挡格: " + n.Name);
             if (!npcCells.Add(n.X + "," + n.Y))
                 errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
+            CheckJoinIds(head + "NPC[" + n.Name + "] ", n.JoinIds, db, errors);   // 镜像 Data.Validate：JoinIds 校验
         }
 
         var flags = new HashSet<string>();
@@ -241,6 +242,7 @@ public class GenManager
                 foreach (var en in t.Battle.Enemies)
                     if (!GeneralExists(db, en))
                         errors.Add(head + "固定战引用不存在武将: " + en);
+            CheckJoinIds(head + "触发器[" + t.Flag + "] ", t.JoinIds, db, errors);   // 镜像 Data.Validate：JoinIds 校验
             if (t.GiveItems != null)
                 foreach (var gi in t.GiveItems)
                     CheckGiveItem(head, gi, db, errors);
@@ -319,6 +321,17 @@ public class GenManager
             errors.Add(head + "GiveItems 引用不存在物品: " + id + "（条目 " + entry + "）");
     }
 
+    /// JoinIds 镜像 Data.CheckJoinIds：武将须存在（原版∪本清单，GeneralExists 口径），敌将不可直接加入。
+    private void CheckJoinIds(string head, List<string>? joinIds, Data db, List<string> errors)
+    {
+        if (joinIds == null) return;
+        foreach (var id in joinIds)
+        {
+            if (!GeneralExists(db, id)) { errors.Add(head + "加入不存在的武将: " + id); continue; }
+            var def = db.GetGeneral(id) ?? Characters.First(c => c.Id == id);
+            if (def.Enemy) errors.Add(head + "敌将不可直接加入: " + id);
+        }
+    }
     // ===== 持久化 =====
 
     /// 落盘 5 文件到 dir（绝对路径；res:// user:// 走 FileAccess）。任一文件写失败返回 false。

@@ -26,6 +26,7 @@ public static class MapGen
         public string ReturnMap { get; set; } = "world1";
         public List<string> ChestItemIds { get; set; } = new();   // 生成装备 Id（GiveItems 引用）
         public List<string> ExtraEnemyIds { get; set; } = new();  // 生成敌将 Id（优先作 Boss）
+        public string AllyRewardId { get; set; } = "";   // 生成我方将 Id：Boss 战胜利后经 TriggerDef.JoinIds 入队（MapScene.ApplyGains）
     }
 
     private struct Room
@@ -148,6 +149,12 @@ public static class MapGen
             GiveGold = 60 * opt.Difficulty,
             After = new List<string> { "镇守授首，秘境已定。往前探，或有所获。" },
         };
+        // [G2 秘境奖励链] 指定生成我方将时：Boss 战胜利经 JoinIds 入队（MapScene.ApplyGains），战利文案同步
+        if (opt.AllyRewardId.Length > 0)
+        {
+            bossTrig.JoinIds = new List<string> { opt.AllyRewardId };
+            bossTrig.After.Add("降将愿追随左右，共图大业。");
+        }
         if (!Take(bossTrig.X, bossTrig.Y)) throw new GenException("Boss 位被占");
         triggers.Add(bossTrig);
 

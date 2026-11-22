@@ -22,6 +22,11 @@ public static class GameInput
     private static readonly Dictionary<string, bool> Prev = new();
     private static bool _loaded;
 
+    private static readonly Queue<GAct> Injected = new();
+
+    /// 调试 API：程序化注入一次动作（DebugServer 经此驱动游戏，不占用真实键盘）。
+    public static void InjectPress(GAct act) { lock (Injected) Injected.Enqueue(act); }
+
     public static string ActName(GAct a) => a switch
     {
         GAct.Up => "上", GAct.Down => "下", GAct.Left => "左", GAct.Right => "右",
@@ -166,6 +171,16 @@ public static class GameInput
     /// 动作是否刚按下（沿检测）。
     public static bool JustPressed(GAct act)
     {
+        // 注入优先：队头若为当前动作则消费为"刚按下"（沿成立）；其余动作照常走真实输入。
+        lock (Injected)
+        {
+            if (Injected.Count > 0 && Injected.Peek() == act)
+            {
+                Injected.Dequeue();
+                Prev[act.ToString()] = false;
+                return true;
+            }
+        }
         bool now = Down(act);
         Prev.TryGetValue(act.ToString(), out bool was);
         Prev[act.ToString()] = now;

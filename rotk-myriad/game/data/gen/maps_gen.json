@@ -82,10 +82,12 @@
         "Y": 4,
         "Flag": "gen_mp_0001_boss",
         "Before": [
-          "秘境深处，gen_ch_0001挡住去路：",
+          "秘境深处，贾彬挡住去路：",
           "『此地道藏头露尾，尔等安敢擅闯！』"
         ],
-        "JoinIds": null,
+        "JoinIds": [
+          "gen_ch_0002"
+        ],
         "SetFlag": "gen_mp_0001_boss",
         "GiveGold": 60,
         "GiveProvisions": 0,
@@ -103,7 +105,8 @@
         "LeaveIds": null,
         "PartyMode": null,
         "After": [
-          "镇守授首，秘境已定。往前探，或有所获。"
+          "镇守授首，秘境已定。往前探，或有所获。",
+          "降将愿追随左右，共图大业。"
         ]
       },
       {
@@ -336,10 +339,12 @@
         "Y": 11,
         "Flag": "gen_mp_0002_boss",
         "Before": [
-          "秘境深处，gen_ch_0001挡住去路：",
+          "秘境深处，贾彬挡住去路：",
           "『此地道藏头露尾，尔等安敢擅闯！』"
         ],
-        "JoinIds": null,
+        "JoinIds": [
+          "gen_ch_0002"
+        ],
         "SetFlag": "gen_mp_0002_boss",
         "GiveGold": 120,
         "GiveProvisions": 0,
@@ -357,7 +362,8 @@
         "LeaveIds": null,
         "PartyMode": null,
         "After": [
-          "镇守授首，秘境已定。往前探，或有所获。"
+          "镇守授首，秘境已定。往前探，或有所获。",
+          "降将愿追随左右，共图大业。"
         ]
       },
       {
@@ -570,10 +576,12 @@
         "Y": 18,
         "Flag": "gen_mp_0003_boss",
         "Before": [
-          "秘境深处，gen_ch_0001挡住去路：",
+          "秘境深处，贾彬挡住去路：",
           "『此地道藏头露尾，尔等安敢擅闯！』"
         ],
-        "JoinIds": null,
+        "JoinIds": [
+          "gen_ch_0002"
+        ],
         "SetFlag": "gen_mp_0003_boss",
         "GiveGold": 180,
         "GiveProvisions": 0,
@@ -591,7 +599,8 @@
         "LeaveIds": null,
         "PartyMode": null,
         "After": [
-          "镇守授首，秘境已定。往前探，或有所获。"
+          "镇守授首，秘境已定。往前探，或有所获。",
+          "降将愿追随左右，共图大业。"
         ]
       },
       {

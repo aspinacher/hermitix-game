@@ -236,7 +236,8 @@ public static class SelfTest
         var l3 = new List<int>();
         for (int i = 0; i < 8; i++) l3.Add(r3.Range(0, 999));
         Check(!l3.SequenceEqual(l1), "GenRng 确定性：异种子 1718 序列不同");
-        var taken0 = GenManager.BuildTakenNames(m.Db);
+        var taken0 = GenManager.BuildTakenNames(m.Db);   // 含 G2 起动合并的生成名（存在性检查用）
+        var takenOrig = GenManager.BuildTakenNames(Data.Load());   // 净库=真·原版名（IP 不撞名断言基准）
         Check(taken0.Contains("关羽") && taken0.Contains("赤兔马"), "原版名占用集：武将/道具名在册");
         Check(gen.Characters.Count == 24, "角色生成：24 将入库（实测 " + gen.Characters.Count + "）");
         Check(gen.Items.Count == 38, "装备生成：30 件+坐骑 8 匹（实测 " + gen.Items.Count + "）");
@@ -244,7 +245,7 @@ public static class SelfTest
         Check(gen.Maps.Count == 3, "地图生成：3 张秘境（实测 " + gen.Maps.Count + "）");
         Check(gen.Characters.All(c => c.Id.StartsWith("gen_ch_")) && gen.Characters.Select(c => c.Id).Distinct().Count() == gen.Characters.Count, "角色 Id：gen_ch_ 前缀且全唯一");
         Check(gen.Characters.Select(c => c.Name).Distinct().Count() == gen.Characters.Count, "角色名：全唯一");
-        Check(gen.Characters.All(c => !taken0.Contains(c.Name)), "角色名：与原版占用集不相交");
+        Check(gen.Characters.All(c => !takenOrig.Contains(c.Name)), "角色名：与原版占用集不相交");
         Check(gen.Characters.All(c => c.Str >= 0 && c.Str <= 255 && c.Int >= 0 && c.Int <= 255), "角色数值：Str/Int 均在 0..255");
         Check(gen.Characters.All(c => c.Speed >= 1 && c.Speed <= 180), "角色数值：Speed 1..180（原版口径）");
         Check(gen.Characters.All(c => c.Hp > 0), "角色数值：Hp > 0");
@@ -253,7 +254,7 @@ public static class SelfTest
         var ch0Back = JsonSerializer.Deserialize<GeneralDef>(JsonSerializer.Serialize(ch0));
         Check(ch0Back != null && ch0Back.Id == ch0.Id && ch0Back.Name == ch0.Name && ch0Back.Str == ch0.Str && ch0Back.Int == ch0.Int && ch0Back.Speed == ch0.Speed && ch0Back.Hp == ch0.Hp && ch0Back.Bio == ch0.Bio, "角色 JSON 往返：Id/Name/Str/Int/Speed/Hp/Bio 逐字段相等");
         Check(gen.Items.All(x => x.Tier >= 1 && x.Tier <= 5 && x.Price > 0), "装备口径：Tier 1..5 且 Price>0");
-        Check(gen.Items.Select(x => x.Name).Distinct().Count() == gen.Items.Count && gen.Items.All(x => !taken0.Contains(x.Name)), "装备命名：唯一且不撞原版名");
+        Check(gen.Items.Select(x => x.Name).Distinct().Count() == gen.Items.Count && gen.Items.All(x => !takenOrig.Contains(x.Name)), "装备命名：唯一且不撞原版名");
         Check(gen.Items.Where(x => x.Type == "weapon").All(x => x.Atk > 0), "武器数值：Atk>0");
         Check(gen.Items.Where(x => x.Type == "armor").All(x => x.Def > 0), "防具数值：Def>0");
         Check(gen.Items.Where(x => x.Type == "mount").All(x => x.Effect == "speed" && x.Value >= 3 && x.Value <= 28 && x.Price > 0 && x.Id.StartsWith("gen_mt_")), "坐骑口径：Effect=speed、Value 3..28、Price>0、Id 前缀 gen_mt_");
@@ -294,7 +295,7 @@ public static class SelfTest
         Check(gen4.Fingerprints() == gen.Fingerprints(), "产物读回：指纹一致");
         var mergeLog = gen.MergeToData(m.Db);
         Check(m.Db.GetGeneral("gen_ch_0001") != null && m.Db.GetItem("gen_mt_0001") != null && m.Db.GetMap(gen.Maps[0].Id) != null, "MergeToData：角色/坐骑/地图进 Db");
-        Check(mergeLog.All(l => l.StartsWith("merged")), "合并零冲突（" + mergeLog.Count + " 条日志）");
+        Check(mergeLog.All(l => l.StartsWith("merged") || l.StartsWith("skipped dup")), "合并幂等（_Ready 预合并同 Id 走 dup 跳过，" + mergeLog.Count + " 条日志）");   // G2 起动已合并磁盘产物，同种子重建必命中 dup
         var gs = m.State.AddGeneral(gen.Characters[0]);
         Check(gs.Def.Name == gen.Characters[0].Name && m.State.HasGeneral(gen.Characters[0].Id), "AddGeneral(def) 重载：生成将入队");
         // 1v1 才能精确断言速度公式——用双线切换单人线（吞2 千里走单骑，编队备份恢复）
@@ -321,22 +322,40 @@ public static class SelfTest
         var pd = gen.AddProp(new GenRng(42), "well");
         Check(bd.Rows.Count == bd.H && bd.Rows.All(row => row.Length == bd.W) && pd.Tile == 'W' && pd.Blocked, "建筑/道具生成：瓦面矩阵/道具落格字符（" + bd.KindName + " " + bd.W + "x" + bd.H + " / " + pd.KindName + "→" + pd.Tile + "）");
 
+        // ===== G2 运行时接入（秘境入口/入队链/存档 Def 供给）=====
+        var injLog = GenRuntime.InjectRealmEntries(m.Db, gen);
+        Check(injLog.All(l => !l.StartsWith("err") && !l.Contains("skip no")), "秘境入口注入零异常（" + injLog.Count + " 行）");
+        var w1 = m.Db.GetMap("world1")!;
+        Check(gen.Maps.All(mp => w1.Exits.Any(e => e.ToMap == mp.Id)), "秘境入口：world1 出口已注入（" + w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) + " 条）");
+        Check(w1.Npcs.Count(n => n.Name == "秘境石碑") == gen.Maps.Count, "秘境指路石碑：已布设");
+        int w1Errs = gen.ValidateMap(w1, m.Db).Count;
+        Check(w1Errs == 0, "注入后 world1 过镜像校验（含 JoinIds/落点）" + (w1Errs > 0 ? " → " + string.Join(" | ", gen.ValidateMap(w1, m.Db).Take(3)) : ""));
+        bool rewardOk = gen.Maps.All(mp => { var boss = mp.Triggers.First(t => t.Flag.EndsWith("_boss")); return boss.JoinIds != null && boss.JoinIds.Count == 1 && m.Db.GetGeneral(boss.JoinIds[0]) != null && !m.Db.GetGeneral(boss.JoinIds[0])!.Enemy; });
+        Check(rewardOk, "秘境 Boss 战：胜利后生成将入队链就绪（JoinIds→ApplyGains）");
+        var sdG2 = m.State.ToSaveData(); var s3 = new GameState(); s3.FromSaveData(m.Db, sdG2);   // 契约原名 sd2 已占用（快速存档读回），更名避免 CS0128
+        var rc = s3.Party.FirstOrDefault(x => x.Id == "gen_ch_0001");
+        Check(rc != null && rc.Def.Name == gen.Characters[0].Name && rc.Def.Str == gen.Characters[0].Str, "存档往返：生成将 Def 由合并 Db 供给（" + (rc?.Def.Name ?? "null") + "）");
+        var log2 = GenRuntime.InjectRealmEntries(m.Db, gen);
+        Check(log2.All(l => l.StartsWith("skip dup")) && w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) == gen.Maps.Count, "秘境入口注入：幂等不重复");
+
         // 局部函数：BuildGen（调用序列严格固定，指纹复现依赖它）
         GenManager BuildGen(Data db, int seed)
         {
             var gm = new GenManager();
             var r = new GenRng(seed);
+            var dbClean = Data.Load();   // G2 起动已合并生成内容进 db——占用名须取净库，否则重掷漂移且与磁盘产物不收敛
             for (int i = 0; i < 24; i++)
-                gm.AddCharacter(db, r, new CharacterGen.Options { Archetype = (CharacterGen.Archetype)(i % 5), Tier = i % 3 + 1, Enemy = i % 7 == 0 });
+                gm.AddCharacter(dbClean, r, new CharacterGen.Options { Archetype = (CharacterGen.Archetype)(i % 5), Tier = i % 3 + 1, Enemy = i % 7 == 0 });
+            string allyId = gm.Characters.First(c => !c.Enemy).Id;   // i=1 起第一个非敌将（Boss 胜利后入队奖励）
             for (int i = 0; i < 30; i++)
-                gm.AddItem(db, r, (ItemGen.Kind)(i % 4), ItemGen.RollTier(r));
+                gm.AddItem(dbClean, r, (ItemGen.Kind)(i % 4), ItemGen.RollTier(r));
             for (int i = 0; i < 8; i++)
-                gm.AddMount(db, r, MountGen.RollTier(r));
+                gm.AddMount(dbClean, r, MountGen.RollTier(r));
             var chestIds = gm.Items.Take(3).Select(x => x.Id).ToList();
             var foeIds = gm.Characters.Where(c => c.Enemy).Select(c => c.Id).ToList();
             for (int i = 0; i < 3; i++)
             {
-                try { gm.AddMap(db, r, "秘境·试炼窟" + (i + 1), new MapGen.Options { Difficulty = i + 1, ReturnMap = "world1", ChestItemIds = chestIds, ExtraEnemyIds = foeIds }); }
+                try { gm.AddMap(db, r, "秘境·试炼窟" + (i + 1), new MapGen.Options { Difficulty = i + 1, ReturnMap = "world1", ChestItemIds = chestIds, ExtraEnemyIds = foeIds, AllyRewardId = allyId }); }
                 catch (MapGen.GenException e) { Check(false, "AddMap 失败(seed" + seed + " 第" + i + "张): " + e.Message); }
             }
             return gm;

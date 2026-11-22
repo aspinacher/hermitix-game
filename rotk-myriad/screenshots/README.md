@@ -1,4 +1,4 @@
-# screenshots · 验收截图索引 [现行 | 权威 | v1.0 | 2026-11-21]
+# screenshots · 验收截图索引 [现行 | 权威 | v1.1 | 2026-11-22]
 
 > **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
 > 位置规范见 docs/04-工程/文件位置规范.md。
@@ -39,3 +39,14 @@
 - 命名：`shot_ch{N}_{场景}[_v{序}].png`；v 序仅用于同场景迭代（最新者标「现行」）。
 - 产出：`dotnet run -- --shot <pngPath> [mapId x y]`，pngPath 写 `../screenshots/ch{N}/...`（cwd=game/）。
 - 新章节建 ch{N}/ 子目录并在本 README 登记；废弃截图不删除，改标「历史」。
+
+## gen · 生成系统验收（G2 起）
+
+| 文件 | 场景 | 验收点 | 状态 |
+|---|---|---|---|
+| shot_gen_realm1.png | 秘境 gen_mp_0001（出生=出口格 13,27） | 程序生成洞窟：房间/走廊/灯/井+秘境石碑渲染 | **待执行**（Godot 编辑器占用窗口化渲染，编辑器空闲后补拍） |
+| shot_gen_realm2.png | 秘境 gen_mp_0002（43,25） | 同上+Difficulty2 敌带 | 待执行 |
+| shot_gen_realm3.png | 秘境 gen_mp_0003（27,13） | 同上+Difficulty3 敌带 | 待执行 |
+| shot_gen_world_entry.png | world1 入口区（出生 5,3） | 三处秘境入口+指路石碑落位（(5,2)/(8,2)/(11,2)） | 待执行 |
+
+- 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达）。

@@ -3,6 +3,7 @@ using Godot;
 using Tstd.Core;
 using Tstd.Scenes;
 using Tstd.Ui;
+using Tstd.Systems;
 
 namespace Tstd;
 
@@ -11,6 +12,7 @@ public partial class Main : Node
 {
     public static Main I = null!;
     public Data Db = null!;
+    public GenManager Gen = null!;   // 生成系统（G2：装载 res://data/gen + 合并查表 + 秘境入口）
     public GameState State = null!;
     public UiLayer Ui = null!;
     public Font CnFont => FontResolver.Resolve("global")!;   // M1-F4：属性化走 FontResolver（三套字体+字号缩放）；兜底链保证非空
@@ -19,11 +21,19 @@ public partial class Main : Node
     public override void _Ready()
     {
         I = this;
+        var bootArgs = OS.GetCmdlineUserArgs();
+        GameLog.Init(bootArgs != null && System.Array.IndexOf(bootArgs, "--debug") >= 0);   // 常态日志（user://game.log）；--debug 追加 verbose
         Settings.Load();
         FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
         VoiceService.Load();  // M3-F6：配音清单加载 + 已装风格目录扫描（配音与文本一起切换）
         L.Load();
         Db = Data.Load();
+        GameLog.Log($"数据加载完成：chapters={Db.Chapters?.Count ?? -1} errors={Db.Errors?.Count ?? -1}");
+        Gen = new GenManager();   // （恢复：并发编辑中此赋值行被覆盖丢失，L32 NRE 根因）
+        Gen.LoadAll("res://data/gen");           // G1 示例产物；G3 扩展 user:// 运行时生成
+        Gen.MergeToData(Db);                      // 生成将/装备/秘境并入查表
+        foreach (var lg in GenRuntime.InjectRealmEntries(Db, Gen))   // 秘境入口（运行时注入·不动原版数据文件）
+            GD.Print("[GEN] " + lg);
         Ui = new UiLayer();
         AddChild(Ui);
         State = new GameState();
@@ -41,7 +51,9 @@ public partial class Main : Node
                 return;
             }
         }
-        if (Db.Errors.Count > 0) { ShowDataErrors(); return; }
+        if (Db.Errors.Count > 0) { GameLog.Log("数据错误 " + Db.Errors.Count + " 条，进入错误展示"); ShowDataErrors(); return; }
+        DebugServer.Start();   // 本地调试 API（127.0.0.1:7777：按键注入/截屏/状态导出）
+        GameLog.Log("进入标题画面");
         ShowTitle();
     }
 
@@ -68,7 +80,7 @@ public partial class Main : Node
     private async void ShotFlow(string pngPath, string? mapId, int x, int y)
     {
         State.NewGame(Db);
-        if (Db.Chapters.Count > 0) State.Flags.Add(Db.Chapters[0].StartFlag);
+        if (Db.Chapters != null && Db.Chapters.Count > 0) State.Flags.Add(Db.Chapters[0].StartFlag);
         // 预置测试便利：全 FLAG 解锁 + 少量资源，便于截取任意章节画面
         foreach (var f2 in new[] { "t_caocao_talk", "t_guanzhang", "t_jiling", "t_yuanyin", "t_yuanshu", "t_chezhou", "t_caocao_battle", "t_map", "ch1_end", "ch2_begin", "t_lingling", "t_guiyang", "t_wuling", "t_changsha", "ch5_end", "t_luofengpo", "t_zhangren1", "t_machao_join", "ch6_end" })
             State.Flags.Add(f2);
@@ -144,6 +156,7 @@ public partial class Main : Node
         public void NewGame()
     {
         State.NewGame(Db);
+        GameLog.Log($"新游戏：map={State.Map}({State.X},{State.Y}) party={State.Party.Count} flags={State.Flags.Count}");
         // 序章三卡（原版开场式样）：刘备→关羽→张飞轮播，完播进章节介绍
         SwitchScene(new FcIntroSequence(ShowChapterIntro));
     }
@@ -154,7 +167,7 @@ public partial class Main : Node
         if (Db.Chapters.Count > 0)
         {
             lines.Add(L.T("sys.chapterHead", Db.Chapters[0].Title));
-            lines.AddRange(Db.Chapters[0].Intro);
+            lines.AddRange(Db.Chapters[0].Intro ?? new List<string>());
         }
         Ui.ShowMessages(lines, () => EnterMap(State.Map, State.X, State.Y));
     }
@@ -162,6 +175,7 @@ public partial class Main : Node
     public void EnterMap(string mapId, int x, int y)
     {
         var map = Db.GetMap(mapId);
+        GameLog.Log($"EnterMap {mapId} ({x},{y}) 存在={map != null}");
         if (map == null) { Ui.ShowMessages(new List<string> { L.T("sys.mapMissing", mapId) }); return; }
         State.Map = mapId;
         State.X = x; State.Y = y;
@@ -242,8 +256,11 @@ public partial class Main : Node
         LoadFromData(sd);
     }
 
+    public override void _Process(double delta) { DebugServer.Apply(); }   // 调试 API 主线程执行器
+
     private void SwitchScene(Node n)
     {
+        GameLog.Log($"SwitchScene → {n.GetType().Name}");
         if (_scene != null) { RemoveChild(_scene); _scene.QueueFree(); }
         _scene = n;
         AddChild(n);
