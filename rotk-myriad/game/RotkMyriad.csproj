@@ -7,4 +7,10 @@
     <RootNamespace>Tstd</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- WIP 语法破损隔离（2026-11-22）：FaceGen.cs 被上次会话编辑截断（缺失 Brow/Eye/Nose/Mouth/Beard/Head 六个绘制方法），
+         与 FaceParam.cs（杂散编辑锚残留已修复）一并移出编译；修复完成后删除本条目。登记：docs/04-工程/工位状态.md §2 -->
+    <Compile Remove="scripts\Core\FaceParam.cs" />
+    <Compile Remove="scripts\Scenes\FaceGen.cs" />
+  </ItemGroup>
 </Project>

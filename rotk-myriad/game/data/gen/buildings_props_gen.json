@@ -1,0 +1,27 @@
+{
+  "Buildings": [
+    {
+      "Id": "gen_bd_0001",
+      "Name": "军械铺",
+      "KindName": "blacksmith",
+      "W": 2,
+      "H": 2,
+      "Services": [
+        "锻造（G4 接入）"
+      ],
+      "Rows": [
+        "sD",
+        "SD"
+      ]
+    }
+  ],
+  "Props": [
+    {
+      "Id": "gen_pr_0001",
+      "Name": "古井",
+      "KindName": "well",
+      "Tile": "W",
+      "Blocked": true
+    }
+  ]
+}

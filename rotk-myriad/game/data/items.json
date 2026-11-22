@@ -129,7 +129,7 @@
     "Id": "chiTuMa",
     "Name": "赤兔马",
     "Type": "mount",
-    "Spd": 20,
+    "Value": 20,
     "Price": 0,
     "Desc": "人中吕布，马中赤兔——日行千里，先攻必至。"
   },

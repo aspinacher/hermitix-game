@@ -120,6 +120,10 @@ public class BattleEngine
 
     private int WeaponAtk(Battler b) { var it = b.Gen.Weapon.Length > 0 ? _db.GetItem(b.Gen.Weapon) : null; return it != null ? Formulas.TierAtk(it.Atk, it.Tier) : 0; }
     private int ArmorDef(Battler b) { var it = b.Gen.Armor.Length > 0 ? _db.GetItem(b.Gen.Armor) : null; return it != null ? Formulas.TierDef(it.Def, it.Tier) : 0; }
+    /// 坐骑速度加成：Mount 槽物品 Type==mount 时取其 Value（≥0），否则 0 [生成系统 G4]
+    private int MountSpeed(Battler b) { var it = b.Gen.Mount.Length > 0 ? _db.GetItem(b.Gen.Mount) : null; return it != null && it.Type == "mount" ? System.Math.Max(0, it.Value) : 0; }
+    /// 有效速度=基础速度（缺省按 60）+坐骑加成 [2026-11-22 速度维扩展]
+    public int EffSpeed(Battler b) => (b.Gen.Def.Speed > 0 ? b.Gen.Def.Speed : 60) + MountSpeed(b);
 
     private Battler? FirstAlive(List<Battler> list)
     {
@@ -180,7 +184,7 @@ public class BattleEngine
             AdvanceCommand();
             return true;
         }
-        if (t.School == "support" || t.School == "special")
+        if (t.School == "support" || t.School == "special")   // 注：tactics.json 实际辅助系为 assist（BattleScene 已过滤不入菜单），本分支现仅 special 占位——assist 效果实装时统一（2026-11-22 勘误标注）
         {
             c.CritNext = true;
             Say(L.T("battle.tacticCritNext", c.Name, t.Name));
@@ -255,35 +259,35 @@ public class BattleEngine
         EndPlayerPhase();
     }
 
-    /// 撤退成功率（2026-11-21 ffsky 速度维接入）：基础 70% + 速度差修正（双方存活均速，每 10 点差 ±5%），钳制 40%~95%
+    /// 撤退成功率（2026-11-21 ffsky 速度维接入）：基础 70% + 速度差修正（双方存活均速，每 10 点差 ±5%），钳制 40%~95%；含坐骑加成（生成系统 G4，2026-11-22）
     public double FleeChance()
     {
         var aliveP = Players.FindAll(x => x.Alive);
         if (aliveP.Count == 0) return 0.40;
-        double mySpd = aliveP.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).DefaultIfEmpty(60).Average();
-        var foeSpdList = Enemies.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).ToList();
-        double foeSpd = foeSpdList.Count > 0 ? foeSpdList.Average() : 60;
+        double mySpd = aliveP.Select(x => (double)EffSpeed(x)).Average();
+        var foes = Enemies.FindAll(x => x.Alive);
+        double foeSpd = foes.Count > 0 ? foes.Average(x => (double)EffSpeed(x)) : 60;
         double diff = (mySpd - foeSpd) / 10.0 * 0.05;
         return Math.Clamp(0.70 + diff, 0.40, 0.95);
     }
 
-    /// 会心率（2026-11-21 速度维接入）：基础 5% + 攻守速度差修正（每 10 点差 ±2%），鹤翼阵 +10%，钳制 2%~30%；任一方速度缺失按 60 计。
+    /// 会心率（2026-11-21 速度维接入）：基础 5% + 攻守速度差修正（每 10 点差 ±2%），鹤翼阵 +10%，钳制 2%~30%；任一方速度缺失按 60 计；含坐骑加成（生成系统 G4，2026-11-22）
     public double CritChance(Battler a, Battler d)
     {
-        double aSpd = a.Gen.Def.Speed > 0 ? a.Gen.Def.Speed : 60;
-        double dSpd = d.Gen.Def.Speed > 0 ? d.Gen.Def.Speed : 60;
+        double aSpd = EffSpeed(a);
+        double dSpd = EffSpeed(d);
         double p = 0.05 + (aSpd - dSpd) / 10.0 * 0.02 + (Formation == "heyi" ? 0.10 : 0);
         return Math.Clamp(p, 0.02, 0.30);
     }
 
-    /// 先攻（2026-11-21 速度维接入）：比较双方存活均速（缺速按 60），敌方均速更高 → 敌方先手。回合级先手：先手方整段先行动。
+    /// 先攻（2026-11-21 速度维接入）：比较双方存活均速（缺速按 60），敌方均速更高 → 敌方先手。回合级先手：先手方整段先行动；含坐骑加成（生成系统 G4，2026-11-22）
     public bool EnemiesActFirst()
     {
         var aliveP = Players.FindAll(x => x.Alive);
         if (aliveP.Count == 0) return false;
-        double mySpd = aliveP.Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).DefaultIfEmpty(60).Average();
-        var foeList = Enemies.FindAll(x => x.Alive).Select(x => (double)x.Gen.Def.Speed).Where(v => v > 0).ToList();
-        double foeSpd = foeList.Count > 0 ? foeList.Average() : 60;
+        double mySpd = aliveP.Select(x => (double)EffSpeed(x)).Average();
+        var foes = Enemies.FindAll(x => x.Alive);
+        double foeSpd = foes.Count > 0 ? foes.Average(x => (double)EffSpeed(x)) : 60;
         return foeSpd > mySpd;
     }
 

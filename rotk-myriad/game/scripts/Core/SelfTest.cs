@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Godot;
+using Tstd.Systems;
 using Tstd.Ui;
 
 namespace Tstd.Core;
@@ -146,7 +148,7 @@ public static class SelfTest
 
         // F7 逐句配音接入（manifest 查表：文本→id 索引 + 缺映射静音不报错）
         VoiceService.Load();
-        Check(VoiceService.ManifestCount == 338, "F7 配音清单：338 条全量加载（实测 " + VoiceService.ManifestCount + "）");
+        Check(VoiceService.ManifestCount >= 338, "F7 配音清单：全量加载 ≥338（实测 " + VoiceService.ManifestCount + "，配音 WIP 增量合法）");   // 2026-11-22 放宽：配音 WIP 增至 419 条，基线只增不减
         Check(VoiceService.HasMapping("魏续引兵拦路："), "F7 配音索引：manifest 台词可查（文本精确匹配）");
         Check(!VoiceService.HasMapping("不存在的台词xyz"), "F7 配音索引：非台词文本无映射（静音路径）");
 
@@ -222,6 +224,142 @@ public static class SelfTest
         Check(SaveLoad.Save(sd, SaveLoad.QuickPath), "快速存档写盘成功");
         var sd2 = SaveLoad.Load(SaveLoad.QuickPath);
         Check(sd2 != null && sd2.Gold == 1234 && sd2.Party.Count == 3, "快速存档读写往返");
+
+        // ===== 生成系统（G1 框架：角色/地图/装备坐骑/建筑道具）=====
+        var gen = BuildGen(m.Db, 1717);
+        var r1 = new GenRng(1717);
+        var r2 = new GenRng(1717);
+        var l1 = new List<int>(); var l2 = new List<int>();
+        for (int i = 0; i < 8; i++) { l1.Add(r1.Range(0, 999)); l2.Add(r2.Range(0, 999)); }
+        Check(l1.SequenceEqual(l2), "GenRng 确定性：同种子 1717 八连抽序列一致");
+        var r3 = new GenRng(1718);
+        var l3 = new List<int>();
+        for (int i = 0; i < 8; i++) l3.Add(r3.Range(0, 999));
+        Check(!l3.SequenceEqual(l1), "GenRng 确定性：异种子 1718 序列不同");
+        var taken0 = GenManager.BuildTakenNames(m.Db);
+        Check(taken0.Contains("关羽") && taken0.Contains("赤兔马"), "原版名占用集：武将/道具名在册");
+        Check(gen.Characters.Count == 24, "角色生成：24 将入库（实测 " + gen.Characters.Count + "）");
+        Check(gen.Items.Count == 38, "装备生成：30 件+坐骑 8 匹（实测 " + gen.Items.Count + "）");
+        Check(gen.Items.Count(x => x.Type == "mount") == 8, "坐骑生成：8 匹（实测 " + gen.Items.Count(x => x.Type == "mount") + "）");
+        Check(gen.Maps.Count == 3, "地图生成：3 张秘境（实测 " + gen.Maps.Count + "）");
+        Check(gen.Characters.All(c => c.Id.StartsWith("gen_ch_")) && gen.Characters.Select(c => c.Id).Distinct().Count() == gen.Characters.Count, "角色 Id：gen_ch_ 前缀且全唯一");
+        Check(gen.Characters.Select(c => c.Name).Distinct().Count() == gen.Characters.Count, "角色名：全唯一");
+        Check(gen.Characters.All(c => !taken0.Contains(c.Name)), "角色名：与原版占用集不相交");
+        Check(gen.Characters.All(c => c.Str >= 0 && c.Str <= 255 && c.Int >= 0 && c.Int <= 255), "角色数值：Str/Int 均在 0..255");
+        Check(gen.Characters.All(c => c.Speed >= 1 && c.Speed <= 180), "角色数值：Speed 1..180（原版口径）");
+        Check(gen.Characters.All(c => c.Hp > 0), "角色数值：Hp > 0");
+        Check(gen.Characters.Count(c => c.Enemy) == 4, "角色构成：敌将恰 4 个（i=0,7,14,21，实测 " + gen.Characters.Count(c => c.Enemy) + "）");
+        var ch0 = gen.Characters[0];
+        var ch0Back = JsonSerializer.Deserialize<GeneralDef>(JsonSerializer.Serialize(ch0));
+        Check(ch0Back != null && ch0Back.Id == ch0.Id && ch0Back.Name == ch0.Name && ch0Back.Str == ch0.Str && ch0Back.Int == ch0.Int && ch0Back.Speed == ch0.Speed && ch0Back.Hp == ch0.Hp && ch0Back.Bio == ch0.Bio, "角色 JSON 往返：Id/Name/Str/Int/Speed/Hp/Bio 逐字段相等");
+        Check(gen.Items.All(x => x.Tier >= 1 && x.Tier <= 5 && x.Price > 0), "装备口径：Tier 1..5 且 Price>0");
+        Check(gen.Items.Select(x => x.Name).Distinct().Count() == gen.Items.Count && gen.Items.All(x => !taken0.Contains(x.Name)), "装备命名：唯一且不撞原版名");
+        Check(gen.Items.Where(x => x.Type == "weapon").All(x => x.Atk > 0), "武器数值：Atk>0");
+        Check(gen.Items.Where(x => x.Type == "armor").All(x => x.Def > 0), "防具数值：Def>0");
+        Check(gen.Items.Where(x => x.Type == "mount").All(x => x.Effect == "speed" && x.Value >= 3 && x.Value <= 28 && x.Price > 0 && x.Id.StartsWith("gen_mt_")), "坐骑口径：Effect=speed、Value 3..28、Price>0、Id 前缀 gen_mt_");
+        foreach (var map in gen.Maps)
+        {
+            var errs = gen.ValidateMap(map, m.Db);
+            Check(errs.Count == 0, "秘境[" + map.Id + "]镜像校验0错" + (errs.Count > 0 ? " → " + string.Join(" | ", errs.Take(3)) : ""));
+            Check(map.W == 52 && map.H == 40 && map.Tiles.Count == 40 && map.Tiles.All(t => t.Length == 52), "秘境[" + map.Id + "]尺寸/行列完整（52×40）");
+            Check(map.Exits.Count == 1 && map.Exits[0].ToMap == "world1" && Data.Walkable(map, map.Tiles[map.Exits[0].Y][map.Exits[0].X]), "秘境[" + map.Id + "]出口落格可走");
+            Check(map.Triggers.Any(t => t.Flag.EndsWith("_boss")), "秘境[" + map.Id + "]含 Boss 战");
+            Check(map.Triggers.Count(t => t.Flag.Contains("_chest")) >= 1, "秘境[" + map.Id + "]含宝箱");
+            bool refOk = true;
+            foreach (var t in map.Triggers)
+            {
+                if (t.Battle != null)
+                    foreach (var en in t.Battle.Enemies)
+                        if (m.Db.GetGeneral(en) == null && gen.Characters.All(c => c.Id != en)) refOk = false;
+                if (t.GiveItems != null)
+                    foreach (var gi in t.GiveItems)
+                    {
+                        string iid = gi.Split(':')[0];
+                        if (m.Db.GetItem(iid) == null && gen.Items.All(x => x.Id != iid)) refOk = false;
+                    }
+            }
+            Check(refOk, "秘境[" + map.Id + "]战斗/宝箱引用全在册（Db∪gen）");
+        }
+        int origErrs = 0;
+        foreach (var kv in m.Db.Maps) origErrs += gen.ValidateMap(kv.Value, m.Db).Count;
+        Check(origErrs == 0, "原版" + m.Db.Maps.Count + "图过生成校验器（防漂移）" + (origErrs > 0 ? " → 样例: " + string.Join(" | ", gen.ValidateMap(m.Db.Maps.Values.First(), m.Db).Take(2)) : ""));
+        var gen2 = BuildGen(m.Db, 1717);
+        Check(gen.Fingerprints() == gen2.Fingerprints(), "同种子重建指纹一致");
+        var gen3 = BuildGen(m.Db, 1718);
+        Check(gen.Fingerprints() != gen3.Fingerprints(), "异种子指纹不同");
+        string udir = "user://gen_selftest";
+        Check(gen.SaveAll(udir), "生成产物落盘（user://gen_selftest）");
+        var gen4 = new GenManager();
+        Check(gen4.LoadAll(udir) && gen4.Characters.Count == 24 && gen4.Items.Count == 38 && gen4.Maps.Count == 3, "产物读回：清单计数一致（chars=" + gen4.Characters.Count + "/items=" + gen4.Items.Count + "/maps=" + gen4.Maps.Count + "）");
+        Check(gen4.Fingerprints() == gen.Fingerprints(), "产物读回：指纹一致");
+        var mergeLog = gen.MergeToData(m.Db);
+        Check(m.Db.GetGeneral("gen_ch_0001") != null && m.Db.GetItem("gen_mt_0001") != null && m.Db.GetMap(gen.Maps[0].Id) != null, "MergeToData：角色/坐骑/地图进 Db");
+        Check(mergeLog.All(l => l.StartsWith("merged")), "合并零冲突（" + mergeLog.Count + " 条日志）");
+        var gs = m.State.AddGeneral(gen.Characters[0]);
+        Check(gs.Def.Name == gen.Characters[0].Name && m.State.HasGeneral(gen.Characters[0].Id), "AddGeneral(def) 重载：生成将入队");
+        // 1v1 才能精确断言速度公式——用双线切换单人线（吞2 千里走单骑，编队备份恢复）
+        m.State.EnterSoloLine("liuBei");
+        var mount = gen.Items.First(x => x.Type == "mount");
+        int pSpd = System.Math.Max(m.State.Party[0].Def.Speed, 60);   // 对齐 EffSpeed 缺省语义（≤0 按 60）
+        var mDef = new GeneralDef { Id = "tMountFoe", Name = "座前探", Speed = pSpd + mount.Value - 1, Hp = 90, Enemy = true };
+        var mSpec = new BattleSpec { Name = "坐骑速度维自检", CanFlee = false };
+        var mG = new GeneralState { Id = mDef.Id, Def = mDef, Level = 1 }; mG.Hp = mG.MaxHp; mG.Msp = mG.MaxMsp;
+        mSpec.Enemies.Add(mG);
+        var eng1 = new BattleEngine(m.Db, m.State, mSpec);
+        bool first1 = eng1.EnemiesActFirst();
+        double c1 = eng1.CritChance(eng1.Players[0], eng1.Enemies[0]);
+        m.State.AddItem(mount.Id, 1);
+        var eqErr = m.State.Equip(m.Db, m.State.Party[0], "mount", mount.Id);
+        Check(eqErr == null, "坐骑装备：入包+穿上成功" + (eqErr != null ? "（" + eqErr + "）" : ""));
+        var eng2 = new BattleEngine(m.Db, m.State, mSpec);
+        bool first2 = eng2.EnemiesActFirst();
+        double c2 = eng2.CritChance(eng2.Players[0], eng2.Enemies[0]);
+        Check(first1 && !first2, "坐骑先攻维：装前敌方先手→装后我方先手（" + first1 + "→" + first2 + "）");
+        Check(c2 > c1, "坐骑会心维：装后会心率提升（" + c1.ToString("F2") + "→" + c2.ToString("F2") + "）");
+        m.State.ExitSoloLine();   // 恢复编队（含生成将）
+        var bd = gen.AddBuilding(new GenRng(42), "blacksmith");
+        var pd = gen.AddProp(new GenRng(42), "well");
+        Check(bd.Rows.Count == bd.H && bd.Rows.All(row => row.Length == bd.W) && pd.Tile == 'W' && pd.Blocked, "建筑/道具生成：瓦面矩阵/道具落格字符（" + bd.KindName + " " + bd.W + "x" + bd.H + " / " + pd.KindName + "→" + pd.Tile + "）");
+
+        // 局部函数：BuildGen（调用序列严格固定，指纹复现依赖它）
+        GenManager BuildGen(Data db, int seed)
+        {
+            var gm = new GenManager();
+            var r = new GenRng(seed);
+            for (int i = 0; i < 24; i++)
+                gm.AddCharacter(db, r, new CharacterGen.Options { Archetype = (CharacterGen.Archetype)(i % 5), Tier = i % 3 + 1, Enemy = i % 7 == 0 });
+            for (int i = 0; i < 30; i++)
+                gm.AddItem(db, r, (ItemGen.Kind)(i % 4), ItemGen.RollTier(r));
+            for (int i = 0; i < 8; i++)
+                gm.AddMount(db, r, MountGen.RollTier(r));
+            var chestIds = gm.Items.Take(3).Select(x => x.Id).ToList();
+            var foeIds = gm.Characters.Where(c => c.Enemy).Select(c => c.Id).ToList();
+            for (int i = 0; i < 3; i++)
+            {
+                try { gm.AddMap(db, r, "秘境·试炼窟" + (i + 1), new MapGen.Options { Difficulty = i + 1, ReturnMap = "world1", ChestItemIds = chestIds, ExtraEnemyIds = foeIds }); }
+                catch (MapGen.GenException e) { Check(false, "AddMap 失败(seed" + seed + " 第" + i + "张): " + e.Message); }
+            }
+            return gm;
+        }
+
+        // TSTD_GEN_OUT 落盘 + 入库产物校验
+        string genOut = OS.GetEnvironment("TSTD_GEN_OUT");
+        if (genOut.Length > 0)
+        {
+            Check(gen.SaveAll(genOut), "TSTD_GEN_OUT：示例产物落盘 " + genOut);
+        }
+        var genRes = new GenManager();
+        if (genRes.LoadAll("res://data/gen"))
+        {
+            Check(genRes.Characters.Count >= 1 && genRes.Items.Count >= 1 && genRes.Maps.Count >= 1, "入库产物：res://data/gen 清单非空（chars=" + genRes.Characters.Count + "/items=" + genRes.Items.Count + "/maps=" + genRes.Maps.Count + "）");
+            int resErrs = 0; foreach (var mp in genRes.Maps) resErrs += genRes.ValidateMap(mp, m.Db).Count;
+            Check(resErrs == 0, "入库产物：地图过镜像校验" + (resErrs > 0 ? "（" + resErrs + " 错）" : ""));
+            Check(genRes.Fingerprints() == gen.Fingerprints(), "入库产物：与种子 1717 重建指纹一致（可复现）");
+        }
+        else
+        {
+            Check(genOut.Length > 0, "res://data/gen 缺失且本轮未落盘（TSTD_GEN_OUT 未设）");
+        }
 
         foreach (var l in ok) GD.Print("[PASS] " + l);
         foreach (var l in bad) GD.PushError("[FAIL] " + l);

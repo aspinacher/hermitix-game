@@ -197,15 +197,21 @@ public class GameState
             if (t.LearnLevel <= 1) LearnedTactics.Add(t.Id);
     }
 
-    public GeneralState AddGeneral(Data db, string id)
+    /// 直接入队一个完整 def（生成角色路径：def 不在 Data 内）[生成系统 G1]
+    public GeneralState AddGeneral(GeneralDef def)
     {
-        var def = db.GetGeneral(id) ?? new GeneralDef { Id = id, Name = id };
-        var g = new GeneralState { Id = id, Def = def, Level = 1, Exp = 0, Weapon = def.Weapon, Armor = def.Armor };
+        var g = new GeneralState { Id = def.Id, Def = def, Level = 1, Exp = 0, Weapon = def.Weapon, Armor = def.Armor };
         g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
         if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);
         Ach.Bump("generalsJoined");
         AutoAppointStrategist();
         return g;
+    }
+
+    public GeneralState AddGeneral(Data db, string id)
+    {
+        var def = db.GetGeneral(id) ?? new GeneralDef { Id = id, Name = id };
+        return AddGeneral(def);
     }
 
     public bool HasGeneral(string id) =>
