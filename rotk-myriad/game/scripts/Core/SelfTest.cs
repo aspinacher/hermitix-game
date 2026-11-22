@@ -231,6 +231,8 @@ public static class SelfTest
     Check(NesPal.MenuBg.R8 == 0 && NesPal.MenuBg.G8 == 0 && NesPal.MenuBg.B8 == 0 && NesPal.MenuText.R8 == 255, "NES 菜单色=黑底白字（原版口径）");
     Check(NesPal.HpBar.R8 == 0x42 && NesPal.HpBar.G8 == 0x40 && NesPal.HpBar.B8 == 0xFF, "NES 血条色=原版亮蓝($12)");
     Check(UiKit.PanelBorder.R8 == 255 && UiKit.PanelBorder.G8 == 255 && UiKit.PanelBorder.B8 == 255, "UiKit.PanelBorder 走 NES 白（回潮防护）");
+    Check(Scenes.FcFace.Validate() == "", "FcFace 头像数据完整性（48x48·色域 0-3）");
+    Check(Scenes.FcFace.CountPixels("liuBei", '2') == 644 && Scenes.FcFace.CountPixels("liuBei", '3') == 471, "FcFace 刘备抄写保真（肤 644/红 471 锚点）");
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
     }

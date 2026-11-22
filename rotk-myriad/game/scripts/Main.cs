@@ -74,6 +74,19 @@ public partial class Main : Node
             State.Flags.Add(f2);
         State.Gold = 2000;
         if (mapId == "title" || string.IsNullOrEmpty(mapId)) { ShowTitle(); await ToSignal(GetTree().CreateTimer(2.0), "timeout"); var imgT = GetViewport().GetTexture().GetImage(); imgT.SavePng(pngPath); GD.Print("[SHOT] title saved " + pngPath); await ToSignal(GetTree().CreateTimer(0.3), "timeout"); GetTree().Quit(); return; }
+        if (mapId.StartsWith("face"))
+        {
+            // FcFace 开场头像卡验收：--shot=<png>,face[:liuBei],0,0
+            var fid = mapId.Contains(':') ? mapId.Substring(mapId.IndexOf(':') + 1) : "liuBei";
+            SwitchScene(new FcIntroCard(fid, FcIntroCard.LinesFor(fid)));
+            await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+            var imgF = GetViewport().GetTexture().GetImage();
+            imgF.SavePng(pngPath);
+            GD.Print("[SHOT] face saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "battle")
         {
             // P2 战斗画面验收：构造测试战（刘备军 vs 曹操军）→ BattleScene → 截图

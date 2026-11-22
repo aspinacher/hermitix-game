@@ -49,5 +49,11 @@ public static class NesPal
     public static readonly Color Skin = C26;
     public static readonly Color EnemyRed = C16;
 
+    // ===== 原版开场头像 4 色组（2026-11-22 实测自原版开场截图，全图仅此 4 色，screenshots/orig_intro_3brothers.png） =====
+    public static readonly Color FaceBg = C(0x10, 0x10, 0x10);    // 底/描边黑（fceumm 输出黑）
+    public static readonly Color FaceWhite = C(0xF8, 0xFC, 0xF8); // 白（高光）
+    public static readonly Color FaceSkin = C(0xF8, 0xD4, 0xA8);  // 肤色
+    public static readonly Color FaceRed = C(0xF8, 0x78, 0x78);   // 红（冠缨/袍）
+
     static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
 }
