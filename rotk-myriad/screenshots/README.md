@@ -14,7 +14,10 @@
 | shot_ch1_xuzhou_hd_v2.png | 徐州城（高清块 v2） | 商店 3 格高（黑匾/双窗/砖基座）+角色 1.5 格+树 2 格修正后 | **现行·终验用** |
 | shot_ch1_xuzhou_v2.png | 徐州城（FC 口径对照） | 与原版城内布局对照 | 现行 |
 | shot_ch1_battle_arena.png | 遇敌决斗擂台 | 格线战斗区+木桩围栏+观众席+立绘/横排小兵/伤害数字 | 现行 |
-| shot_ch1_intro_liubei_v1.png | 开场人物介绍卡（序章第一卡） | FcFace 刘备 48x48 原版像素复刻+FcIntroCard 黑底三行介绍 | **现行** |
+| shot_ch1_intro_liubei_v1.png | 开场人物介绍卡（序章第一卡） | FcFace 刘备 48x48 原版像素复刻（44 号字初版布局） | 历史 |
+| shot_ch1_intro_liubei_v2.png | 开场人物介绍卡（序章第一卡） | FcFace 刘备 48x48 像素复刻 0/2304（统一 40 号字布局） | **现行** |
+| shot_ch1_intro_guanyu_v1.png | 开场人物介绍卡（序章第二卡） | FcFace 关羽 48x48 像素复刻 0/2304+原版文左头像右构图 | **现行** |
+| shot_ch1_intro_zhangfei_v1.png | 开场人物介绍卡（序章第三卡） | FcFace 张飞 48x48 像素复刻 0/2304（文案暂拟待校对） | **现行** |
 
 ## ch2 · 第二章官渡之战
 

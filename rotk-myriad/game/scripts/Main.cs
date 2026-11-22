@@ -78,7 +78,7 @@ public partial class Main : Node
         {
             // FcFace 开场头像卡验收：--shot=<png>,face[:liuBei],0,0
             var fid = mapId.Contains(':') ? mapId.Substring(mapId.IndexOf(':') + 1) : "liuBei";
-            SwitchScene(new FcIntroCard(fid, FcIntroCard.LinesFor(fid)));
+            SwitchScene(new FcIntroCard(fid, FcIntroCard.LinesFor(fid), FcIntroCard.PortraitLeftFor(fid)));
             await ToSignal(GetTree().CreateTimer(1.0), "timeout");
             var imgF = GetViewport().GetTexture().GetImage();
             imgF.SavePng(pngPath);
