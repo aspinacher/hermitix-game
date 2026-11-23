@@ -26,18 +26,32 @@ const regSec = doc.split("### 1.7")[1] || "";
 const regHexes = new Set([...regSec.matchAll(/#[0-9A-Fa-f]{6}/g)].map(m => m[0].toUpperCase()));
 
 const HEX = /#[0-9A-Fa-f]{6}/g;
+// §6.0 敌线基座色（组卡模式：§6 卡未字面引用的差异项一律沿基座，故基座色计入 used）
+const baseSec = doc.split("### 6.0")[1] || "";
+const baseBlock = (baseSec.split("### 6.1")[0] || "");
+const baseHexes = new Set([...baseBlock.matchAll(HEX)].map(m => m[0].toUpperCase()));
 
 // ---- 3. 切角色卡 ----
+// §3/§4/§5 卡=### N.x；§6 组卡=### 6.x（线基座/组节，不成卡）+ #### 6.x.x（个人卡）
 const lines = doc.split("\n");
 const cards = [];
 let cur = null;
+const startCard = (no, title) => { if (cur) cards.push(cur); cur = { no, title, lines: [] }; };
+const closeCard = () => { if (cur) { cards.push(cur); cur = null; } };
 for (const ln of lines) {
-  const h = ln.match(/^### ([345]\.\d+)\s+(.+)$/);
-  if (h) { if (cur) cards.push(cur); cur = { no: h[1], title: h[2], lines: [] }; continue; }
-  if (/^## /.test(ln)) { if (cur) { cards.push(cur); cur = null; } continue; }
+  const h4 = ln.match(/^#### (\d+\.\d+\.\d+)\s+(.+)$/);
+  if (h4) { startCard(h4[1], h4[2]); continue; }
+  const h3 = ln.match(/^### (\d+\.\d+)\s+(.+)$/);
+  if (h3) {
+    closeCard();
+    // 仅当标题含（纯字母Id）时成卡（§3/§4/§5 单卡）；§6 组节（6.0/6.1 等）不成卡
+    if (/[345]\./.test(h3[1]) && /（[a-zA-Z]+）/.test(h3[2])) startCard(h3[1], h3[2]);
+    continue;
+  }
+  if (/^## /.test(ln)) { closeCard(); continue; }
   if (cur) cur.lines.push(ln);
 }
-if (cur) cards.push(cur);
+closeCard();
 
 const REQUIRED = [
   ["速览", /\*\*速览\*\*/],
@@ -63,6 +77,7 @@ for (const card of cards) {
   if (anchors !== 3) bad.push(card.no + " " + card.title + " 验收锚点数=" + anchors + "（须=3）");
   const bodyNoSpeed = card.lines.filter(l => !l.includes("**色号速查**")).join("\n");
   const used = new Set([...bodyNoSpeed.matchAll(HEX)].map(m => m[0].toUpperCase()));
+  if (/^6\./.test(card.no)) for (const h of baseHexes) used.add(h);
   const speedLine = card.lines.find(l => l.includes("**色号速查**")) || "";
   const listed = new Set([...speedLine.matchAll(HEX)].map(m => m[0].toUpperCase()));
   for (const h of used) if (!listed.has(h)) bad.push(card.no + " " + card.title + " 色号速查漏: " + h);
