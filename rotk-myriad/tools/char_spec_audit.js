@@ -32,7 +32,7 @@ const lines = doc.split("\n");
 const cards = [];
 let cur = null;
 for (const ln of lines) {
-  const h = ln.match(/^### ([34]\.\d+)\s+(.+)$/);
+  const h = ln.match(/^### ([345]\.\d+)\s+(.+)$/);
   if (h) { if (cur) cards.push(cur); cur = { no: h[1], title: h[2], lines: [] }; continue; }
   if (/^## /.test(ln)) { if (cur) { cards.push(cur); cur = null; } continue; }
   if (cur) cur.lines.push(ln);
@@ -52,7 +52,7 @@ const OPTIONAL = [["坐骑", /\*\*坐骑/]];
 let bad = [];
 const cardIds = new Map();
 for (const card of cards) {
-  if (/待建|建卡进度/.test(card.title)) continue;
+  if (/待建|建卡进度|进度（/.test(card.title)) continue;
   const body = card.lines.join("\n");
   for (const [name, re] of REQUIRED) {
     if (!re.test(body)) bad.push(card.no + " " + card.title + " 缺字段: " + name);
@@ -83,7 +83,7 @@ const coveredStory = storyIds.filter(i => cardIds.has(i));
 
 console.log("== 角色外观色号设定审计 ==");
 console.log("NesPal 取色:", [...approved.values()].filter(v => v === "NesPal").length, "色 | 美术规范取色:", [...approved.values()].filter(v => v === "美术规范").length, "色");
-console.log("角色卡:", cards.filter(c => !/待建|建卡进度/.test(c.title)).length, "张");
+console.log("角色卡:", cards.filter(c => !/待建|建卡进度|进度（/.test(c.title)).length, "张");
 console.log("武将覆盖: " + coveredGen.length + "/" + genIds.length + " | 剧情专属覆盖: " + coveredStory.length + "/8");
 if (bad.length) { console.log(""); console.log("-- 问题 " + bad.length + " 条 --"); for (const b of bad) console.log("BAD", b); process.exit(1); }
 console.log("");
