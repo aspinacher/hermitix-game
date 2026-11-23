@@ -810,6 +810,61 @@ public static class SelfTest
         var poiBack = new Tstd.Systems.GenManager();
         poiBack.LoadAll("user://gen_selftest_poi");
         Check(poiBack.Maps.Count == 1 && poiBack.Maps[0].Npcs.Count + poiBack.Maps[0].Triggers.Count == 3 && poiBack.Maps[0].Triggers.Count > 0 && poiBack.Maps[0].Triggers[0].Flag == "gen_mp_9101_t01", "MapPoiOps：POI 落盘读回保持（3 条+Flag 有序）");
+        // ===== POI 精修域逻辑（G4·2026-11-24）=====
+        var mpC = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9201", "精修窟", 20, 14, false);
+        Tstd.Systems.MapPoiOps.Place(mpC, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Npc, 3, 3, out var z1);
+        Tstd.Systems.MapPoiOps.Place(mpC, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Chest, 6, 3, out var z2);
+        Tstd.Systems.MapPoiOps.Place(mpC, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Battle, 9, 3, out var z3);
+        Tstd.Systems.MapPoiOps.Place(mpC, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Notice, 12, 3, out var z4);
+        var detN = Tstd.Systems.MapPoiDetailOps.Get(mpC, Data.Load(), 3, 3);
+        Check(detN != null && detN!.Value.Kind == Tstd.Systems.MapPoiOps.PoiKind.Npc && detN!.Value.Fields.Count == 6, "POI 精修：NPC 检查器 6 字段（实测 " + (detN?.Fields.Count ?? -1) + "）");
+        string oldName = mpC.Npcs[0].Name;
+        detN!.Value.Fields[0].SetText("测试商人");
+        Check(mpC.Npcs[0].Name == "测试商人", "POI 精修：NPC 姓名文本直改");
+        int role0 = Array.IndexOf(new[] { "plain", "shop", "itemShop", "inn", "pub", "depot", "office", "palace" }, mpC.Npcs[0].Role);
+        detN!.Value.Fields[1].Adj(1);
+        Check(mpC.Npcs[0].Role != "plain" || role0 != 0, "POI 精修：NPC 职司循环（+1 换职）");
+        detN!.Value.Fields[1].Adj(-1);
+        Check(Array.IndexOf(new[] { "plain", "shop", "itemShop", "inn", "pub", "depot", "office", "palace" }, mpC.Npcs[0].Role) == role0, "POI 精修：NPC 职司回环（+1 再 -1 复原）");
+        detN!.Value.Fields[4].Adj(1);
+        Check(mpC.Npcs[0].GiveGold > 0, "POI 精修：NPC 赠金 +50");
+        // 宝箱：模式切换+绑定装备
+        var itemDb = Data.Load();
+        var itemGen0 = new Tstd.Systems.GenManager();
+        itemGen0.AddItem(itemDb, new Tstd.Systems.GenRng(5), Tstd.Systems.ItemGen.Kind.Weapon, 3);
+        itemGen0.MergeToData(itemDb);
+        var detC = Tstd.Systems.MapPoiDetailOps.Get(mpC, itemDb, 6, 3);
+        Check(detC != null && detC!.Value.Kind == Tstd.Systems.MapPoiOps.PoiKind.Chest && detC!.Value.Fields.Count == 4, "POI 精修：宝箱检查器 4 字段");
+        bool modeBefore = mpC.Triggers[0].GiveItems != null;
+        detC!.Value.Fields[0].Adj(1);
+        Check((mpC.Triggers[0].GiveItems != null) != modeBefore, "POI 精修：宝箱模式翻转（给金↔给物）");
+        // 固定战：敌将 Id 串文本改+可逃翻转
+        var detB = Tstd.Systems.MapPoiDetailOps.Get(mpC, Data.Load(), 9, 3);
+        Check(detB != null && detB!.Value.Kind == Tstd.Systems.MapPoiOps.PoiKind.Battle && detB!.Value.Fields.Count == 5, "POI 精修：固定战检查器 5 字段");
+        bool fleeBefore = mpC.Triggers[1].Battle!.CanFlee;
+        detB!.Value.Fields[1].Adj(1);
+        Check(mpC.Triggers[1].Battle!.CanFlee != fleeBefore, "POI 精修：可撤退翻转");
+        detB!.Value.Fields[2].SetText("huangJinBing, huangJinBing2");
+        Check(mpC.Triggers[1].Battle!.Enemies.Count == 2 && mpC.Triggers[1].Battle!.Enemies[0] == "huangJinBing", "POI 精修：敌将 Id 串逗号分隔解析");
+        detB!.Value.Fields[2].SetText("badId1, badId2, badId3");
+        Check(mpC.Triggers[1].Battle!.Enemies.Count == 3, "POI 精修：敌将串容错（不去重·原样入表·校验层卡）");
+        // 告示：台词+Flag
+        var detT = Tstd.Systems.MapPoiDetailOps.Get(mpC, Data.Load(), 12, 3);
+        Check(detT != null && detT!.Value.Kind == Tstd.Systems.MapPoiOps.PoiKind.Notice && detT!.Value.Fields.Count == 2, "POI 精修：告示检查器 2 字段（台词+旗标）");
+        detT!.Value.Fields[0].SetText("前方禁地，来者止步");
+        Check(mpC.Triggers[2].Before.Count > 0 && mpC.Triggers[2].Before[0] == "前方禁地，来者止步", "POI 精修：告示台词直改");
+        detT!.Value.Fields[1].SetText("custom_flag_1");
+        Check(mpC.Triggers[2].Flag == "custom_flag_1", "POI 精修：旗标可改（一次性语义随之变）");
+        // 空位返回 null
+        Check(Tstd.Systems.MapPoiDetailOps.Get(mpC, Data.Load(), 8, 8) == null, "POI 精修：空格返回 null");
+        // 精修后校验+落盘往返
+        Check(Tstd.Systems.MapPoiOps.Validate(mpC) == "", "POI 精修：精修后图校验通过");
+        var dGen = new Tstd.Systems.GenManager();
+        dGen.Maps.Add(mpC);
+        dGen.SaveAll("user://gen_selftest_detail");
+        var dBack = new Tstd.Systems.GenManager();
+        dBack.LoadAll("user://gen_selftest_detail");
+        Check(dBack.Maps.Count == 1 && dBack.Maps[0].Npcs[0].Name == "测试商人" && dBack.Maps[0].Triggers[1].Battle!.Enemies.Count == 3, "POI 精修：精修落盘读回保持（姓名/敌将串）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

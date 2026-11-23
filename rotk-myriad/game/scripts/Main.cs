@@ -257,7 +257,13 @@ public partial class Main : Node
             Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Notice, 15, 5, out _);
             Gen.Maps.Add(mm);
             Gen.MergeToData(Db);
-            Ui.Push(new Tstd.Ui.MapEditorUi(this, Ui, mm, () => ShowTitle()));
+            var mked = new Tstd.Ui.MapEditorUi(this, Ui, mm, () => ShowTitle());
+            Ui.Push(mked);
+            if (x == 1)   // x=1：附开 NPC 精修面板（POI 检查器目验）
+            {
+                var det = Tstd.Systems.MapPoiDetailOps.Get(mm, Db, 4, 4);
+                if (det != null) Ui.Push(new Tstd.Ui.PoiEditUi(Ui, det.Value, () => { }));
+            }
             await ToSignal(GetTree().CreateTimer(1.0), "timeout");
             var imgMp = GetViewport().GetTexture().GetImage();
             imgMp.SavePng(pngPath);

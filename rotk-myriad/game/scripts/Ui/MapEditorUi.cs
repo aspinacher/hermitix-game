@@ -29,7 +29,7 @@ public partial class MapEditorUi : Control
     private int _cx, _cy;
     private int _pal;
     private bool _poiMode;
-    private bool _lPrev, _r2Prev, _uPrev, _dPrev, _xPrev, _ePrev, _cPrev, _vPrev, _nPrev, _sPrev, _pPrev;
+    private bool _lPrev, _r2Prev, _uPrev, _dPrev, _xPrev, _ePrev, _cPrev, _vPrev, _nPrev, _sPrev, _pPrev, _tabPrev;
 
     public MapEditorUi(Main main, UiLayer layer, Tstd.Core.MapDef map, Action onDone)
     {
@@ -39,7 +39,7 @@ public partial class MapEditorUi : Control
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 704), UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 3), UiKit.PanelBorder));
         AddChild(UiKit.Label("地图编辑器 · " + map.Id + "（" + (map.IsWorld ? "世界图" : "秘境/城镇") + "）", 20, new Vector2(24, 18), UiKit.Accent));
-        AddChild(UiKit.Label("方向键移动 Z放置 X删除 E出口 N新建 P切模式 C/V翻页 S保存 Esc离开", 14, new Vector2(24, 50), UiKit.TextDim));
+        AddChild(UiKit.Label("方向键移动 Z放置 X删除 E出口 N新建 P切模式 C/V翻页 Tab精修POI S保存 Esc离开", 14, new Vector2(24, 50), UiKit.TextDim));
 
         // 左：网格（500×540 区）
         AddChild(UiKit.Panel(new Vector2(24, 86), new Vector2(508, 548), UiKit.PanelBg));
@@ -124,6 +124,15 @@ public partial class MapEditorUi : Control
         else if (KeyEdge(Key.Down, ref _dPrev)) { _cy = Math.Clamp(_cy + 1, 0, _map.H - 1); RefreshAll(); }
         else if (KeyEdge(Key.P, ref _pPrev)) { _poiMode = !_poiMode; _pal = 0; ClampCursor(); RefreshAll(); }
         else if (KeyEdge(Key.C, ref _cPrev)) { _pal = (_pal - 1 + RowCount()) % RowCount(); RefreshAll(); }
+        else if (KeyEdge(Key.Tab, ref _tabPrev))   // Tab=精修本格 POI（POI 模式）
+        {
+            if (!_poiMode) { _msg.Text = "请先按 P 切 POI 模式"; RefreshAll(); return; }
+            var det = MapPoiDetailOps.Get(_map, _main.Db, _cx, _cy);
+            if (det == null) { _msg.Text = "本格无 POI（先用 Z 放置）"; RefreshAll(); return; }
+            _main.Ui.Push(new PoiEditUi(_layer, det.Value, () => RefreshAll()));
+            _msg.Text = "已开 POI 精修面板";
+            RefreshAll();
+        }
         else if (KeyEdge(Key.V, ref _vPrev)) { _pal = (_pal + 1) % RowCount(); RefreshAll(); }
         else if (GameInput.JustPressed(GAct.Confirm))   // Z=放置
         {
