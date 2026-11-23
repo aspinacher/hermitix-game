@@ -163,6 +163,36 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        if (mapId == "portraitgrid")
+        {
+            // 捏脸渲染器目验（F2·参数化角色生成）：--shot=<png>,portraitgrid,<布局0=名家种子 1=随机DNA>,0
+            var prev = new Tstd.Scenes.FaceGenPreview();
+            if (x > 0)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    var fp = Tstd.Core.FaceParam.Random(1717 + i, "gen_face_" + i, "随机DNA·" + (i + 1));
+                    prev.Add(fp, fp.Name);
+                }
+            }
+            else
+            {
+                prev.Add(Tstd.Core.FaceParam.Seed("liuBei"), "刘备");
+                prev.Add(Tstd.Core.FaceParam.Seed("guanYu"), "关羽");
+                prev.Add(Tstd.Core.FaceParam.Seed("zhangFei"), "张飞");
+                prev.Add(Tstd.Core.FaceParam.Seed("zhaoYun"), "赵云");
+                prev.Add(Tstd.Core.FaceParam.Seed("zhuGeLiang"), "诸葛亮");
+                prev.Add(Tstd.Core.FaceParam.Seed("huangZhong"), "黄忠");
+            }
+            AddChild(prev);
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            var imgG = GetViewport().GetTexture().GetImage();
+            imgG.SavePng(pngPath);
+            GD.Print("[SHOT] facegen saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "workshop")
         {
             // 天工阁 UI 目验：--shot=<png>,workshop,0,0

@@ -556,6 +556,44 @@ public static class SelfTest
     Check(Scenes.FcFace.CountPixels("zhangFei", '2') == 302 && Scenes.FcFace.CountPixels("zhangFei", '3') == 353, "FcFace 张飞抄写保真（肤 302/红 353 锚点）");
     Check(Scenes.FcFaceHd.Has("liuBei") && Scenes.FcFaceHd.Has("guanYu") && Scenes.FcFaceHd.Has("zhangFei") && !Scenes.FcFaceHd.Has("xxx"), "FcFaceHd 高清头像 id 白名单（刘关张·越界返回 false）");
     Check(Scenes.FcFaceHd.Grid == 120, "FcFaceHd 高清逻辑网格 120x120");
+        // ===== 捏脸渲染器（F2·FaceGen/FaceParam·2026-11-23 破损修复回接）=====
+        var fSeedA = Tstd.Core.FaceParam.Random(1717, "t", "t");
+        var fSeedB = Tstd.Core.FaceParam.Random(1717, "t", "t");
+        Check(fSeedA.Canonical() == fSeedB.Canonical(), "FaceParam 确定性：同 seed 1717 → Canonical 一致");
+        Check(Tstd.Core.FaceParam.Random(1718, "t", "t").Canonical() != fSeedA.Canonical(), "FaceParam 确定性：异 seed 1718 → Canonical 不同");
+        var fDirty = new Tstd.Core.FaceParam { FaceW = 999, FaceLen = -5, Chin = 100, EyeSize = 999, BeardDensity = -1, Skin = 9, Eye = 9, Brow = 9, Nose = 9, Mouth = 9, Beard = 9, Hair = 9, Helm = 9, Armor = 9, Trim = 9, Weapon = 9 };
+        var fClamp = fDirty.Clamp();
+        Check(fClamp.FaceW == 100 && fClamp.FaceLen == 0 && fClamp.EyeSize == 100 && fClamp.BeardDensity == 0, "FaceParam 规范化：连续参越界收敛 0..100");
+        Check(fClamp.Skin == 3 && fClamp.Eye == 4 && fClamp.Brow == 4 && fClamp.Nose == 2 && fClamp.Mouth == 3 && fClamp.Beard == 6 && fClamp.Hair == 4 && fClamp.Helm == 7 && fClamp.Armor == 6 && fClamp.Trim == 3 && fClamp.Weapon == 7, "FaceParam 规范化：12 类枚举参越界收敛上界");
+        var fSeedCanons = Tstd.Core.FaceParam.SeedIds.Select(id => Tstd.Core.FaceParam.Seed(id).Canonical()).ToList();
+        Check(fSeedCanons.Distinct().Count() == fSeedCanons.Count && Tstd.Core.FaceParam.SeedIds.All(id => Tstd.Core.FaceParam.Seed(id).Name.Length > 0), "FaceParam 名家种子：6 预设 Canonical 互异且名字非空（实测 " + fSeedCanons.Distinct().Count() + "/6）");
+        var fJson = Tstd.Core.FaceParam.Seed("guanYu").ToJson();
+        var fBack = Tstd.Core.FaceParam.FromJson(fJson);
+        Check(fBack != null && fBack.Canonical() == Tstd.Core.FaceParam.Seed("guanYu").Canonical(), "FaceParam JSON 往返：关羽种子 Canonical 一致");
+        Check(Tstd.Core.FaceParam.FromJson("{ not json") == null, "FaceParam JSON 容错：脏数据返回 null");
+        Check(Tstd.Core.FaceParam.Seed("xxx").Id == "xxx", "FaceParam 未知种子 id 回落 Random（不抛异常）");
+        // 可渲染性冒烟：五官/须枚举域全组合（5 眼×5 眉×3 鼻×4 口×7 须）+ 发5×冠8 组合过 Validate（渲染视觉走截图目验）
+        int fOk = 0;
+        foreach (var fEye in new[] { 0, 1, 2, 3, 4 })
+            foreach (var fBrow in new[] { 0, 1, 2, 3, 4 })
+                foreach (var fNose in new[] { 0, 1, 2 })
+                    foreach (var fMouth in new[] { 0, 1, 2, 3 })
+                        foreach (var fBeard in new[] { 0, 1, 2, 3, 4, 5, 6 })
+                        {
+                            var fp = new Tstd.Core.FaceParam { Skin = 1, Eye = fEye, Brow = fBrow, Nose = fNose, Mouth = fMouth, Beard = fBeard, Hair = fEye, Helm = fBrow, Armor = fNose, Trim = fMouth, Weapon = fBeard };
+                            if (Tstd.Scenes.FaceGen.Validate(fp) == "") fOk++;
+                        }
+        foreach (var fHair in new[] { 0, 1, 2, 3, 4 })
+            foreach (var fHelm in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
+            {
+                var fp = new Tstd.Core.FaceParam { Skin = 3, Hair = fHair, Helm = fHelm, Beard = 3, Armor = 5 };
+                if (Tstd.Scenes.FaceGen.Validate(fp) == "") fOk++;
+            }
+        Check(fOk == 5 * 5 * 3 * 4 * 7 + 5 * 8, "FaceGen 可渲染性：五官/须枚举域+发冠组合全过 Validate（实测 " + fOk + "）");
+        Check(Tstd.Scenes.FaceGen.Validate(new Tstd.Core.FaceParam { Eye = 9 }) != "", "FaceGen 校验：枚举越界可检出（Eye=9）");
+        Check(Tstd.Scenes.FaceGen.Validate(new Tstd.Core.FaceParam { FaceW = 101 }) != "", "FaceGen 校验：连续参越界可检出（FaceW=101）");
+        Check(Tstd.Scenes.FaceGen.Grid == 120, "FaceGen 逻辑网格 120");
+
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
     }

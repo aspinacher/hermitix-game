@@ -224,6 +224,8 @@ def main():
             saved.append('fb_f%04d.raw (%dx%d)' % (f, fb['w'], fb['h']))
     print('已导出帧产物数: %d → %s' % (len(saved), out_dir))
     print('[诊断] poll_cb 调用=%d 次, state_cb 查询=%d 次' % (_diag['poll'], _diag['state']))
+    _tuples = sorted({(int(p2), int(d2), int(i2), int(j2)) for (p2, d2, i2, j2) in _input.get('tuples', set())})
+    print('[诊断] 完整轮询按钮集合: ' + repr(_tuples))
     for s in saved[:10]:
         print('  ' + s)
     return 0
