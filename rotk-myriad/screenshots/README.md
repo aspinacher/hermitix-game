@@ -1,4 +1,4 @@
-# screenshots · 验收截图索引 [现行 | 权威 | v1.4 | 2026-11-23]
+# screenshots · 验收截图索引 [现行 | 权威 | v1.5 | 2026-11-24]
 
 > **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
 > 位置规范见 docs/04-工程/文件位置规范.md。
@@ -78,5 +78,9 @@
 | shot_facegen_random.png | 捏脸渲染器·随机 DNA 宫格（portraitgrid,1） | 种子 1717+i 随机配方 6 张：各参数组合同管线渲染无异常（v1 像素风，细节待用户目验精修） | **现行**（F2 目验通过） |
 | shot_facemaker_guanYu.png | 捏颜台 UI·关羽种子面板（portraitmaker,0） | F3 捏脸 UI：左实时预览（重枣脸/丹凤眼/绿巾/五绺长髯/绿袍甲）+右参数 6 分页（脸型页 FaceW:52/FaceLen:60/Chin:40）+标题键位提示 | **现行**（F3 目验通过） |
 | shot_facemaker_random.png | 捏颜台 UI·随机配方面板（portraitmaker,1） | 随机 DNA（巾帼+绿巾+长髯+长枪）：预览与参数行渲染正确，调参/翻页/随机链路就绪 | **现行**（F3 目验通过） |
+| shot_assetedit_item.png | 素材编辑台·装备字段面板（assetedit,0） | GenWorkshopUi.OpenEditDemo 直开：名称/类别/攻/防/特效值/特效/售价/品级/专武绑定/描述十字段可调可改字 | **现行**（素材编辑台 v1 目验通过） |
+| ui_title_v2.png | 标题画面（更名前留档） | 旧 LOGO「万相书」版标题（更名万象书+菜单流修复后待重拍） | 历史 |
+| ui_studio_open.png | 角色工坊首版留档 | 早期工坊面板（合并迭代后待重拍） | 历史 |
+| ui_studio_back.png | 角色工坊返回留档 | 早期工坊关闭路径（菜单流修复后待重拍） | 历史 |
 
 - 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达；F3 捏颜台用 mapId=portraitmaker，x=0 关羽/1 随机/2 张飞）。
