@@ -1,4 +1,4 @@
-# screenshots · 验收截图索引 [现行 | 权威 | v1.1 | 2026-11-22]
+# screenshots · 验收截图索引 [现行 | 权威 | v1.2 | 2026-11-23]
 
 > **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
 > 位置规范见 docs/04-工程/文件位置规范.md。
@@ -25,6 +25,9 @@
 | shot_ch1_intro_guanYu_v5.png | 开场人物介绍卡（序章第二卡·演义造型） | **FcFaceHd v2**：绿巾覆额巾结+面如重枣+卧蚕眉+丹凤眼+五绺长髯铺胸+绿袍金线甲 | **现行·终验用** |
 | shot_ch1_intro_zhangFei_v5.png | 开场人物介绍卡（序章第三卡·演义造型） | **FcFaceHd v2**：黑缨盔+豹头宽额+环眼虹膜分色+怒眉额纹+燕颔虎须实心团 | **现行·终验用** |
 | shot_ch1_introseq_s12.png | 序章三卡轮播链路 | NewGame→FcIntroSequence→第一卡（v2 造型）时序验证（introseq 模式 t=1s） | 现行 |
+| shot_ch1_introseq_s2.png | 序章三卡轮播链路 | t=2s 轮播推进验证（第二卡时序） | 现行 |
+| shot_ch1_introseq_s5.png | 序章三卡轮播链路 | t=5s 轮播推进验证（第三卡时序） | 现行 |
+| shot_ch1_introseq_s10_liuBei.png | 序章三卡轮播链路 | t=10s 轮播收敛验证（回第一卡） | 现行 |
 
 ## ch2 · 第二章官渡之战
 
@@ -49,5 +52,27 @@
 | shot_gen_realm3.png | 秘境 gen_mp_0003（27,13） | Difficulty3 带同构渲染 | 现行 |
 | shot_gen_world_entry.png | world1 入口区（出生 5,3） | 三座秘境石碑 NPC+三个入口目的地名（秘境·试炼窟1/2/3）清晰可见 | **现行**（G2 目验通过） |
 | shot_gen_workshop.png | 天工阁主菜单（ShotFlow workshop 分支） | FC 白框蓝底+金字标题+四项菜单高亮（召募新将/锻造神兵/选取名驹/离开） | **现行**（G3 目验通过） |
+| shot_gen_town.png | 城镇 gen_tw_0001 新丰集（出生=南门格 11,15） | G4 城镇布局生成：官署/店铺×3/客栈/铁匠铺/民居×3/岗楼×2+井灯树+掌柜/商人/居民 NPC+64px 近景瓦片+上下遮幅带+城门格落点 | **现行**（G4 目验通过） |
+| shot_gen_town_entry.png | world1 城镇入口区 | 官府路牌 NPC+城镇入口格（14,2）+目的地名「新丰集」 | **现行**（G4 目验通过） |
+| menu_workshop_v1.png | 天工阁主菜单（字段菜单入口） | FC 白框蓝底菜单链（字段菜单→天工阁） | **现行**（G3/G4 目验通过） |
+| menu_fieldmenu_v1.png | 字段菜单（宿屋/编成/天工阁） | 字段菜单链含天工阁入口 | **现行**（G4 目验通过） |
+| menu_fieldmenu_v2.png | 字段菜单（v2 微调） | 菜单定位/尺寸回归 | 现行 |
+| shot_gen_smoke_workshop_menu.png | 天工阁冒烟（gen_smoke.py 驱动） | 标题→新游戏→徐州→掌柜→菜单链链路 | **现行**（G4 e2e 冒烟） |
+| shot_gen_smoke_workshop_after.png | 天工阁冒烟·生成后 | 召募生成将后菜单态 | **现行**（G4 e2e 冒烟） |
+| e2e_1_fieldmenu.png | e2e ①字段菜单 | 万相工坊 e2e 起点：字段菜单 | **现行**（G4 e2e） |
+| e2e_2_workshop.png | e2e ②万相工坊主菜单 | 五类生成+万相图鉴+返回标题 | **现行**（G4 e2e） |
+| e2e_3_build.png | e2e ③建筑与陈设 | 8 类形制+7 种陈设生成菜单 | **现行**（G4 e2e） |
+| e2e_4_realm_msg.png | e2e ④秘境生成反馈 | 生成即注入世界图入口提示 | **现行**（G4 e2e） |
+| e2e_5_maps_catalog.png | e2e ⑤地图图鉴 | 已生成地图清单（秘境+城镇） | **现行**（G4 e2e） |
+| e2e_T1_tool.png | 万相工坊主菜单 | 五类生成计数（角色 26/地图 5/物品 32/坐骑 8/建筑陈设 2）+万相图鉴+返回标题 | **现行**（G4 e2e） |
+| e2e_T2_char.png | 角色生成 | 5 架型×3 强度带选择 | **现行**（G4 e2e） |
+| e2e_T3_gen.png | 角色生成结果 | 生成军师生平卡+聘金 | **现行**（G4 e2e） |
+| e2e_T4_catalog.png | 万相图鉴 | 已生成角色清单 | **现行**（G4 e2e） |
+| e2e_T5_list.png | 图鉴删除确认 | 单条删除菜单 | **现行**（G4 e2e） |
+| e2e_T6_deleted.png | 删除后返回 | 删除即落盘反馈 | **现行**（G4 e2e） |
+| e2e_T7_title.png | 返回标题 | 工具闭环回标题画面 | **现行**（G4 e2e） |
+| e2e_D1_list.png | 图鉴清单 | 生成物一览（管理页） | **现行**（G4 e2e） |
+| e2e_D2_entry.png | 进入图鉴 | 分类清单页 | **现行**（G4 e2e） |
+| e2e_D3_deleted.png | 删除后清单 | 删除生效（清单计数减一） | **现行**（G4 e2e） |
 
 - 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达）。
