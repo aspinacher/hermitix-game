@@ -1,4 +1,4 @@
-# screenshots · 验收截图索引 [现行 | 权威 | v1.3 | 2026-11-23]
+# screenshots · 验收截图索引 [现行 | 权威 | v1.4 | 2026-11-23]
 
 > **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
 > 位置规范见 docs/04-工程/文件位置规范.md。
@@ -76,5 +76,7 @@
 | e2e_D3_deleted.png | 删除后清单 | 删除生效（清单计数减一） | **现行**（G4 e2e） |
 | shot_facegen_seed.png | 捏脸渲染器·名家种子宫格（portraitgrid,0） | FaceParam 六种子（刘备/关羽/张飞/赵云/诸葛亮/黄忠）3×2 宫格：金箍冠垂带/重枣脸丹凤眼五绺长髯/黑缨盔环眼络腮/银盔亮银枪/纶巾羽扇鹤氅/苍巾苍髯大刀——眉/眼/鼻/口/须/须发冠全部分支渲染正确 | **现行**（F2 目验通过） |
 | shot_facegen_random.png | 捏脸渲染器·随机 DNA 宫格（portraitgrid,1） | 种子 1717+i 随机配方 6 张：各参数组合同管线渲染无异常（v1 像素风，细节待用户目验精修） | **现行**（F2 目验通过） |
+| shot_facemaker_guanYu.png | 捏颜台 UI·关羽种子面板（portraitmaker,0） | F3 捏脸 UI：左实时预览（重枣脸/丹凤眼/绿巾/五绺长髯/绿袍甲）+右参数 6 分页（脸型页 FaceW:52/FaceLen:60/Chin:40）+标题键位提示 | **现行**（F3 目验通过） |
+| shot_facemaker_random.png | 捏颜台 UI·随机配方面板（portraitmaker,1） | 随机 DNA（巾帼+绿巾+长髯+长枪）：预览与参数行渲染正确，调参/翻页/随机链路就绪 | **现行**（F3 目验通过） |
 
-- 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达）。
+- 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达；F3 捏颜台用 mapId=portraitmaker，x=0 关羽/1 随机/2 张飞）。
