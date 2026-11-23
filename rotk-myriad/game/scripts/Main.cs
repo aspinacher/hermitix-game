@@ -227,6 +227,41 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        if (mapId == "assetedit")
+        {
+            // 素材编辑台目验（用户定调：编辑游戏素材数据）：--shot=<png>,assetedit,0,0
+            // 取首个装备（空则先锻造一件 T3 武器），直接开字段编辑面板
+            GenWorkshopUi.OpenEditDemo(this);
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            var imgE = GetViewport().GetTexture().GetImage();
+            imgE.SavePng(pngPath);
+            GD.Print("[SHOT] assetedit saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "mapedit")
+        {
+            // 地图编辑器目验（G4·逐格编辑）：--shot=<png>,mapedit,0,0
+            // 确定性布景：24×16 空白秘境+两间房+走廊+灯+出口，然后开编辑器面板
+            var mm = Tstd.Systems.MapEditOps.NewBlank(Gen.NextFreeMapId(), "试绘秘窟", 24, 16, false);
+            for (int yy = 2; yy <= 5; yy++) for (int xx = 2; xx <= 8; xx++) Tstd.Systems.MapEditOps.Set(mm, xx, yy, '.');
+            for (int yy = 2; yy <= 5; yy++) for (int xx = 10; xx <= 16; xx++) Tstd.Systems.MapEditOps.Set(mm, xx, yy, '.');
+            for (int yy = 2; yy <= 5; yy++) Tstd.Systems.MapEditOps.Set(mm, 9, yy, '.');
+            Tstd.Systems.MapEditOps.Set(mm, 5, 3, 'r');
+            Tstd.Systems.MapEditOps.Set(mm, 12, 4, 'W');
+            Tstd.Systems.MapEditOps.PlaceExit(mm, Db, 2, 2);
+            Gen.Maps.Add(mm);
+            Gen.MergeToData(Db);
+            Ui.Push(new Tstd.Ui.MapEditorUi(this, Ui, mm, () => ShowTitle()));
+            await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+            var imgMp = GetViewport().GetTexture().GetImage();
+            imgMp.SavePng(pngPath);
+            GD.Print("[SHOT] mapedit saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "workshop")
         {
             // 天工阁 UI 目验：--shot=<png>,workshop,0,0

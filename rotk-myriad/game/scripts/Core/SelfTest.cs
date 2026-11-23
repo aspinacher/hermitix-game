@@ -724,6 +724,47 @@ public static class SelfTest
         Check(faceId == studioChar.Id && Tstd.Core.FaceLibrary.Load(studioChar.Id, "user://faces") != null, "角色工坊：保存后容貌配方按角色 Id 可读回（联动键一致）");
         Tstd.Core.FaceLibrary.Delete(faceId, "user://faces");
         if (m.Ui.IsBlocked && m.Ui.Top != null && m.Ui.Top.GetType().Name == "CharacterStudioUi") m.Ui.Pop();
+        // ===== 地图网格编辑器域逻辑（G4·2026-11-24）=====
+        Check(Tstd.Systems.MapEditOps.WorldPalette.All(t => Tstd.Systems.MapEditOps.Legal(true, t.Ch)), "MapEditOps：世界图调色板全部字符合法");
+        Check(Tstd.Systems.MapEditOps.RealmPalette.All(t => Tstd.Systems.MapEditOps.Legal(false, t.Ch)), "MapEditOps：非世界图调色板全部字符合法");
+        Check(Tstd.Systems.MapEditOps.Legal(false, '#') && !Tstd.Systems.MapEditOps.Legal(false, 'f'), "MapEditOps：字符合法集口径（'#'合法·'f'仅世界图）");
+        Check(!Tstd.Systems.MapEditOps.Legal(true, '#'), "MapEditOps：世界图不接受 '#'");
+        var me = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9001", "测试窟", 24, 16, false);
+        Check(me.W == 24 && me.H == 16 && me.Tiles.Count == 16 && me.Tiles.All(r => r.Length == 24), "MapEditOps：NewBlank 尺寸 24×16 全行等长");
+        Check(me.Tiles[0].All(c => c == '#') && me.Tiles[8][12] == '.', "MapEditOps：NewBlank 非世界图=墙环+空地");
+        Check(Tstd.Systems.MapEditOps.Validate(me) == "", "MapEditOps：空白图校验通过");
+        Check(Tstd.Systems.MapEditOps.Set(me, 12, 8, 'r') && Tstd.Systems.MapEditOps.At(me, 12, 8) == 'r', "MapEditOps：逐格铺设+读取（灯 'r'）");
+        Check(!Tstd.Systems.MapEditOps.Set(me, 12, 8, 'f'), "MapEditOps：非法字符拒铺（世界字符 'f' 入秘境图）");
+        Check(!Tstd.Systems.MapEditOps.Set(me, 99, 99, '.'), "MapEditOps：越界拒铺");
+        Tstd.Systems.MapEditOps.Resize(me, 30, 20);
+        Check(me.W == 30 && me.H == 20 && me.Tiles.All(r => r.Length == 30) && Tstd.Systems.MapEditOps.Validate(me) == "", "MapEditOps：Resize 30×20 全行等长+校验通过");
+        Check(me.Tiles[19][29] == '#', "MapEditOps：Resize 扩边补墙");
+        // 挖两间房+走廊连通 vs 孤立口袋
+        var me2 = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9002", "连通窟", 20, 14, false);
+        for (int y = 2; y <= 5; y++) for (int x = 2; x <= 8; x++) Tstd.Systems.MapEditOps.Set(me2, x, y, '.');
+        for (int y = 2; y <= 5; y++) for (int x = 10; x <= 16; x++) Tstd.Systems.MapEditOps.Set(me2, x, y, '.');
+        for (int y = 2; y <= 5; y++) Tstd.Systems.MapEditOps.Set(me2, 9, y, '.');
+        Check(Tstd.Systems.MapEditOps.ConnectivityWarning(me2).Contains("未放置出口"), "MapEditOps：无出口给警告");
+        Check(Tstd.Systems.MapEditOps.PlaceExit(me2, Data.Load(), 2, 2), "MapEditOps：放置出口成功（可走格）");
+        Check(!Tstd.Systems.MapEditOps.PlaceExit(me2, Data.Load(), 0, 0), "MapEditOps：墙格放置出口被拒");
+        Check(me2.Exits.Count == 1 && me2.Exits[0].X == 2 && me2.Exits[0].Y == 2, "MapEditOps：出口唯一且落在光标格");
+        Check(me2.Exits[0].ToMap == "world1" && me2.Exits[0].ToX > 0, "MapEditOps：出口回落 world1 可走落点已算");
+        Check(Tstd.Systems.MapEditOps.ConnectivityWarning(me2) == "", "MapEditOps：连通图无警告");
+        var me3 = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9003", "孤岛窟", 20, 14, false);
+        Tstd.Systems.MapEditOps.PlaceExit(me3, Data.Load(), 2, 2);
+        for (int y = 0; y < 14; y++) Tstd.Systems.MapEditOps.Set(me3, 12, y, '#');   // 一道墙柱封死右侧（空白图内部本就全连通·造孤岛要筑墙）
+        Check(Tstd.Systems.MapEditOps.ConnectivityWarning(me3).Contains("不可达"), "MapEditOps：孤立可走格报不可达");
+        var me4 = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9004", "", 10, 10, false);
+        Check(Tstd.Systems.MapEditOps.Validate(me4).Contains("图名"), "MapEditOps：空图名可检出");
+        me4.Name = "x"; me4.Tiles[3] = "###";
+        Check(Tstd.Systems.MapEditOps.Validate(me4).Contains("行长度"), "MapEditOps：行长度不齐可检出");
+        // 编辑器往返：铺设+出口→SaveAll→LoadAll 保持
+        var meGen = new Tstd.Systems.GenManager();
+        meGen.Maps.Add(me2);
+        meGen.SaveAll("user://gen_selftest_map");
+        var meBack = new Tstd.Systems.GenManager();
+        meBack.LoadAll("user://gen_selftest_map");
+        Check(meBack.Maps.Count == 1 && meBack.Maps[0].W == 20 && meBack.Maps[0].Exits.Count == 1 && meBack.Maps[0].Tiles[2][2] == '.', "MapEditOps：铺设/出口落盘读回保持（20×14+出口+瓦片）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

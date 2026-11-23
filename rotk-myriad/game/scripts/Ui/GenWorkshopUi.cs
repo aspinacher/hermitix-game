@@ -626,23 +626,34 @@ public static class GenWorkshopUi
     private static void PickMap(Main main, int page)
     {
         var items = main.Gen.Maps.Select(mp => mp.Name + "［" + mp.Id + "］" + mp.W + "×" + mp.H + (mp.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal) ? " 城镇" : " 秘境")).ToList();
-        ShowPaged(main, "生成地图", items, page, idx => () => MapActions(main, idx), () => OpenCatalog(main));
+        items.Insert(0, "＋ 新建空白图（手绘 24×16·非世界图）");
+        ShowPaged(main, "生成地图", items, page, idx => () =>
+        {
+            if (idx == 0)
+            {
+                var m = Tstd.Systems.MapEditOps.NewBlank(main.Gen.NextFreeMapId(), "无名秘境", 24, 16, false);
+                main.Gen.Maps.Add(m);
+                main.Ui.Push(new MapEditorUi(main, main.Ui, m, () => PickMap(main, 0)));
+                return;
+            }
+            MapActions(main, idx - 1);
+        }, () => OpenCatalog(main));
     }
 
     private static void MapActions(Main main, int idx)
     {
         var mp = main.Gen.Maps[idx];
         main.Ui.ShowMenu("地图 · " + mp.Name,
-            new List<string> { "查看详情", "删除此图", "返回" },
+            new List<string> { "查看详情", "编辑网格（地图编辑器）", "删除此图", "返回" },
             i =>
             {
                 if (i == 0) main.Ui.ShowMessages(new List<string>
                     {
                         mp.Name + "［" + mp.Id + "］" + mp.W + "×" + mp.H,
                         "出口 " + mp.Exits.Count + " 处，NPC " + mp.Npcs.Count + " 名，触发器 " + mp.Triggers.Count + " 处，遇敌 " + mp.Encounters.Count + " 组",
-                        "（网格级编辑另立节点，本版仅元信息管理。）",
                     }, () => PickMap(main, idx / PageRows));
-                else if (i == 1)
+                else if (i == 1) main.Ui.Push(new MapEditorUi(main, main.Ui, mp, () => PickMap(main, idx / PageRows)));
+                else if (i == 2)
                 {
                     main.Gen.RemoveMap(main.Db, mp.Id);
                     Persist(main);

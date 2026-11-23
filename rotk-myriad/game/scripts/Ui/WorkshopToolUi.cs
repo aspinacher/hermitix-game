@@ -126,14 +126,8 @@ public static class WorkshopToolUi
                 }
                 main.Gen.MergeToData(main.Db);
                 Persist(main);
-                main.Ui.ShowMessages(new List<string>
-                {
-                    "已生成：" + def.Name + "（" + ArchetypeNames[(int)arch] + " T" + (i + 1) + "，" + def.Id + "）",
-                    "武 " + def.Str + " / 智 " + def.Int + " / 速 " + def.Speed + " / 兵 " + def.Hp,
-                    "成长：兵+" + def.GrowHp + " 武+" + def.GrowStr + " 智+" + def.GrowInt,
-                    def.Bio,
-                    "已入名册并落盘；新开档后天工阁可聘入。",
-                }, () => OpenCharacter(main, back));
+                Persist(main);
+                Tstd.Ui.GenWorkshopUi.OpenCharacterStudio(main, main.Gen.Characters.Count - 1, 0, () => OpenCharacter(main, back));   // 生成即见人：工坊同屏微调/保存（用户定调合并生成+捏脸）
             },
             () => OpenCharacter(main, back),
             pos: new Vector2(340, 130), size: new Vector2(280, 52 + 34 * 3));
@@ -144,15 +138,21 @@ public static class WorkshopToolUi
     private static void OpenMap(Main main, System.Action back)
     {
         main.Ui.ShowMenu("地图生成",
-            new List<string> { "营造秘境（52×40 洞窟·宝箱·守将）", "营造城镇（24×16 官署·店铺·民居）", "返回" },
+            new List<string> { "营造秘境（52×40 洞窟·宝箱·守将）", "营造城镇（24×16 官署·店铺·民居）", "手绘新图（逐格编辑）", "返回" },
             i =>
             {
                 if (i == 0) BuildRealm(main, back);
                 else if (i == 1) BuildTown(main, back);
+                else if (i == 2)
+                {
+                    var m = Tstd.Systems.MapEditOps.NewBlank(main.Gen.NextFreeMapId(), "无名秘境", 24, 16, false);
+                    main.Gen.Maps.Add(m);
+                    main.Ui.Push(new MapEditorUi(main, main.Ui, m, () => OpenMap(main, back)));
+                }
                 else Open(main, back);
             },
             () => Open(main, back),
-            pos: new Vector2(340, 130), size: new Vector2(340, 52 + 34 * 3));
+            pos: new Vector2(340, 120), size: new Vector2(340, 52 + 34 * 4));
     }
 
     private static void BuildRealm(Main main, System.Action back)

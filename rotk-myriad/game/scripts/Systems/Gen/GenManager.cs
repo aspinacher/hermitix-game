@@ -134,6 +134,9 @@ public class GenManager
         throw new MapGen.GenException("AddMap 重试耗尽");
     }
 
+    /// 取下一个空闲地图 Id（gen_mp_ 流水·手绘地图编辑器用；推进 serial 防与 AddMap 相撞）。
+    public string NextFreeMapId() => NextId(PfxMap);
+
     /// G4：生成城镇入库（Id=gen_tw_NNNN；进 Maps 清单统一校验/合并/持久化；城镇识别=Id 前缀 gen_tw_）。
     /// TownGen 失败（不连通/落位冲突）换子种子重试，最多 8 次，全失败抛 TownGen.GenException。
     public MapDef AddTown(Data db, GenRng rng, string name)
