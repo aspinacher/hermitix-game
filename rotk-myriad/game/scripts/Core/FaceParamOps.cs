@@ -9,30 +9,30 @@ namespace Tstd.Core;
 /// </summary>
 public static class FaceParamOps
 {
-    public enum Kind { Cont, Enum }
+    public enum Kind { Int, Bool, Text, Enum }
 
     /// <summary>字段描述：Name=FaceParam 属性名；Kind=连续/枚举；Min/Max 值域；Step 连续参步长；Labels 枚举项名（空=连续参两端名）。</summary>
-    public readonly record struct Field(string Name, Kind Kind, int Min, int Max, int Step, string[] Labels);
+    public readonly record struct Field(string Name, string Label, Kind Kind, int Min, int Max, int Step, string[] Options);
 
     // 16 维字段表（顺序即 UI 分组行序；连续参 Step=5，枚举参 Left/Right 循环）
     public static readonly Field[] Fields =
     {
-        new("FaceW",          Kind.Cont, 0, 100, 5,  new[]{ "圆脸", "方脸" }),
-        new("FaceLen",        Kind.Cont, 0, 100, 5,  new[]{ "短脸", "长脸" }),
-        new("Chin",           Kind.Cont, 0, 100, 5,  new[]{ "圆颌", "尖颌" }),
-        new("Skin",           Kind.Enum, 0, 3,   1,  new[]{ "冠玉", "重枣", "黑红", "苍老" }),
-        new("Eye",            Kind.Enum, 0, 4,   1,  new[]{ "杏核", "丹凤", "环眼", "细老", "柔和" }),
-        new("EyeSize",        Kind.Cont, 0, 100, 5,  new[]{ "小", "大" }),
-        new("Brow",           Kind.Enum, 0, 4,   1,  new[]{ "浓眉", "怒眉", "长眉", "白眉", "柳眉" }),
-        new("Nose",           Kind.Enum, 0, 2,   1,  new[]{ "直鼻", "宽鼻", "掀鼻" }),
-        new("Mouth",          Kind.Enum, 0, 3,   1,  new[]{ "抿嘴", "吼口", "微笑", "紧闭" }),
-        new("Beard",          Kind.Enum, 0, 6,   1,  new[]{ "无", "髯须", "三缕", "长髯五绺", "络腮", "苍髯", "短髯" }),
-        new("BeardDensity",   Kind.Cont, 0, 100, 5,  new[]{ "疏", "密" }),
-        new("Hair",           Kind.Enum, 0, 4,   1,  new[]{ "束发", "散发", "苍发", "巾帼", "光头" }),
-        new("Helm",           Kind.Enum, 0, 7,   1,  new[]{ "无冠", "金箍冠", "黑缨盔", "纶巾", "银盔", "狮盔", "苍巾", "绿巾" }),
-        new("Armor",          Kind.Enum, 0, 6,   1,  new[]{ "白袍银甲", "蓝甲", "绿甲", "米甲", "文袍", "鹤氅", "黑袍" }),
-        new("Trim",           Kind.Enum, 0, 3,   1,  new[]{ "金饰", "银饰", "红饰", "无饰" }),
-        new("Weapon",         Kind.Enum, 0, 7,   1,  new[]{ "无", "大刀", "长枪", "羽扇", "双股剑", "丈八蛇矛", "青龙刀", "亮银枪" }),
+        new("FaceW",        "脸宽",   Kind.Int, 0, 100, 5, new[]{ "圆脸", "方脸" }),
+        new("FaceLen",      "脸长",   Kind.Int, 0, 100, 5, new[]{ "短脸", "长脸" }),
+        new("Chin",         "下巴",   Kind.Int, 0, 100, 5, new[]{ "圆颌", "尖颌" }),
+        new("Skin",         "面色",   Kind.Enum, 0, 3, 1, new[]{ "冠玉", "重枣", "黑红", "苍老" }),
+        new("Eye",          "眼型",   Kind.Enum, 0, 4, 1, new[]{ "杏核", "丹凤", "环眼", "细老", "柔和" }),
+        new("EyeSize",      "眼大小", Kind.Int, 0, 100, 5, new[]{ "小", "大" }),
+        new("Brow",         "眉型",   Kind.Enum, 0, 4, 1, new[]{ "浓眉", "怒眉", "长眉", "白眉", "柳眉" }),
+        new("Nose",         "鼻型",   Kind.Enum, 0, 2, 1, new[]{ "直鼻", "宽鼻", "掀鼻" }),
+        new("Mouth",        "口型",   Kind.Enum, 0, 3, 1, new[]{ "抿嘴", "吼口", "微笑", "紧闭" }),
+        new("Beard",        "须型",   Kind.Enum, 0, 6, 1, new[]{ "无", "髯须", "三缕", "长髯五绺", "络腮", "苍髯", "短髯" }),
+        new("BeardDensity", "须密度", Kind.Int, 0, 100, 5, new[]{ "疏", "密" }),
+        new("Hair",         "发式",   Kind.Enum, 0, 4, 1, new[]{ "束发", "散发", "苍发", "巾帼", "光头" }),
+        new("Helm",         "冠盔",   Kind.Enum, 0, 7, 1, new[]{ "无冠", "金箍冠", "黑缨盔", "纶巾", "银盔", "狮盔", "苍巾", "绿巾" }),
+        new("Armor",        "袍甲",   Kind.Enum, 0, 6, 1, new[]{ "白袍银甲", "蓝甲", "绿甲", "米甲", "文袍", "鹤氅", "黑袍" }),
+        new("Trim",         "边饰",   Kind.Enum, 0, 3, 1, new[]{ "金饰", "银饰", "红饰", "无饰" }),
+        new("Weapon",       "兵器",   Kind.Enum, 0, 7, 1, new[]{ "无", "大刀", "长枪", "羽扇", "双股剑", "丈八蛇矛", "青龙刀", "亮银枪" }),
     };
 
     /// <summary>UI 分页（序即页序；每页字段名列表，显式列出防漂移）。</summary>
@@ -104,7 +104,7 @@ public static class FaceParamOps
 
     /// <summary>字段显示值：枚举参=项名；连续参=数值。</summary>
     public static string Display(Field f, int v)
-        => f.Kind == Kind.Enum ? f.Labels[Math.Clamp(v - f.Min, 0, f.Labels.Length - 1)] : v.ToString();
+        => f.Kind == Kind.Enum ? f.Options[Math.Clamp(v - f.Min, 0, f.Options.Length - 1)] : v.ToString();
 
     /// <summary>种子随机（同 seed 同产物，可 selftest 复现）：连续参取 0..100 五档之一，枚举参全域均匀。</summary>
     public static void Random(FaceParam p, int seed)

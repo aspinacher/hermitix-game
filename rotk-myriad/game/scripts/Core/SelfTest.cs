@@ -642,6 +642,88 @@ public static class SelfTest
         Check(Tstd.Core.FaceLibrary.BuiltinIds().Count == 6, "FaceLibrary：名家种子内建 6 条（实测 " + Tstd.Core.FaceLibrary.BuiltinIds().Count + "）");
         Check(Tstd.Core.FaceLibrary.Delete(fid2, faceDir) && Tstd.Core.FaceLibrary.ListIds(faceDir).Count == 1 && Tstd.Core.FaceLibrary.Load(fid2, faceDir) == null, "FaceLibrary：删除生效（清单-删后读回 null）");
         Tstd.Core.FaceLibrary.Delete(fid, faceDir);
+        // ===== 素材编辑台域逻辑（用户定调 2026-11-23：编辑游戏素材数据）=====
+        Check(Tstd.Systems.AssetEditOps.CharFields.Length == 13, "AssetEditOps：角色字段表 13 字段（实测 " + Tstd.Systems.AssetEditOps.CharFields.Length + "）");
+        Check(Tstd.Systems.AssetEditOps.ItemFields.Length == 10, "AssetEditOps：物品字段表 10 字段（实测 " + Tstd.Systems.AssetEditOps.ItemFields.Length + "）");
+        Check(Tstd.Systems.AssetEditOps.BuildFields.Length == 4 && Tstd.Systems.AssetEditOps.PropFields.Length == 4, "AssetEditOps：建筑/陈设字段表各 4 字段");
+        // 角色：Int 钳制 + Bool 翻转 + Enum 循环 + Text 写 + 校验
+        var ec = new Tstd.Core.GeneralDef { Name = "测试将", Str = 100, Speed = 100, Hp = 1000 };
+        var ecStr = Tstd.Systems.AssetEditOps.CharFields[1];   // Str
+        var ecLdr = Tstd.Systems.AssetEditOps.CharFields[8];   // Leader
+        var ecWpn = Tstd.Systems.AssetEditOps.CharFields[10];  // Weapon
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ec, ecStr, 1) && ec.Str == 105, "AssetEditOps 角色：Str +Step5 → 105");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ec, ecStr, 100) && ec.Str == 255, "AssetEditOps 角色：Str 钳制上界 255");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ec, ecStr, -100) && ec.Str == 0, "AssetEditOps 角色：Str 钳制下界 0");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ec, ecLdr, 1) && ec.Leader, "AssetEditOps 角色：Bool 翻转（否→是）");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ec, ecLdr, 1) && !ec.Leader, "AssetEditOps 角色：Bool 翻转（是→否）");
+        Tstd.Systems.AssetEditOps.SetText(ref ec, "Name", "新名");
+        Tstd.Systems.AssetEditOps.SetText(ref ec, "Bio", "改写生平");
+        Check(ec.Name == "新名" && ec.Bio == "改写生平", "AssetEditOps 角色：Text 直写 Name/Bio");
+        Check(!Tstd.Systems.AssetEditOps.Adjust(ref ec, ecWpn, 1), "AssetEditOps 角色：Text 字段 ←→ 不调整（返回 false）");
+        Check(Tstd.Systems.AssetEditOps.Validate(ec) == "", "AssetEditOps 角色：合法数据校验通过");
+        ec.Speed = 200;
+        Check(Tstd.Systems.AssetEditOps.Validate(ec).Contains("速度"), "AssetEditOps 角色：Speed 200 越界可检出");
+        ec.Name = "";
+        Check(Tstd.Systems.AssetEditOps.Validate(ec).Contains("姓名"), "AssetEditOps 角色：空名可检出");
+        // 物品：Tier 显示 0..4 ↔ 存档 1..5；Type/Effect 枚举循环
+        var ei = new Tstd.Core.ItemDef { Name = "测试剑", Type = "weapon", Tier = 3, Atk = 50, Price = 100 };
+        var eiTier = Tstd.Systems.AssetEditOps.ItemFields[7];   // Tier（Enum 0..4）
+        var eiType = Tstd.Systems.AssetEditOps.ItemFields[1];   // Type
+        Check(Tstd.Systems.AssetEditOps.Raw(eiTier, ei) == 2, "AssetEditOps 物品：Raw Tier=存档3→显示2");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ei, eiTier, 1) && ei.Tier == 4, "AssetEditOps 物品：Tier +1 → 存档 4");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ei, eiTier, 1) && ei.Tier == 5, "AssetEditOps 物品：Tier 打到顶 5");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ei, eiTier, 1) && ei.Tier == 1, "AssetEditOps 物品：Tier 循环回 1（顶+1 回绕）");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ei, eiType, 1) && ei.Type == "armor", "AssetEditOps 物品：Type weapon→armor 循环");
+        Tstd.Systems.AssetEditOps.SetText(ref ei, "Name", "惊世剑");
+        Check(ei.Name == "惊世剑" && Tstd.Systems.AssetEditOps.Validate(ei) == "", "AssetEditOps 物品：改名+校验通过");
+        ei.Name = "";
+        Check(Tstd.Systems.AssetEditOps.Validate(ei).Contains("名称"), "AssetEditOps 物品：空名可检出");
+        // 建筑：KindName 枚举 + W/H 钳制
+        var eb = new Tstd.Systems.BuildingGen.BuildingDef { Name = "测试铺", KindName = "shop", W = 2, H = 2 };
+        var ebKind = Tstd.Systems.AssetEditOps.BuildFields[1];
+        var ebW = Tstd.Systems.AssetEditOps.BuildFields[2];
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref eb, ebKind, 1) && eb.KindName == "inn", "AssetEditOps 建筑：形制 shop→inn");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref eb, ebW, 1) && eb.W == 3, "AssetEditOps 建筑：W 2→3");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref eb, ebW, 100) && eb.W == 9, "AssetEditOps 建筑：W 钳制上界 9");
+        Check(Tstd.Systems.AssetEditOps.Validate(eb) == "", "AssetEditOps 建筑：合法校验通过");
+        // 陈设：Bool + 枚举
+        var ep = new Tstd.Systems.BuildingGen.PropDef { Name = "测试井", KindName = "well", Tile = 'W', Blocked = true };
+        var epBlocked = Tstd.Systems.AssetEditOps.PropFields[3];
+        var epTile = Tstd.Systems.AssetEditOps.PropFields[2];
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ep, epBlocked, 1) && !ep.Blocked, "AssetEditOps 陈设：阻挡翻转（是→否）");
+        Check(Tstd.Systems.AssetEditOps.Adjust(ref ep, epTile, 1) && ep.Tile == 'h', "AssetEditOps 陈设：瓦面 W→h 循环");
+        Check(Tstd.Systems.AssetEditOps.Validate(ep) == "", "AssetEditOps 陈设：合法校验通过");
+        Check(!Tstd.Systems.AssetEditOps.Adjust(ref ep, Tstd.Systems.AssetEditOps.PropFields[0], 1), "AssetEditOps 陈设：Text 字段不可 ←→ 调整");
+        // 编辑台往返：改字段→SaveAll→LoadAll 保持（user://gen_selftest_edit 独立目录）
+        string editDir = "user://gen_selftest_edit";
+        var editGen = new Tstd.Systems.GenManager();
+        var eChar = editGen.AddCharacter(Data.Load(), new Tstd.Systems.GenRng(31), new Tstd.Systems.CharacterGen.Options { Archetype = Tstd.Systems.CharacterGen.Archetype.Warrior, Tier = 1 });
+        var eStrF = Tstd.Systems.AssetEditOps.CharFields[1];
+        Tstd.Systems.AssetEditOps.Adjust(ref eChar!, eStrF, 40);   // Str 波段上限
+        Tstd.Systems.AssetEditOps.SetText(ref eChar!, "Bio", "编辑台测试生平");
+        string eBefore = JsonSerializer.Serialize(eChar);
+        editGen.SaveAll(editDir);
+        var back = new Tstd.Systems.GenManager();
+        back.LoadAll(editDir);
+        Check(back.Characters.Count == 1 && JsonSerializer.Serialize(back.Characters[0]) == eBefore, "AssetEditOps 编辑台：改字段→落盘→读回内容一致（Str/Bio 持久·JSON 全字段比对）");
+        // ===== 角色工坊（生成+捏脸合并·2026-11-23 用户定调）=====
+        var faceA1 = Tstd.Core.FaceParam.Random("贾彬".GetHashCode() & 0x7fffffff, "gen_ch_0001", "贾彬");
+        Tstd.Core.FaceParamOps.Random(faceA1, "gen_ch_0001".GetHashCode() & 0x7fffffff);
+        var faceA2 = Tstd.Core.FaceParam.Random("贾彬".GetHashCode() & 0x7fffffff, "gen_ch_0001", "贾彬");
+        Tstd.Core.FaceParamOps.Random(faceA2, "gen_ch_0001".GetHashCode() & 0x7fffffff);
+        var faceB = Tstd.Core.FaceParam.Random("李四".GetHashCode() & 0x7fffffff, "gen_ch_0002", "李四");
+        Tstd.Core.FaceParamOps.Random(faceB, "gen_ch_0002".GetHashCode() & 0x7fffffff);
+        Check(faceA1.Canonical() == faceA2.Canonical() && faceA1.Canonical() != faceB.Canonical(), "角色工坊：容貌按角色 Id 确定性派生（同人一致·异人不同）");
+        Check(faceA1.Id == "gen_ch_0001" && faceA1.Name == "贾彬", "角色工坊：派生容貌携带角色 Id/Name（联动落盘键）");
+        int uiBefore = m.Ui.IsBlocked ? 1 : 0;
+        Tstd.Ui.GenWorkshopUi.OpenCharacterStudioFromTitle(m);
+        bool studioOpen = m.Ui.IsBlocked && m.Ui.Top != null && m.Ui.Top.GetType().Name == "CharacterStudioUi";
+        Check(studioOpen, "角色工坊：标题入口开得开工坊面板（生成+预览+微调同屏）");
+        var studioChar = m.Gen.Characters[^1];
+        string faceId = Tstd.Core.FaceLibrary.Save(faceA1, studioChar.Id, "user://faces");
+        Check(faceId == studioChar.Id && Tstd.Core.FaceLibrary.Load(studioChar.Id, "user://faces") != null, "角色工坊：保存后容貌配方按角色 Id 可读回（联动键一致）");
+        Tstd.Core.FaceLibrary.Delete(faceId, "user://faces");
+        if (m.Ui.IsBlocked && m.Ui.Top != null && m.Ui.Top.GetType().Name == "CharacterStudioUi") m.Ui.Pop();
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

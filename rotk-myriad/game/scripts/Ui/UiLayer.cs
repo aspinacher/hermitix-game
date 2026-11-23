@@ -37,7 +37,7 @@ public partial class UiLayer : CanvasLayer
         System.Action? onCancel = null, Vector2? pos = null, Vector2? size = null)
     {
         var p = pos ?? new Vector2(600, 96);
-        var s = size ?? new Vector2(320, 52 + 34 * options.Count);
+        var s = size ?? new Vector2(360, 52 + 38 * options.Count);   // 默认行距 38（2026-11-23 和协化）
         Push(new MenuPanel(this, title, options, onPick, onCancel, p, s));
     }
 }
@@ -130,10 +130,14 @@ public partial class MenuPanel : Control
         Position = pos; Size = size;
         AddChild(UiKit.Panel(new Vector2(0, 0), Size, UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(0, 0), new Vector2(Size.X, 3), UiKit.PanelBorder));
-        if (title.Length > 0) AddChild(UiKit.Label(title, 18, new Vector2(20, 14), UiKit.Accent));
+        if (title.Length > 0)
+        {
+            AddChild(UiKit.Label(title, 19, new Vector2(20, 12), UiKit.Accent));
+            AddChild(UiKit.Panel(new Vector2(14, 40), new Vector2(Size.X - 28, 1), UiKit.PanelBorder));   // 标题分隔线
+        }
         for (int i = 0; i < options.Count; i++)
         {
-            var l = UiKit.Label("", 18, new Vector2(28, 44 + i * 32));
+            var l = UiKit.Label("", 19, new Vector2(24, 54 + i * 36));   // 行距 36·字号 19（和协化 2026-11-23）
             _rows.Add(l);
             AddChild(l);
         }

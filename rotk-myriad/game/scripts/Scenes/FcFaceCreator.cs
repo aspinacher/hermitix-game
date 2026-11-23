@@ -120,7 +120,7 @@ public partial class FcFaceCreator : Control
         {
             OpenLoad();
         }
-        else if (KeyEdge(Key.Enter, ref _enterPrev) || GameInput.JustPressed(GAct.Confirm))   // 保存配方
+        else if (GameInput.JustPressed(GAct.Confirm))   // 保存配方（Confirm 已含 Enter·勿叠边沿检测防双触发重复落盘）
         {
             Save();
         }

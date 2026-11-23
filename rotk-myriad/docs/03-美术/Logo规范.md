@@ -1,6 +1,6 @@
 # 14 · Logo设计技术规范 [现行 | 工具书 | v1.7 | 2026-11-21]
 
-> 版本：v1.0 | 更新：2026-11-20 | 适用项目：SanGuoYanYi_WanXiangShu (三国演义·万相书)
+> 版本：v1.0 | 更新：2026-11-20 | 适用项目：SanGuoYanYi_WanXiangShu (三国演义·万象书)
 > 三大方案并行交付：A-无尽卷轴 / B-分形八卦 / C-墨海涟漪
 > 核心约束：**周目数无上限（∞）、世界规则程序化生成、支持玩家自定义/联机共创**
 
@@ -162,7 +162,7 @@ logo_a_scroll_4k.psd
 │   ├── Text_三国演义          # 篆书智能对象
 │   └── Glow_Breath           # 呼吸发光组
 ├── SCROLL_RightAxis          # 右轴（同上）
-│   └── Text_万相书            # 草书智能对象
+│   └── Text_万象书            # 草书智能对象
 ├── PAGES_Group               # 页组
 │   ├── Page_Current          # 当前页
 │   │   ├── Paper_Base        # 纸张基础
@@ -244,7 +244,7 @@ const TRIGRAM_POSITIONS: [number, number][] = [
   [0, 1.5],     // 震 雷 - 下
   [-1.3, 0.75], // 巽 风 - 左下
   [-1.3, -0.75],// 坎 水 - 左上
-  [0, 0],       // 中央 - 万相书
+  [0, 0],       // 中央 - 万象书
   [0, -0.75]    // 艮 山 - 内层预留
 ];
 ```
@@ -388,10 +388,10 @@ class FractalBaguaRenderer {
     <!-- 由 JS 动态注入 -->
   </g>
   
-  <!-- 中央万相书 -->
+  <!-- 中央万象书 -->
   <g id="central-book" transform="translate(0,0)">
     <rect class="book-body" x="-32" y="-48" width="64" height="96" rx="4" fill="#1A1A2E" stroke="#B8860B"/>
-    <text class="book-title" x="0" y="4" text-anchor="middle" font-family="ZhuanShu" font-size="14" fill="#FFD700">万相书</text>
+    <text class="book-title" x="0" y="4" text-anchor="middle" font-family="ZhuanShu" font-size="14" fill="#FFD700">万象书</text>
     <text class="playthrough-display" x="0" y="28" text-anchor="middle" font-family="SevenSegment" font-size="10" fill="#FFD700">第 1 周目</text>
   </g>
 </svg>
@@ -764,4 +764,4 @@ vec3 mixWorldColors(int idxA, int idxB, float t) {
 
 ---
 
-*本规范为《三国演义·万相书》品牌视觉系统核心技术标准，所有美术/程序/特效制作须严格遵循。变更需经技术美术确认并更新版本号。*
+*本规范为《三国演义·万象书》品牌视觉系统核心技术标准，所有美术/程序/特效制作须严格遵循。变更需经技术美术确认并更新版本号。*

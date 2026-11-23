@@ -67,7 +67,7 @@ public static class GenWorkshopUi
                 // 离开：菜单已弹栈，无事可做
             },
             null,
-            pos: new Vector2(600, 70));
+            pos: new Vector2(560, 96));
     }
 
     /// 每次生成都取新种子：Unix 毫秒。GetUnixTimeFromSystem 为 double 秒，直接 ×1000 后强转 int 会越界
@@ -116,7 +116,7 @@ public static class GenWorkshopUi
             new List<string> { "武将", "军师", "均衡", "骁将", "辅佐" },
             i => OpenRecruitTier(main, (CharacterGen.Archetype)i),
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     private static void OpenRecruitTier(Main main, CharacterGen.Archetype arch)
@@ -139,33 +139,10 @@ public static class GenWorkshopUi
                     return;
                 }
                 main.Gen.MergeToData(main.Db);   // 并入查表（装备/存档依赖）
-                main.Ui.ShowMessages(new List<string>
-                    {
-                        def.Name + "（" + ArchetypeNames[(int)arch] + " T" + tier + "）",
-                        "武 " + def.Str + " / 智 " + def.Int + " / 速 " + def.Speed + " / 兵 " + def.Hp,
-                        "成长：兵+" + def.GrowHp + " 武+" + def.GrowStr + " 智+" + def.GrowInt,
-                        def.Bio,
-                    }, () =>
-                    {
-                        main.Ui.ShowMenu("新将亮相",
-                            new List<string> { "聘入队伍（聘金 " + cost + " 文）", "作罢" },
-                            j =>
-                            {
-                                if (j == 0)
-                                {
-                                    main.State.AddGeneral(def);   // 满编自动入后备
-                                    main.State.Gold -= cost;
-                                    Persist(main);
-                                    main.Ui.ShowMessages(new List<string> { def.Name + " 已收入麾下！" }, () => Open(main));
-                                }
-                                else Open(main);
-                            },
-                            () => Open(main),
-                            pos: new Vector2(600, 90));
-                    });
+                OpenCharacterStudio(main, main.Gen.Characters.Count - 1, cost);   // 生成即见人：工坊同屏微调/保存/聘入
             },
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     // ===== 锻造神兵：种类（武器/防具/饰品/丹药） → 品级 → 生成展示 → 收入行囊 =====
@@ -176,7 +153,7 @@ public static class GenWorkshopUi
             new List<string> { "武器", "防具", "饰品", "丹药（恢复/复活/必杀）" },
             i => OpenForgeTier(main, (ItemGen.Kind)i),   // Kind 枚举序恰为 Weapon/Armor/Accessory/Consume
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     private static void OpenForgeTier(Main main, ItemGen.Kind kind)
@@ -226,11 +203,11 @@ public static class GenWorkshopUi
                                 else Open(main);
                             },
                             () => Open(main),
-                            pos: new Vector2(600, 90));
+                            pos: new Vector2(560, 96));
                     });
             },
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     // ===== 选取名驹：品级 → 生成展示 → 牵走 =====
@@ -276,11 +253,11 @@ public static class GenWorkshopUi
                                 else Open(main);
                             },
                             () => Open(main),
-                            pos: new Vector2(600, 90));
+                            pos: new Vector2(560, 96));
                     });
             },
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     // ===== 营造新图：秘境/城镇（生成地图+世界图入口注入）/ 建筑/陈设（入册） =====
@@ -298,7 +275,7 @@ public static class GenWorkshopUi
                 else Open(main);
             },
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     /// 营造秘境：配套生成装备×2（宝箱）+敌将（Boss）+友将（战胜入队）→ AddMap → 入口注入 → 落盘。
@@ -412,7 +389,7 @@ public static class GenWorkshopUi
                 }, () => OpenBuild(main));
             },
             () => OpenBuild(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     /// 添置陈设（入册图鉴；单格摆件目录）。
@@ -439,7 +416,7 @@ public static class GenWorkshopUi
                 }, () => OpenBuild(main));
             },
             () => OpenBuild(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
     // ===== 万相图鉴：生成物管理一览（武将/物品/坐骑/地图/建筑陈设） =====
@@ -448,103 +425,325 @@ public static class GenWorkshopUi
     {
         var g = main.Gen;
         int mounts = g.Items.Count(x => x.Type == "mount");
-        main.Ui.ShowMenu("万相图鉴",
+        main.Ui.ShowMenu("万相图鉴 · 素材管理台",
             new List<string>
             {
-                "生成武将 " + g.Characters.Count + " 将",
-                "生成装备/丹药 " + (g.Items.Count - mounts) + " 件",
-                "生成坐骑 " + mounts + " 匹",
-                "生成地图 " + g.Maps.Count + " 张",
-                "建筑陈设 " + (g.Buildings.Count + g.Props.Count) + " 件",
+                "生成武将 " + g.Characters.Count + " 将（查看/编辑/删除）",
+                "生成装备/丹药 " + (g.Items.Count - mounts) + " 件（查看/编辑/删除）",
+                "生成坐骑 " + mounts + " 匹（查看/编辑/删除）",
+                "生成地图 " + g.Maps.Count + " 张（查看/删除）",
+                "建筑陈设 " + (g.Buildings.Count + g.Props.Count) + " 件（查看/编辑/删除）",
                 "返回",
             },
             i =>
             {
-                if (i == 0) CatalogCharacters(main);
-                else if (i == 1) CatalogItems(main, false);
-                else if (i == 2) CatalogItems(main, true);
-                else if (i == 3) CatalogMaps(main);
-                else if (i == 4) CatalogBuilds(main);
+                if (i == 0) PickCharacter(main, 0);
+                else if (i == 1) PickItem(main, false, 0);
+                else if (i == 2) PickItem(main, true, 0);
+                else if (i == 3) PickMap(main, 0);
+                else if (i == 4) PickBuild(main);
                 else Open(main);
             },
             () => Open(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(560, 96));
     }
 
-    private static void CatalogCharacters(Main main)
+    /// 编辑台目验入口（ShotFlow assetedit）：取首个装备（空则先锻造一件）并直接开字段编辑面板。
+    public static void OpenEditDemo(Main main)
     {
-        var list = main.Gen.Characters;
-        var lines = new List<string>();
-        if (list.Count == 0) lines.Add("名册尚空——去「召募新将」添几位豪杰。");
-        for (int i = 0; i < list.Count && i < 12; i++)
-        {
-            var c = list[i];
-            lines.Add(c.Name + (c.Enemy ? "（敌）" : "") + "：武" + c.Str + " 智" + c.Int + " 速" + c.Speed + " 兵" + c.Hp);
-        }
-        if (list.Count > 12) lines.Add("……其余 " + (list.Count - 12) + " 将略。");
-        if (list.Count > 0) lines.Add("合计 " + list.Count + " 将（含库藏，聘入需另付聘金）。");
-        main.Ui.ShowMessages(lines, () => OpenCatalog(main));
+        var it = main.Gen.Items.Count > 0 ? main.Gen.Items[0] : main.Gen.AddItem(main.Db, NewRng(), Tstd.Systems.ItemGen.Kind.Weapon, 3);
+        if (it == null) { main.Ui.ShowMessages(new List<string> { "锻造失败，无法开编辑台。" }); return; }
+        main.Gen.MergeToData(main.Db);
+        int i = main.Gen.Items.IndexOf(it);
+        main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · " + it.Id,
+            AssetEditOps.ItemFields,
+            f => AssetEditOps.Show(f, main.Gen.Items[i]),
+            f => AssetEditOps.Raw(f, main.Gen.Items[i]),
+            (f, d) => { var t = main.Gen.Items[i]; AssetEditOps.Adjust(ref t, f, d); },
+            (n, v) => { var t = main.Gen.Items[i]; AssetEditOps.SetText(ref t, n, v); },
+            () => AssetEditOps.Validate(main.Gen.Items[i]),
+            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) main.Gen.MergeToData(main.Db); return ok; },
+            () => main.ShowTitle()));
     }
 
-    private static void CatalogItems(Main main, bool mountsOnly)
+    /// <summary>角色工坊入口（生成+捏脸合并功能）：按索引取角色，容貌配方 user://faces/<Id> 读回（无则按 Id 派生确定容貌）。
+    /// hireCost>0 时工坊内 Q 键可聘入（扣金）；0=工具模式（仅保存入库）。</summary>
+    public static void OpenCharacterStudio(Main main, int charIdx, int hireCost = 0, System.Action? onDone = null)
+    {
+        if (charIdx < 0 || charIdx >= main.Gen.Characters.Count) { main.Ui.ShowMessages(new List<string> { "名册越界。" }, () => Open(main)); return; }
+        var c = main.Gen.Characters[charIdx];
+        var face = Tstd.Core.FaceLibrary.Load(c.Id, "user://faces");
+        if (face == null)
+        {
+            // 无配方：按 Id 派生确定性容貌（每个角色都「看得见」）
+            face = Tstd.Core.FaceParam.Random(c.Id.GetHashCode() & 0x7fffffff, c.Id, c.Name);
+            Tstd.Core.FaceParamOps.Random(face, c.Id.GetHashCode() & 0x7fffffff);
+        }
+        face.Id = c.Id;
+        face.Name = c.Name;
+        main.Ui.Push(new CharacterStudioUi(main, main.Ui, charIdx, face, onDone ?? (() => Open(main)), hireCost));
+    }
+
+    /// <summary>标题「角色工坊」入口：名册空则先掷一位（时间种子），再进工坊同屏微调。</summary>
+    public static void OpenCharacterStudioFromTitle(Main main)
+    {
+        if (main.Gen.Characters.Count == 0)
+        {
+            var def = main.Gen.AddCharacter(main.Db, NewRng(), new CharacterGen.Options { Archetype = CharacterGen.Archetype.Balanced, Tier = 2 });
+            if (def == null) { main.Ui.ShowMessages(new List<string> { "名册暂无合适人选，稍后再试。" }, () => main.ShowTitle()); return; }
+            main.Gen.MergeToData(main.Db);
+        }
+        OpenCharacterStudio(main, main.Gen.Characters.Count - 1, 0, () => main.ShowTitle());   // 离开工坊回标题（不回工坊菜单·防死栈）
+    }
+    private const int PageRows = 9;   // 翻页每页条数（FC 菜单纵向容量）
+
+    /// 分页选择器：items=条目；page=起始页；onPick=选中回调（结合分页规则换算全局下标）；空给提示。
+    private static void ShowPaged(Main main, string title, List<string> items, int page,
+        System.Func<int, System.Action> onPick, System.Action? onBack = null)
+    {
+        int pages = (items.Count + PageRows - 1) / PageRows;
+        if (items.Count == 0)
+        {
+            main.Ui.ShowMessages(new List<string> { title + "：尚空——先去生成几件。" }, () => OpenCatalog(main));
+            return;
+        }
+        page = System.Math.Clamp(page, 0, pages - 1);
+        var rows = new List<string>();
+        int from = page * PageRows, to = System.Math.Min(from + PageRows, items.Count);
+        for (int i = from; i < to; i++) rows.Add(items[i]);
+        if (page > 0) rows.Add("▲ 上页（" + (page + 1) + "/" + pages + "）");
+        if (page < pages - 1) rows.Add("▼ 下页（" + (page + 1) + "/" + pages + "）");
+        rows.Add("返回");
+        main.Ui.ShowMenu(title + "（" + (page + 1) + "/" + pages + " 页）", rows, i =>
+        {
+            if (i < to - from) { onPick(from + i)(); return; }
+            if (rows[i] == "返回") { if (onBack != null) onBack(); else OpenCatalog(main); return; }
+            int np = rows[i].StartsWith("▲") ? page - 1 : page + 1;
+            ShowPaged(main, title, items, np, onPick, onBack);
+        }, () => { if (onBack != null) onBack(); else OpenCatalog(main); }, pos: new Vector2(500, 108));
+    }
+
+    private static void PickCharacter(Main main, int page)
+    {
+        var items = main.Gen.Characters.Select(c => c.Name + (c.Enemy ? "（敌）" : "") + " 武" + c.Str + "智" + c.Int + "速" + c.Speed + "兵" + c.Hp + "［" + c.Id + "］").ToList();
+        ShowPaged(main, "生成武将", items, page, idx => () => CharacterActions(main, idx), () => OpenCatalog(main));
+    }
+
+    private static void CharacterActions(Main main, int idx)
+    {
+        var c = main.Gen.Characters[idx];
+        main.Ui.ShowMenu("武将 · " + c.Name,
+            new List<string> { "查看生平", "编辑字段（素材编辑台）", "删除此将", "返回" },
+            i =>
+            {
+                if (i == 0) main.Ui.ShowMessages(new List<string>
+                    {
+                        c.Name + (c.Enemy ? "（敌将）" : "（可入队）") + " ［" + c.Id + "］",
+                        "武" + c.Str + " 智" + c.Int + " 速" + c.Speed + " 兵" + c.Hp,
+                        "成长 兵+" + c.GrowHp + " 武+" + c.GrowStr + " 智+" + c.GrowInt,
+                        "兵器：" + (c.Weapon.Length > 0 ? c.Weapon : "无") + " 铠甲：" + (c.Armor.Length > 0 ? c.Armor : "无"),
+                        "生平：" + c.Bio,
+                    }, () => PickCharacter(main, idx / PageRows));
+                else if (i == 1) OpenCharacterEdit(main, idx);
+                else if (i == 2)
+                {
+                    main.Gen.RemoveCharacter(main.Db, c.Id);
+                    Persist(main);
+                    main.Ui.ShowMessages(new List<string> { "已删除 " + c.Name + "（清单∪查表清理，user://gen 已落盘）。" }, () => OpenCatalog(main));
+                }
+                else PickCharacter(main, idx / PageRows);
+            },
+            () => PickCharacter(main, idx / PageRows),
+            pos: new Vector2(500, 108));
+    }
+
+    /// 角色编辑台（字段表 AssetEditOps.CharFields；落盘 user://gen 后合并查表）。
+    private static void OpenCharacterEdit(Main main, int idx)
+    {
+        int i = idx;   // 面板常驻期间按索引取对象（清单只减不重排）
+        main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · 武将 " + main.Gen.Characters[i].Id,
+            AssetEditOps.CharFields,
+            f => AssetEditOps.Show(f, main.Gen.Characters[i]),
+            f => AssetEditOps.Raw(f, main.Gen.Characters[i]),
+            (f, d) => { var t = main.Gen.Characters[i]; AssetEditOps.Adjust(ref t, f, d); },
+            (n, v) => { var t = main.Gen.Characters[i]; AssetEditOps.SetText(ref t, n, v); },
+            () => AssetEditOps.Validate(main.Gen.Characters[i]),
+            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) main.Gen.MergeToData(main.Db); return ok; },
+            () => PickCharacter(main, idx / PageRows)));
+    }
+
+    private static void PickItem(Main main, bool mountsOnly, int page)
     {
         var list = main.Gen.Items.Where(x => mountsOnly ? x.Type == "mount" : x.Type != "mount").ToList();
-        var lines = new List<string>();
-        if (list.Count == 0) lines.Add(mountsOnly ? "马厩尚空——去「选取名驹」挑一匹。" : "图录尚空——去「锻造神兵」铸几件。");
-        for (int i = 0; i < list.Count && i < 12; i++)
-        {
-            var it = list[i];
-            string stat = it.Type == "weapon" ? "攻" + it.Atk
-                : it.Type == "armor" ? "防" + it.Def
-                : it.Type == "mount" ? "速+" + it.Value
-                : it.Type == "accessory" ? "攻" + it.Atk + "/防" + it.Def
-                : it.Effect == "heal" ? "回复" + it.Value
-                : it.Effect == "revive" ? "复活" + it.Value + "%"
-                : "必杀";
-            lines.Add(it.Name + "（" + TierNames[System.Math.Clamp(it.Tier, 1, 5) - 1] + "）：" + stat);
-        }
-        if (list.Count > 12) lines.Add("……其余 " + (list.Count - 12) + " 件略。");
-        if (list.Count > 0) lines.Add("合计 " + list.Count + " 件（已并入查表，行囊/装备可用）。");
-        main.Ui.ShowMessages(lines, () => OpenCatalog(main));
+        var items = list.Select(it => it.Name + "（" + it.Type + " T" + it.Tier + "）攻" + it.Atk + "防" + it.Def + "价" + it.Price + "［" + it.Id + "］").ToList();
+        ShowPaged(main, mountsOnly ? "生成坐骑" : "生成装备/丹药", items, page,
+            idx => () => ItemActions(main, mountsOnly, idx), () => OpenCatalog(main));
     }
 
-    private static void CatalogMaps(Main main)
+    private static void ItemActions(Main main, bool mountsOnly, int idx)
     {
-        var list = main.Gen.Maps;
-        var lines = new List<string>();
-        if (list.Count == 0) lines.Add("舆图尚空——去「营造新图」开一块地。");
-        for (int i = 0; i < list.Count && i < 12; i++)
-        {
-            var mp = list[i];
-            lines.Add(mp.Name + "（" + mp.Id + "，" + mp.W + "×" + mp.H
-                + (mp.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal) ? "，城镇）" : "，秘境）"));
-        }
-        if (list.Count > 12) lines.Add("……其余 " + (list.Count - 12) + " 张略。");
-        if (list.Count > 0) lines.Add("合计 " + list.Count + " 张，均已并入世界图（石碑/路牌指路）。");
-        main.Ui.ShowMessages(lines, () => OpenCatalog(main));
+        var list = main.Gen.Items.Where(x => mountsOnly ? x.Type == "mount" : x.Type != "mount").ToList();
+        var it = list[idx];
+        main.Ui.ShowMenu("素材 · " + it.Name,
+            new List<string> { "查看详情", "编辑字段（素材编辑台）", "删除此物", "返回" },
+            i =>
+            {
+                if (i == 0) main.Ui.ShowMessages(new List<string>
+                    {
+                        it.Name + "（" + it.Type + "）［" + it.Id + "］",
+                        "攻" + it.Atk + " 防" + it.Def + " 特效" + (it.Effect.Length > 0 ? it.Effect : "无") + "+" + it.Value,
+                        "品级 T" + it.Tier + " 售价 " + it.Price + (it.ExclusiveFor.Length > 0 ? " 专武绑定：" + it.ExclusiveFor : ""),
+                        "描述：" + it.Desc,
+                    }, () => PickItem(main, mountsOnly, idx / PageRows));
+                else if (i == 1) OpenItemEdit(main, mountsOnly, idx);
+                else if (i == 2)
+                {
+                    main.Gen.RemoveItem(main.Db, it.Id);
+                    Persist(main);
+                    main.Ui.ShowMessages(new List<string> { "已删除 " + it.Name + "（清单∪查表清理，user://gen 已落盘）。" }, () => OpenCatalog(main));
+                }
+                else PickItem(main, mountsOnly, idx / PageRows);
+            },
+            () => PickItem(main, mountsOnly, idx / PageRows),
+            pos: new Vector2(500, 108));
     }
 
-    private static void CatalogBuilds(Main main)
+    private static void OpenItemEdit(Main main, bool mountsOnly, int idx)
+    {
+        int i = idx;
+        System.Func<Tstd.Core.ItemDef> cur = () => main.Gen.Items.Where(x => mountsOnly ? x.Type == "mount" : x.Type != "mount").ToList()[i];
+        main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · " + cur().Id,
+            AssetEditOps.ItemFields,
+            f => AssetEditOps.Show(f, cur()),
+            f => AssetEditOps.Raw(f, cur()),
+            (f, d) => { var t = cur(); AssetEditOps.Adjust(ref t, f, d); },
+            (n, v) => { var t = cur(); AssetEditOps.SetText(ref t, n, v); },
+            () => AssetEditOps.Validate(cur()),
+            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) main.Gen.MergeToData(main.Db); return ok; },
+            () => PickItem(main, mountsOnly, idx / PageRows)));
+    }
+
+    private static void PickMap(Main main, int page)
+    {
+        var items = main.Gen.Maps.Select(mp => mp.Name + "［" + mp.Id + "］" + mp.W + "×" + mp.H + (mp.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal) ? " 城镇" : " 秘境")).ToList();
+        ShowPaged(main, "生成地图", items, page, idx => () => MapActions(main, idx), () => OpenCatalog(main));
+    }
+
+    private static void MapActions(Main main, int idx)
+    {
+        var mp = main.Gen.Maps[idx];
+        main.Ui.ShowMenu("地图 · " + mp.Name,
+            new List<string> { "查看详情", "删除此图", "返回" },
+            i =>
+            {
+                if (i == 0) main.Ui.ShowMessages(new List<string>
+                    {
+                        mp.Name + "［" + mp.Id + "］" + mp.W + "×" + mp.H,
+                        "出口 " + mp.Exits.Count + " 处，NPC " + mp.Npcs.Count + " 名，触发器 " + mp.Triggers.Count + " 处，遇敌 " + mp.Encounters.Count + " 组",
+                        "（网格级编辑另立节点，本版仅元信息管理。）",
+                    }, () => PickMap(main, idx / PageRows));
+                else if (i == 1)
+                {
+                    main.Gen.RemoveMap(main.Db, mp.Id);
+                    Persist(main);
+                    main.Ui.ShowMessages(new List<string> { "已删除 " + mp.Name + "（清单∪查表∪世界图出口清理，user://gen 已落盘）。" }, () => OpenCatalog(main));
+                }
+                else PickMap(main, idx / PageRows);
+            },
+            () => PickMap(main, idx / PageRows),
+            pos: new Vector2(500, 108));
+    }
+
+    private static void PickBuild(Main main)
     {
         var g = main.Gen;
-        int total = g.Buildings.Count + g.Props.Count;
-        var lines = new List<string>();
-        if (total == 0) lines.Add("营造册尚空——去「营造新图」添置建筑/陈设。");
-        int shown = 0;
-        foreach (var b in g.Buildings)
+        var items = new List<string>();
+        foreach (var b in g.Buildings) items.Add("建筑：" + b.Name + "（" + b.KindName + " " + b.W + "×" + b.H + "）［" + b.Id + "］");
+        foreach (var p in g.Props) items.Add("陈设：" + p.Name + "（" + p.KindName + "）［" + p.Id + "］");
+        ShowPaged(main, "建筑陈设", items, 0, idx => () =>
         {
-            if (shown >= 12) break;
-            lines.Add(b.Name + "（" + b.W + "×" + b.H + "）：" + string.Join("、", b.Services));
-            shown++;
-        }
-        foreach (var p in g.Props)
-        {
-            if (shown >= 12) break;
-            lines.Add(p.Name + "（" + PropNames.GetValueOrDefault(p.KindName, p.KindName) + "）");
-            shown++;
-        }
-        if (total > 12) lines.Add("……其余 " + (total - 12) + " 件略。");
-        if (total > 0) lines.Add("合计建筑 " + g.Buildings.Count + " 座、陈设 " + g.Props.Count + " 件（营造城镇时取用）。");
-        main.Ui.ShowMessages(lines, () => OpenCatalog(main));
+            bool isB = idx < g.Buildings.Count;
+            if (isB) BuildingActions(main, idx);
+            else PropActions(main, idx - g.Buildings.Count);
+        }, () => OpenCatalog(main));
+    }
+
+    private static void BuildingActions(Main main, int idx)
+    {
+        var b = main.Gen.Buildings[idx];
+        main.Ui.ShowMenu("建筑 · " + b.Name,
+            new List<string> { "查看详情", "编辑字段（素材编辑台）", "删除此建筑", "返回" },
+            i =>
+            {
+                if (i == 0) main.Ui.ShowMessages(new List<string>
+                    {
+                        b.Name + "（" + b.KindName + "）［" + b.Id + "］ " + b.W + "×" + b.H,
+                        "服务：" + string.Join("、", b.Services),
+                        "瓦面：" + string.Join(" / ", b.Rows),
+                    }, () => PickBuild(main));
+                else if (i == 1) OpenBuildingEdit(main, idx);
+                else if (i == 2)
+                {
+                    main.Gen.RemoveBuilding(b.Id);
+                    Persist(main);
+                    main.Ui.ShowMessages(new List<string> { "已删除建筑 " + b.Name + "（目录清理，user://gen 已落盘）。" }, () => OpenCatalog(main));
+                }
+                else PickBuild(main);
+            },
+            () => PickBuild(main),
+            pos: new Vector2(500, 108));
+    }
+
+    private static void OpenBuildingEdit(Main main, int idx)
+    {
+        int i = idx;
+        main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · 建筑 " + main.Gen.Buildings[i].Id,
+            AssetEditOps.BuildFields,
+            f => AssetEditOps.Show(f, main.Gen.Buildings[i]),
+            f => AssetEditOps.Raw(f, main.Gen.Buildings[i]),
+            (f, d) => { var t = main.Gen.Buildings[i]; AssetEditOps.Adjust(ref t, f, d); },
+            (n, v) => { var t = main.Gen.Buildings[i]; AssetEditOps.SetText(ref t, n, v); },
+            () => AssetEditOps.Validate(main.Gen.Buildings[i]),
+            () => main.Gen.SaveAll(UserGenDir),
+            () => PickBuild(main)));
+    }
+
+    private static void PropActions(Main main, int idx)
+    {
+        var p = main.Gen.Props[idx];
+        main.Ui.ShowMenu("陈设 · " + p.Name,
+            new List<string> { "查看详情", "编辑字段（素材编辑台）", "删除此陈设", "返回" },
+            i =>
+            {
+                if (i == 0) main.Ui.ShowMessages(new List<string>
+                    {
+                        p.Name + "（" + p.KindName + "）［" + p.Id + "］",
+                        "瓦面字符 '" + p.Tile + "'，阻挡：" + (p.Blocked ? "是" : "否"),
+                    }, () => PickBuild(main));
+                else if (i == 1) OpenPropEdit(main, idx);
+                else if (i == 2)
+                {
+                    main.Gen.RemoveProp(p.Id);
+                    Persist(main);
+                    main.Ui.ShowMessages(new List<string> { "已删除陈设 " + p.Name + "（目录清理，user://gen 已落盘）。" }, () => OpenCatalog(main));
+                }
+                else PickBuild(main);
+            },
+            () => PickBuild(main),
+            pos: new Vector2(500, 108));
+    }
+
+    private static void OpenPropEdit(Main main, int idx)
+    {
+        int i = idx;
+        main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · 陈设 " + main.Gen.Props[i].Id,
+            AssetEditOps.PropFields,
+            f => AssetEditOps.Show(f, main.Gen.Props[i]),
+            f => AssetEditOps.Raw(f, main.Gen.Props[i]),
+            (f, d) => { var t = main.Gen.Props[i]; AssetEditOps.Adjust(ref t, f, d); },
+            (n, v) => { var t = main.Gen.Props[i]; AssetEditOps.SetText(ref t, n, v); },
+            () => AssetEditOps.Validate(main.Gen.Props[i]),
+            () => main.Gen.SaveAll(UserGenDir),
+            () => PickBuild(main)));
     }
 }
