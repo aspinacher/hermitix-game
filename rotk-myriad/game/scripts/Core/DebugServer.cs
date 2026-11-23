@@ -10,6 +10,7 @@ namespace Tstd.Core;
 /// 本地调试服务（仅 127.0.0.1:7777）：外部脚本经 TCP 注入按键/截屏/查状态——不占用真实键盘。
 /// 协议：每行一个 JSON 命令，逐行应答。
 ///   {"cmd":"key","act":"Confirm"}          注入一次动作（Up/Down/Left/Right/Confirm/Cancel/Menu）
+///   {"cmd":"walk","act":"Up","steps":8}    注入 n 帧按住（移动通道）
 ///   {"cmd":"screenshot","path":"user://x.png"}  主线程截屏落盘
 ///   {"cmd":"state","path":"user://state.json"}  导出当前状态（Map/Chapter/Gold/Flags/Party）
 ///   {"cmd":"quit"}                          退出游戏
@@ -101,6 +102,14 @@ public static class DebugServer
                         {
                             GameInput.InjectPress(act);
                             GameLog.Verbose("DBG key " + act);
+                        }
+                        break;
+                    case "walk":
+                        if (d.TryGetValue("act", out var wa) && System.Enum.TryParse(wa.GetString(), out GAct wAct)
+                            && d.TryGetValue("steps", out var st2))
+                        {
+                            GameInput.InjectSteps(wAct, st2.GetInt32());
+                            GameLog.Verbose("DBG walk " + wAct + " x" + st2.GetInt32());
                         }
                         break;
                     case "screenshot":

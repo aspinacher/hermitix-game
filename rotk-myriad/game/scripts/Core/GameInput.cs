@@ -23,9 +23,13 @@ public static class GameInput
     private static bool _loaded;
 
     private static readonly Queue<GAct> Injected = new();
+    private static readonly Queue<GAct> Held = new();
 
     /// 调试 API：程序化注入一次动作（DebugServer 经此驱动游戏，不占用真实键盘）。
     public static void InjectPress(GAct act) { lock (Injected) Injected.Enqueue(act); }
+
+    /// 调试 API：注入 n 帧按住（移动通道——DirHeld/Down 为轮询语义，JustPressed 边沿注不上）[G4 冒烟]
+    public static void InjectSteps(GAct act, int steps) { lock (Held) for (int i = 0; i < steps; i++) Held.Enqueue(act); }
 
     public static string ActName(GAct a) => a switch
     {
@@ -153,6 +157,10 @@ public static class GameInput
     public static bool Down(GAct act)
     {
         if (!_loaded) LoadBindings();   // 惰性初始化：任意入口先加载绑定
+        lock (Held)
+        {
+            if (Held.Count > 0 && Held.Peek() == act) { Held.Dequeue(); return true; }   // 注入按住：队头匹配即按住一帧 [G4 冒烟]
+        }
         foreach (var b in Map[act]) if (BindingDown(b)) return true;
         if (act == GAct.Left && Axis(0, JoyAxis.LeftX) < -0.5f) return true;
         if (act == GAct.Right && Axis(0, JoyAxis.LeftX) > 0.5f) return true;

@@ -767,5 +767,115 @@
       }
     ],
     "Encounters": []
+  },
+  {
+    "Id": "gen_tw_0001",
+    "Name": "新丰集",
+    "IsWorld": false,
+    "W": 24,
+    "H": 16,
+    "Tiles": [
+      "SSSSSSSSSSSSSSSSSSSSSSSS",
+      "SD.......ppDpp........DS",
+      "SD.......vvvvv........DS",
+      "S........vvvvv.........S",
+      "S..sD.......sD....sD...S",
+      "S..SD.......SD....SD...S",
+      "S.....r....W...r.......S",
+      "S......sDs......sD.....S",
+      "S......SDS......SD.....S",
+      "S......................S",
+      "S..SD......r.......SD..S",
+      "S..SD.......SD.....SD..S",
+      "S...........SD.........S",
+      "S.h..............h...h.S",
+      "S......................S",
+      "SSSSSSSSSSSDSSSSSSSSSSSS"
+    ],
+    "Exits": [
+      {
+        "X": 11,
+        "Y": 15,
+        "ToMap": "world1",
+        "ToX": 20,
+        "ToY": 14
+      }
+    ],
+    "Npcs": [
+      {
+        "X": 11,
+        "Y": 8,
+        "Name": "天工阁掌柜",
+        "Role": "workshop",
+        "Dialog": [
+          "掌柜：客官可是要召募豪杰、锻造神兵？",
+          "掌柜：小店天工阁，万相皆可造。（对话即入）"
+        ],
+        "RequiresFlag": null,
+        "SetFlag": null,
+        "LeaveIds": null,
+        "JoinIds": null,
+        "GiveGold": 0,
+        "GiveProvisions": 0,
+        "GiveItems": null,
+        "DialogAfter": null
+      },
+      {
+        "X": 4,
+        "Y": 6,
+        "Name": "杂货商人",
+        "Role": "shop",
+        "Dialog": [
+          "商人：针头线脑、干粮草鞋，客官随意挑。",
+          "商人：（城中买卖，先记在账上便是。）"
+        ],
+        "RequiresFlag": null,
+        "SetFlag": null,
+        "LeaveIds": null,
+        "JoinIds": null,
+        "GiveGold": 0,
+        "GiveProvisions": 0,
+        "GiveItems": null,
+        "DialogAfter": null
+      },
+      {
+        "X": 15,
+        "Y": 12,
+        "Name": "居民",
+        "Role": "plain",
+        "Dialog": [
+          "居民：今年秋收还成，就是城门口的兵又添了一拨。",
+          "居民：（压低声音）南边官道最近不太平，客官赶路当心。"
+        ],
+        "RequiresFlag": null,
+        "SetFlag": null,
+        "LeaveIds": null,
+        "JoinIds": null,
+        "GiveGold": 0,
+        "GiveProvisions": 0,
+        "GiveItems": null,
+        "DialogAfter": null
+      },
+      {
+        "X": 19,
+        "Y": 13,
+        "Name": "居民",
+        "Role": "plain",
+        "Dialog": [
+          "居民：井水甜，灯火亮，铁匠铺的锤子半夜都响。",
+          "居民：（老者眯眼打量）外乡人？走累了城里有客栈。"
+        ],
+        "RequiresFlag": null,
+        "SetFlag": null,
+        "LeaveIds": null,
+        "JoinIds": null,
+        "GiveGold": 0,
+        "GiveProvisions": 0,
+        "GiveItems": null,
+        "DialogAfter": null
+      }
+    ],
+    "Triggers": [],
+    "Encounters": []
   }
 ]

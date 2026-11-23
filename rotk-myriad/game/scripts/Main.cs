@@ -30,9 +30,23 @@ public partial class Main : Node
         Db = Data.Load();
         GameLog.Log($"数据加载完成：chapters={Db.Chapters?.Count ?? -1} errors={Db.Errors?.Count ?? -1}");
         Gen = new GenManager();   // （恢复：并发编辑中此赋值行被覆盖丢失，L32 NRE 根因）
-        Gen.LoadAll("res://data/gen");           // G1 示例产物；G3 扩展 user:// 运行时生成
+        // 素材库装载（采纳制）：user://gen 活库已立则以它为准（万相工坊增删即持久）；
+        // 首次启动把 res://data/gen 种子收编入活库。删除 user://gen 目录即可重置回种子。
+        if (FileAccess.FileExists("user://gen/characters_gen.json"))
+        {
+            Gen.LoadAll("user://gen");
+            GD.Print("[GEN] 素材库=user://gen（工坊活库）");
+        }
+        else
+        {
+            Gen.LoadAll("res://data/gen");
+            Gen.SaveAll("user://gen");
+            GD.Print("[GEN] 素材库=res://data/gen 种子已采纳至 user://gen");
+        }
         Gen.MergeToData(Db);                      // 生成将/装备/秘境并入查表
         foreach (var lg in GenRuntime.InjectRealmEntries(Db, Gen))   // 秘境入口（运行时注入·不动原版数据文件）
+            GD.Print("[GEN] " + lg);
+        foreach (var lg in GenRuntime.InjectTownEntries(Db, Gen))    // 城镇入口（G4：官府路牌·不动原版数据文件）
             GD.Print("[GEN] " + lg);
         GD.Print("[GEN] " + GenRuntime.InjectWorkshopNpc(Db));   // 天工阁掌柜（G3）
         Ui = new UiLayer();
@@ -52,7 +66,7 @@ public partial class Main : Node
                 return;
             }
         }
-        if (Db.Errors.Count > 0) { GameLog.Log("数据错误 " + Db.Errors.Count + " 条，进入错误展示"); ShowDataErrors(); return; }
+        if (Db is { Errors.Count: > 0 }) { GameLog.Log("数据错误 " + Db.Errors.Count + " 条，进入错误展示"); ShowDataErrors(); return; }   // is 模式空引用防护（修 G3 遗留 CS8602，语义不变）
         DebugServer.Start();   // 本地调试 API（127.0.0.1:7777：按键注入/截屏/状态导出）
         GameLog.Log("进入标题画面");
         ShowTitle();
@@ -131,6 +145,20 @@ public partial class Main : Node
             var imgB = GetViewport().GetTexture().GetImage();
             imgB.SavePng(pngPath);
             GD.Print("[SHOT] battle saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "fieldmenu")
+        {
+            // 字段菜单目验（天工阁入口）：--shot=<png>,fieldmenu,0,0
+            EnterMap("xuzhou", 9, 12);
+            await ToSignal(GetTree().CreateTimer(0.5), "timeout");
+            OpenFieldMenu();
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            var imgM = GetViewport().GetTexture().GetImage();
+            imgM.SavePng(pngPath);
+            GD.Print("[SHOT] fieldmenu saved " + pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;

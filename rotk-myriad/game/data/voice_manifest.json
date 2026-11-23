@@ -1,6 +1,6 @@
 {
  "generated": "",
- "total": 338,
+ "total": 419,
  "items": [
   {
    "id": "vo_dlg_baimapo_001",
@@ -223,6 +223,72 @@
    "status": "pending"
   },
   {
+   "id": "vo_dlg_baimapo_021",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "白马坡古驿道旁，一座废弃的烽火台下压着一杆铁枪。",
+   "speech": "白马坡古驿道旁，一座废弃的烽火台下压着一杆铁枪。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_baimapo_022",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "枪身厚重——中垒校尉的制式装备，主人治军严谨。",
+   "speech": "枪身厚重——中垒校尉的制式装备，主人治军严谨。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_baimapo_023",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "烽火台下铁枪——中垒·铁壁！（朱灵专武）",
+   "speech": "烽火台下铁枪——中垒·铁壁！（朱灵专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_baimapo_024",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "白马坡乱石堆中，一柄短刃插在石缝里，刃口犹锐。",
+   "speech": "白马坡乱石堆中，一柄短刃插在石缝里，刃口犹锐。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_baimapo_025",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "石上刻着先登二字——陷阵之士的信物。",
+   "speech": "石上刻着先登二字——陷阵之士的信物。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_baimapo_026",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "baimapo",
+   "speaker": "narrator",
+   "text": "石缝短刃——先登·锐锋！（露昭专武）",
+   "speech": "石缝短刃——先登·锐锋！（露昭专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
    "id": "vo_dlg_bowangpo_001",
    "style": "default",
    "domain": "dlg",
@@ -297,6 +363,72 @@
    "text": "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！",
    "speech": "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！",
    "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_008",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "narrator",
+   "text": "博望坡余烬中，一把白羽扇插在焦土上，纤尘不染。",
+   "speech": "博望坡余烬中，一把白羽扇插在焦土上，纤尘不染。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_009",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "扇骨刻着小字",
+   "text": "扇骨刻着小字：卧龙所赐，持者如吾。",
+   "speech": "卧龙所赐，持者如吾。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_010",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "narrator",
+   "text": "取起羽扇——羽扇·卧龙！（诸葛亮专武）",
+   "speech": "取起羽扇——羽扇·卧龙！（诸葛亮专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_011",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "narrator",
+   "text": "坡侧古松下埋着一杆银枪，枪缨如火。",
+   "speech": "坡侧古松下埋着一杆银枪，枪缨如火。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_012",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "枪杆刻字",
+   "text": "枪杆刻字：龙胆。",
+   "speech": "龙胆。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_bowangpo_013",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "bowangpo",
+   "speaker": "narrator",
+   "text": "拔出银枪——龙胆·银锋！（赵云专武）",
+   "speech": "拔出银枪——龙胆·银锋！（赵云专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -428,6 +560,105 @@
    "speaker": "narrator",
    "text": "角落的木箱里装着金子！",
    "speech": "角落的木箱里装着金子！",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_013",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "洞窟最深处，石壁上刻着两行古字：",
+   "speech": "洞窟最深处，石壁上刻着两行古字：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_014",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "『仁者无敌，德者居之。』石缝中隐约有剑光闪烁……",
+   "speech": "『仁者无敌，德者居之。』石缝中隐约有剑光闪烁……",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_015",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "取出一柄古朴双剑——双股剑·仁德！（刘备专武）",
+   "speech": "取出一柄古朴双剑——双股剑·仁德！（刘备专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_016",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "洞窟石台上放着一卷《春秋》，书下压着一柄长刀。",
+   "speech": "洞窟石台上放着一卷《春秋》，书下压着一柄长刀。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_017",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "刀身映出灯火，隐有龙纹盘绕……",
+   "speech": "刀身映出灯火，隐有龙纹盘绕……",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_018",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "青龙纹长刀——偃月·春秋！（关羽专武）",
+   "speech": "青龙纹长刀——偃月·春秋！（关羽专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_019",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "洞窟角落散落着空酒坛，坛堆后面插着一杆长矛。",
+   "speech": "洞窟角落散落着空酒坛，坛堆后面插着一杆长矛。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_020",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "矛尖犹带杀气，仿佛主人曾在此痛饮骂阵……",
+   "speech": "矛尖犹带杀气，仿佛主人曾在此痛饮骂阵……",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_cave1_021",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "cave1",
+   "speaker": "narrator",
+   "text": "雷吼长矛——蛇矛·燕吼！（张飞专武）",
+   "speech": "雷吼长矛——蛇矛·燕吼！（张飞专武）",
    "priority": 2,
    "status": "pending"
   },
@@ -604,6 +835,39 @@
    "speaker": "narrator",
    "text": "江夏，刘琦已备船相迎。",
    "speech": "江夏，刘琦已备船相迎。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_changbanpo_017",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "changbanpo",
+   "speaker": "narrator",
+   "text": "长坂桥头断戟残枪遍布，一杆黑枪斜插在桥墩裂缝里。",
+   "speech": "长坂桥头断戟残枪遍布，一杆黑枪斜插在桥墩裂缝里。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_changbanpo_018",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "changbanpo",
+   "speaker": "narrator",
+   "text": "枪杆刻着孤狼图腾——魏延旧部埋下的信物。",
+   "speech": "枪杆刻着孤狼图腾——魏延旧部埋下的信物。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_changbanpo_019",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "changbanpo",
+   "speaker": "narrator",
+   "text": "拔出黑枪——孤狼·反骨！（魏延专武）",
+   "speech": "拔出黑枪——孤狼·反骨！（魏延专武）",
    "priority": 2,
    "status": "pending"
   },
@@ -1136,6 +1400,72 @@
    "status": "pending"
   },
   {
+   "id": "vo_dlg_guanyu_road_031",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "古道旁的石碑上刻着西凉军驻营的痕迹，土中埋着一杆铁脊枪。",
+   "speech": "古道旁的石碑上刻着西凉军驻营的痕迹，土中埋着一杆铁脊枪。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_guanyu_road_032",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "出土时枪身犹带沙场的肃杀之气——锦狮之爪。",
+   "speech": "出土时枪身犹带沙场的肃杀之气——锦狮之爪。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_guanyu_road_033",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "铁脊枪出土——狮噬·铁脊！（马超专武）",
+   "speech": "铁脊枪出土——狮噬·铁脊！（马超专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_guanyu_road_034",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "古道岔路旁立着一座无名马桩，桩下埋着一杆从骑之枪。",
+   "speech": "古道岔路旁立着一座无名马桩，桩下埋着一杆从骑之枪。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_guanyu_road_035",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "枪杆朴素无纹，却沉稳可靠——如它的主人。",
+   "speech": "枪杆朴素无纹，却沉稳可靠——如它的主人。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_guanyu_road_036",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "guanyu_road",
+   "speaker": "narrator",
+   "text": "从骑之枪——西凉·从骑！（马岱专武）",
+   "speech": "从骑之枪——西凉·从骑！（马岱专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
    "id": "vo_dlg_hanzhong_001",
    "style": "default",
    "domain": "dlg",
@@ -1323,6 +1653,39 @@
    "status": "pending"
   },
   {
+   "id": "vo_dlg_hanzhong_018",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "hanzhong",
+   "speaker": "narrator",
+   "text": "汉中谋士府旧址，案上放着一卷兵书与一柄短剑。",
+   "speech": "汉中谋士府旧址，案上放着一卷兵书与一柄短剑。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_hanzhong_019",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "hanzhong",
+   "speaker": "兵书扉页写着",
+   "text": "兵书扉页写着：孝直遗策，赠有缘人。",
+   "speech": "孝直遗策，赠有缘人。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_hanzhong_020",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "hanzhong",
+   "speaker": "narrator",
+   "text": "案上短剑——奇佐·孝直！（法正专武）",
+   "speech": "案上短剑——奇佐·孝直！（法正专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
    "id": "vo_dlg_jiangxia_001",
    "style": "default",
    "domain": "dlg",
@@ -1419,6 +1782,39 @@
    "text": "掌柜：伤药大伤药。",
    "speech": "伤药大伤药。",
    "priority": 3,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jiangxia_010",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jiangxia",
+   "speaker": "narrator",
+   "text": "江夏渡口石亭，一位文士望着江水吟诗。",
+   "speech": "江夏渡口石亭，一位文士望着江水吟诗。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jiangxia_011",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jiangxia",
+   "speaker": "narrator",
+   "text": "『湖海之士陈元龙是也。此剑随我半生，赠予豪杰。』",
+   "speech": "『湖海之士陈元龙是也。此剑随我半生，赠予豪杰。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jiangxia_012",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jiangxia",
+   "speaker": "narrator",
+   "text": "文士赠剑——湖海·元龙！（陈登专武）",
+   "speech": "文士赠剑——湖海·元龙！（陈登专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -1889,8 +2285,8 @@
    "domain": "dlg",
    "scene": "jingzhou",
    "speaker": "narrator",
-   "text": "感谢试玩！北伐篇待续……",
-   "speech": "感谢试玩！北伐篇待续……",
+   "text": "荆州的失守，拉开了北伐的序幕……（前往汉中，出师北伐！）",
+   "speech": "荆州的失守，拉开了北伐的序幕……（前往汉中，出师北伐！）",
    "priority": 1,
    "status": "pending"
   },
@@ -1903,6 +2299,72 @@
    "text": "全篇终",
    "speech": "全篇终",
    "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_028",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "荆州酒肆角落，一个相貌丑陋的先生独自酌酒，案上放着一只铁笛。",
+   "speech": "荆州酒肆角落，一个相貌丑陋的先生独自酌酒，案上放着一只铁笛。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_029",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "『凤雏岂是池中物？此物赠君，权当见面礼。』",
+   "speech": "『凤雏岂是池中物？此物赠君，权当见面礼。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_030",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "接过铁笛——凤雏·连环！（庞统专武）",
+   "speech": "接过铁笛——凤雏·连环！（庞统专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_031",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "荆州富商宅邸，一位儒商指着案上短剑：",
+   "speech": "荆州富商宅邸，一位儒商指着案上短剑：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_032",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "『糜竺散尽家财随主公起兵，唯此剑留作念想。今赠豪杰，不负平生。』",
+   "speech": "『糜竺散尽家财随主公起兵，唯此剑留作念想。今赠豪杰，不负平生。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jingzhou_033",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jingzhou",
+   "speaker": "narrator",
+   "text": "接剑在手——富商·义资！（糜竺专武）",
+   "speech": "接剑在手——富商·义资！（糜竺专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -2038,6 +2500,72 @@
    "status": "pending"
   },
   {
+   "id": "vo_dlg_jizhou_013",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "冀州古战场遗址，两杆银枪交叉插在土中，枪下石碑刻着：",
+   "speech": "冀州古战场遗址，两杆银枪交叉插在土中，枪下石碑刻着：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jizhou_014",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "『河北双璧，虽败犹荣。』",
+   "speech": "『河北双璧，虽败犹荣。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jizhou_015",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "拔出左枪——河北·狮盔！（颜良专武）",
+   "speech": "拔出左枪——河北·狮盔！（颜良专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jizhou_016",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "古战场右侧，一杆重型长枪插在磐石缝中，无人能拔。",
+   "speech": "古战场右侧，一杆重型长枪插在磐石缝中，无人能拔。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jizhou_017",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "枪杆刻着虎头纹——用力一拔，应手而出！",
+   "speech": "枪杆刻着虎头纹——用力一拔，应手而出！",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_jizhou_018",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "jizhou",
+   "speaker": "narrator",
+   "text": "虎牙长枪出鞘——河北·虎牙！（文丑专武）",
+   "speech": "虎牙长枪出鞘——河北·虎牙！（文丑专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
    "id": "vo_dlg_longzhong_001",
    "style": "default",
    "domain": "dlg",
@@ -2166,6 +2694,72 @@
    "speaker": "narrator",
    "text": "（回新野备战，曹军将至。）",
    "speech": "（回新野备战，曹军将至。）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_013",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "草庐石桌上一柄短剑压着半张棋谱，旁有字条：",
+   "speech": "草庐石桌上一柄短剑压着半张棋谱，旁有字条：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_014",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "『元直远行，留剑赠有缘。走马荐贤，勿忘苍生。』",
+   "speech": "『元直远行，留剑赠有缘。走马荐贤，勿忘苍生。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_015",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "收起短剑——剑琴·元直！（徐庶专武）",
+   "speech": "收起短剑——剑琴·元直！（徐庶专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_016",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "水镜山庄正堂，白眉老人微笑着递出一面古镜和一柄小剑：",
+   "speech": "水镜山庄正堂，白眉老人微笑着递出一面古镜和一柄小剑：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_017",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "『好！好！卧龙已出，此剑当赠后来者。』",
+   "speech": "『好！好！卧龙已出，此剑当赠后来者。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_longzhong_018",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "longzhong",
+   "speaker": "narrator",
+   "text": "水镜先生赠剑——水镜·明鉴！（司马徽专武）",
+   "speech": "水镜先生赠剑——水镜·明鉴！（司马徽专武）",
    "priority": 2,
    "status": "pending"
   },
@@ -2456,6 +3050,72 @@
    "status": "pending"
   },
   {
+   "id": "vo_dlg_wuzhangyuan_001",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "narrator",
+   "text": "五丈原秋风萧瑟，魏军大营旌旗蔽日。",
+   "speech": "五丈原秋风萧瑟，魏军大营旌旗蔽日。",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_wuzhangyuan_002",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "司马懿出阵",
+   "text": "司马懿出阵：『诸葛村夫！你上知天文下知地理，可识得天下大势？』",
+   "speech": "『诸葛村夫！你上知天文下知地理，可识得天下大势？』",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_wuzhangyuan_003",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "诸葛亮摇扇微笑",
+   "text": "诸葛亮摇扇微笑：『仲达，天下大势，分久必合——今日便做个了断！』",
+   "speech": "『仲达，天下大势，分久必合——今日便做个了断！』",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_wuzhangyuan_004",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "narrator",
+   "text": "司马懿败退，魏军大溃——",
+   "speech": "司马懿败退，魏军大溃——",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_wuzhangyuan_005",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "narrator",
+   "text": "秋风五丈原，出师未捷身先死；然北伐之志，永照汗青！",
+   "speech": "秋风五丈原，出师未捷身先死；然北伐之志，永照汗青！",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_wuzhangyuan_006",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "wuzhangyuan",
+   "speaker": "narrator",
+   "text": "『三国演义·万相书』一周目——完！感谢游玩！",
+   "speech": "『三国演义·万相书』一周目——完！感谢游玩！",
+   "priority": 1,
+   "status": "pending"
+  },
+  {
    "id": "vo_dlg_xianren_001",
    "style": "default",
    "domain": "dlg",
@@ -2530,6 +3190,72 @@
    "text": "（获得【太平要术】+【赤兔马】——谋略与速度冠绝天下！）",
    "speech": "（获得【太平要术】+【赤兔马】——谋略与速度冠绝天下！）",
    "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_008",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "仙人洞深处，一面铜镜映出倾城之影，镜下压着一柄细剑。",
+   "speech": "仙人洞深处，一面铜镜映出倾城之影，镜下压着一柄细剑。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_009",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "剑鞘雕着连环纹——仿佛在诉说一段倾国的往事。",
+   "speech": "剑鞘雕着连环纹——仿佛在诉说一段倾国的往事。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_010",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "镜下细剑——闭月·连环！（貂蝉专武）",
+   "speech": "镜下细剑——闭月·连环！（貂蝉专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_011",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "洞中石壁刻着一头潜龙，龙首处嵌着一柄短刀。",
+   "speech": "洞中石壁刻着一头潜龙，龙首处嵌着一柄短刀。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_012",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "拔出短刀，石刻潜龙仿佛活了过来——蓄势待发！",
+   "speech": "拔出短刀，石刻潜龙仿佛活了过来——蓄势待发！",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xianren_013",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xianren",
+   "speaker": "narrator",
+   "text": "龙首短刀——蛰龙·潜锋！（刘封专武）",
+   "speech": "龙首短刀——蛰龙·潜锋！（刘封专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -2728,6 +3454,72 @@
    "text": "（往长坂坡方向撤退！）",
    "speech": "（往长坂坡方向撤退！）",
    "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_019",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "新野城角，一黑脸大汉独坐饮酒，身旁放着一柄厚背刀。",
+   "speech": "新野城角，一黑脸大汉独坐饮酒，身旁放着一柄厚背刀。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_020",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "『俺周仓，愿为关将军扛刀终身！这柄刀，赠予同道。』",
+   "speech": "『俺周仓，愿为关将军扛刀终身！这柄刀，赠予同道。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_021",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "接过厚背刀——扛刀·忠仆！（周仓专武）",
+   "speech": "接过厚背刀——扛刀·忠仆！（周仓专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_022",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "演武场角落，少年正在练刀，招式有三分关羽的影子。",
+   "speech": "演武场角落，少年正在练刀，招式有三分关羽的影子。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_023",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "『我是关平。这柄刀随我多年，赠予可信之人。』",
+   "speech": "『我是关平。这柄刀随我多年，赠予可信之人。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_xinye_024",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "xinye",
+   "speaker": "narrator",
+   "text": "少年递过长刀——承志·少刃！（关平专武）",
+   "speech": "少年递过长刀——承志·少刃！（关平专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -3110,9 +3902,75 @@
    "domain": "dlg",
    "scene": "yingling",
    "speaker": "narrator",
-   "text": "（获得【方天画戟】强化版神兵——四周目专属！）",
-   "speech": "（获得【方天画戟】强化版神兵——四周目专属！）",
+   "text": "（获得【青龙偃月魂】——关羽英灵认可的四周目专属神兵！）",
+   "speech": "（获得【青龙偃月魂】——关羽英灵认可的四周目专属神兵！）",
    "priority": 1,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_006",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "narrator",
+   "text": "山道旁一棵古松被雷劈开，树心藏着一柄宝弓。",
+   "speech": "山道旁一棵古松被雷劈开，树心藏着一柄宝弓。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_007",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "弓上刻字",
+   "text": "弓上刻字：老骥伏枥，志在千里。",
+   "speech": "老骥伏枥，志在千里。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_008",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "narrator",
+   "text": "树心宝弓——落日·百步！（黄忠专武）",
+   "speech": "树心宝弓——落日·百步！（黄忠专武）",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_009",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "narrator",
+   "text": "山城旧址，一位老将的断刀插在城砖中，砖上刻着：",
+   "speech": "山城旧址，一位老将的断刀插在城砖中，砖上刻着：",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_010",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "narrator",
+   "text": "『严颜在此，断头将军，宁死不降。』",
+   "speech": "『严颜在此，断头将军，宁死不降。』",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_dlg_yingling_011",
+   "style": "default",
+   "domain": "dlg",
+   "scene": "yingling",
+   "speaker": "narrator",
+   "text": "拔出断刀——巴蜀·老将！（严颜专武）",
+   "speech": "拔出断刀——巴蜀·老将！（严颜专武）",
+   "priority": 2,
    "status": "pending"
   },
   {
@@ -3607,6 +4465,39 @@
    "speaker": "narrator",
    "text": "然而荆州城头灯火摇曳——东吴的刀，已悄悄出鞘……",
    "speech": "然而荆州城头灯火摇曳——东吴的刀，已悄悄出鞘……",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_intro_ch9_001",
+   "style": "default",
+   "domain": "intro",
+   "scene": "ch9",
+   "speaker": "narrator",
+   "text": "荆州失陷，关羽殒命——先帝誓师伐吴，却病逝白帝城。",
+   "speech": "荆州失陷，关羽殒命——先帝誓师伐吴，却病逝白帝城。",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_intro_ch9_002",
+   "style": "default",
+   "domain": "intro",
+   "scene": "ch9",
+   "speaker": "narrator",
+   "text": "诸葛亮继承遗志，出师北伐——",
+   "speech": "诸葛亮继承遗志，出师北伐——",
+   "priority": 2,
+   "status": "pending"
+  },
+  {
+   "id": "vo_intro_ch9_003",
+   "style": "default",
+   "domain": "intro",
+   "scene": "ch9",
+   "speaker": "narrator",
+   "text": "五丈原前，与宿命之敌司马懿，决一死战！",
+   "speech": "五丈原前，与宿命之敌司马懿，决一死战！",
    "priority": 2,
    "status": "pending"
   },

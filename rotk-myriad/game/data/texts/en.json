@@ -29,6 +29,8 @@
   "menu.bagEmpty": "The bag is empty.",
   "menu.bagTitle": "Items",
   "menu.useWho": "Use {0} on whom?",
+  "menu.save": "Save",
+  "menu.load": "Load",
   "menu.saveTitle": "Save",
   "menu.loadTitle": "Load",
   "menu.slot": "Save {0}",

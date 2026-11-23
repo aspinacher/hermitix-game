@@ -24,6 +24,14 @@ public static class GenRuntime
 
         foreach (var m in gen.Maps)
         {
+
+            // G4：城镇图不立秘境石碑（入口由 InjectTownEntries 注入）→ 跳过
+            if (m.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal))
+            {
+                log.Add("skip town " + m.Id);
+                continue;
+            }
+
             // 幂等：该秘境在世界图上已有出口（重复注入同一 ToMap）→ 跳过
             if (world.Exits.Any(e => e.ToMap == m.Id))
             {
@@ -180,5 +188,103 @@ public static class GenRuntime
         foreach (var n in map.Npcs) if (Dist(n.X, n.Y, x, y) < minDist) return false;
         foreach (var t in map.Triggers) if (Dist(t.X, t.Y, x, y) < minDist) return false;
         return true;
+    }
+    /// <summary>
+    /// G4：城镇入口注入（世界图出口+官府路牌；幂等；落点=城镇自身南门格）。
+    /// 对 gen.Maps 中 Id 前缀 gen_tw_ 的每张城镇：world 图加一条 ExitDef（落点=城镇 Exits[0] 自身格）
+    /// + 一座“官府路牌”NPC。幂等（该城镇在世界图已有出口 → 跳过）；入口格扫描与
+    /// InjectRealmEntries 同款（可走 + 既有 POI 曼哈顿 ≥3 + 本次已选格 ≥3）。
+    /// 返回日志行列表。worldMapId 图不存在 → 返回含 "err world 缺失" 的单行列表。
+    /// </summary>
+    public static List<string> InjectTownEntries(Data db, GenManager gen, string worldMapId = "world1")
+    {
+        var world = db.GetMap(worldMapId);
+        if (world == null)
+            return new List<string> { "err world 缺失: " + worldMapId };
+
+        var log = new List<string>();
+        var used = new List<(int X, int Y)>();   // 本次运行已选格（入口格∪路牌格）：格间距/占位约束用
+
+        foreach (var m in gen.Maps)
+        {
+            // 只处理生成城镇（秘境入口走 InjectRealmEntries）
+            if (!m.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal))
+                continue;
+
+            // 幂等：该城镇在世界图上已有出口（重复注入同一 ToMap）→ 跳过
+            if (world.Exits.Any(e => e.ToMap == m.Id))
+            {
+                log.Add("skip dup " + m.Id);
+                continue;
+            }
+
+            // 城镇自身无南门出口 → 无法落点，跳过
+            if (m.Exits.Count == 0)
+            {
+                log.Add("skip no-exit " + m.Id);
+                continue;
+            }
+
+            // 落点 = 城镇南门格（Exits[0] 自身格）：与城↔世界口径一致，防瞬时回弹
+            int landX = m.Exits[0].X, landY = m.Exits[0].Y;
+
+            // 选世界图入口格：从 (2,2) 起行优先扫描，条件同 InjectRealmEntries：
+            // a) 可走；b) 与 world 既有 Exits/Npcs/Triggers 曼哈顿距离 ≥3；c) 与本次已选格 ≥3。
+            int ex = -1, ey = -1;
+            for (int y = 2; y < world.H && ex < 0 && y < world.Tiles.Count; y++)
+            {
+                string row = world.Tiles[y];
+                for (int x = 2; x < world.W && x < row.Length; x++)
+                {
+                    if (!Data.Walkable(world, row[x])) continue;
+                    if (!FarFromExisting(world, x, y)) continue;
+                    if (used.Any(u => Dist(u.X, u.Y, x, y) < 3)) continue;
+                    ex = x; ey = y;
+                    break;
+                }
+            }
+            if (ex < 0)
+            {
+                log.Add("skip no-tile " + m.Id);
+                continue;
+            }
+            used.Add((ex, ey));
+
+            world.Exits.Add(new ExitDef { X = ex, Y = ey, ToMap = m.Id, ToX = landX, ToY = landY });
+
+            // 官府路牌：入口格 4 邻找空位（同 InjectRealmEntries 石碑口径）；找不到则省略（日志 npc=none）
+            int nx = -1, ny = -1;
+            foreach (var (dx, dy) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })   // 上/下/左/右
+            {
+                int cx = ex + dx, cy = ey + dy;
+                if (cx < 0 || cy < 0 || cy >= world.Tiles.Count || cx >= world.Tiles[cy].Length) continue;
+                if (!Data.Walkable(world, world.Tiles[cy][cx])) continue;
+                if (OccupiedByExisting(world, cx, cy)) continue;
+                if (used.Any(u => u.X == cx && u.Y == cy)) continue;
+                nx = cx; ny = cy;
+                break;
+            }
+            if (nx >= 0)
+            {
+                world.Npcs.Add(new NpcDef
+                {
+                    X = nx,
+                    Y = ny,
+                    Name = "官府路牌",
+                    Role = "plain",
+                    Dialog = new List<string>
+                    {
+                        "路牌：沿此道可至『" + m.Name + "』。",
+                        "路牌：（踏入前方空地即可前往。）",
+                    }
+                });
+                used.Add((nx, ny));
+            }
+
+            log.Add("town " + m.Id + " entry @" + worldMapId + " (" + ex + "," + ey + ") npc="
+                    + (nx >= 0 ? nx + "," + ny : "none"));
+        }
+
+        return log;
     }
 }

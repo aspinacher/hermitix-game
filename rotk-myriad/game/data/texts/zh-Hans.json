@@ -29,6 +29,8 @@
   "menu.bagEmpty": "背包空空如也。",
   "menu.bagTitle": "道具",
   "menu.useWho": "对谁使用 {0}？",
+  "menu.save": "存档",
+  "menu.load": "读档",
   "menu.saveTitle": "存档",
   "menu.loadTitle": "读档",
   "menu.slot": "存档 {0}",

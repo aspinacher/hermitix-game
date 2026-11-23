@@ -112,4 +112,33 @@ public static class NameGen
         }
         return "";
     }
+
+    // ===== 地图名（G3 工坊「营造」用：全原创组合，与既有图名查重） =====
+
+    private static readonly string[] RealmAdj = { "幽邃", "玄阴", "赤岩", "青岚", "白霜", "苍苔", "紫烟", "寒鸦" };
+    private static readonly string[] RealmNouns = { "岩窟", "秘谷", "古洞", "深穴", "寒潭", "石林", "废砦", "荒祠" };
+    private static readonly string[] TownPrefixes = { "新丰", "柳林", "白石", "青溪", "沙河", "鹿鸣", "杏花", "枫桥" };
+    private static readonly string[] TownSuffixes = { "坞", "庄", "集", "镇", "屯", "戍" };
+
+    /// 秘境名（形容+形制，32 次查重；耗尽返回空串）。
+    public static string NextRealmName(GenRng rng, ISet<string> taken)
+    {
+        for (int i = 0; i < 32; i++)
+        {
+            string n = rng.Pick(RealmAdj) + rng.Pick(RealmNouns);
+            if (!taken.Contains(n)) return n;
+        }
+        return "";
+    }
+
+    /// 城镇名（前缀+后缀，32 次查重；耗尽返回空串）。
+    public static string NextTownName(GenRng rng, ISet<string> taken)
+    {
+        for (int i = 0; i < 32; i++)
+        {
+            string n = rng.Pick(TownPrefixes) + rng.Pick(TownSuffixes);
+            if (!taken.Contains(n)) return n;
+        }
+        return "";
+    }
 }

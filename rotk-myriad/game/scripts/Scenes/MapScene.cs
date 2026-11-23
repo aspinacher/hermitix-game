@@ -36,34 +36,35 @@ public partial class MapScene : Node2D
     }
 
     private const float WorldTile = 36f;   // 星露谷比例（16px 源 ×2.25 视觉）
+    private const float TownTile = 64f;    // 城内近景（16px 源 ×4）：建筑/人物细节放大，摄像机跟随 [城内呈现方案 v1.0]
 
-    /// 当前格像素：室内图自适应放大铺满窗口；世界图固定 24px + 摄像机跟随
+    /// 当前格像素：世界图 36px 摄像机跟随；城内图 64px 近景 + 摄像机跟随（小于视口自动居中，不再整城一屏）
     private float CurTile()
     {
         if (_map == null) return WorldTile;
-        if (_map.IsWorld) return WorldTile;
-        float tx = (960f - 16f) / _map.W;
-        float ty = (720f - 76f) / _map.H;
-        return (float)System.Math.Floor(System.Math.Min(tx, ty));
+        return _map.IsWorld ? WorldTile : TownTile;
     }
 
-    /// 绘制原点：室内图居中；世界图摄像机跟随玩家（夹紧到地图边界），地图小于视口时居中
+    /// 绘制原点：地图小于视口→居中；大于视口→摄像机跟随玩家（夹紧到地图边界）。
+    /// 世界图视口 960×720；城内图绘制区受顶部 HUD(40px) 与底部状态带(36px) 挤压为 960×644、y 基准 40。
+    /// [城内呈现方案 v1.0：docs/05-方案/城内呈现与人物落点方案.md]
     private Vector2 Origin()
     {
         float t = CurTile();
+        bool world = _map.IsWorld;
+        float vw = 960f, vh = world ? 720f : 644f, yBase = world ? 0f : 40f;
         float mw = _map.W * t, mh = _map.H * t;
-        if (!_map.IsWorld)
-            return new Vector2((960f - mw) / 2f, 40f + (720f - 76f - mh) / 2f);
-        // 世界图：地图小于视口→居中（正 origin）；大于视口→摄像机跟随玩家（负 origin 夹紧）
         var st = Main.I.State;
         float px = (st.X + 0.5f) * t, py = (st.Y + 0.5f) * t;
-        float ox, oy;
-        if (mw <= 960f) ox = (960f - mw) / 2f; else ox = -System.Math.Clamp(px - 480f, 0f, mw - 960f);
-        if (mh <= 720f) oy = (720f - mh) / 2f; else oy = -System.Math.Clamp(py - 360f, 0f, mh - 720f);
+        float ox = mw <= vw ? (vw - mw) / 2f : -System.Math.Clamp(px - vw / 2f, 0f, mw - vw);
+        float oy = yBase + (mh <= vh ? (vh - mh) / 2f : -System.Math.Clamp(py - vh / 2f, 0f, mh - vh));
         return new Vector2(ox, oy);
     }
 
-    private Vector2 TileTopLeft(int x, int y) => Origin() + new Vector2(x * CurTile(), y * CurTile());
+    /// 玩家插值用「格局部像素」（不含 origin）：绘制时统一 origin + _drawPos。
+    /// 此前 TileTopLeft 内嵌 origin 再被外层二次相加——城内居中小偏移难以察觉，
+    /// 摄像机跟随（origin 为负且随 st.X/Y 变化）下会放大成整屏错位/到站回跳，故改为局部坐标。
+    private Vector2 TileTopLeft(int x, int y) => new(x * CurTile(), y * CurTile());
 
     private bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < _map.W && y < _map.H;
 
@@ -488,6 +489,15 @@ public partial class MapScene : Node2D
 
         // 玩家（最后绘制，确保在最上层）
         DrawCharacter(origin + _drawPos, true, "", env, art);
+
+        // 城内遮幅带：摄像机跟随下地图会探入上下 HUD 带（世界图全屏无带、依赖窗口边缘裁剪），
+        // 用与窗口底色一致的遮幅恢复干净带面，避免按键提示/标题压在地图上
+        if (!_map.IsWorld)
+        {
+            var band = new Color(0.302f, 0.302f, 0.302f);   // #4D4D4D
+            DrawRect(new Rect2(0, 0, 960, 40), band);
+            DrawRect(new Rect2(0, 684, 960, 36), band);
+        }
 
         // HUD
         DrawString(Main.I.CnFont, new Vector2(12, 24),

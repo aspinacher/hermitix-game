@@ -59,6 +59,19 @@ public static class NesPal
     public static readonly Color RedJujube = C(0xC0, 0x40, 0x30);  // 关羽重枣脸基准
     public static readonly Color BrowDeep   = C(0x3A, 0x14, 0x10);  // 卧蚕眉/怒眉深褐
     public static readonly Color IrisBrown  = C(0x7A, 0x40, 0x28);  // 张飞环眼虹膜棕
+
+    // ===== 名册播放器甲色/面色档（roster·2026-11-22）=====
+    public static readonly Color RobeWhite  = C(0xF0, 0xF0, 0xE8);  // 白袍银甲（赵云）
+    public static readonly Color BlueArmor  = C(0x38, 0x48, 0xA8);  // 蓝甲基准
+    public static readonly Color BlueLit    = C(0x50, 0x68, 0xC8);  // 蓝甲高光
+    public static readonly Color BlueShd    = C(0x28, 0x30, 0x80);  // 蓝甲暗
+    public static readonly Color GrnArmor   = C(0x2C, 0x80, 0x38);  // 绿甲基准
+    public static readonly Color GrnLit     = C(0x40, 0xA0, 0x48);  // 绿甲高光
+    public static readonly Color GrnShd     = C(0x1C, 0x60, 0x28);  // 绿甲暗
+    public static readonly Color ScholarRobe= C(0x58, 0x78, 0xA8);  // 文官袍基准
+    public static readonly Color ScholarShd = C(0x3C, 0x58, 0x88);  // 文官袍暗
+    public static readonly Color HairGray   = C(0xC8, 0xC8, 0xC8);  // 苍发/白须（黄忠/严颜/司马徽）
+    public static readonly Color HairGrLit  = C(0xE8, 0xE8, 0xE8);  // 苍发提亮
 // ===== 高清头像色阶（FcFaceHd·2026-11-22 注册）=====
     // 口径：原版 4 色抖动原型（FaceBg/White/Skin/Red）为同一色的最亮/基准档，
     // 高清重绘在其基础上补 暗部/阴影/墨线 档，全部取自 NES 16 基色同族，禁止全彩漂移。

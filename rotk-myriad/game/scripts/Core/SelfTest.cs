@@ -31,6 +31,9 @@ public static class SelfTest
         m.State.NewGame(m.Db);
         Check(m.State.Party.Count == 1 && m.State.Party[0].Id == "liuBei", "新游戏初始队伍 = 刘备");
         Check(m.State.Map == "xuzhou", "开局地图 = 徐州城");
+        Check(m.State.X == 9 && m.State.Y == 12, "开局落点 = 徐州城门格(9,12) [城内呈现方案]");
+        var xzSpawn = m.Db.GetMap("xuzhou");
+        Check(xzSpawn != null && xzSpawn.Exits.Exists(e => e.X == m.State.X && e.Y == m.State.Y), "开局格 = 城门出口格（人物落点=城门口口径）");
         Check(m.State.Flags.Contains("ch1_begin"), "新游戏章节旗标 ch1_begin");
         m.State.AddGeneral(m.Db, "guanYu");
         m.State.AddGeneral(m.Db, "zhangFei");
@@ -242,7 +245,7 @@ public static class SelfTest
         Check(gen.Characters.Count == 24, "角色生成：24 将入库（实测 " + gen.Characters.Count + "）");
         Check(gen.Items.Count == 38, "装备生成：30 件+坐骑 8 匹（实测 " + gen.Items.Count + "）");
         Check(gen.Items.Count(x => x.Type == "mount") == 8, "坐骑生成：8 匹（实测 " + gen.Items.Count(x => x.Type == "mount") + "）");
-        Check(gen.Maps.Count == 3, "地图生成：3 张秘境（实测 " + gen.Maps.Count + "）");
+        Check(gen.Maps.Count == 4, "地图生成：3 秘境+1 城镇（实测 " + gen.Maps.Count + "）");
         Check(gen.Characters.All(c => c.Id.StartsWith("gen_ch_")) && gen.Characters.Select(c => c.Id).Distinct().Count() == gen.Characters.Count, "角色 Id：gen_ch_ 前缀且全唯一");
         Check(gen.Characters.Select(c => c.Name).Distinct().Count() == gen.Characters.Count, "角色名：全唯一");
         Check(gen.Characters.All(c => !takenOrig.Contains(c.Name)), "角色名：与原版占用集不相交");
@@ -261,7 +264,10 @@ public static class SelfTest
         foreach (var map in gen.Maps)
         {
             var errs = gen.ValidateMap(map, m.Db);
-            Check(errs.Count == 0, "秘境[" + map.Id + "]镜像校验0错" + (errs.Count > 0 ? " → " + string.Join(" | ", errs.Take(3)) : ""));
+            Check(errs.Count == 0, "生成图[" + map.Id + "]镜像校验0错" + (errs.Count > 0 ? " → " + string.Join(" | ", errs.Take(3)) : ""));
+        }
+        foreach (var map in gen.Maps.Where(mp => mp.Id.StartsWith("gen_mp_")))
+        {
             Check(map.W == 52 && map.H == 40 && map.Tiles.Count == 40 && map.Tiles.All(t => t.Length == 52), "秘境[" + map.Id + "]尺寸/行列完整（52×40）");
             Check(map.Exits.Count == 1 && map.Exits[0].ToMap == "world1" && Data.Walkable(map, map.Tiles[map.Exits[0].Y][map.Exits[0].X]), "秘境[" + map.Id + "]出口落格可走");
             Check(map.Triggers.Any(t => t.Flag.EndsWith("_boss")), "秘境[" + map.Id + "]含 Boss 战");
@@ -291,7 +297,7 @@ public static class SelfTest
         string udir = "user://gen_selftest";
         Check(gen.SaveAll(udir), "生成产物落盘（user://gen_selftest）");
         var gen4 = new GenManager();
-        Check(gen4.LoadAll(udir) && gen4.Characters.Count == 24 && gen4.Items.Count == 38 && gen4.Maps.Count == 3, "产物读回：清单计数一致（chars=" + gen4.Characters.Count + "/items=" + gen4.Items.Count + "/maps=" + gen4.Maps.Count + "）");
+        Check(gen4.LoadAll(udir) && gen4.Characters.Count == 24 && gen4.Items.Count == 38 && gen4.Maps.Count == 4, "产物读回：清单计数一致（chars=" + gen4.Characters.Count + "/items=" + gen4.Items.Count + "/maps=" + gen4.Maps.Count + "）");
         Check(gen4.Fingerprints() == gen.Fingerprints(), "产物读回：指纹一致");
         var mergeLog = gen.MergeToData(m.Db);
         Check(m.Db.GetGeneral("gen_ch_0001") != null && m.Db.GetItem("gen_mt_0001") != null && m.Db.GetMap(gen.Maps[0].Id) != null, "MergeToData：角色/坐骑/地图进 Db");
@@ -323,20 +329,30 @@ public static class SelfTest
         Check(bd.Rows.Count == bd.H && bd.Rows.All(row => row.Length == bd.W) && pd.Tile == 'W' && pd.Blocked, "建筑/道具生成：瓦面矩阵/道具落格字符（" + bd.KindName + " " + bd.W + "x" + bd.H + " / " + pd.KindName + "→" + pd.Tile + "）");
 
         // ===== G2 运行时接入（秘境入口/入队链/存档 Def 供给）=====
+        // world1 先重置为磁盘初态：Main 启动时可能已并入 user://gen 分层并注入入口（素材工坊产物），
+        // 自检的石碑/出口计数断言以本函数局部 gen 为基准，须对 user 层免疫（G4 同理）。不动 Db 中其它图。
+        var w1Disk = Data.Load().GetMap("world1");
+        var w1Reset = m.Db.GetMap("world1")!;
+        if (w1Disk != null)
+        {
+            w1Reset.Exits = new List<ExitDef>(w1Disk.Exits);
+            w1Reset.Npcs = new List<NpcDef>(w1Disk.Npcs);
+            w1Reset.Triggers = new List<TriggerDef>(w1Disk.Triggers);
+        }
         var injLog = GenRuntime.InjectRealmEntries(m.Db, gen);
         Check(injLog.All(l => !l.StartsWith("err") && !l.Contains("skip no")), "秘境入口注入零异常（" + injLog.Count + " 行）");
         var w1 = m.Db.GetMap("world1")!;
-        Check(gen.Maps.All(mp => w1.Exits.Any(e => e.ToMap == mp.Id)), "秘境入口：world1 出口已注入（" + w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) + " 条）");
-        Check(w1.Npcs.Count(n => n.Name == "秘境石碑") == gen.Maps.Count, "秘境指路石碑：已布设");
+        Check(gen.Maps.Where(mp => mp.Id.StartsWith("gen_mp_")).All(mp => w1.Exits.Any(e => e.ToMap == mp.Id)), "秘境入口：world1 出口已注入（秘境 " + w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) + " 条）");   // 城镇 gen_tw_ 出口由 G4 InjectTownEntries 注入；gen_ 全量合计 4 条的断言移至 G4
+        Check(w1.Npcs.Count(n => n.Name == "秘境石碑") == gen.Maps.Count(mp => mp.Id.StartsWith("gen_mp_")), "秘境指路石碑：已布设");   // 石碑只属于秘境（城镇路由由官府路牌承担，见 G4）
         int w1Errs = gen.ValidateMap(w1, m.Db).Count;
         Check(w1Errs == 0, "注入后 world1 过镜像校验（含 JoinIds/落点）" + (w1Errs > 0 ? " → " + string.Join(" | ", gen.ValidateMap(w1, m.Db).Take(3)) : ""));
-        bool rewardOk = gen.Maps.All(mp => { var boss = mp.Triggers.First(t => t.Flag.EndsWith("_boss")); return boss.JoinIds != null && boss.JoinIds.Count == 1 && m.Db.GetGeneral(boss.JoinIds[0]) != null && !m.Db.GetGeneral(boss.JoinIds[0])!.Enemy; });
+        bool rewardOk = gen.Maps.Where(mp => mp.Id.StartsWith("gen_mp_")).All(mp => { var boss = mp.Triggers.First(t => t.Flag.EndsWith("_boss")); return boss.JoinIds != null && boss.JoinIds.Count == 1 && m.Db.GetGeneral(boss.JoinIds[0]) != null && !m.Db.GetGeneral(boss.JoinIds[0])!.Enemy; });   // 城镇无 _boss 触发器，秘境域过滤防 First() 抛错
         Check(rewardOk, "秘境 Boss 战：胜利后生成将入队链就绪（JoinIds→ApplyGains）");
         var sdG2 = m.State.ToSaveData(); var s3 = new GameState(); s3.FromSaveData(m.Db, sdG2);   // 契约原名 sd2 已占用（快速存档读回），更名避免 CS0128
         var rc = s3.Party.FirstOrDefault(x => x.Id == "gen_ch_0001");
         Check(rc != null && rc.Def.Name == gen.Characters[0].Name && rc.Def.Str == gen.Characters[0].Str, "存档往返：生成将 Def 由合并 Db 供给（" + (rc?.Def.Name ?? "null") + "）");
         var log2 = GenRuntime.InjectRealmEntries(m.Db, gen);
-        Check(log2.All(l => l.StartsWith("skip dup")) && w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) == gen.Maps.Count, "秘境入口注入：幂等不重复");
+        Check(log2.All(l => l.StartsWith("skip dup") || l.StartsWith("skip town")) && w1.Exits.Count(e => e.ToMap.StartsWith("gen_mp_")) == gen.Maps.Count(mp => mp.Id.StartsWith("gen_mp_")), "秘境入口注入：幂等不重复");   // gen_tw_ 由 InjectRealmEntries 以 "skip town" 跳过，幂等域收窄到秘境
 
         // ===== G3 天工阁（生成工坊）底层链 =====
         var wsLog = GenRuntime.InjectWorkshopNpc(m.Db);
@@ -368,6 +384,120 @@ public static class SelfTest
         var eqM = m.State.Equip(m.Db, m.State.Party[0], "mount", newMount!.Id);
         Check(eqM == null, "工坊选驹：生成坐骑可装备" + (eqM != null ? "（" + eqM + "）" : ""));
 
+        // ===== G4 城镇布局生成（gen_tw_ 新丰集：24×16 布局/南门/world1 入口注入）=====
+        var town = gen.Maps.FirstOrDefault(mp => mp.Id.StartsWith("gen_tw_"));
+        Check(town != null && town.W == 24 && town.H == 16, "城镇生成：新丰集 24×16");
+        if (town != null)
+        {
+            int twErrs = gen.ValidateMap(town, m.Db).Count;
+            Check(twErrs == 0, "城镇镜像校验0错" + (twErrs > 0 ? " → " + string.Join(" | ", gen.ValidateMap(town, m.Db).Take(3)) : ""));
+            Check(town.Npcs.Any(n => n.Role == "workshop" && n.Name == "天工阁掌柜"), "城镇含天工阁掌柜（工坊可开店）");
+            Check(town.Npcs.Count(n => n.Role == "shop") >= 1, "城镇含商店 NPC");
+            var tExit = town.Exits[0];
+            Check(tExit.X == 11 && tExit.Y == 15 && tExit.ToMap == "world1" && Data.Walkable(town, town.Tiles[tExit.Y][tExit.X]), "城镇南门出口：落格可走回落 world1");
+        }
+        var tLog = GenRuntime.InjectTownEntries(m.Db, gen);
+        Check(tLog.All(l => !l.StartsWith("err") && !l.Contains("skip no")), "城镇入口注入零异常（" + tLog.Count + " 行）");
+        Check(w1.Exits.Count(e => e.ToMap.StartsWith("gen_tw_")) == 1, "城镇入口：world1 出口已注入");
+        Check(gen.Maps.All(mp => w1.Exits.Any(e => e.ToMap == mp.Id)), "秘境+城镇入口：world1 出口已注入（" + w1.Exits.Count(e => e.ToMap.StartsWith("gen_")) + " 条）");   // 原 G2 全量谓词迁此：城镇出口注入后才为真（gen_ 全算 4 条）
+        Check(w1.Npcs.Any(n => n.Name == "官府路牌"), "官府路牌：已布设");
+        int w1Errs2 = gen.ValidateMap(w1, m.Db).Count;
+        Check(w1Errs2 == 0, "城镇入口注入后 world1 过镜像校验");
+        var tLog2 = GenRuntime.InjectTownEntries(m.Db, gen);
+        Check(tLog2.All(l => l.StartsWith("skip dup")), "城镇入口注入：幂等不重复");
+        Check(w1.Npcs.Count(n => n.Name == "秘境石碑") == 3 && w1.Npcs.Count(n => n.Name == "官府路牌") == 1, "路由分流：秘境石碑×3+城镇路牌×1");
+
+        // ===== G3 入口补全（2026-11-23）：图名生成 + LoadAll 分层追加 + 工坊营造链（置于石碑×3 断言之后，注入第 4 座不扰旧断言） =====
+        var rngMap = new GenRng(99);
+        var takenMapNames = new HashSet<string>();
+        foreach (var mp2 in m.Db.Maps.Values) takenMapNames.Add(mp2.Name);
+        string realmN = NameGen.NextRealmName(rngMap, takenMapNames);
+        Check(realmN.Length > 0 && !takenMapNames.Contains(realmN), "秘境名生成：不撞既有图名（" + realmN + "）");
+        takenMapNames.Add(realmN);
+        string townN = NameGen.NextTownName(rngMap, takenMapNames);
+        Check(townN.Length > 0 && !takenMapNames.Contains(townN), "城镇名生成：不撞既有图名（" + townN + "）");
+        var gen5 = new GenManager();
+        gen5.LoadAll(udir);
+        bool appended = gen5.LoadAll(udir, clear: false);
+        Check(appended && gen5.Characters.Count == 48 && gen5.Items.Count == 76 && gen5.Maps.Count == 8,
+            "LoadAll(clear:false)：追加装载清单翻倍（实测 " + gen5.Characters.Count + "/" + gen5.Items.Count + "/" + gen5.Maps.Count + "）");
+        var gen6 = new GenManager();
+        gen6.Characters.Add(new GeneralDef { Id = "keep_ws", Name = "留守" });
+        bool missWs = gen6.LoadAll("user://gen_selftest_missing_dir", clear: false);
+        Check(!missWs && gen6.Characters.Count == 1, "LoadAll：目录缺失 no-op（清单原样）");
+        var rngB = new GenRng(88);
+        var bW = m.Gen.AddItem(dbWs, rngB, ItemGen.Kind.Weapon, ItemGen.RollTier(rngB));
+        var bA = m.Gen.AddItem(dbWs, rngB, ItemGen.Kind.Armor, ItemGen.RollTier(rngB));
+        var bF = m.Gen.AddCharacter(dbWs, rngB, new CharacterGen.Options { Archetype = CharacterGen.Archetype.Warrior, Tier = 2, Enemy = true });
+        var bL = m.Gen.AddCharacter(dbWs, rngB, new CharacterGen.Options { Archetype = CharacterGen.Archetype.Balanced, Tier = 2 });
+        Check(bW != null && bA != null && bF != null && bL != null, "营造配套：装备×2+敌将+友将生成齐备");
+        MapDef realmWs;
+        try
+        {
+            realmWs = m.Gen.AddMap(m.Db, rngB, realmN, new MapGen.Options
+            {
+                Difficulty = 2,
+                ReturnMap = "world1",
+                ChestItemIds = new List<string> { bW!.Id, bA!.Id },
+                ExtraEnemyIds = new List<string> { bF!.Id },
+                AllyRewardId = bL!.Id,
+            });
+        }
+        catch (MapGen.GenException e)
+        { Check(false, "营造秘境：AddMap 失败 " + e.Message); realmWs = new MapDef(); }
+        m.Gen.MergeToData(m.Db);
+        var injWs = GenRuntime.InjectRealmEntries(m.Db, m.Gen);   // 世界图出口+指路石碑（UI 流程同款）
+        Check(injWs.Any(l => l.StartsWith("realm") && l.Contains(realmWs.Id)), "营造秘境：入口注入执行（1 行）");
+        bool buildRefOk = true;
+        foreach (var bt in realmWs.Triggers)
+        {
+            if (bt.Battle != null)
+                foreach (var en in bt.Battle.Enemies)
+                    if (m.Db.GetGeneral(en) == null && m.Gen.Characters.All(c => c.Id != en)) buildRefOk = false;
+            if (bt.GiveItems != null)
+                foreach (var gi in bt.GiveItems)
+                {
+                    string iid = gi.Split(':')[0];
+                    if (m.Db.GetItem(iid) == null && m.Gen.Items.All(x => x.Id != iid)) buildRefOk = false;
+                }
+            if (bt.JoinIds != null)
+                foreach (var jn in bt.JoinIds)
+                    if (m.Db.GetGeneral(jn) == null && m.Gen.Characters.All(c => c.Id != jn)) buildRefOk = false;
+        }
+        Check(buildRefOk, "营造秘境[" + realmWs.Id + "]：宝箱/守将/降将引用全在册（Db∪gen）");
+        Check(m.Gen.ValidateMap(realmWs, m.Db).Count == 0, "营造秘境：镜像校验0错");
+        Check(m.Db.GetMap("world1")!.Exits.Any(e => e.ToMap == realmWs.Id), "营造秘境：world1 入口已注入（即时可玩）");
+        Check(m.Gen.ValidateMap(m.Db.GetMap("world1")!, m.Db).Count == 0, "营造秘境注入后 world1 过镜像校验");
+        Check(m.Gen.SaveAll("user://gen_selftest_ws"), "工坊产物落盘（user://gen_selftest_ws）");
+        var gen7 = new GenManager();
+        Check(gen7.LoadAll("user://gen_selftest_ws")
+            && gen7.Characters.Count == m.Gen.Characters.Count
+            && gen7.Items.Count == m.Gen.Items.Count
+            && gen7.Maps.Count == m.Gen.Maps.Count,
+            "工坊产物读回：清单计数一致（chars=" + gen7.Characters.Count + "）");
+
+        // ===== 万相工坊删除链（标题素材工具）：Remove* 清单∪查表∪世界图出口三处清理 =====
+        var genRm = new GenManager();
+        var rmDb = Data.Load();
+        var rmChar = genRm.AddCharacter(rmDb, new GenRng(7), new CharacterGen.Options { Archetype = CharacterGen.Archetype.Warrior, Tier = 1 });
+        genRm.MergeToData(rmDb);
+        Check(rmChar != null && genRm.RemoveCharacter(rmDb, rmChar!.Id) && rmDb.GetGeneral(rmChar.Id) == null && genRm.Characters.Count == 0,
+            "工坊删除：生成将从清单∪查表移除");
+        var rmItem = genRm.AddItem(rmDb, new GenRng(8), ItemGen.Kind.Weapon, 2);
+        genRm.MergeToData(rmDb);
+        Check(rmItem != null && genRm.RemoveItem(rmDb, rmItem!.Id) && rmDb.GetItem(rmItem.Id) == null,
+            "工坊删除：生成物品从清单∪查表移除");
+        MapDef rmMap;
+        try { rmMap = genRm.AddMap(rmDb, new GenRng(9), "删除试炼窟", new MapGen.Options { Difficulty = 1, ReturnMap = "world1" }); }
+        catch (MapGen.GenException e) { Check(false, "删除链 AddMap 失败: " + e.Message); rmMap = new MapDef { Id = "gen_mp_none" }; }
+        genRm.MergeToData(rmDb);
+        GenRuntime.InjectRealmEntries(rmDb, genRm);
+        bool rmMapOk = genRm.RemoveMap(rmDb, rmMap.Id);
+        Check(rmMapOk && rmDb.GetMap(rmMap.Id) == null && !rmDb.GetMap("world1")!.Exits.Any(e => e.ToMap == rmMap.Id),
+            "工坊删除：生成地图从清单∪查表∪世界图出口清理");
+        Check(genRm.RemoveBuilding(genRm.AddBuilding(new GenRng(10), "shop").Id) && genRm.RemoveProp(genRm.AddProp(new GenRng(11), "well").Id),
+            "工坊删除：建筑/陈设目录移除");
+
         // 局部函数：BuildGen（调用序列严格固定，指纹复现依赖它）
         GenManager BuildGen(Data db, int seed)
         {
@@ -388,6 +518,8 @@ public static class SelfTest
                 try { gm.AddMap(db, r, "秘境·试炼窟" + (i + 1), new MapGen.Options { Difficulty = i + 1, ReturnMap = "world1", ChestItemIds = chestIds, ExtraEnemyIds = foeIds, AllyRewardId = allyId }); }
                 catch (MapGen.GenException e) { Check(false, "AddMap 失败(seed" + seed + " 第" + i + "张): " + e.Message); }
             }
+            try { gm.AddTown(db, r, "新丰集"); }
+            catch (MapGen.GenException e) { Check(false, "AddTown 失败(seed" + seed + "): " + e.Message); }
             return gm;
         }
 

@@ -137,7 +137,7 @@ public class GameState
         TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
         Provisions = 0;
         SpPool = SpMax;
-        Map = "xuzhou"; X = 10; Y = 8;
+        Map = "xuzhou"; X = 9; Y = 12;   // 徐州城门格（人物落点口径：起点=城门口，与世界图进城落点一致）
         Flags.Add("pt" + PlayThrough);   // 周目标记（pt1=二周目, pt2=三周目）——解锁隐藏内容
         // 世界观主题自动切换（每周目一个完全不同的世界）
         var th = WorldTheme.Current(PlayThrough);
@@ -186,7 +186,7 @@ public class GameState
         InitTactics(db);
         AddGeneral(db, "liuBei");
         AutoAppointStrategist();
-        Map = "xuzhou"; X = 10; Y = 8;
+        Map = "xuzhou"; X = 9; Y = 12;   // 徐州城门格（人物落点口径：起点=城门口，与世界图进城落点一致）
     }
 
     /// 初始计策：习得等级 <= 1 直接掌握。

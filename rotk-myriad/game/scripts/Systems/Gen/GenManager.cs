@@ -9,7 +9,7 @@ namespace Tstd.Systems;
 
 /// <summary>
 /// 生成管理系统（G1~G4 产物注册表）：Add* 入清单 + Id 流水 + 校验 + 持久化 + 合并 + 指纹。
-/// Id 口径：gen_ch_/gen_wp_/gen_ar_/gen_ac_/gen_cs_/gen_mt_/gen_mp_/gen_bd_/gen_pr_ + 4 位流水
+/// Id 口径：gen_ch_/gen_wp_/gen_ar_/gen_ac_/gen_cs_/gen_mt_/gen_mp_/gen_bd_/gen_pr_/gen_tw_ + 4 位流水
 /// （D4，从 0001 起，按各自前缀独立计数；LoadAll 后推进到已装载最大序号，防继续 Add 撞 Id）。
 /// 重名口径：takenNames=原版（db 武将∪道具名）∪本管理器已生成名（角色∪物品清单并集，跨类防撞）。
 /// 校验口径：ValidateMap 镜像 Data.Validate（行列/字符合法/阻挡常量逐字符复制，防漂移），
@@ -37,6 +37,7 @@ public class GenManager
     private const string PfxMap = "gen_mp_";
     private const string PfxBuilding = "gen_bd_";
     private const string PfxProp = "gen_pr_";
+    private const string PfxTown = "gen_tw_";   // G4 城镇
 
     /// 流水号：prefix → 已用最大序号；NextId 取 +1。
     private readonly Dictionary<string, int> _serial = new();
@@ -133,6 +134,26 @@ public class GenManager
         throw new MapGen.GenException("AddMap 重试耗尽");
     }
 
+    /// G4：生成城镇入库（Id=gen_tw_NNNN；进 Maps 清单统一校验/合并/持久化；城镇识别=Id 前缀 gen_tw_）。
+    /// TownGen 失败（不连通/落位冲突）换子种子重试，最多 8 次，全失败抛 TownGen.GenException。
+    public MapDef AddTown(Data db, GenRng rng, string name)
+    {
+        string id = NextId(PfxTown);
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            try
+            {
+                var map = TownGen.Create(new GenRng(Reseed(rng)), id, name, db);
+                Maps.Add(map);
+                return map;
+            }
+            catch (TownGen.GenException)
+            {
+                continue;
+            }
+        }
+        throw new TownGen.GenException("AddTown 重试耗尽");
+    }
     /// 生成建筑入库。kindKey ∈ BuildingGen.KindSpec（palace/shop/inn/blacksmith/depot/office/house/watchtower）。
     public BuildingGen.BuildingDef AddBuilding(GenRng rng, string kindKey, string? name = null)
     {
@@ -148,6 +169,40 @@ public class GenManager
         Props.Add(p);
         return p;
     }
+
+    // ===== 删除（万相图鉴管理用：从清单∪查表∪世界图入口三处清理） =====
+
+    /// 删除生成武将（清单∪Db 查表）。返回是否删除了至少一条。
+    public bool RemoveCharacter(Data db, string id)
+    {
+        int n = Characters.RemoveAll(c => c.Id == id);
+        db.Generals.Remove(id);
+        return n > 0;
+    }
+
+    /// 删除生成物品/坐骑（清单∪Db 查表）。
+    public bool RemoveItem(Data db, string id)
+    {
+        int n = Items.RemoveAll(i => i.Id == id);
+        db.Items.Remove(id);
+        return n > 0;
+    }
+
+    /// 删除生成地图（清单∪Db 查表∪世界图指向它的出口——秘境石碑/路牌留存不入库，仅指路文案失效）。
+    public bool RemoveMap(Data db, string id)
+    {
+        int n = Maps.RemoveAll(m => m.Id == id);
+        db.Maps.Remove(id);
+        foreach (var w in db.Maps.Values)
+            w.Exits.RemoveAll(e => e.ToMap == id);
+        return n > 0;
+    }
+
+    /// 删除生成建筑（目录级，仅清单）。
+    public bool RemoveBuilding(string id) => Buildings.RemoveAll(b => b.Id == id) > 0;
+
+    /// 删除生成陈设（目录级，仅清单）。
+    public bool RemoveProp(string id) => Props.RemoveAll(p => p.Id == id) > 0;
 
     // ===== 占用名/占用图 Id =====
 
@@ -355,15 +410,19 @@ public class GenManager
         }
     }
 
-    /// 读回 5 文件重建清单（装载前先清空；文件缺失/解析失败容忍跳过；全部不可装载返回 false）。
+    /// 读回 5 文件重建清单（clear=true 先清空——常规装载；clear=false 追加装载——工坊 user://gen 分层找回）。
+    /// 文件缺失/解析失败容忍跳过；全部不可装载返回 false。
     /// mounts_gen.json 是 Items 的坐骑子集视图（Items 已含坐骑），仅计入存在性，不重复装载。
-    public bool LoadAll(string dir)
+    public bool LoadAll(string dir, bool clear = true)
     {
-        Characters.Clear();
-        Items.Clear();
-        Maps.Clear();
-        Buildings.Clear();
-        Props.Clear();
+        if (clear)
+        {
+            Characters.Clear();
+            Items.Clear();
+            Maps.Clear();
+            Buildings.Clear();
+            Props.Clear();
+        }
 
         int loaded = 0;
 
@@ -409,6 +468,7 @@ public class GenManager
         BumpSerial(PfxMount, Items.Select(i => i.Id));
         BumpSerial(PfxMap, Maps.Select(m => m.Id));
         BumpSerial(PfxBuilding, Buildings.Select(b => b.Id));
+        BumpSerial(PfxTown, Maps.Select(m => m.Id));   // G4：城镇与秘境同存 maps_gen.json，独立流水推进
         BumpSerial(PfxProp, Props.Select(p => p.Id));
         return true;
     }

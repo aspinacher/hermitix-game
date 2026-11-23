@@ -38,7 +38,7 @@ public class ItemDef : HasId
 public class TacticDef : HasId
 {
     public string Name { get; set; } = "";
-    public string School { get; set; } = ""; // fire / water / earth / heal / support / special
+    public string School { get; set; } = ""; // fire / water / stone / heal / assist / special（对齐 tactics.json 实际值，2026-11-22 修 R1 注释漂移）
     public int Mp { get; set; }
     public double Power { get; set; }
     public string Target { get; set; } = "one"; // one / allEnemies / oneAlly / allAllies / self
