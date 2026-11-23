@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -593,6 +594,54 @@ public static class SelfTest
         Check(Tstd.Scenes.FaceGen.Validate(new Tstd.Core.FaceParam { Eye = 9 }) != "", "FaceGen 校验：枚举越界可检出（Eye=9）");
         Check(Tstd.Scenes.FaceGen.Validate(new Tstd.Core.FaceParam { FaceW = 101 }) != "", "FaceGen 校验：连续参越界可检出（FaceW=101）");
         Check(Tstd.Scenes.FaceGen.Grid == 120, "FaceGen 逻辑网格 120");
+        // ===== 捏颜台 UI 域逻辑（F3·FaceParamOps/FaceLibrary·2026-11-23）=====
+        Check(Tstd.Core.FaceParamOps.Fields.Length == 16, "FaceParamOps：16 维字段表（实测 " + Tstd.Core.FaceParamOps.Fields.Length + "）");
+        Check(Tstd.Core.FaceParamOps.Pages.Length == 6 && Tstd.Core.FaceParamOps.Pages.Select(pg => pg.Length).Sum() == 16, "FaceParamOps：6 分页覆盖全 16 字段（实测 " + Tstd.Core.FaceParamOps.Pages.Select(pg => pg.Length).Sum() + "）");
+        var opsP = new Tstd.Core.FaceParam { FaceW = 50 };
+        Check(Tstd.Core.FaceParamOps.Adjust(opsP, "FaceW", 1) == 55 && Tstd.Core.FaceParamOps.Adjust(opsP, "FaceW", -1) == 50, "FaceParamOps：连续参 ±Step=5 调整");
+        Check(Tstd.Core.FaceParamOps.Adjust(opsP, "FaceW", -20) == 0 && Tstd.Core.FaceParamOps.Adjust(opsP, "FaceW", 40) == 100, "FaceParamOps：连续参钳制值域 0..100");
+        var opsE = new Tstd.Core.FaceParam { Skin = 3 };
+        Check(Tstd.Core.FaceParamOps.Adjust(opsE, "Skin", 1) == 0 && Tstd.Core.FaceParamOps.Adjust(opsE, "Skin", -1) == 3, "FaceParamOps：枚举参循环（3+1→0·0-1→3）");
+        Check(Tstd.Core.FaceParamOps.Adjust(opsE, "Helm", 1) == 1, "FaceParamOps：Helm 默认 0 +1 → 1");
+        // 模糊：全字段随机 300 次调整不出界
+        int opsOk = 0;
+        var fr = new Random(4242);
+        var opsF = new Tstd.Core.FaceParam();
+        for (int i = 0; i < 300; i++)
+        {
+            var fld = Tstd.Core.FaceParamOps.Fields[fr.Next(Tstd.Core.FaceParamOps.Fields.Length)];
+            int dir = fr.Next(2) == 0 ? -1 : 1;
+            int v = Tstd.Core.FaceParamOps.Adjust(opsF, fld.Name, dir);
+            if (v >= fld.Min && v <= fld.Max) opsOk++;
+        }
+        Check(opsOk == 300, "FaceParamOps：模糊调整 300 次全部不出界（实测 " + opsOk + "）");
+        var rndA = new Tstd.Core.FaceParam(); var rndB = new Tstd.Core.FaceParam();
+        Tstd.Core.FaceParamOps.Random(rndA, 909);
+        Tstd.Core.FaceParamOps.Random(rndB, 909);
+        var rndC = new Tstd.Core.FaceParam();
+        Tstd.Core.FaceParamOps.Random(rndC, 910);
+        Check(rndA.Canonical() == rndB.Canonical() && rndC.Canonical() != rndA.Canonical(), "FaceParamOps：同 seed 同产物·异 seed 不同（909 vs 910）");
+        var rndAllOk = true;
+        foreach (var fld2 in Tstd.Core.FaceParamOps.Fields)
+        {
+            int v = Tstd.Core.FaceParamOps.Get(rndA, fld2.Name);
+            if (v < fld2.Min || v > fld2.Max) rndAllOk = false;
+        }
+        Check(rndAllOk, "FaceParamOps：随机产物全字段在域内");
+        // FaceLibrary：独立目录往返（user://faces_selftest，不碰 player 数据）
+        string faceDir = "user://faces_selftest";
+        string fid = Tstd.Core.FaceLibrary.Save(Tstd.Core.FaceParam.Seed("guanYu"), "测试配方甲", faceDir);
+        Check(fid == "测试配方甲" && Tstd.Core.FaceLibrary.Load(fid, faceDir) != null, "FaceLibrary：保存+读回（id=Sanitize 名）");
+        string fid2 = Tstd.Core.FaceLibrary.Save(Tstd.Core.FaceParam.Seed("zhaoYun"), "测试配方甲", faceDir);
+        Check(fid2 == "测试配方甲_2", "FaceLibrary：重名自动加后缀 _2（实测 " + fid2 + "）");
+        var expect = Tstd.Core.FaceParam.Seed("zhaoYun"); expect.Id = fid2; expect.Name = "测试配方甲";
+        Check(Tstd.Core.FaceLibrary.Load(fid2, faceDir)!.Canonical() == expect.Canonical(), "FaceLibrary：配方内容往返一致（Id/Name 同步为文件 Id）");
+        Check(Tstd.Core.FaceLibrary.ListIds(faceDir).Count == 2, "FaceLibrary：清单 2 条（实测 " + Tstd.Core.FaceLibrary.ListIds(faceDir).Count + "）");
+        Check(!Tstd.Core.FaceLibrary.Sanitize("a/b").Contains("/"), "FaceLibrary：文件名消毒（去路径分隔符）");
+        Check(Tstd.Core.FaceLibrary.Sanitize("   ") == "face", "FaceLibrary：空名回落 face");
+        Check(Tstd.Core.FaceLibrary.BuiltinIds().Count == 6, "FaceLibrary：名家种子内建 6 条（实测 " + Tstd.Core.FaceLibrary.BuiltinIds().Count + "）");
+        Check(Tstd.Core.FaceLibrary.Delete(fid2, faceDir) && Tstd.Core.FaceLibrary.ListIds(faceDir).Count == 1 && Tstd.Core.FaceLibrary.Load(fid2, faceDir) == null, "FaceLibrary：删除生效（清单-删后读回 null）");
+        Tstd.Core.FaceLibrary.Delete(fid, faceDir);
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

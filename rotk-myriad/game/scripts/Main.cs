@@ -193,6 +193,24 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        if (mapId == "portraitmaker")
+        {
+            // 捏颜台 UI 目验（F3）：--shot=<png>,portraitmaker,<种子0=关羽 1=随机 2=名家宫格预览>,0
+            var seedParam = x switch
+            {
+                1 => Tstd.Core.FaceParam.Random(1717, "random", "随机配方"),
+                2 => Tstd.Core.FaceParam.Seed("zhangFei"),
+                _ => Tstd.Core.FaceParam.Seed("guanYu"),
+            };
+            Ui.Push(new Tstd.Scenes.FcFaceCreator(Ui, seedParam, () => { }));
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            var imgMk = GetViewport().GetTexture().GetImage();
+            imgMk.SavePng(pngPath);
+            GD.Print("[SHOT] portraitmaker saved " + pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "workshop")
         {
             // 天工阁 UI 目验：--shot=<png>,workshop,0,0
