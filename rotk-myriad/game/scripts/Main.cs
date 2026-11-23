@@ -251,6 +251,10 @@ public partial class Main : Node
             Tstd.Systems.MapEditOps.Set(mm, 5, 3, 'r');
             Tstd.Systems.MapEditOps.Set(mm, 12, 4, 'W');
             Tstd.Systems.MapEditOps.PlaceExit(mm, Db, 2, 2);
+            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Npc, 4, 4, out _);
+            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Chest, 7, 3, out _);
+            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Battle, 12, 3, out _);
+            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Notice, 15, 5, out _);
             Gen.Maps.Add(mm);
             Gen.MergeToData(Db);
             Ui.Push(new Tstd.Ui.MapEditorUi(this, Ui, mm, () => ShowTitle()));

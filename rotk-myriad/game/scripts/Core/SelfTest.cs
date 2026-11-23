@@ -765,6 +765,51 @@ public static class SelfTest
         var meBack = new Tstd.Systems.GenManager();
         meBack.LoadAll("user://gen_selftest_map");
         Check(meBack.Maps.Count == 1 && meBack.Maps[0].W == 20 && meBack.Maps[0].Exits.Count == 1 && meBack.Maps[0].Tiles[2][2] == '.', "MapEditOps：铺设/出口落盘读回保持（20×14+出口+瓦片）");
+        // ===== 地图 POI 编辑器域逻辑（G4·2026-11-24）=====
+        Check(Tstd.Systems.MapPoiOps.PoiPalette.Length == 4, "MapPoiOps：POI 调色板 4 类（NPC/宝箱/固定战/告示）");
+        var mpA = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9101", "POI窟", 20, 14, false);
+        Check(Tstd.Systems.MapPoiOps.Count(mpA) == 0 && Tstd.Systems.MapPoiOps.PoiAt(mpA, 3, 3) == null, "MapPoiOps：新图无 POI");
+        var d1 = Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Npc, 3, 3, out var f1);
+        Check(d1 != null && d1.StartsWith("NPC") && mpA.Npcs.Count == 1 && mpA.Npcs[0].Name.Length > 0, "MapPoiOps：NPC 落格（带默认名/对白）");
+        Check(mpA.Npcs[0].Dialog.Count >= 2, "MapPoiOps：NPC 默认对白两段以上");
+        Check(Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Chest, 6, 3, out var f2) != null && mpA.Triggers.Count == 1, "MapPoiOps：宝箱触发器落格");
+        Check(mpA.Triggers[0].GiveItems != null || mpA.Triggers[0].GiveGold > 0, "MapPoiOps：宝箱有奖励（给物或给金）");
+        Check(mpA.Triggers[0].Flag == "gen_mp_9101_t01", "MapPoiOps：Flag 自动编号 <图Id>_t01（实测 " + mpA.Triggers[0].Flag + "）");
+        var d3 = Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Battle, 9, 3, out var f3);
+        Check(d3 != null && d3.StartsWith("固定战") && mpA.Triggers.Count == 2, "MapPoiOps：固定战触发器落格");
+        Check(mpA.Triggers.Count > 1 && mpA.Triggers[1].Battle != null && mpA.Triggers[1].Flag == "gen_mp_9101_t02", "MapPoiOps：固定战 Flag 递增 t02");
+        var bat2 = mpA.Triggers[1].Battle;
+        Check(bat2 != null && bat2.Enemies.Count == 1, "MapPoiOps：固定战带 1 敌将");
+        Check(Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Notice, 12, 3, out var f4) != null && Tstd.Systems.MapPoiOps.Count(mpA) == 4, "MapPoiOps：告示落格·POI 合计 4");
+        Check(Tstd.Systems.MapPoiOps.PoiAt(mpA, 3, 3) == Tstd.Systems.MapPoiOps.PoiKind.Npc && Tstd.Systems.MapPoiOps.PoiAt(mpA, 6, 3) == Tstd.Systems.MapPoiOps.PoiKind.Chest, "MapPoiOps：PoiAt 分类读取（NPC/宝箱）");
+        Check(Tstd.Systems.MapPoiOps.PoiAt(mpA, 9, 3) == Tstd.Systems.MapPoiOps.PoiKind.Battle && Tstd.Systems.MapPoiOps.PoiAt(mpA, 12, 3) == Tstd.Systems.MapPoiOps.PoiKind.Notice, "MapPoiOps：PoiAt 分类读取（战/告示）");
+        // 一格一 POI：同格再放置=替换（计数不变）
+        Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Chest, 3, 3, out var f5);
+        Check(Tstd.Systems.MapPoiOps.Count(mpA) == 4 && Tstd.Systems.MapPoiOps.PoiAt(mpA, 3, 3) == Tstd.Systems.MapPoiOps.PoiKind.Chest && mpA.Npcs.Count == 0, "MapPoiOps：同格放置=替换旧 POI（NPC 被顶掉）");
+        // 拒放：墙格/越界
+        Check(Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Npc, 0, 0, out var f6) == null && f6 != null && f6.Contains("不可走"), "MapPoiOps：墙格拒放 NPC");
+        Check(Tstd.Systems.MapPoiOps.Place(mpA, Data.Load(), Tstd.Systems.MapPoiOps.PoiKind.Npc, 99, 99, out var f7) == null, "MapPoiOps：越界拒放");
+        // 删除
+        Check(Tstd.Systems.MapPoiOps.ClearAt(mpA, 3, 3) == 1 && Tstd.Systems.MapPoiOps.Count(mpA) == 3, "MapPoiOps：删本格 POI（计数-1）");
+        Check(Tstd.Systems.MapPoiOps.ClearAt(mpA, 3, 3) == 0, "MapPoiOps：空格删除返回 0");
+        // 校验：坏数据检出
+        var mpB = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9102", "坏POI图", 12, 12, false);
+        mpB.Npcs.Add(new Tstd.Core.NpcDef { X = 2, Y = 2, Name = "" });
+        Check(Tstd.Systems.MapPoiOps.Validate(mpB).Contains("名为空"), "MapPoiOps：NPC 空名可检出");
+        mpB.Npcs.Clear();
+        mpB.Npcs.Add(new Tstd.Core.NpcDef { X = 2, Y = 2, Name = "甲" });
+        mpB.Npcs.Add(new Tstd.Core.NpcDef { X = 2, Y = 2, Name = "乙" });
+        Check(Tstd.Systems.MapPoiOps.Validate(mpB).Contains("重复"), "MapPoiOps：NPC 同格重复可检出");
+        mpB.Npcs.Clear();
+        mpB.Triggers.Add(new Tstd.Core.TriggerDef { X = 3, Y = 3, Flag = "f", Battle = new Tstd.Core.BattleInfo { Name = "空战", Enemies = new List<string>() } });
+        Check(Tstd.Systems.MapPoiOps.Validate(mpB).Contains("无敌将"), "MapPoiOps：固定战无敌将可检出");
+        // POI 往返：放 2 POI→SaveAll→LoadAll 保持
+        var poiGen = new Tstd.Systems.GenManager();
+        poiGen.Maps.Add(mpA);
+        poiGen.SaveAll("user://gen_selftest_poi");
+        var poiBack = new Tstd.Systems.GenManager();
+        poiBack.LoadAll("user://gen_selftest_poi");
+        Check(poiBack.Maps.Count == 1 && poiBack.Maps[0].Npcs.Count + poiBack.Maps[0].Triggers.Count == 3 && poiBack.Maps[0].Triggers.Count > 0 && poiBack.Maps[0].Triggers[0].Flag == "gen_mp_9101_t01", "MapPoiOps：POI 落盘读回保持（3 条+Flag 有序）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

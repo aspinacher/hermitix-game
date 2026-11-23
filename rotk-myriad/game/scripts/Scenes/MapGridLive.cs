@@ -39,6 +39,16 @@ public partial class MapGridLive : Node2D
         // 出口角标（红）
         foreach (var e in m.Exits)
             DrawRect(new Rect2(e.X * cw + cw * 0.25f, e.Y * chh + chh * 0.25f, cw * 0.5f, chh * 0.5f), new Color(0.9f, 0.2f, 0.2f), true);
+        // POI 标牌（格心 60% 色块·金箱/红战/青人/蓝告示）
+        foreach (var n in m.Npcs)
+            DrawRect(new Rect2(n.X * cw + cw * 0.2f, n.Y * chh + chh * 0.2f, cw * 0.6f, chh * 0.6f), new Color(0.23f, 0.65f, 0.67f), true);
+        foreach (var t in m.Triggers)
+        {
+            var col = t.Battle != null ? new Color(0.75f, 0.19f, 0.19f)
+                : (t.GiveItems != null || t.GiveGold > 0) ? new Color(0.85f, 0.63f, 0.13f)
+                : new Color(0.47f, 0.47f, 0.78f);
+            DrawRect(new Rect2(t.X * cw + cw * 0.2f, t.Y * chh + chh * 0.2f, cw * 0.6f, chh * 0.6f), col, true);
+        }
         // 光标（白半透明+白框）
         var (cx, cy) = _cursor();
         DrawRect(new Rect2(cx * cw, cy * chh, cw, chh), new Color(1, 1, 1, 0.18f), true);
