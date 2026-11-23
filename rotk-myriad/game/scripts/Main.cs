@@ -195,7 +195,23 @@ public partial class Main : Node
         }
         if (mapId == "portraitmaker")
         {
-            // 捏颜台 UI 目验（F3）：--shot=<png>,portraitmaker,<种子0=关羽 1=随机 2=名家宫格预览>,0
+            // 捏颜台 UI 目验（F3）：--shot=<png>,portraitmaker,<0=关羽 1=随机 2=张飞 3=载入菜单>,0
+            if (x == 3)
+            {
+                // 载入菜单目验：先存一条演示配方，再开捏颜台并直接弹载入列表
+                Tstd.Core.FaceLibrary.Save(Tstd.Core.FaceParam.Seed("zhaoYun"), "演示配方·赵云", "user://faces");
+                var mk3 = new Tstd.Scenes.FcFaceCreator(Ui, Tstd.Core.FaceParam.Seed("guanYu"), () => { });
+                Ui.Push(mk3);
+                await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+                mk3.OpenLoad();
+                await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+                var imgL = GetViewport().GetTexture().GetImage();
+                imgL.SavePng(pngPath);
+                GD.Print("[SHOT] portraitmaker(load) saved " + pngPath);
+                await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+                GetTree().Quit();
+                return;
+            }
             var seedParam = x switch
             {
                 1 => Tstd.Core.FaceParam.Random(1717, "random", "随机配方"),

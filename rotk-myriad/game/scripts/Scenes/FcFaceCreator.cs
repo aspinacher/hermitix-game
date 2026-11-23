@@ -20,7 +20,7 @@ public partial class FcFaceCreator : Control
     private readonly List<Label> _rows = new();
     private int _page;
     private int _row;
-    private bool _rPrev, _enterPrev;
+    private bool _rPrev, _enterPrev, _lPrev;
 
     // 最近一次随机种子（消息回显+可复现）
     private int _lastSeed;
@@ -36,7 +36,7 @@ public partial class FcFaceCreator : Control
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 704), UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 3), UiKit.PanelBorder));
         AddChild(UiKit.Label("捏颜台 · 角色配方", 20, new Vector2(24, 20), UiKit.Accent));
-        AddChild(UiKit.Label("←→调整 ↑↓选行 R随机 Z保存 X离开", 14, new Vector2(24, 52), UiKit.TextDim));
+        AddChild(UiKit.Label("←→调整 ↑↓选行 R随机 L载入 Z保存 X离开", 14, new Vector2(24, 52), UiKit.TextDim));
 
         // 左：实时预览
         _preview = new FaceGenLive(() => _p);
@@ -116,6 +116,10 @@ public partial class FcFaceCreator : Control
             Refresh();
             GameLog.Log("[FACE] 随机配方 seed=" + _lastSeed);
         }
+        else if (KeyEdge(Key.L, ref _lPrev))   // 载入配方（名家种子+user://faces 已存配方）
+        {
+            OpenLoad();
+        }
         else if (KeyEdge(Key.Enter, ref _enterPrev) || GameInput.JustPressed(GAct.Confirm))   // 保存配方
         {
             Save();
@@ -148,5 +152,43 @@ public partial class FcFaceCreator : Control
             GameLog.Log("[FACE] 配方保存 " + id);
         }
         _preview.QueueRedraw();
+    }
+
+    /// <summary>载入配方：名家种子（代码内建）+ user://faces 已存配方；分节标题行选中给提示。选中后 CopyFrom 覆盖当前参数并重绘。</summary>
+    public void OpenLoad()
+    {
+        var builtins = Tstd.Core.FaceLibrary.BuiltinIds();
+        var saved = Tstd.Core.FaceLibrary.ListIds("user://faces");
+        if (builtins.Count == 0 && saved.Count == 0)
+        {
+            _layer.ShowMessages(new List<string> { "图鉴暂无配方（按 R 随机造一个，或 Z 保存）。" });
+            return;
+        }
+        var items = new List<string> { "—— 名家种子 ——" };
+        items.AddRange(builtins);
+        items.Add("—— 我的配方 ——");
+        items.AddRange(saved);
+        _layer.ShowMenu("载入配方 · 捏颜台图鉴", items, i =>
+        {
+            // 下标 → 配方来源（0=种节标题；1..builtins=名家；builtins+1=用户节标题；其余=已存 Id）
+            int bi = builtins.Count;
+            if (i == 0 || i == bi + 1)
+            {
+                _layer.ShowMessages(new List<string> { "这是分组标题，请选下一行的具体配方。" });
+                return;
+            }
+            Tstd.Core.FaceParam? loaded = i < bi + 1
+                ? Tstd.Core.FaceParam.Seed(builtins[i - 1])
+                : Tstd.Core.FaceLibrary.Load(saved[i - bi - 2], "user://faces");
+            if (loaded == null)
+            {
+                _layer.ShowMessages(new List<string> { "配方读取失败（文件损坏？）。" });
+                return;
+            }
+            _p.CopyFrom(loaded);
+            _p.Clamp();
+            GameLog.Log("[FACE] 载入配方 " + _p.Id + " " + _p.Name);
+            Refresh();
+        }, null, new Vector2(300, 120), new Vector2(360, 60 + 30 * items.Count));
     }
 }
