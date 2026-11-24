@@ -455,6 +455,7 @@ public static class GenWorkshopUi
         if (it == null) { main.Ui.ShowMessages(new List<string> { "锻造失败，无法开编辑台。" }); return; }
         main.Gen.MergeToData(main.Db);
         int i = main.Gen.Items.IndexOf(it);
+        Tstd.Systems.AffixOps.Load();
         main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · " + it.Id,
             AssetEditOps.ItemFields,
             f => AssetEditOps.Show(f, main.Gen.Items[i]),
@@ -462,8 +463,12 @@ public static class GenWorkshopUi
             (f, d) => { var t = main.Gen.Items[i]; AssetEditOps.Adjust(ref t, f, d); },
             (n, v) => { var t = main.Gen.Items[i]; AssetEditOps.SetText(ref t, n, v); },
             () => AssetEditOps.Validate(main.Gen.Items[i]),
-            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) main.Gen.MergeToData(main.Db); return ok; },
-            () => main.ShowTitle()));
+            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) { main.Gen.MergeToData(main.Db); Tstd.Systems.AffixOps.Save(); } return ok; },
+            () => main.ShowTitle(),
+            () => Tstd.Systems.AffixOps.LockableFields(main.Gen.Items[i]).Any(fl => !Tstd.Systems.AffixOps.IsLocked(main.Gen.Items[i].Id, fl)),
+            () => { var changed = Tstd.Systems.AffixOps.Reroll(main.Gen.Items[i], NewRng()); GameLog.Log("[EDIT] 重掷 " + it.Id + " 改动=" + string.Join(",", changed)); },
+            fl => Tstd.Systems.AffixOps.IsLocked(main.Gen.Items[i].Id, fl),
+            fl => { bool on = Tstd.Systems.AffixOps.ToggleLock(main.Gen.Items[i], fl); Tstd.Systems.AffixOps.Save(); return on; }));
     }
 
     /// <summary>角色工坊入口（生成+捏脸合并功能）：按索引取角色，容貌配方 user://faces/<Id> 读回（无则按 Id 派生确定容貌）。
@@ -612,6 +617,7 @@ public static class GenWorkshopUi
     {
         int i = idx;
         System.Func<Tstd.Core.ItemDef> cur = () => main.Gen.Items.Where(x => mountsOnly ? x.Type == "mount" : x.Type != "mount").ToList()[i];
+        Tstd.Systems.AffixOps.Load();
         main.Ui.Push(new AssetEditUi(main.Ui, "素材编辑台 · " + cur().Id,
             AssetEditOps.ItemFields,
             f => AssetEditOps.Show(f, cur()),
@@ -619,8 +625,12 @@ public static class GenWorkshopUi
             (f, d) => { var t = cur(); AssetEditOps.Adjust(ref t, f, d); },
             (n, v) => { var t = cur(); AssetEditOps.SetText(ref t, n, v); },
             () => AssetEditOps.Validate(cur()),
-            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) main.Gen.MergeToData(main.Db); return ok; },
-            () => PickItem(main, mountsOnly, idx / PageRows)));
+            () => { bool ok = main.Gen.SaveAll(UserGenDir); if (ok) { main.Gen.MergeToData(main.Db); Tstd.Systems.AffixOps.Save(); } return ok; },
+            () => PickItem(main, mountsOnly, idx / PageRows),
+            () => Tstd.Systems.AffixOps.LockableFields(cur()).Any(fl => !Tstd.Systems.AffixOps.IsLocked(cur().Id, fl)),
+            () => { var changed = Tstd.Systems.AffixOps.Reroll(cur(), NewRng()); GameLog.Log("[EDIT] 重掷 " + cur().Id + " 改动=" + string.Join(",", changed)); },
+            fl => Tstd.Systems.AffixOps.IsLocked(cur().Id, fl),
+            fl => { bool on = Tstd.Systems.AffixOps.ToggleLock(cur(), fl); Tstd.Systems.AffixOps.Save(); return on; }));
     }
 
     private static void PickMap(Main main, int page)

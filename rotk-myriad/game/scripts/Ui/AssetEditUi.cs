@@ -34,17 +34,20 @@ public partial class AssetEditUi : Control
     public AssetEditUi(UiLayer? layer, string title, Tstd.Core.FaceParamOps.Field[] fields,
         Func<Tstd.Core.FaceParamOps.Field, string> show, Func<Tstd.Core.FaceParamOps.Field, int> raw,
         Action<Tstd.Core.FaceParamOps.Field, int> adjust, Action<string, string> setText,
-        Func<string> validate, Func<bool> save, Action onDone)
+        Func<string> validate, Func<bool> save, Action onDone,
+        Func<bool>? canReroll = null, Action? onReroll = null,
+        Func<string, bool>? isLocked = null, Func<string, bool>? toggleLock = null)
     {
         _layer = layer; _fields = fields;
         _show = show; _raw = raw; _adjust = adjust; _setText = setText;
         _validate = validate; _save = save; _onDone = onDone;
         Position = Vector2.Zero;
         Size = new Vector2(960, 720);
+        _canReroll = canReroll; _onReroll = onReroll; _isLocked = isLocked; _toggleLock = toggleLock;
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 704), UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 3), UiKit.PanelBorder));
         AddChild(UiKit.Label(title, 20, new Vector2(24, 20), UiKit.Accent));
-        AddChild(UiKit.Label("↑↓选字段 ←→调整 | Text字段Z编辑 | S保存 X离开", 14, new Vector2(24, 52), UiKit.TextDim));
+        AddChild(UiKit.Label("↑↓选字段 ←→调整 | Text字段Z编辑" + (_onReroll != null ? " | R重掷 L锁定" : "") + " | S保存 X离开", 14, new Vector2(24, 52), UiKit.TextDim));
         _msg = UiKit.Label("", 14, new Vector2(24, 78), UiKit.TextDim);
         AddChild(_msg);
         for (int i = 0; i < fields.Length; i++)
@@ -69,7 +72,8 @@ public partial class AssetEditUi : Control
                 Tstd.Core.FaceParamOps.Kind.Bool => "［←→翻］",
                 _ => "［Z改字］",
             };
-            _rows[i].Text = (sel ? "▶ " : "　") + f.Label + "：" + _show(f) + tag;
+            string lk = (_isLocked != null && _isLocked(f.Name)) ? "[锁]" : "";
+            _rows[i].Text = (sel ? "▶ " : "　") + f.Label + "：" + _show(f) + tag + lk;
             _rows[i].AddThemeColorOverride("font_color", sel ? UiKit.Accent : UiKit.TextDim);
         }
         if (_textMode) _msg.Text = "文本编辑中（Enter 提交/Esc 取消/Backspace 删）：" + _textBuf + "▌";
@@ -116,7 +120,12 @@ public partial class AssetEditUi : Control
         return edge;
     }
 
-    private bool _sPrev, _enterPrev, _upPrev, _downPrev, _leftPrev, _rightPrev;
+    private bool _sPrev, _enterPrev, _upPrev, _downPrev, _leftPrev, _rightPrev, _rPrev, _lPrev;
+    // G6 装备词条扩展（仅物品类传入）：重掷/锁定
+    private readonly Func<bool>? _canReroll;
+    private readonly Action? _onReroll;
+    private readonly Func<string, bool>? _isLocked;
+    private readonly Func<string, bool>? _toggleLock;
 
     public override void _Process(double delta)
     {
@@ -152,6 +161,19 @@ public partial class AssetEditUi : Control
                 Refresh();
             }
             else _msg.Text = "数值字段用 ←→ 调整";
+            Refresh();
+        }
+        else if (_onReroll != null && KeyEdge(Key.R, ref _rPrev))
+        {
+            if (_canReroll == null || _canReroll()) { _onReroll(); _msg.Text = "已重掷未锁定字段"; }
+            else _msg.Text = "全部可掷字段已锁定";
+            Refresh();
+        }
+        else if (_toggleLock != null && KeyEdge(Key.L, ref _lPrev))
+        {
+            string fn = _fields[_row].Name;
+            bool now = _toggleLock(fn);
+            _msg.Text = now ? ("已锁定 " + fn + "（重掷时保留）") : ("已解锁 " + fn);
             Refresh();
         }
         else if (KeyEdge(Key.S, ref _sPrev))   // 保存（校验→落盘）

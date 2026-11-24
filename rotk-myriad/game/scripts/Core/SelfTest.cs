@@ -942,6 +942,43 @@ public static class SelfTest
         var dBack2 = new Tstd.Systems.GenManager();
         dBack2.LoadAll("user://gen_selftest_draft");
         Check(dBack2.Maps.Count == 1 && dBack2.Maps[0].W == srcWorld.W && dBack2.Maps[0].Name == nm, "底稿仿绘：另存落盘读回保持（尺寸/去重名）");
+        // ===== 装备词条 重掷/锁定（G6·2026-11-24）=====
+        var afI = new Tstd.Core.ItemDef { Id = "gen_wp_9501", Name = "测试刀", Type = "weapon", Tier = 3, Atk = 60, Price = 400 };
+        Check(Tstd.Systems.AffixOps.LockableFields(afI).SequenceEqual(new[] { "Atk" }), "AffixOps：武器可锁字段=Atk");
+        Check(!Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：初始无锁");
+        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") && Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：锁定 Atk");
+        var changed1 = Tstd.Systems.AffixOps.Reroll(afI, new Tstd.Systems.GenRng(77));
+        Check(changed1.Count == 0 && afI.Atk == 60 && afI.Price == 380, "AffixOps：锁定字段重掷不动（Atk 60 保持·价随值走 20+60*6=380）");
+        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") == false && !Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：再切=解锁");
+        var changed2 = Tstd.Systems.AffixOps.Reroll(afI, new Tstd.Systems.GenRng(77));
+        Check(changed2.Contains("Atk") && afI.Atk != 60, "AffixOps：解锁后重掷生效（Atk 变动）");
+        int bandMin = Tstd.Core.Formulas.TierAtk(8, 3), bandMax = Tstd.Core.Formulas.TierAtk(30, 3);
+        Check(afI.Atk >= bandMin && afI.Atk <= bandMax && afI.Price == 20 + afI.Atk * 6, "AffixOps：重掷值在品级带内（T3 武器 " + bandMin + "~" + bandMax + "·实测 " + afI.Atk + "·价随值走）");
+        // 饰品双字段：锁一个重掷另一个
+        var afAc = new Tstd.Core.ItemDef { Id = "gen_ac_9501", Name = "测试玉佩", Type = "accessory", Tier = 3, Atk = 10, Def = 8, Price = 200 };
+        Tstd.Systems.AffixOps.ToggleLock(afAc, "Def");
+        var changed3 = Tstd.Systems.AffixOps.Reroll(afAc, new Tstd.Systems.GenRng(88));
+        Check(changed3.Contains("Atk") && !changed3.Contains("Def") && afAc.Def == 8, "AffixOps：饰品锁 Def 只重掷 Atk");
+        Check(afAc.Price == 50 + (afAc.Atk + afAc.Def) * 8, "AffixOps：饰品价随值走");
+        // 锁表持久化（独立目录往返）
+        string lockDir = "user://gen_selftest_locks";
+        Tstd.Systems.AffixOps.Load(lockDir);
+        Tstd.Systems.AffixOps.ToggleLock(afI, "Atk");
+        Check(Tstd.Systems.AffixOps.Save(lockDir), "AffixOps：锁表落盘");
+        var afI2 = new Tstd.Core.ItemDef { Id = "gen_wp_9502", Name = "另一把", Type = "weapon", Tier = 1, Atk = 5, Price = 100 };
+        // 关键路径：Load(同目录) 后 IsLocked 命中持久化的 Id
+        Tstd.Systems.AffixOps.ToggleLock(afI2, "Atk");   // 给 9502 上锁
+        Check(Tstd.Systems.AffixOps.Save(lockDir), "AffixOps：锁表落盘（含 9501+9502）");
+        Tstd.Systems.AffixOps.Load(lockDir);               // 重读（内存表以盘为准）
+        Check(Tstd.Systems.AffixOps.IsLocked("gen_wp_9502", "Atk"), "AffixOps：锁表往返读回命中（9502 Atk 已锁）");
+        Check(Tstd.Systems.AffixOps.ToggleLock(afI2, "Atk") == false, "AffixOps：读回后再切=解锁");
+        // 消耗品：Value 重掷+价
+        var afCs = new Tstd.Core.ItemDef { Id = "gen_cs_9501", Name = "测试药", Type = "consume", Effect = "heal", Value = 300, Price = 100 };
+        var changed4 = Tstd.Systems.AffixOps.Reroll(afCs, new Tstd.Systems.GenRng(99));
+        Check(changed4.Contains("Value") && afCs.Value >= 200 && afCs.Value <= 900 && afCs.Price == 30 + afCs.Value / 4, "AffixOps：消耗品 Value 重掷带内（200~900·价随值走）");
+        // 非装备类型无可锁字段
+        var afMt = new Tstd.Core.ItemDef { Id = "gen_mt_9501", Name = "测试马", Type = "mount", Value = 10 };
+        Check(Tstd.Systems.AffixOps.LockableFields(afMt).Length == 0 && !Tstd.Systems.AffixOps.ToggleLock(afMt, "Value"), "AffixOps：坐骑无可锁字段（切换返回 false）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
