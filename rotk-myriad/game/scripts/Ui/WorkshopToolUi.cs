@@ -138,7 +138,7 @@ public static class WorkshopToolUi
     private static void OpenMap(Main main, System.Action back)
     {
         main.Ui.ShowMenu("地图生成",
-            new List<string> { "营造秘境（52×40 洞窟·宝箱·守将）", "营造城镇（24×16 官署·店铺·民居）", "手绘新图（逐格编辑）", "返回" },
+            new List<string> { "营造秘境（52×40 洞窟·宝箱·守将）", "营造城镇（24×16 官署·店铺·民居）", "手绘新图（逐格编辑）", "底稿仿绘（原版图改绘·另存为）", "返回" },
             i =>
             {
                 if (i == 0) BuildRealm(main, back);
@@ -149,10 +149,21 @@ public static class WorkshopToolUi
                     main.Gen.Maps.Add(m);
                     main.Ui.Push(new MapEditorUi(main, main.Ui, m, () => OpenMap(main, back)));
                 }
+                else if (i == 3)
+                {
+                    // 底稿仿绘：以原版图为底稿深拷贝进编辑器（保存=另存为生成图·原版零改动）
+                    var src = main.Db.Maps.Values.OrderBy(mm => mm.Id).ToList();
+                    var rows = src.Select(mm => mm.Name + "［" + mm.Id + "］" + mm.W + "×" + mm.H + (mm.IsWorld ? " 世界图" : " 城内/副本")).ToList();
+                    main.Ui.ShowMenu("原版图底稿", rows, j =>
+                    {
+                        var draft = Tstd.Systems.MapEditOps.CloneFrom(src[j], "(draft)", src[j].Name);
+                        main.Ui.Push(new MapEditorUi(main, main.Ui, draft, () => OpenMap(main, back)));
+                    }, () => OpenMap(main, back), pos: new Vector2(300, 100));
+                }
                 else Open(main, back);
             },
             () => Open(main, back),
-            pos: new Vector2(340, 120), size: new Vector2(340, 52 + 34 * 4));
+            pos: new Vector2(340, 120), size: new Vector2(340, 52 + 34 * 5));
     }
 
     private static void BuildRealm(Main main, System.Action back)

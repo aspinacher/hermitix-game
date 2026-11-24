@@ -29,16 +29,18 @@ public partial class MapEditorUi : Control
     private int _cx, _cy;
     private int _pal;
     private int _mode;   // 0 瓦片 1 POI 2 遭遇
+    private bool _draft;  // true=原版图底稿（未入清单·保存时另存为生成图）
     private bool _lPrev, _r2Prev, _uPrev, _dPrev, _xPrev, _ePrev, _cPrev, _vPrev, _nPrev, _sPrev, _pPrev, _tabPrev;
 
     public MapEditorUi(Main main, UiLayer layer, Tstd.Core.MapDef map, Action onDone)
     {
         _main = main; _layer = layer; _map = map; _onDone = onDone;
+        _draft = !main.Gen.Maps.Contains(map);   // 底稿判定：不在生成清单=原版图仿绘稿
         Position = Vector2.Zero;
         Size = new Vector2(960, 720);
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 704), UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 3), UiKit.PanelBorder));
-        AddChild(UiKit.Label("地图编辑器 · " + map.Id + "（" + (map.IsWorld ? "世界图" : "秘境/城镇") + "）", 20, new Vector2(24, 18), UiKit.Accent));
+        AddChild(UiKit.Label("地图编辑器 · " + map.Id + (_draft ? "（底稿仿绘·保存即另存为）" : "（" + (map.IsWorld ? "世界图" : "秘境/城镇") + "）"), 20, new Vector2(24, 18), UiKit.Accent));
         AddChild(UiKit.Label("方向键移动 Z操作 X删除 E出口 N新建 P切模式(瓦片/POI/遭遇) C/V翻页 Tab精修POI S保存 Esc离开", 13, new Vector2(24, 50), UiKit.TextDim));
 
         // 左：网格（500×540 区）
@@ -99,7 +101,7 @@ public partial class MapEditorUi : Control
             + "图名：" + _map.Name + "  尺寸：" + _map.W + "×" + _map.H + "\n"
             + "出口 " + _map.Exits.Count + " 处 · POI " + MapPoiOps.Count(_map) + " 处（本格：" + poiHere + "）· 遭遇区 " + MapEncounterOps.Count(_map) + " 组\n"
             + "光标：(" + _cx + "," + _cy + ") 当前格 '" + MapEditOps.At(_map, _cx, _cy) + "'\n"
-            + (_mode == 1 ? "Z 放置（须可走格·一格一 POI）·X 删本格 POI" : _mode == 2 ? "Z 配/改本格字符遭遇 · X 移除该字符遭遇" : "Z 铺瓦 · X 擦除 · E 放出口 · N 新建空白图");
+            + (_draft ? "底稿仿绘：S 保存=另存为生成图（原版图不动）" : _mode == 1 ? "Z 放置（须可走格·一格一 POI）·X 删本格 POI" : _mode == 2 ? "Z 配/改本格字符遭遇 · X 移除该字符遭遇" : "Z 铺瓦 · X 擦除 · E 放出口 · N 新建空白图");
         _grid.QueueRedraw();
     }
 
@@ -198,6 +200,22 @@ public partial class MapEditorUi : Control
         if (err.Length == 0) err = MapPoiOps.Validate(_map);
         if (err.Length == 0) err = MapEncounterOps.Validate(_map);
         if (err.Length > 0) { _msg.Text = "校验未过：" + err; RefreshAll(); return; }
+        if (_draft)
+        {
+            // 底稿另存为：新 Id + 去重名 + 入清单（原版图零改动·JSON 深拷贝已在打开时完成）
+            _map.Id = _main.Gen.NextFreeMapId();
+            string baseName = _map.Name + "·仿";
+            string nm = baseName;
+            int k = 2;
+            var taken = new HashSet<string>();
+            foreach (var w in _main.Db.Maps.Values) if (w.Name.Length > 0) taken.Add(w.Name);
+            foreach (var w in _main.Gen.Maps) if (w.Name.Length > 0) taken.Add(w.Name);
+            while (taken.Contains(nm)) { nm = baseName + k; k++; }
+            _map.Name = nm;
+            _main.Gen.Maps.Add(_map);
+            _draft = false;
+            GameLog.Log("[MAPEDIT] 底稿另存为 " + _map.Id + " " + _map.Name);
+        }
         string warn = MapEditOps.ConnectivityWarning(_map);
         bool ok = _main.Gen.SaveAll("user://gen");
         if (ok)

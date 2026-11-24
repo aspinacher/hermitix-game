@@ -242,7 +242,22 @@ public partial class Main : Node
         }
         if (mapId == "mapedit")
         {
-            // 地图编辑器目验（G4·逐格编辑）：--shot=<png>,mapedit,0,0
+            // 地图编辑器目验（G4·逐格编辑）：--shot=<png>,mapedit,<0=秘窟布景 1=POI精修 2=遭遇精修 3=原版底稿>,0
+            if (x == 3)
+            {
+                // 底稿仿绘目验：world1 深拷贝进编辑器（保存=另存为生成图·原版零改动）
+                var src = Db.GetMap("world1");
+                if (src == null) { GD.Print("[SHOT] world1 缺失"); GetTree().Quit(); return; }
+                var dr = Tstd.Systems.MapEditOps.CloneFrom(src, "(draft)", src.Name);
+                Ui.Push(new Tstd.Ui.MapEditorUi(this, Ui, dr, () => ShowTitle()));
+                await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+                var imgD = GetViewport().GetTexture().GetImage();
+                imgD.SavePng(pngPath);
+                GD.Print("[SHOT] mapedit(draft) saved " + pngPath);
+                await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+                GetTree().Quit();
+                return;
+            }
             // 确定性布景：24×16 空白秘境+两间房+走廊+灯+出口，然后开编辑器面板
             var mm = Tstd.Systems.MapEditOps.NewBlank(Gen.NextFreeMapId(), "试绘秘窟", 24, 16, false);
             for (int yy = 2; yy <= 5; yy++) for (int xx = 2; xx <= 8; xx++) Tstd.Systems.MapEditOps.Set(mm, xx, yy, '.');

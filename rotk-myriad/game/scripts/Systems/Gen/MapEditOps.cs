@@ -133,6 +133,16 @@ public static class MapEditOps
         return m;
     }
 
+    /// 以原版图为底稿深拷贝（JSON 往返·瓦片/出口/NPC/触发器/遭遇全部独立副本·改副本不动原版）。
+    public static Tstd.Core.MapDef CloneFrom(Tstd.Core.MapDef src, string newId, string newName)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(src);
+        var m = System.Text.Json.JsonSerializer.Deserialize<Tstd.Core.MapDef>(json)!;
+        m.Id = newId;
+        m.Name = newName;
+        return m;
+    }
+
     /// 落盘前校验（镜像 Data.Validate 的行/字两道；空串=通过）。
     public static string Validate(Tstd.Core.MapDef m)
     {

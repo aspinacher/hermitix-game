@@ -909,6 +909,39 @@ public static class SelfTest
         var eBack = new Tstd.Systems.GenManager();
         eBack.LoadAll("user://gen_selftest_enc");
         Check(eBack.Maps.Count == 1 && eBack.Maps[0].Encounters.Count == 1 && eBack.Maps[0].Encounters[0].Rate == 100 && eBack.Maps[0].Encounters[0].Enemies.Count == 1, "EncounterOps：遭遇落盘读回保持（概率 100/敌组 2）");
+        // ===== 原版图底稿仿绘（G4·世界图/城内图可编辑·另存为生成图）=====
+        var srcWorld = Data.Load().GetMap("world1");
+        Check(srcWorld != null, "底稿仿绘：原版 world1 可取");
+        var draft = Tstd.Systems.MapEditOps.CloneFrom(srcWorld!, "gen_mp_9401", "试绘世界·仿");
+        Check(draft.W == srcWorld!.W && draft.H == srcWorld.H && draft.Tiles.Count == srcWorld.Tiles.Count, "底稿仿绘：深拷贝尺寸一致");
+        Check(!ReferenceEquals(draft.Tiles, srcWorld.Tiles) && draft.Tiles[0] == srcWorld.Tiles[0], "底稿仿绘：瓦片列表独立副本·内容一致");
+        // 改副本不动原版
+        int srcX = srcWorld.W / 2, srcY = srcWorld.H / 2;
+        char before = Tstd.Systems.MapEditOps.At(srcWorld, srcX, srcY);
+        Tstd.Systems.MapEditOps.Set(draft, srcX, srcY, Tstd.Systems.MapEditOps.Legal(draft.IsWorld, 'm') ? 'm' : before);
+        Check(Tstd.Systems.MapEditOps.At(srcWorld, srcX, srcY) == before, "底稿仿绘：改副本不影响原版图");
+        // POI 独立（NPC/触发器清单不共享引用）
+        Check(!ReferenceEquals(draft.Npcs, srcWorld.Npcs) && !ReferenceEquals(draft.Triggers, srcWorld.Triggers) && !ReferenceEquals(draft.Encounters, srcWorld.Encounters), "底稿仿绘：POI 清单独立副本");
+        // 城内图亦可仿绘（IsWorld=false 分支）
+        var srcCity = Data.Load().GetMap("xuzhou");
+        Check(srcCity != null && !srcCity!.IsWorld, "底稿仿绘：原版城内图可作底稿");
+        var draftCity = Tstd.Systems.MapEditOps.CloneFrom(srcCity!, "gen_mp_9402", "徐州·仿");
+        Check(draftCity.IsWorld == false && Tstd.Systems.MapEditOps.Validate(draftCity) == "", "底稿仿绘：城内图拷贝过编辑器校验");
+        // 底稿保存=入生成清单+重名去重
+        var dGen2 = new Tstd.Systems.GenManager();
+        dGen2.Maps.Add(draft);
+        string baseName = draft.Name + "·仿";
+        string nm = baseName;
+        int k = 2;
+        var taken = new HashSet<string>();
+        foreach (var w in Data.Load().Maps.Values) if (w.Name.Length > 0) taken.Add(w.Name);
+        while (taken.Contains(nm)) { nm = baseName + k; k++; }
+        draft.Name = nm;
+        Check(!taken.Contains(nm), "底稿仿绘：另存名去重（" + nm + "）");
+        dGen2.SaveAll("user://gen_selftest_draft");
+        var dBack2 = new Tstd.Systems.GenManager();
+        dBack2.LoadAll("user://gen_selftest_draft");
+        Check(dBack2.Maps.Count == 1 && dBack2.Maps[0].W == srcWorld.W && dBack2.Maps[0].Name == nm, "底稿仿绘：另存落盘读回保持（尺寸/去重名）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

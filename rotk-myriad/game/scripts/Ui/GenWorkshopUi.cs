@@ -627,6 +627,7 @@ public static class GenWorkshopUi
     {
         var items = main.Gen.Maps.Select(mp => mp.Name + "［" + mp.Id + "］" + mp.W + "×" + mp.H + (mp.Id.StartsWith("gen_tw_", System.StringComparison.Ordinal) ? " 城镇" : " 秘境")).ToList();
         items.Insert(0, "＋ 新建空白图（手绘 24×16·非世界图）");
+        items.Add("＋ 以原版图为底稿仿绘（世界图/城内图·另存为生成图）");
         ShowPaged(main, "生成地图", items, page, idx => () =>
         {
             if (idx == 0)
@@ -636,8 +637,23 @@ public static class GenWorkshopUi
                 main.Ui.Push(new MapEditorUi(main, main.Ui, m, () => PickMap(main, 0)));
                 return;
             }
+            if (idx == items.Count - 1) { PickSourceMap(main); return; }   // 末行=底稿仿绘入口
             MapActions(main, idx - 1);
         }, () => OpenCatalog(main));
+    }
+
+    /// 原版图选择器（db.Maps·世界图+城内图+副本全列）→ 深拷贝入编辑器（底稿模式）。
+    private static void PickSourceMap(Main main)
+    {
+        var src = main.Db.Maps.Values.OrderBy(m => m.Id).ToList();
+        var items = src.Select(m => m.Name + "［" + m.Id + "］" + m.W + "×" + m.H + (m.IsWorld ? " 世界图" : " 城内/副本")).ToList();
+        ShowPaged(main, "原版图底稿", items, 0, idx => () =>
+        {
+            var s2 = src[idx];
+            var draft = Tstd.Systems.MapEditOps.CloneFrom(s2, "(draft)", s2.Name);
+            main.Ui.Push(new MapEditorUi(main, main.Ui, draft, () => PickMap(main, 0)));
+            GameLog.Log("[MAPEDIT] 开底稿 " + s2.Id + " " + s2.Name);
+        }, () => PickMap(main, 0));
     }
 
     private static void MapActions(Main main, int idx)
