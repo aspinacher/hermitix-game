@@ -1,4 +1,4 @@
-# screenshots · 验收截图索引 [现行 | 权威 | v1.9 | 2026-11-24]
+# screenshots · 验收截图索引 [现行 | 权威 | v1.10 | 2026-11-24]
 
 > **定位**：版本路线图各节点验收截图（git 跟踪，按章分目录）。产出方式：Main.cs ShotFlow（`--shot` 模式显式传 pngPath），输出约定落到本目录。
 > 位置规范见 docs/04-工程/文件位置规范.md。
@@ -86,5 +86,6 @@
 | shot_mapedit_poi.png | 地图编辑器·POI 布景（mapedit,0） | POI 四类标牌实战位：青 NPC(4,4)/金宝箱(7,3)/红固定战(12,3)/蓝告示(15,5)+出口红角标+灯井；元信息「POI 4 处」 | **现行**（POI 编辑模式目验通过） |
 | shot_poi_detail.png | POI 精修面板·NPC 字段检查器（mapedit,1） | NPC「邑中长老」(4,4) 六字段：姓名[Z改字]/职司客栈[←→选]/对话两句/赠金/赠粮+键位提示；叠于地图编辑器之上 | **现行**（POI 精修目验通过） |
 | shot_encounter_detail.png | 遭遇区精修·格符 '.'（mapedit,2） | 六字段：触发字符集［←→切符］/敌将 Id 串 huangJinBing,shanYu［Z改字］/概率 10%/经验 30/赏金 20/遭遇名窟外游兵；整片地板红 tint（连片遭遇区） | **现行**（遭遇区编辑目验通过） |
+| shot_mapedit_draft.png | 原版图底稿仿绘·world1（mapedit,3） | 世界图 40×28 深拷贝入编辑器：世界 8 瓦调色板（平地/草地/树林/山/水/路/桥/城）+标题「底稿仿绘·保存即另存为」+元信息出口 6/POI 11/遭遇 2 | **现行**（底稿仿绘目验通过） |
 
 - 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达；F3 捏颜台用 mapId=portraitmaker，x=0 关羽/1 随机/2 张飞）。
