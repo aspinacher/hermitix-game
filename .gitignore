@@ -52,3 +52,6 @@ rotk-myriad/_releases/
 
 # Python 工具链字节码（本地产物不入库）
 __pycache__/
+
+# Godot 运行时用户数据（自定义路径泄漏；截图证据已归档 screenshots/）
+rotk-myriad/game/Godot/

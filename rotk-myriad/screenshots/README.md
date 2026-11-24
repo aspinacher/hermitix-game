@@ -89,3 +89,15 @@
 | shot_mapedit_draft.png | 原版图底稿仿绘·world1（mapedit,3） | 世界图 40×28 深拷贝入编辑器：世界 8 瓦调色板（平地/草地/树林/山/水/路/桥/城）+标题「底稿仿绘·保存即另存为」+元信息出口 6/POI 11/遭遇 2 | **现行**（底稿仿绘目验通过） |
 
 - 产出命令：godot(mono 窗口化) --path game -- --shot=<绝对png>,<mapId>,<x>,<y>（G2 起 gen 地图已并入 Db，ShotFlow 直达；F3 捏颜台用 mapId=portraitmaker，x=0 关羽/1 随机/2 张飞）。
+
+
+## 过检/调查序列登记（2026-11-24 过检批次补登·R-IMG-1）
+
+- deploy_probe_0~7_*.png — 部署探针序列（导出包启动验证 8 帧）
+- probe2_0~9_*.png — 二轮探针（语言→菜单→新游戏→序章→章节卡→地图 10 帧·灰屏排查）
+- towncam/ — 城内摄像机呈现目验 4 帧（world1/yingling/xuzhou_mid/xuzhou_gate）
+- orig_hero_sprite_8x.png / orig_palace_2x.png — 原版比例对照采样（8×/2× 放大）
+- user_report_current.png — 用户报告现状截图（城内呈现反馈附件）
+- gen/ui_title_v2.png、gen/ui_studio_open.png、gen/ui_studio_back.png — 角色工坊入口流目验
+- gen/shot_assetedit_item.png — 素材编辑台物品页目验
+- gen/menu_fieldmenu_v1/v2.png、gen/menu_workshop_v1.png — 菜单流目验（v1/v2 迭代）
