@@ -865,6 +865,50 @@ public static class SelfTest
         var dBack = new Tstd.Systems.GenManager();
         dBack.LoadAll("user://gen_selftest_detail");
         Check(dBack.Maps.Count == 1 && dBack.Maps[0].Npcs[0].Name == "测试商人" && dBack.Maps[0].Triggers[1].Battle!.Enemies.Count == 3, "POI 精修：精修落盘读回保持（姓名/敌将串）");
+        // ===== 遭遇战区编辑器域逻辑（G4·2026-11-24）=====
+        var me5 = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9301", "遭遇窟", 20, 14, false);
+        Check(Tstd.Systems.MapEncounterOps.Count(me5) == 0 && Tstd.Systems.MapEncounterOps.Of(me5, '.') == null, "EncounterOps：新图无遭遇");
+        var walk5 = Tstd.Systems.MapEncounterOps.WalkableChars(me5);
+        Check(walk5.Contains('.') && !walk5.Contains('#'), "EncounterOps：可走字符集=空地（无墙·空白图无门符）");
+        var enc1 = Tstd.Systems.MapEncounterOps.Upsert(me5, '.', "窟外游兵", new List<string> { "huangJinBing" }, 10, 30, 20);
+        Check(Tstd.Systems.MapEncounterOps.Count(me5) == 1 && Tstd.Systems.MapEncounterOps.Of(me5, '.') == enc1, "EncounterOps：新建遭遇（字符 '.'）");
+        Check(enc1.Rate == 10 && enc1.Exp == 30 && enc1.Gold == 20, "EncounterOps：概率/经验/赏金入库");
+        var enc2 = Tstd.Systems.MapEncounterOps.Upsert(me5, 'D', "门犬", new List<string> { "huangJinBing" }, 100, 5, 5);
+        Check(Tstd.Systems.MapEncounterOps.Count(me5) == 2, "EncounterOps：第二字符独立遭遇");
+        // 同字符再 Upsert=改配置不增条目
+        Tstd.Systems.MapEncounterOps.Upsert(me5, '.', "窟外游兵·改", new List<string> { "huangJinBing", "shanYu" }, 15, 40, 25);
+        Check(Tstd.Systems.MapEncounterOps.Count(me5) == 2 && Tstd.Systems.MapEncounterOps.Of(me5, '.')!.Rate == 15, "EncounterOps：同字符 Upsert=改配置");
+        Check(Tstd.Systems.MapEncounterOps.Of(me5, '.')!.Enemies.Count == 2, "EncounterOps：敌组替换为 2");
+        // 概率/赏金钳制
+        Tstd.Systems.MapEncounterOps.Upsert(me5, '.', "x", new List<string> { "a" }, 200, -5, -5);
+        Check(Tstd.Systems.MapEncounterOps.Of(me5, '.')!.Rate == 100 && Tstd.Systems.MapEncounterOps.Of(me5, '.')!.Exp == 0, "EncounterOps：概率钳 100·经验赏金钳 0");
+        // 字符占用：一个字符只能属一个遭遇
+        Check(!Tstd.Systems.MapEncounterOps.AddChar(me5, enc2, '.'), "EncounterOps：跨遭遇占用字符被拒");
+        Check(Tstd.Systems.MapEncounterOps.AddChar(me5, enc2, 'r') == false, "EncounterOps：不可走字符 'r' 入遭遇被拒（校验层）");
+        // 摘字符：摘掉后遭遇删除
+        Check(Tstd.Systems.MapEncounterOps.RemoveChar(me5, 'D') && Tstd.Systems.MapEncounterOps.Count(me5) == 1, "EncounterOps：摘字符·空集删除");
+        Check(!Tstd.Systems.MapEncounterOps.RemoveChar(me5, 'D'), "EncounterOps：再摘返回 false");
+        // 校验：坏数据
+        var me6 = Tstd.Systems.MapEditOps.NewBlank("gen_mp_9302", "坏遭遇", 10, 10, false);
+        me6.Encounters.Add(new Tstd.Core.EncounterDef { Name = "", Chars = new List<string> { "." }, Enemies = new List<string> { "a" }, Rate = 10 });
+        Check(Tstd.Systems.MapEncounterOps.Validate(me6).Contains("名为空"), "EncounterOps：空名可检出");
+        me6.Encounters.Clear();
+        me6.Encounters.Add(new Tstd.Core.EncounterDef { Name = "无敌", Chars = new List<string> { "." }, Enemies = new List<string>(), Rate = 10 });
+        Check(Tstd.Systems.MapEncounterOps.Validate(me6).Contains("敌组为空"), "EncounterOps：空敌组可检出");
+        me6.Encounters.Clear();
+        me6.Encounters.Add(new Tstd.Core.EncounterDef { Name = "墙遇", Chars = new List<string> { "#" }, Enemies = new List<string> { "a" }, Rate = 10 });
+        Check(Tstd.Systems.MapEncounterOps.Validate(me6).Contains("不可走"), "EncounterOps：不可走字符可检出");
+        me6.Encounters.Clear();
+        me6.Encounters.Add(new Tstd.Core.EncounterDef { Name = "重复", Chars = new List<string> { ".", "D" }, Enemies = new List<string> { "a" }, Rate = 10 });
+        me6.Encounters.Add(new Tstd.Core.EncounterDef { Name = "重复2", Chars = new List<string> { "." }, Enemies = new List<string> { "a" }, Rate = 10 });
+        Check(Tstd.Systems.MapEncounterOps.Validate(me6).Contains("多个遭遇"), "EncounterOps：跨遭遇重复字符可检出");
+        // 往返：遭遇落盘读回
+        var eGen = new Tstd.Systems.GenManager();
+        eGen.Maps.Add(me5);
+        eGen.SaveAll("user://gen_selftest_enc");
+        var eBack = new Tstd.Systems.GenManager();
+        eBack.LoadAll("user://gen_selftest_enc");
+        Check(eBack.Maps.Count == 1 && eBack.Maps[0].Encounters.Count == 1 && eBack.Maps[0].Encounters[0].Rate == 100 && eBack.Maps[0].Encounters[0].Enemies.Count == 1, "EncounterOps：遭遇落盘读回保持（概率 100/敌组 2）");
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);

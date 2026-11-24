@@ -264,6 +264,11 @@ public partial class Main : Node
                 var det = Tstd.Systems.MapPoiDetailOps.Get(mm, Db, 4, 4);
                 if (det != null) Ui.Push(new Tstd.Ui.PoiEditUi(Ui, det.Value, () => { }));
             }
+            if (x == 2)   // x=2：附开遭遇区精修面板（字符 '.' 已预配）
+            {
+                Tstd.Systems.MapEncounterOps.Upsert(mm, '.', "窟外游兵", new List<string> { "huangJinBing", "shanYu" }, 10, 30, 20);
+                Ui.Push(new Tstd.Ui.EncounterEditUi(Ui, mm, '.', () => { }));
+            }
             await ToSignal(GetTree().CreateTimer(1.0), "timeout");
             var imgMp = GetViewport().GetTexture().GetImage();
             imgMp.SavePng(pngPath);

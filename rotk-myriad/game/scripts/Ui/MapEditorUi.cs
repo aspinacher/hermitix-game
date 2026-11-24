@@ -28,7 +28,7 @@ public partial class MapEditorUi : Control
     private readonly Label _msg;
     private int _cx, _cy;
     private int _pal;
-    private bool _poiMode;
+    private int _mode;   // 0 瓦片 1 POI 2 遭遇
     private bool _lPrev, _r2Prev, _uPrev, _dPrev, _xPrev, _ePrev, _cPrev, _vPrev, _nPrev, _sPrev, _pPrev, _tabPrev;
 
     public MapEditorUi(Main main, UiLayer layer, Tstd.Core.MapDef map, Action onDone)
@@ -39,7 +39,7 @@ public partial class MapEditorUi : Control
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 704), UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(8, 8), new Vector2(944, 3), UiKit.PanelBorder));
         AddChild(UiKit.Label("地图编辑器 · " + map.Id + "（" + (map.IsWorld ? "世界图" : "秘境/城镇") + "）", 20, new Vector2(24, 18), UiKit.Accent));
-        AddChild(UiKit.Label("方向键移动 Z放置 X删除 E出口 N新建 P切模式 C/V翻页 Tab精修POI S保存 Esc离开", 14, new Vector2(24, 50), UiKit.TextDim));
+        AddChild(UiKit.Label("方向键移动 Z操作 X删除 E出口 N新建 P切模式(瓦片/POI/遭遇) C/V翻页 Tab精修POI S保存 Esc离开", 13, new Vector2(24, 50), UiKit.TextDim));
 
         // 左：网格（500×540 区）
         AddChild(UiKit.Panel(new Vector2(24, 86), new Vector2(508, 548), UiKit.PanelBg));
@@ -73,36 +73,33 @@ public partial class MapEditorUi : Control
         _pal = Math.Clamp(_pal, 0, RowCount() - 1);
     }
 
-    private int RowCount() => _poiMode ? MapPoiOps.PoiPalette.Length : MapEditOps.PaletteFor(_map.IsWorld).Length;
+    private int RowCount() => _mode == 1 ? MapPoiOps.PoiPalette.Length : _mode == 2 ? MapEncounterOps.WalkableChars(_map).Count : MapEditOps.PaletteFor(_map.IsWorld).Length;
 
     private void RefreshAll()
     {
         var tiles = MapEditOps.PaletteFor(_map.IsWorld);
         var pois = MapPoiOps.PoiPalette;
+        var encChars = MapEncounterOps.WalkableChars(_map);
         for (int i = 0; i < _rows.Count; i++)
         {
             if (i < RowCount())
             {
                 bool sel = i == _pal;
-                if (_poiMode)
-                {
-                    _rows[i].Text = (sel ? "▶ " : "　") + pois[i].Label + "（" + pois[i].Hint + "）";
-                }
-                else
-                {
-                    _rows[i].Text = (sel ? "▶ " : "　") + "'" + tiles[i].Ch + "' " + tiles[i].Label;
-                }
+                if (_mode == 1) _rows[i].Text = (sel ? "▶ " : "　") + pois[i].Label + "（" + pois[i].Hint + "）";
+                else if (_mode == 2) _rows[i].Text = (sel ? "▶ " : "　") + "'" + encChars[i] + "'" + (MapEncounterOps.Of(_map, encChars[i]) != null ? " ★已配遭遇" : " 未配置");
+                else _rows[i].Text = (sel ? "▶ " : "　") + "'" + tiles[i].Ch + "' " + tiles[i].Label;
                 _rows[i].AddThemeColorOverride("font_color", sel ? UiKit.Accent : UiKit.TextDim);
                 _rows[i].Visible = true;
             }
             else _rows[i].Visible = false;
         }
         string poiHere = MapPoiOps.PoiAt(_map, _cx, _cy)?.ToString() ?? "无";
-        _meta.Text = (_poiMode ? "【POI 模式】P 回瓦片模式" : "【瓦片模式】P 切 POI 模式") + "\n"
+        string modeName = _mode == 1 ? "【POI 模式】P 下一模式" : _mode == 2 ? "【遭遇模式】P 下一模式" : "【瓦片模式】P 下一模式";
+        _meta.Text = modeName + "\n"
             + "图名：" + _map.Name + "  尺寸：" + _map.W + "×" + _map.H + "\n"
-            + "出口 " + _map.Exits.Count + " 处 · POI " + MapPoiOps.Count(_map) + " 处（本格：" + poiHere + "）\n"
+            + "出口 " + _map.Exits.Count + " 处 · POI " + MapPoiOps.Count(_map) + " 处（本格：" + poiHere + "）· 遭遇区 " + MapEncounterOps.Count(_map) + " 组\n"
             + "光标：(" + _cx + "," + _cy + ") 当前格 '" + MapEditOps.At(_map, _cx, _cy) + "'\n"
-            + (_poiMode ? "Z 放置（须可走格·一格一 POI）·X 删本格 POI" : "Z 铺瓦 · X 擦除 · E 放出口 · N 新建空白图");
+            + (_mode == 1 ? "Z 放置（须可走格·一格一 POI）·X 删本格 POI" : _mode == 2 ? "Z 配/改本格字符遭遇 · X 移除该字符遭遇" : "Z 铺瓦 · X 擦除 · E 放出口 · N 新建空白图");
         _grid.QueueRedraw();
     }
 
@@ -122,11 +119,11 @@ public partial class MapEditorUi : Control
         else if (KeyEdge(Key.Right, ref _r2Prev)) { _cx = Math.Clamp(_cx + 1, 0, _map.W - 1); RefreshAll(); }
         else if (KeyEdge(Key.Up, ref _uPrev)) { _cy = Math.Clamp(_cy - 1, 0, _map.H - 1); RefreshAll(); }
         else if (KeyEdge(Key.Down, ref _dPrev)) { _cy = Math.Clamp(_cy + 1, 0, _map.H - 1); RefreshAll(); }
-        else if (KeyEdge(Key.P, ref _pPrev)) { _poiMode = !_poiMode; _pal = 0; ClampCursor(); RefreshAll(); }
+        else if (KeyEdge(Key.P, ref _pPrev)) { _mode = (_mode + 1) % 3; _pal = 0; ClampCursor(); RefreshAll(); }
         else if (KeyEdge(Key.C, ref _cPrev)) { _pal = (_pal - 1 + RowCount()) % RowCount(); RefreshAll(); }
         else if (KeyEdge(Key.Tab, ref _tabPrev))   // Tab=精修本格 POI（POI 模式）
         {
-            if (!_poiMode) { _msg.Text = "请先按 P 切 POI 模式"; RefreshAll(); return; }
+            if (_mode != 1) { _msg.Text = "请先按 P 切到 POI 模式"; RefreshAll(); return; }
             var det = MapPoiDetailOps.Get(_map, _main.Db, _cx, _cy);
             if (det == null) { _msg.Text = "本格无 POI（先用 Z 放置）"; RefreshAll(); return; }
             _main.Ui.Push(new PoiEditUi(_layer, det.Value, () => RefreshAll()));
@@ -136,11 +133,18 @@ public partial class MapEditorUi : Control
         else if (KeyEdge(Key.V, ref _vPrev)) { _pal = (_pal + 1) % RowCount(); RefreshAll(); }
         else if (GameInput.JustPressed(GAct.Confirm))   // Z=放置
         {
-            if (_poiMode)
+            if (_mode == 1)
             {
                 var kind = MapPoiOps.PoiPalette[_pal].Kind;
                 string? desc = MapPoiOps.Place(_map, _main.Db, kind, _cx, _cy, out var fail);
                 _msg.Text = desc != null ? "已放置 " + desc : "放置失败：" + fail;
+            }
+            else if (_mode == 2)
+            {
+                char curCh = MapEditOps.At(_map, _cx, _cy);
+                if (!Tstd.Core.Data.Walkable(_map, curCh)) { _msg.Text = "遭遇只能配在可走字符上（当前 '" + curCh + "'）"; RefreshAll(); return; }
+                _main.Ui.Push(new EncounterEditUi(_layer, _map, curCh, () => RefreshAll()));
+                _msg.Text = "已开遭遇区精修（字符 '" + curCh + "'）";
             }
             else
             {
@@ -151,10 +155,15 @@ public partial class MapEditorUi : Control
         }
         else if (KeyEdge(Key.X, ref _xPrev))   // 删除
         {
-            if (_poiMode)
+            if (_mode == 1)
             {
                 int n = MapPoiOps.ClearAt(_map, _cx, _cy);
                 _msg.Text = n > 0 ? "已删除本格 POI（" + n + " 条）" : "本格无 POI";
+            }
+            else if (_mode == 2)
+            {
+                char curCh2 = MapEditOps.At(_map, _cx, _cy);
+                _msg.Text = MapEncounterOps.RemoveChar(_map, curCh2) ? "已移除字符 '" + curCh2 + "' 的遭遇" : "该字符未配遭遇";
             }
             else
             {
@@ -163,14 +172,14 @@ public partial class MapEditorUi : Control
             }
             RefreshAll();
         }
-        else if (!_poiMode && KeyEdge(Key.E, ref _ePrev))   // 出口（瓦片模式）
+        else if (_mode == 0 && KeyEdge(Key.E, ref _ePrev))   // 出口（瓦片模式）
         {
             _msg.Text = MapEditOps.PlaceExit(_map, _main.Db, _cx, _cy) ? "出口已放置（回落 world1 中心可走格）" : "出口放置失败（光标格不可走或 world1 缺失）";
             RefreshAll();
         }
-        else if (!_poiMode && KeyEdge(Key.N, ref _nPrev)) { NewBlank(); }
+        else if (_mode == 0 && KeyEdge(Key.N, ref _nPrev)) { NewBlank(); }
         else if (KeyEdge(Key.S, ref _sPrev)) { Save(); }
-        else if (GameInput.JustPressed(GAct.Cancel)) { if (_poiMode) { _poiMode = false; _pal = 0; ClampCursor(); RefreshAll(); } else { _layer.Pop(); _onDone(); } }
+        else if (GameInput.JustPressed(GAct.Cancel)) { if (_mode > 0) { _mode = 0; _pal = 0; ClampCursor(); RefreshAll(); } else { _layer.Pop(); _onDone(); } }
     }
 
     private void NewBlank()
@@ -187,6 +196,7 @@ public partial class MapEditorUi : Control
     {
         string err = MapEditOps.Validate(_map);
         if (err.Length == 0) err = MapPoiOps.Validate(_map);
+        if (err.Length == 0) err = MapEncounterOps.Validate(_map);
         if (err.Length > 0) { _msg.Text = "校验未过：" + err; RefreshAll(); return; }
         string warn = MapEditOps.ConnectivityWarning(_map);
         bool ok = _main.Gen.SaveAll("user://gen");

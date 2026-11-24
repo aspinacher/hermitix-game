@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Tstd.Core;
 
@@ -48,6 +49,20 @@ public partial class MapGridLive : Node2D
                 : (t.GiveItems != null || t.GiveGold > 0) ? new Color(0.85f, 0.63f, 0.13f)
                 : new Color(0.47f, 0.47f, 0.78f);
             DrawRect(new Rect2(t.X * cw + cw * 0.2f, t.Y * chh + chh * 0.2f, cw * 0.6f, chh * 0.6f), col, true);
+        }
+        // 遭遇区字符格（红描边·整片草地/林地同遇时连片）
+        if (m.Encounters.Count > 0)
+        {
+            var encChars = new HashSet<string>();
+            foreach (var e2 in m.Encounters)
+                foreach (var cs in e2.Chars) encChars.Add(cs);
+            for (int y = 0; y < m.H && y < m.Tiles.Count; y++)
+            {
+                string row = m.Tiles[y];
+                for (int x = 0; x < m.W && x < row.Length; x++)
+                    if (encChars.Contains(row[x].ToString()))
+                        DrawRect(new Rect2(x * cw, y * chh, cw, chh), new Color(0.85f, 0.2f, 0.2f, 0.55f), true);
+            }
         }
         // 光标（白半透明+白框）
         var (cx, cy) = _cursor();
