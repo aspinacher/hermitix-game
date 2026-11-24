@@ -16,6 +16,10 @@
 - romcheck_palette.py — 调色板核对
 - 结论回写 docs/01-总览/调研/ROM解析.md；原始产物留 .rom-research/（gitignore）
 
+## 视觉回归台账
+
+- golden_master.py — Golden Master 基准帧注册+8×8 cell diff：`python tools/golden_master.py save|check <png> <场景名>`（判级 PASS/FAIL/ERROR，台账 screenshots/golden/manifest.json）；机制与首批基准见 docs/01-总览/调研/画面对照原作核验.md §6
+
 ## 内容生产
 
 - voice_extract.py — 台词清单提取 → game/data/voice_manifest.json（338 条）

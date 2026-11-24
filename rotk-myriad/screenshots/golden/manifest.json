@@ -1,0 +1,22 @@
+{
+  "ch1_world": {
+    "file": "screenshots/golden/ch1_world.png",
+    "sha256": "cc3a546ae7f6d7716bbff7fb5f0726154ea36d55a8a8f5d248a6c8a36385cb89",
+    "size": [
+      960,
+      720
+    ],
+    "registeredAt": "2026-11-24T14:23:20",
+    "source": "shot_ch1_world_verify_v3.png"
+  },
+  "ch1_xuzhou": {
+    "file": "screenshots/golden/ch1_xuzhou.png",
+    "sha256": "d1de5a7fd65987b18049560842c17192c12115abeae2c2dd1588b7a8c62a94dd",
+    "size": [
+      960,
+      720
+    ],
+    "registeredAt": "2026-11-24T14:23:20",
+    "source": "shot_ch1_xuzhou_verify_v3.png"
+  }
+}
