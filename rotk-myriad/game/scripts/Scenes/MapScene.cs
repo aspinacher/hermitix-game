@@ -424,6 +424,7 @@ public partial class MapScene : Node2D
             {
                 var g = st.Party.FirstOrDefault(x => x.Id == id) ?? st.Reserve.FirstOrDefault(x => x.Id == id);
                 if (g == null) continue;
+                if (st.Party.Any(x => x.Id == id) && st.Party.Count <= 1) break;   // 行军编队保底留 1 人：裁掉多余 leaveIds（P1b，否则战斗层空 party 越界）
                 if (g.Weapon.Length > 0) st.AddItem(g.Weapon, 1);   // 装备自动转交 [吞2]
                 if (g.Armor.Length > 0) st.AddItem(g.Armor, 1);
                 if (g.Mount.Length > 0) st.AddItem(g.Mount, 1);   // 坐骑同回包（防稀有坐骑蒸发，#63）
@@ -431,6 +432,8 @@ public partial class MapScene : Node2D
                 st.Party.RemoveAll(x => x.Id == id);
                 st.Reserve.RemoveAll(x => x.Id == id);
             }
+        if (leaveIds != null && !string.IsNullOrEmpty(st.StrategistId) && leaveIds.Contains(st.StrategistId))
+            st.AutoAppointStrategist();   // 离队者是军师 → 重任命 + SP 重算（P2c，防 StrategistId 悬空）
         if (setFlag != null) st.ApplyStoryFlag(setFlag, Main.I.Db);   // 章末旗标→自动解锁下一章（章节推进链）
         // B1 拆壳：通关「多周目 New Game+」选项随一周目复刻裁决移除（GameState.StartNewPlayThrough 已删）
     }

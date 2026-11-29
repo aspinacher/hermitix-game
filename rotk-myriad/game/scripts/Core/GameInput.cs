@@ -34,13 +34,13 @@ public static class GameInput
     /// 调试 API：注入 n 帧按住（移动通道——DirHeld/Down 为轮询语义，JustPressed 边沿注不上）[G4 冒烟]
     public static void InjectSteps(GAct act, int steps) { lock (Held) for (int i = 0; i < steps; i++) Held.Enqueue(act); }
 
-    public static string ActName(GAct a) => a switch
+    public static string ActName(GAct a) => L.T("act." + a switch
     {
-        GAct.Up => "上", GAct.Down => "下", GAct.Left => "左", GAct.Right => "右",
-        GAct.Confirm => "确认", GAct.Cancel => "取消", GAct.Menu => "菜单",
-        GAct.QuickSave => "快速存档", GAct.QuickLoad => "快速读档",
-        _ => a.ToString()
-    };
+        GAct.Up => "up", GAct.Down => "down", GAct.Left => "left", GAct.Right => "right",
+        GAct.Confirm => "confirm", GAct.Cancel => "cancel", GAct.Menu => "menu",
+        GAct.QuickSave => "quickSave", GAct.QuickLoad => "quickLoad",
+        _ => ""
+    });
 
     public static IReadOnlyList<GBinding> Bindings(GAct a) { if (!_loaded) LoadBindings(); return Map[a]; }
 
@@ -121,7 +121,7 @@ public static class GameInput
                 var k = (Key)b.Code;
                 parts.Add(k == Key.Enter ? "Enter" : k.ToString());
             }
-            else parts.Add("手柄" + ((JoyButton)b.Code).ToString());
+            else parts.Add(L.T("act.joy", ((JoyButton)b.Code).ToString()));
         }
         return string.Join(" / ", parts);
     }

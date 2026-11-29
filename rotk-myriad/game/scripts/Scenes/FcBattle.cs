@@ -25,7 +25,7 @@ public partial class FcBattle : Node2D
     /// 敌方受击弹数字
     public void PopupEnemyDamage(int idx, int v, bool crit, bool heal)
     {
-        if (idx < 0 || idx >= _enemies.Count) return;
+        if (idx < 0 || idx >= 4) return;   // 敌人弹字/闪白只对同屏前 4 个（P2d，idx≥4 时 _flash 会错写我方闪白槽）
         float px = 600 + (idx % 2) * 172f + 77f;
         float py = 46 + (idx / 2) * 186f + 40f;
         _dmgs.Add((v, new Vector2(px, py), 0f, crit, heal));
