@@ -299,10 +299,18 @@ public class GameState
         return best;
     }
 
-    public void AddItem(string id, int count) => Bag[id] = CountItem(id) + count;
+    public void AddItem(string id, int count)
+    {
+        // 第 5 轮打磨：非正计数不入包——旧实现 Bag[id]=cur+count 允许负/零计数写入：
+        // 负库存使 CountItem 为负（RemoveItem 的 cur<count 判断失效），0 计数条目仍被背包 UI 列出。
+        if (count <= 0 || string.IsNullOrEmpty(id)) return;
+        Bag[id] = CountItem(id) + count;
+    }
 
     public bool RemoveItem(string id, int count)
     {
+        // 第 5 轮打磨：非正计数视为无效操作——旧实现负 count 走 cur - count 反向加库存。
+        if (count <= 0 || string.IsNullOrEmpty(id)) return false;
         int cur = CountItem(id);
         if (cur < count) return false;
         if (cur - count <= 0) Bag.Remove(id); else Bag[id] = cur - count;

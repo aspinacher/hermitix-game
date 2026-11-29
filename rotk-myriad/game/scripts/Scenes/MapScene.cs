@@ -438,12 +438,23 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         Main.I.Ui.ShowMessages(note, then);
     }
 
-    /// 训练所 [吞2]：付费练兵，全军升一级；价格随次数递增。
+    /// 是否存在可练兵成员（行军+预备有未达 MaxLevel 者）[第 5 轮打磨：训练所满级前置判定，纯函数可测]。
+    public static bool AnyTrainable(GameState st) =>
+        st.Party.Concat(st.Reserve).Any(g => g.Level < GameState.MaxLevel);
+
+    /// <summary>训练所 [吞2]：付费练兵，全军升一级；价格随次数递增。</summary>
     private void TrainingDialog()
     {
         var st = Main.I.State;
         int uses = _trainingUses;
         int price = 300 + 200 * uses;
+        // 第 5 轮打磨：无可练成员前置（与 Facilities.OpenTraining 的 training.full 同口径）——
+        // 终局全员满级时旧实现照扣 300+200n 金却零效果（升级循环全 continue、training.done 照弹）
+        if (!AnyTrainable(st))
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("training.full", GameState.MaxLevel) });
+            return;
+        }
         Main.I.Ui.ShowMenu(L.T("training.offer", price),
             new List<string> { L.T("surrender.accept"), L.T("surrender.refuse") },
             j =>
@@ -479,7 +490,7 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
             {
                 if (string.IsNullOrEmpty(s)) continue;
                 var p = s.Split(':');
-                st.AddItem(p[0], p.Length > 1 && int.TryParse(p[1], out int n) ? n : 1);
+                st.AddItem(p[0], p.Length > 1 && int.TryParse(p[1], out int n) && n > 0 ? n : 1);   // 第 5 轮打磨：解析出的非正计数回落 1（AddItem 侧另有防御，此处保持 GainMessages 与实际入包一致）
             }
         if (leaveIds != null)
             foreach (var id in leaveIds)

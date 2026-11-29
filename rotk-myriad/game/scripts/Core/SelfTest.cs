@@ -390,6 +390,41 @@ public static class SelfTest
             Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler>()) == -1, "ST-MS8c 空列表初靶 -1");
         }
 
+        // ST-MS10/11：第 5 轮打磨（数值公式与经济闭环批）——训练所满级前置 / 背包计数防御
+        {
+            // ST-MS10：训练所可练判定（终局全员满级时旧实现照扣 300+200n 金零效果）
+            var gsTr = new GameState();
+            gsTr.NewGame(m.Db);
+            bool anyTr1 = Tstd.Scenes.MapScene.AnyTrainable(gsTr);
+            foreach (var g in gsTr.Party.Concat(gsTr.Reserve)) g.Level = GameState.MaxLevel;   // 全员满级
+            bool anyTr2 = Tstd.Scenes.MapScene.AnyTrainable(gsTr);
+            var gsEmpty = new GameState();   // 空队（行军/预备全空）：同样视为无可练
+            bool anyTr3 = Tstd.Scenes.MapScene.AnyTrainable(gsEmpty);
+            Check(anyTr1 && !anyTr2 && !anyTr3,
+               "ST-MS10 训练所可练判定：新档有未满成员 / 全员满级=否 / 空队=否",
+               "new=" + anyTr1 + " maxed=" + anyTr2 + " empty=" + anyTr3);
+
+            // ST-MS11：背包计数防御（负/零 count 不再写入 Bag；RemoveItem 负 count 不反向加库存）
+            var gsBag = new GameState();
+            gsBag.NewGame(m.Db);
+            gsBag.AddItem("shangYao", 2);
+            int bagBase = gsBag.CountItem("shangYao");
+            gsBag.AddItem("shangYao", 0);
+            gsBag.AddItem("shangYao", -5);
+            gsBag.AddItem("", 3);           // 空 id 静默忽略
+            bool rmNeg = gsBag.RemoveItem("shangYao", -1);
+            bool rmZero = gsBag.RemoveItem("shangYao", 0);
+            bool rmNone = gsBag.RemoveItem("shangYao", 999);
+            Check(gsBag.CountItem("shangYao") == bagBase && !rmNeg && !rmZero && !gsBag.Bag.ContainsKey("")
+               && gsBag.Bag.Values.All(v => v > 0) && gsBag.CountItem("shangYao") == 2,
+               "ST-MS11a 非正计数写入被拒：库存恒 2、无 0/负计数条目、空 id 不入包",
+               "count=" + gsBag.CountItem("shangYao") + " rmNeg=" + rmNeg + " rmZero=" + rmZero);
+            Check(!rmNone && gsBag.CountItem("shangYao") == 2, "ST-MS11b 超量移除仍拒绝且不动库存", "rmNone=" + rmNone);
+            Check(gsBag.RemoveItem("shangYao", 1) && gsBag.CountItem("shangYao") == 1
+               && gsBag.RemoveItem("shangYao", 1) && !gsBag.Bag.ContainsKey("shangYao"),
+               "ST-MS11c 正常增删路径不变（减到 0 即移除键，背包不残留 0 条目）", "count=" + gsBag.CountItem("shangYao"));
+        }
+
         // ============================================================
         // 剧情/场景流域缺陷回归（ST-SC10..12，2026-11-30 audit-story 修复验收）
         // ============================================================
