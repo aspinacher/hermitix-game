@@ -1,0 +1,104 @@
+条数: generals=95 items=42 tactics=26
+Id 唯一性: OK (3/3)
+generals 装备引用: weapon=2 armor=2 死链=[]
+items.Type 枚举: ['armor', 'consume', 'key', 'mount', 'weapon']
+tactics.School 枚举: ['assist', 'fire', 'heal', 'stone', 'water']   (Models.cs:41 注释: fire/water/stone/heal/assist/special)
+tactics.Target 枚举: ['allAlly', 'field', 'one', 'oneAlly']   (Models.cs:44 注释: one/allEnemies/oneAlly/allAllies/self)
+Leader 标记: ['liuBei'] (唯一=刘备)
+
+-- 文本含周目措辞（对照 D-10/D-11/D-12 §1「一周目复刻原版，零修仙残留」）--
+  general:diaoChan.Bio = 闭月之姿，二周目现身徐州——倾城倾国的策略大师。
+  general:nanHua.Bio = 太平道祖师，三周目隐藏试炼——传《太平要术》予张角者。
+  item:fangTianHuaJi.Desc = 吕布遗宝，二周目试炼之奖——武力冠绝天下。
+  item:taiPingYaoShu.Desc = 南华老仙亲授，三周目试炼之奖——谋略通神。
+  item:qingLongYanYueHun.Desc = 四周目试炼之奖。关羽英灵认可的魂兵——青龙魂刀，认主不认将。
+
+-- generals Hp > 255（Models.cs:10-12 声明 Str/Int/Speed 0-255，Hp 亦按 8 位属性预期）--
+  xiaHouYuan(夏侯渊) Hp=11289 Enemy=True
+  lingTong(凌统) Hp=5516 Enemy=True
+  gaoPei(高沛) Hp=5014 Enemy=True
+  caoCao(曹操) Hp=3000 Enemy=True
+  siMaYi(司马懿) Hp=3000 Enemy=True
+  siMaShi(司马师) Hp=2200 Enemy=True
+  siMaZhao(司马昭) Hp=2000 Enemy=True
+  sunLi(孙礼) Hp=1900 Enemy=True
+  guoHuai(郭淮) Hp=1800 Enemy=True
+  liuDu(刘度) Hp=1672 Enemy=True
+  yuanShang(袁尚) Hp=1672 Enemy=True
+  yuanTan(袁谭) Hp=1594 Enemy=True
+  xingDaoRong(邢道荣) Hp=1519 Enemy=True
+  yuanXi(袁熙) Hp=1519 Enemy=True
+  jinXuan(金旋) Hp=1317 Enemy=True
+  shenPei(审配) Hp=1255 Enemy=True
+  gongZhi(巩志) Hp=1197 Enemy=True
+  tianFeng(田丰) Hp=1141 Enemy=True
+  lvKuang(吕旷) Hp=1037 Enemy=True
+  nanHua(南华老仙) Hp=999 Enemy=True
+  gaoLan(高览) Hp=942 Enemy=True
+  yuanShu(袁术) Hp=800 Enemy=True
+  zhangXun(张勋) Hp=675 Enemy=True
+  leiBo(雷簿) Hp=643 Enemy=True
+  jiLing(纪灵) Hp=613 Enemy=True
+  yuanShao(袁绍) Hp=560 Enemy=True
+  chenJi(陈纪) Hp=531 Enemy=True
+  yanLiang(颜良) Hp=460 Enemy=False
+  xuChu(许褚) Hp=450 Enemy=True
+  wenChou(文丑) Hp=440 Enemy=False
+  huaXiong(华雄) Hp=439 Enemy=True
+  dongZhuo(董卓) Hp=439 Enemy=True
+  xiaHouDun(夏侯惇) Hp=420 Enemy=True
+  liuZhang(刘璋) Hp=420 Enemy=True
+  jiaXu(贾诩) Hp=418 Enemy=True
+  fanChou(樊稠) Hp=399 Enemy=True
+  zhangLiao(张辽) Hp=390 Enemy=True
+  zhangRen(张任) Hp=390 Enemy=True
+  zhuLing(朱灵) Hp=380 Enemy=False
+  caiYang(蔡阳) Hp=380 Enemy=True
+  caoRen(曹仁) Hp=380 Enemy=True
+  dongMin(董旻) Hp=380 Enemy=True
+  zhangHe(张郃) Hp=370 Enemy=True
+  zhangJi(张济) Hp=362 Enemy=True
+  luZhao(露昭) Hp=350 Enemy=False
+  caoHong(曹洪) Hp=340 Enemy=True
+  lvMeng(吕蒙) Hp=340 Enemy=True
+  cheZhou(车胄) Hp=330 Enemy=True
+  yuJin(于禁) Hp=320 Enemy=True
+  yuanYin(袁胤) Hp=300 Enemy=True
+  yueJin(乐进) Hp=300 Enemy=True
+  liSu(李肃) Hp=299 Enemy=True
+  liDian(李典) Hp=290 Enemy=True
+  caoXiu(曹休) Hp=280 Enemy=True
+  luXun(陆逊) Hp=280 Enemy=True
+  zhuRan(朱然) Hp=260 Enemy=True
+  zhangLiang(张梁) Hp=259 Enemy=True
+
+-- generals 无 Speed 字段（反序列化缺省 0 → 先攻/会心/撤退速度维全 0）--
+  共 18 条: ['miZhu', 'huangJinBing', 'shanZeiTouMu', 'yuanShao', 'xuShu', 'siMaHui', 'lvKuang', 'lvXiang', 'xingDaoRong', 'liuXian', 'lvMeng', 'luXun', 'panZhang', 'maZhong', 'zhuRan', 'sunHuan', 'diaoChan', 'nanHua']
+
+-- generals 无成长字段（GrowHp/GrowStr/GrowInt 缺省 0）--
+  共 72 条，其中非敌将: ['yanLiang', 'wenChou']
+
+-- 数值字段值域总览 --
+  Str: n=95 range=(50, 255)
+  Int: n=95 range=(30, 255)
+  Hp: n=95 range=(90, 11289)
+  GrowHp: n=23 range=(35, 70)
+  GrowStr: n=22 range=(0, 3)
+  GrowInt: n=22 range=(0, 4)
+  Speed: n=77 range=(30, 180)
+  Atk: n=29 range=(10, 60)
+  Def: n=3 range=(20, 45)
+  Value: n=10 range=(0, 1000)
+  Price: n=42 range=(0, 500)
+  Tier: n=27 range=(3, 4)
+  Mp: n=26 range=(2, 16)
+  Power: n=26 range=(0, 4800)
+  LearnLevel: n=26 range=(1, 47)
+
+-- tactics 26 vs 60 条目差（D-10 §4「重建为 60 条口径」，兵法上限 60 半实证）--
+  缺 34 条
+
+-- selftest 依赖点核对 --
+  huiFu in tactics: True (SelfTest.cs:62)
+  duanJian.Atk=15 (SelfTest.cs:87 硬编码 15) / piHuXiong.Def=20 (硬编码 20)
+  刘备 Str=130 Int=200 (SelfTest.cs:64 称「原版初始值」，正本 characters.csv=NOT_LOCATED)
