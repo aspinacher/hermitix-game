@@ -557,6 +557,75 @@ public static class SelfTest
             Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler>()) == -1, "ST-MS8c 空列表初靶 -1");
         }
 
+        // ST-SR1：第 11 轮打磨（招降约生成域）——已在花名册的武将不再出价 + 同战同 id 只出一个要约
+        {
+            // 构造战胜局：新 GameState → 敌位灌入指定武将 → 敌全倒地后反射调用私有 CheckEnd → WinBattle 生成要约。
+            System.Action<BattleEngine> runWin = eng =>
+            {
+                foreach (var e in eng.Enemies) e.Gen.Hp = 0;
+                typeof(BattleEngine).GetMethod("CheckEnd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                    .Invoke(eng, null);
+            };
+            // ST-SR1a：复用敌将吴懿（益州 trg1/trg3 两战出场）先入队，再战胜 → 不得对其出价。
+            // 数据事实：张辽长坂坡 trg1 战后可入队 → 汉中 trg3 再战胜旧实现照出价 → 接受时
+            // AddGeneral 去重成功但金/名马二次扣除、「归降加入」消息与事实不符。
+            var stSRa = new GameState();
+            stSRa.NewGame(m.Db);
+            stSRa.AddGeneral(m.Db, "wuYi");
+            var engSRa = new BattleEngine(m.Db, stSRa, BattleSpec.FromInfo(m.Db,
+                new BattleInfo { Name = "ST-SR1a", Enemies = new List<string> { "wuYi", "caoCao" } }));
+            runWin(engSRa);
+            Check(engSRa.Phase == "Won", "ST-SR1a 前置：战胜局成立（Phase=Won）", "phase=" + engSRa.Phase);
+            Check(!engSRa.Result.Offers.Any(o => o.EnemyId == "wuYi"),
+               "ST-SR1a 已在队武将不再出招降要约（防二次付金/二次扣名马/假加入消息）",
+               "offers=" + string.Join(",", engSRa.Result.Offers.Select(o => o.EnemyId)));
+
+            // ST-SR1b：单人线备份中的将（Party 已让位）同样不出价——ExitSoloLine 按 backupIds 过滤，
+            // 付费换来的副本会在合流时被蒸散（白付一笔），消息同样与事实不符。
+            var stSRb = new GameState();
+            stSRb.NewGame(m.Db);
+            stSRb.AddGeneral(m.Db, "wuYi");
+            var wuYiB = stSRb.Party.First(g => g.Id == "wuYi");
+            stSRb.Party.RemoveAll(g => g.Id == "wuYi");   // 模拟进入单人线：Party/Reserve 已无吴懿
+            stSRb.PartyBackup = new List<GeneralState> { wuYiB };
+            var engSRb = new BattleEngine(m.Db, stSRb, BattleSpec.FromInfo(m.Db,
+                new BattleInfo { Name = "ST-SR1b", Enemies = new List<string> { "wuYi" } }));
+            runWin(engSRb);
+            Check(stSRb.PartyBackup.Count == 1 && !stSRb.HasGeneral("wuYi"),
+               "ST-SR1b 前置：吴懿仅在单人线备份中（行军/预备不可见）",
+               "backup=" + stSRb.PartyBackup.Count + " has=" + stSRb.HasGeneral("wuYi"));
+            Check(!engSRb.Result.Offers.Any(o => o.EnemyId == "wuYi"),
+               "ST-SR1b 单人线备份中的武将不出价（否则付费副本被 ExitSoloLine 蒸散）",
+               "offers=" + string.Join(",", engSRb.Result.Offers.Select(o => o.EnemyId)));
+
+            // ST-SR1c：同战同 id 敌将多条目只保留一个要约（数据存在成片同类兵种；
+            // 合格敌将重复时旧实现会出两个价，双接受双扣费）。山贼头目=合格将（Enemy=true、名无「兵」）。
+            var stSRc = new GameState();
+            stSRc.NewGame(m.Db);
+            var engSRc = new BattleEngine(m.Db, stSRc, BattleSpec.FromInfo(m.Db,
+                new BattleInfo { Name = "ST-SR1c", Enemies = new List<string> { "shanZeiTouMu", "shanZeiTouMu" } }));
+            runWin(engSRc);
+            Check(engSRc.Result.Offers.Count(o => o.EnemyId == "shanZeiTouMu") <= 1,
+               "ST-SR1c 同战同 id 敌将至多一个要约（防双接受双扣费）",
+               "count=" + engSRc.Result.Offers.Count(o => o.EnemyId == "shanZeiTouMu"));
+
+            // ST-SR1d：反向对照——不在花名册的敌将仍可正常获得要约（约生成不过度收紧）。
+            // 曹操=合格敌将且 r<0.70 必出价（free/gold），40 次全不出价的概率≈0.3^40≈0，实测确定。
+            int offered = 0, trials = 40;
+            for (int i = 0; i < trials; i++)
+            {
+                var stSRd = new GameState();
+                stSRd.NewGame(m.Db);
+                var engSRd = new BattleEngine(m.Db, stSRd, BattleSpec.FromInfo(m.Db,
+                    new BattleInfo { Name = "ST-SR1d", Enemies = new List<string> { "caoCao" } }));
+                runWin(engSRd);
+                if (engSRd.Result.Offers.Any(o => o.EnemyId == "caoCao")) offered++;
+            }
+            Check(offered > 0 && offered <= trials,
+               "ST-SR1d 不在花名册的敌将仍可出价（40 次采样>0，招降玩法未失效）",
+               "offered=" + offered + "/" + trials);
+        }
+
         // ST-MS10/11：第 5 轮打磨（数值公式与经济闭环批）——训练所满级前置 / 背包计数防御
         {
             // ST-MS10：训练所可练判定（终局全员满级时旧实现照扣 300+200n 金零效果）

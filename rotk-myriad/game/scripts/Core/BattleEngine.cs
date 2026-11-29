@@ -518,10 +518,17 @@ public class BattleEngine
         Result.SettleMsgs.Add(L.T("battle.win", Result.Exp, Result.Gold));
         Result.SettleMsgs.AddRange(_st.GainPartyExp(_db, Result.Exp));
         // 招降要约 [docs/03 §7]
+        // 第 11 轮打磨：已在花名册（行军/预备/单人线备份）的武将不再出价。敌将 id 跨战斗复用真实存在
+        // （张辽：长坂坡 trg1 战后可入队 → 汉中 trg3 再战胜仍会出价）：旧实现照出价 → 接受时
+        // AddGeneral 去重返回既有实例，但金/名马照扣、「归降加入」消息与事实不符；
+        // 单人线备份中的将更隐蔽——副本入队后 ExitSoloLine 按 backupIds 过滤将其蒸散（白付一笔）。
+        // 同一把 HashSet 兼管同战重复：同 id 敌将多条目（数据里的成片兵种类）只保留一个要约（防双接受双扣费）。
+        var roster = new HashSet<string>(_st.Party.Concat(_st.Reserve).Concat(_st.PartyBackup).Select(g => g.Id));
         foreach (var e in Enemies)
         {
             if (!e.Gen.Def.Enemy) continue;
             if (e.Gen.Def.Name.Contains("兵")) continue;
+            if (!roster.Add(e.Gen.Id)) continue;   // 已在花名册或本战已出过价 → 跳过
             double r = _rnd.NextDouble();
             if (r < 0.25) Result.Offers.Add(new SurrenderOffer { EnemyId = e.Gen.Id, EnemyName = e.Name, Mode = "free" });
             else if (r < 0.70)
