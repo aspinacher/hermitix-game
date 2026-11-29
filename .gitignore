@@ -57,3 +57,14 @@ __pycache__/
 
 # Godot 运行时用户数据（自定义路径泄漏；截图证据已归档 screenshots/）
 rotk-myriad/game/Godot/
+
+# ===== research/ 版权与体量隔离（可行性报告 §0 铁律：原版提取物不入库）=====
+# 原版 CHR/字形位图与渲染图（提取物，须重绘后另存）
+research/tunshi-fc/素材库/
+research/tunshi-fc/调查档案/跑测/
+# 核查中间产物（可复现，不入库）
+research/tunshi-fc/工具链/临时/repro_out/
+research/tunshi-fc/工具链/临时/fb16/
+research/tunshi-fc/工具链/临时/fbv/
+research/tunshi-fc/工具链/临时/pg/
+research/tunshi-fc/工具链/临时/*.png

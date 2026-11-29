@@ -1,0 +1,16 @@
+code,kind,occurrences,observed_lengths,note
+B0,control/opcode record,37,"{4: 2, 5: 35}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B1,control/opcode record,25,"{5: 24, 4: 1}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B2,control/opcode record,26,"{4: 4, 5: 22}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B3,control/opcode record,32,"{5: 27, 8: 1, 4: 4}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B4,control/opcode record,13,"{5: 10, 4: 3}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B5,control/opcode record,13,"{4: 2, 5: 11}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B7,control/opcode record,18,"{5: 15, 4: 3}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B8,control/opcode record,24,"{5: 20, 4: 4}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+B9,control/opcode record,8,"{4: 1, 5: 7}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+BA,control/opcode record,24,"{5: 15, 4: 9}",first byte of SHORT record; 1-3 param bytes + FF; 11 distinct codes observed
+OTHER_00,non-catalog SHORT record,1,{3: 1},not in $B0-$BF band; raw glyph string record
+OTHER_0A,non-catalog SHORT record,1,{4: 1},not in $B0-$BF band; raw glyph string record
+OTHER_4A,non-catalog SHORT record,1,{4: 1},not in $B0-$BF band; raw glyph string record
+OTHER_60,non-catalog SHORT record,1,{11: 1},not in $B0-$BF band; raw glyph string record
+OTHER_FF,non-catalog SHORT record,2,{1: 2},not in $B0-$BF band; raw glyph string record

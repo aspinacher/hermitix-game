@@ -1,0 +1,281 @@
+C:C2B0  file:0x9C2C0  A2 FF    LDX #$FF
+C:C2B2  file:0x9C2C2  9A       TXS 
+C:C2B3  file:0x9C2C3  A2 00    LDX #$00
+C:C2B5  file:0x9C2C5  86 31    STX $31
+C:C2B7  file:0x9C2C7  B5 20    LDA $20,X
+C:C2B9  file:0x9C2C9  C9 04    CMP #$04
+C:C2BB  file:0x9C2CB  B0 03    BCS $C2C0
+C:C2BD  file:0x9C2CD  4C B3 C2 JMP $C2B3
+C:C2C0  file:0x9C2D0  A5 31    LDA $31
+C:C2C2  file:0x9C2D2  D0 EF    BNE $C2B3
+C:C2C4  file:0x9C2D4  B4 20    LDY $20,X
+C:C2C6  file:0x9C2D6  A9 02    LDA #$02
+C:C2C8  file:0x9C2D8  95 20    STA $20,X
+C:C2CA  file:0x9C2DA  C0 08    CPY #$08
+C:C2CC  file:0x9C2DC  D0 0B    BNE $C2D9
+C:C2CE  file:0x9C2DE  B5 22    LDA $22,X
+C:C2D0  file:0x9C2E0  85 34    STA $34
+C:C2D2  file:0x9C2E2  B5 23    LDA $23,X
+C:C2D4  file:0x9C2E4  85 35    STA $35
+C:C2D6  file:0x9C2E6  6C 34 00 JMP ($0034)
+C:C2D9  file:0x9C2E9  B5 22    LDA $22,X
+C:C2DB  file:0x9C2EB  AA       TAX 
+C:C2DC  file:0x9C2EC  9A       TXS 
+C:C2DD  file:0x9C2ED  A5 32    LDA $32
+C:C2DF  file:0x9C2EF  D0 08    BNE $C2E9
+C:C2E1  file:0x9C2F1  20 01 C5 JSR $C501
+C:C2E4  file:0x9C2F4  20 93 FF JSR $FF93
+C:C2E7  file:0x9C2F7  E6 A0    INC $A0
+C:C2E9  file:0x9C2F9  68       PLA 
+C:C2EA  file:0x9C2FA  A8       TAY 
+C:C2EB  file:0x9C2FB  68       PLA 
+C:C2EC  file:0x9C2FC  AA       TAX 
+C:C2ED  file:0x9C2FD  60       RTS 
+C:C302  file:0x9C312  20 3F C3 JSR $C33F
+C:C305  file:0x9C315  A5 34    LDA $34
+C:C307  file:0x9C317  95 22    STA $22,X
+C:C309  file:0x9C319  A5 35    LDA $35
+C:C30B  file:0x9C31B  95 23    STA $23,X
+C:C30D  file:0x9C31D  A9 08    LDA #$08
+C:C30F  file:0x9C31F  95 20    STA $20,X
+C:C311  file:0x9C321  60       RTS 
+C:C33F  file:0x9C34F  0A       ASL A
+C:C340  file:0x9C350  0A       ASL A
+C:C341  file:0x9C351  AA       TAX 
+C:C342  file:0x9C352  60       RTS 
+C:C501  file:0x9C511  A2 01    LDX #$01
+C:C503  file:0x9C513  8E 16 40 STX $4016
+C:C506  file:0x9C516  CA       DEX 
+C:C507  file:0x9C517  8E 16 40 STX $4016
+C:C50A  file:0x9C51A  A2 08    LDX #$08
+C:C50C  file:0x9C51C  AD 16 40 LDA $4016
+C:C50F  file:0x9C51F  4A       LSR A
+C:C510  file:0x9C520  26 F5    ROL $F5
+C:C512  file:0x9C522  4A       LSR A
+C:C513  file:0x9C523  26 19    ROL $19
+C:C515  file:0x9C525  CA       DEX 
+C:C516  file:0x9C526  D0 F4    BNE $C50C
+C:C518  file:0x9C528  A5 19    LDA $19
+C:C51A  file:0x9C52A  05 F5    ORA $F5
+C:C51C  file:0x9C52C  85 F5    STA $F5
+C:C51E  file:0x9C52E  A2 00    LDX #$00
+C:C520  file:0x9C530  B5 F5    LDA $F5,X
+C:C522  file:0x9C532  A8       TAY 
+C:C523  file:0x9C533  55 F7    EOR $F7,X
+C:C525  file:0x9C535  35 F5    AND $F5,X
+C:C527  file:0x9C537  95 F5    STA $F5,X
+C:C529  file:0x9C539  94 F7    STY $F7,X
+C:C52B  file:0x9C53B  60       RTS 
+C:C568  file:0x9C578  48       PHA 
+C:C569  file:0x9C579  8A       TXA 
+C:C56A  file:0x9C57A  84 01    STY $01
+C:C56C  file:0x9C57C  18       CLC 
+C:C56D  file:0x9C57D  E5 01    SBC $01
+C:C56F  file:0x9C57F  AA       TAX 
+C:C570  file:0x9C580  68       PLA 
+C:C571  file:0x9C581  A0 00    LDY #$00
+C:C573  file:0x9C583  84 00    STY $00
+C:C575  file:0x9C585  91 00    STA ($00),Y
+C:C577  file:0x9C587  88       DEY 
+C:C578  file:0x9C588  D0 FB    BNE $C575
+C:C57A  file:0x9C58A  C6 01    DEC $01
+C:C57C  file:0x9C58C  E8       INX 
+C:C57D  file:0x9C58D  D0 F6    BNE $C575
+C:C57F  file:0x9C58F  60       RTS 
+C:C6E7  file:0x9C6F7  85 ED    STA $ED
+C:C6E9  file:0x9C6F9  A9 01    LDA #$01
+C:C6EB  file:0x9C6FB  85 EB    STA $EB
+C:C6ED  file:0x9C6FD  A5 ED    LDA $ED
+C:C6EF  file:0x9C6FF  20 20 C7 JSR $C720
+C:C6F2  file:0x9C702  A5 EB    LDA $EB
+C:C6F4  file:0x9C704  D0 03    BNE $C6F9
+C:C6F6  file:0x9C706  4C E9 C6 JMP $C6E9
+C:C6F9  file:0x9C709  A9 00    LDA #$00
+C:C6FB  file:0x9C70B  85 EB    STA $EB
+C:C6FD  file:0x9C70D  60       RTS 
+C:C720  file:0x9C730  4C 62 54 JMP $5462
+C:EEC2  file:0x9EED2  D8       CLD 
+C:EEC3  file:0x9EED3  A9 00    LDA #$00
+C:EEC5  file:0x9EED5  8D 00 20 STA $2000
+C:EEC8  file:0x9EED8  8D 01 20 STA $2001
+C:EECB  file:0x9EEDB  A2 FF    LDX #$FF
+C:EECD  file:0x9EEDD  9A       TXS 
+C:EECE  file:0x9EEDE  A9 10    LDA #$10
+C:EED0  file:0x9EEE0  8D 04 50 STA $5004
+C:EED3  file:0x9EEE3  A9 06    LDA #$06
+C:EED5  file:0x9EEE5  8D 00 80 STA $8000
+C:EED8  file:0x9EEE8  A9 40    LDA #$40
+C:EEDA  file:0x9EEEA  8D 01 80 STA $8001
+C:EEDD  file:0x9EEED  A9 80    LDA #$80
+C:EEDF  file:0x9EEEF  85 01    STA $01
+C:EEE1  file:0x9EEF1  A9 51    LDA #$51
+C:EEE3  file:0x9EEF3  85 03    STA $03
+C:EEE5  file:0x9EEF5  A0 00    LDY #$00
+C:EEE7  file:0x9EEF7  84 00    STY $00
+C:EEE9  file:0x9EEF9  84 02    STY $02
+C:EEEB  file:0x9EEFB  A2 04    LDX #$04
+C:EEED  file:0x9EEFD  B1 00    LDA ($00),Y
+C:EEEF  file:0x9EEFF  91 02    STA ($02),Y
+C:EEF1  file:0x9EF01  C8       INY 
+C:EEF2  file:0x9EF02  D0 F9    BNE $EEED
+C:EEF4  file:0x9EF04  E6 01    INC $01
+C:EEF6  file:0x9EF06  E6 03    INC $03
+C:EEF8  file:0x9EF08  CA       DEX 
+C:EEF9  file:0x9EF09  D0 F2    BNE $EEED
+C:EEFB  file:0x9EF0B  A9 00    LDA #$00
+C:EEFD  file:0x9EF0D  4C 30 F1 JMP $F130
+C:F0D6  file:0x9F0E6  08       PHP 
+C:F0D7  file:0x9F0E7  48       PHA 
+C:F0D8  file:0x9F0E8  8A       TXA 
+C:F0D9  file:0x9F0E9  48       PHA 
+C:F0DA  file:0x9F0EA  98       TYA 
+C:F0DB  file:0x9F0EB  48       PHA 
+C:F0DC  file:0x9F0EC  8D 00 E0 STA $E000
+C:F0DF  file:0x9F0EF  8D 01 E0 STA $E001
+C:F0E2  file:0x9F0F2  8D 00 E0 STA $E000
+C:F0E5  file:0x9F0F5  A2 03    LDX #$03
+C:F0E7  file:0x9F0F7  8A       TXA 
+C:F0E8  file:0x9F0F8  18       CLC 
+C:F0E9  file:0x9F0F9  69 02    ADC #$02
+C:F0EB  file:0x9F0FB  8D 00 80 STA $8000
+C:F0EE  file:0x9F0FE  69 02    ADC #$02
+C:F0F0  file:0x9F100  8D 01 80 STA $8001
+C:F0F3  file:0x9F103  CA       DEX 
+C:F0F4  file:0x9F104  10 F1    BPL $F0E7
+C:F0F6  file:0x9F106  A5 FF    LDA $FF
+C:F0F8  file:0x9F108  29 ED    AND #$ED
+C:F0FA  file:0x9F10A  09 10    ORA #$10
+C:F0FC  file:0x9F10C  8D 00 20 STA $2000
+C:F0FF  file:0x9F10F  A9 16    LDA #$16
+C:F101  file:0x9F111  20 E7 C6 JSR $C6E7
+C:F104  file:0x9F114  A6 E9    LDX $E9
+C:F106  file:0x9F116  B5 E0    LDA $E0,X
+C:F108  file:0x9F118  C9 88    CMP #$88
+C:F10A  file:0x9F11A  F0 12    BEQ $F11E
+C:F10C  file:0x9F11C  48       PHA 
+C:F10D  file:0x9F11D  A9 88    LDA #$88
+C:F10F  file:0x9F11F  95 E0    STA $E0,X
+C:F111  file:0x9F121  E8       INX 
+C:F112  file:0x9F122  8A       TXA 
+C:F113  file:0x9F123  29 07    AND #$07
+C:F115  file:0x9F125  85 E9    STA $E9
+C:F117  file:0x9F127  68       PLA 
+C:F118  file:0x9F128  20 03 80 JSR $8003
+C:F11B  file:0x9F12B  4C 04 F1 JMP $F104
+C:F11E  file:0x9F12E  20 00 80 JSR $8000
+C:F121  file:0x9F131  A5 44    LDA $44
+C:F123  file:0x9F133  20 E7 C6 JSR $C6E7
+C:F126  file:0x9F136  68       PLA 
+C:F127  file:0x9F137  A8       TAY 
+C:F128  file:0x9F138  68       PLA 
+C:F129  file:0x9F139  AA       TAX 
+C:F12A  file:0x9F13A  68       PLA 
+C:F12B  file:0x9F13B  28       PLP 
+C:F12C  file:0x9F13C  40       RTI 
+C:F12D  file:0x9F13D  4C C2 EE JMP $EEC2
+C:F130  file:0x9F140  8D 00 20 STA $2000
+C:F133  file:0x9F143  8D 01 20 STA $2001
+C:F136  file:0x9F146  A2 FF    LDX #$FF
+C:F138  file:0x9F148  9A       TXS 
+C:F139  file:0x9F149  A2 04    LDX #$04
+C:F13B  file:0x9F14B  AD 02 20 LDA $2002
+C:F13E  file:0x9F14E  10 FB    BPL $F13B
+C:F140  file:0x9F150  AD 02 20 LDA $2002
+C:F143  file:0x9F153  30 FB    BMI $F140
+C:F145  file:0x9F155  CA       DEX 
+C:F146  file:0x9F156  D0 F3    BNE $F13B
+C:F148  file:0x9F158  A9 1E    LDA #$1E
+C:F14A  file:0x9F15A  85 FE    STA $FE
+C:F14C  file:0x9F15C  A9 00    LDA #$00
+C:F14E  file:0x9F15E  8D 10 40 STA $4010
+C:F151  file:0x9F161  8D 15 40 STA $4015
+C:F154  file:0x9F164  A9 40    LDA #$40
+C:F156  file:0x9F166  8D 17 40 STA $4017
+C:F159  file:0x9F169  A2 05    LDX #$05
+C:F15B  file:0x9F16B  8E 00 80 STX $8000
+C:F15E  file:0x9F16E  BD C6 F1 LDA $F1C6,X
+C:F161  file:0x9F171  8D 01 80 STA $8001
+C:F164  file:0x9F174  CA       DEX 
+C:F165  file:0x9F175  10 F4    BPL $F15B
+C:F167  file:0x9F177  A9 3C    LDA #$3C
+C:F169  file:0x9F179  20 20 C7 JSR $C720
+C:F16C  file:0x9F17C  A9 01    LDA #$01
+C:F16E  file:0x9F17E  8D 00 A0 STA $A000
+C:F171  file:0x9F181  A9 80    LDA #$80
+C:F173  file:0x9F183  8D 01 A0 STA $A001
+C:F176  file:0x9F186  8D 00 E0 STA $E000
+C:F179  file:0x9F189  AD 02 20 LDA $2002
+C:F17C  file:0x9F18C  A9 10    LDA #$10
+C:F17E  file:0x9F18E  AA       TAX 
+C:F17F  file:0x9F18F  8D 06 20 STA $2006
+C:F182  file:0x9F192  8D 06 20 STA $2006
+C:F185  file:0x9F195  49 10    EOR #$10
+C:F187  file:0x9F197  CA       DEX 
+C:F188  file:0x9F198  D0 F5    BNE $F17F
+C:F18A  file:0x9F19A  A9 00    LDA #$00
+C:F18C  file:0x9F19C  A2 F0    LDX #$F0
+C:F18E  file:0x9F19E  95 00    STA $00,X
+C:F190  file:0x9F1A0  CA       DEX 
+C:F191  file:0x9F1A1  D0 FB    BNE $F18E
+C:F193  file:0x9F1A3  8D 00 04 STA $0400
+C:F196  file:0x9F1A6  A9 3C    LDA #$3C
+C:F198  file:0x9F1A8  85 43    STA $43
+C:F19A  file:0x9F1AA  85 44    STA $44
+C:F19C  file:0x9F1AC  A9 88    LDA #$88
+C:F19E  file:0x9F1AE  A2 08    LDX #$08
+C:F1A0  file:0x9F1B0  95 DF    STA $DF,X
+C:F1A2  file:0x9F1B2  CA       DEX 
+C:F1A3  file:0x9F1B3  D0 FB    BNE $F1A0
+C:F1A5  file:0x9F1B5  86 E8    STX $E8
+C:F1A7  file:0x9F1B7  86 E9    STX $E9
+C:F1A9  file:0x9F1B9  A9 00    LDA #$00
+C:F1AB  file:0x9F1BB  A2 07    LDX #$07
+C:F1AD  file:0x9F1BD  A0 07    LDY #$07
+C:F1AF  file:0x9F1BF  20 68 C5 JSR $C568
+C:F1B2  file:0x9F1C2  A9 F1    LDA #$F1
+C:F1B4  file:0x9F1C4  85 35    STA $35
+C:F1B6  file:0x9F1C6  A9 CC    LDA #$CC
+C:F1B8  file:0x9F1C8  85 34    STA $34
+C:F1BA  file:0x9F1CA  A9 00    LDA #$00
+C:F1BC  file:0x9F1CC  20 02 C3 JSR $C302
+C:F1BF  file:0x9F1CF  A9 90    LDA #$90
+C:F1C1  file:0x9F1D1  85 FF    STA $FF
+C:F1C3  file:0x9F1D3  4C B0 C2 JMP $C2B0
+C:FF93  file:0x9FFA3  A5 F3    LDA $F3
+C:FF95  file:0x9FFA5  48       PHA 
+C:FF96  file:0x9FFA6  A2 AC    LDX #$AC
+C:FF98  file:0x9FFA8  A0 04    LDY #$04
+C:FF9A  file:0x9FFAA  B5 00    LDA $00,X
+C:FF9C  file:0x9FFAC  29 02    AND #$02
+C:FF9E  file:0x9FFAE  85 F3    STA $F3
+C:FFA0  file:0x9FFB0  B5 01    LDA $01,X
+C:FFA2  file:0x9FFB2  29 02    AND #$02
+C:FFA4  file:0x9FFB4  45 F3    EOR $F3
+C:FFA6  file:0x9FFB6  18       CLC 
+C:FFA7  file:0x9FFB7  F0 01    BEQ $FFAA
+C:FFA9  file:0x9FFB9  38       SEC 
+C:FFAA  file:0x9FFBA  76 00    ROR $00,X
+C:FFAC  file:0x9FFBC  E8       INX 
+C:FFAD  file:0x9FFBD  88       DEY 
+C:FFAE  file:0x9FFBE  D0 FA    BNE $FFAA
+C:FFB0  file:0x9FFC0  A5 AC    LDA $AC
+C:FFB2  file:0x9FFC2  18       CLC 
+C:FFB3  file:0x9FFC3  69 05    ADC #$05
+C:FFB5  file:0x9FFC5  85 AC    STA $AC
+C:FFB7  file:0x9FFC7  A5 AD    LDA $AD
+C:FFB9  file:0x9FFC9  18       CLC 
+C:FFBA  file:0x9FFCA  69 07    ADC #$07
+C:FFBC  file:0x9FFCC  85 AD    STA $AD
+C:FFBE  file:0x9FFCE  A5 AE    LDA $AE
+C:FFC0  file:0x9FFD0  18       CLC 
+C:FFC1  file:0x9FFD1  69 0B    ADC #$0B
+C:FFC3  file:0x9FFD3  85 AE    STA $AE
+C:FFC5  file:0x9FFD5  A5 AF    LDA $AF
+C:FFC7  file:0x9FFD7  18       CLC 
+C:FFC8  file:0x9FFD8  69 0D    ADC #$0D
+C:FFCA  file:0x9FFDA  85 AF    STA $AF
+C:FFCC  file:0x9FFDC  68       PLA 
+C:FFCD  file:0x9FFDD  85 F3    STA $F3
+C:FFCF  file:0x9FFDF  60       RTS 
+C:FFD8  file:0x9FFE8  78       SEI 
+C:FFD9  file:0x9FFE9  4C 2D F1 JMP $F12D

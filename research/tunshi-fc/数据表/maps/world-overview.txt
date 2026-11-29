@@ -1,0 +1,131 @@
+世界地图块总览 128 列(0D) × 32 行(0F)，同字符=同 (tile_bank, block_index)
+列优先: col*64 + row*2; bank0x32 CPU$9000
+
+  0 01222222222222222222231223012444
+  1 0562278229a22bc23de22fg22hij2444
+  2 0kl22mn22op222q2rst22uv22wxy2444
+  3 0122222222224222222222222zAB2444
+  4 42224222222222222444231222222444
+  5 22C222DE22FG22HI24442JK2LLLL2222
+  6 2MNO22PQ2RSTR2UV24442WX2LYZL2!@2
+  7 2#$%22222000022224442222L^&L2*(2
+  8 222224444444222222224444LLLL2222
+  9 0000222222222)[22]{2000022222222
+ 10 }<>}2?/2201222322452r67028922ab2
+ 11 2cd22ef22gh22ij22kl22mn02op22qr2
+ 12 2222222222222222222222r022222222
+ 13 2300LLLL222244444444444444444444
+ 14 2st0LuvL2wx244444444444444444444
+ 15 2yz0LABL222244444444444444444444
+ 16 22r0LLLLCCCCDEDFDDDCCGDDDDDDDCCC
+ 17 CCGDDCCDDHCCIJKLMNICCOPQRSTUICCC
+ 18 CCVWICCIXYZCD!@#$%DCC^&*()[]DCCC
+ 19 CCGDDCCD{}DCI<IIIIICCI>?/012ICCC
+ 20 CCCCCCCI34ICDDDDDCCCCDDDDDDDDCCC
+ 21 CCCCCCCD56DCI789ICCCCCCCCCCCCCCC
+ 22 CCCCCCCIabICDcdeDCCCCCCCCCCCCCCC
+ 23 CCCCCCCCCCCCIIIIICCCCCCCCCCCCCCC
+ 24 fggggggfghggggfiiiifggjgfikiifff
+ 25 flmnopqflrstulfivwxflyzlfiABifff
+ 26 fgCDiiifgEFGHgfiiiifgIJgfiKLifff
+ 27 flMNiifflOPQRlfffffflSTlfiUVifff
+ 28 fgWXffffgYZ!@gfggggfg#$gfikiifff
+ 29 fl%lffffllllhlf^&*lfljllffffffff
+ 30 fffffffffffffffggggfffffffffffff
+ 31 ffffffffffffffffffffffffffffffff
+ 32 ((((((((()[]((((({{{{{{{}<>{{{{{
+ 33 (???(???(/0]({{{{{1{{23{4564{7({
+ 34 (?8?(9a9(b[]({cd{{e{{{{{fghf{{{{
+ 35 (iji(klm?((?a{{{{{{{((((nopn((((
+ 36 (qrq((((((ssstttt((((((({{{{(uv{
+ 37 (wx{({{yy(szstABt(CDE{(FGHF((IJI
+ 38 (KLK({MNw(sOsttPt(QRST(UVWU((XYX
+ 39 ({x{({{y{(ssstttt(CDEC({GHF((uvu
+ 40 tttttttttttttttttttttttttttttttt
+ 41 ttZt!t@t#t$t%t^t&t*t()tABt[Bt]tt
+ 42 ttttttttttttttPtttttttttPttPtttt
+ 43 tttttttttttttttttttttttttttttttt
+ 44 {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{}{
+ 45 {{<{>{?{/{0{1{2{3{4{3{5{6{7{8{9{
+ 46 {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{
+ 47 {{6{6{3{2{/{/{2{4{3{3{5{0{6{6{a{
+ 48 {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{
+ 49 ({kb({kb({{{(?c?(?d{())))(]]]eee
+ 50 (fgf(hih(jkj(?l?(?m{(nopn(qrqest
+ 51 (kb{(kb{(klm(?c?(?d{())))({{{eee
+ 52 ttttttttttttttttttttttttttuuv]tt
+ 53 tt#twtxtytZt@t$t%tzAtBtCttDEF]tt
+ 54 tttttttttttttttttttttttttt{{u]tt
+ 55 GHHHHHGsssGssssGIJIGIJIG{{{({{{(
+ 56 GHKLMHGsNsGsOPsGIQIGIRIG{S{({T{(
+ 57 GUVWXUGsYsGssssGIZIGI!IG{@{({#{(
+ 58 GHH$HHGsssGGGGGGIJIGIJIG{{{({{{(
+ 59 GHHGHHGGGGGG)))GGGGGGGGGGGGGGGGG
+ 60 %%%{kb????^{)&)??????*({)[{{{{{(
+ 61 %]%h{h?}<?>{)?)?/0??123{45{{67{(
+ 62 %%%kb{????d{)8)?9a??^}<{{{{{{{{(
+ 63 {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{
+ 64 ggggfiiiifbbbbbbbbbfffffffffffff
+ 65 cdecfxfg^fhhhhihhhhfffffffffffff
+ 66 gjkgfglmgfbbbbbbbbbfffffffffffff
+ 67 llllfnnfnfffffffffffffffffffffff
+ 68 nnnnnnnnnnooooonnnnpppnnnnnnnnnn
+ 69 nnnnnnnnnoqrsnoonnptuppnnnnnnnnn
+ 70 nnnnnnnnnpvwxyzonpABCDEnnnnnnnnn
+ 71 nnnnnnnnnpFGHIJoppKLMNonnnnnnnnn
+ 72 nnnnnnpppOPQRSTooUVWoooonnnnnnnn
+ 73 nnnnnnXYZ!@#$%^&*()[]{}<>nnnnnnn
+ 74 nnnppp?/0123456789abcdefgoonnnnn
+ 75 nnphijklmnopqrstuvwxyzABoooonnnn
+ 76 nnpCDEFGHIJKLMNOPQRSTUVooooonnnn
+ 77 nnWXYZ!@#$%^&*()[]{}<>?ooo/onnnn
+ 78 nnp0123456789abcdefghooooooonnnn
+ 79 nnppijklmnopqrstuvwooooooooonnnn
+ 80 xxxyzABCDEFGHIJKLMNOPQRSOOOOxxxx
+ 81 xxxyTUVWXYZO!@#$%OO^&*()OOOOxxxx
+ 82 xxxyy[]{}<>?/0OO12345678OOOxxxxx
+ 83 xxxxy9abcdefghijklmnopqrOOxxxxxx
+ 84 xxxxOOOOOOystuvwxyzABCDEOxxxxxxx
+ 85 xxxxxxxxxxyFGHIJKLMNOPQROxxxxxxx
+ 86 xxxySTxxxxyUVWXYZ!@#$%^OOxxxxxxx
+ 87 xxxy&*xxxxO()[]{}<>?/0OOxxxxxxxx
+ 88 xxy123yxxxxO45678OOOOOOxxxxxxxxx
+ 89 xx9abcyxxxxOOOOOOOxxxxxxxxxxxxxx
+ 90 xxdeOxdxxxxxxxxxxxxxxxxxxxxxxxxx
+ 91 xxOOOOOxxxxxxxxx4444222222222244
+ 92 22222LLL2222223022222fgh22ijk2l4
+ 93 2mn2LLoL2pq22rs02tu22vwx22yzA244
+ 94 2B42LCDL2EF22GH}2IJ22KLM222N2244
+ 95 2222LLLL222222222222222222222244
+ 96 OOOPOQOROSOTOUOVOWOXOYOZO!O@O#OO
+ 97 $$$$$$$$$$$$(((((uv{()))(?9{a?((
+ 98 $$%%%%%^&$$$FGHF(I*I(/(/(?)[]?((
+ 99 $$%%{}<>?/$$U01U(X2X(b3b(?4567((
+100 $$%89abcde$${GHF(uvu(uvu(?d>??((
+101 $$%fghijk%%$$$$$$$$$$$$$$$$$$$$$
+102 $$%lmnopqr%$${st{{st{{lm{{{{{(((
+103 $$%uvwxyzA%%${BC{{BC{{DE{{FG{(((
+104 $$%HIJKLMNO%${{{{{{{{{{{{{{{{(((
+105 $$%%PQRSTUV%$$$$$$$$$$$$$$$$$$$$
+106 $$$$%WXYZ!%%$IIII@CII#IIC$IIIIII
+107 t%%%%^&*()%%%$D[]{CD}<>DC?/DD01D
+108 t%2%%345678%%$I9abCcdefcCghIIijI
+109 t%%%%klmnop%%$DDDqCrrrrrCstDDuvD
+110 t%%%%wxyzAB%%$CCCCCCCCCCCCCCIIII
+111 $$$$%%CDEF%%%$CCCCCCCCCCCCCCCCCC
+112 $$$$%%GHIJ%%%$KKKKCDDDCLLLLLLLLL
+113 $$$$%%%MNO%%%$PQRPCI{ICLSTUTVLCC
+114 $$$$%%WXYZ%%%$!@#!CD$DCL%^&*(LCC
+115 $$$$%%)[$%%%%$!]{!CCCCCL%}<>(LCC
+116 $$$$%%%%%%%%%C!!!!CCCCCL?/0/1LCC
+117 $$$$%%%%%%%%%CCCCCCCCCCCCCCCCCCC
+118 $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+119 $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+120 23456789abc2aaaaaaa2222222222222
+121 2defghijakl2amnopqa2222222222222
+122 2rstuvwxyzl2ABCDEFA2222222222222
+123 2rsGHIJKa22222222222222222222222
+124 llLMNllOOOOOOOOOOMMMMllPQlOOOOll
+125 llRSTllMUVWMMXYZMO!@Oll#$lM%^Mll
+126 ll&*(llO)[]OO{}<OMMMMll>?lO/0Oll
+127 llPOQlllllllMMMMMllllllLNlMMMMll

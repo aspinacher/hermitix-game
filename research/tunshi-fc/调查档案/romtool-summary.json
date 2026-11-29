@@ -1,0 +1,524 @@
+{
+ "target": {
+  "file": "D:/Desktop/吞食天地2 诸葛孔明传.nes",
+  "size": 655376,
+  "sha256": "5277e958cc01246efa67cb2ad071713a8fcef8c4138b8ea17c459086bcfbd7da",
+  "crc32": "DD4B154C"
+ },
+ "ines": {
+  "prg_banks_declared": 40,
+  "chr_kb_declared": 0,
+  "prg_bytes_actual": 655360,
+  "banks_actual": 40,
+  "byte6": "0x62",
+  "byte7": "0xC0",
+  "battery": true,
+  "trainer": false,
+  "mirroring_bit0": false,
+  "mapper_std_decode": 6,
+  "mapper_alt_decode": 198
+ },
+ "assumptions": [
+  "固定 bank = PRG 最后一个 16KB bank → CPU $C000-$FFFF",
+  "切换窗口 = CPU $8000-$BFFF，静态不可知 bank 归属",
+  "文件偏移公式：固定区 0x9C010 + (cpu-0xC000)；PRG 内 bank(b) 文件偏移 = 0x10 + b*0x4000"
+ ],
+ "addr_map": {
+  "prg_file_off": 16,
+  "fixed_bank_file_off": 638992
+ },
+ "vectors": {
+  "NMI": {
+   "vector_cpu": "0xFFFA",
+   "value": "0x53B6",
+   "file_off": "0xA000A",
+   "in_fixed_bank": false
+  },
+  "RESET": {
+   "vector_cpu": "0xFFFC",
+   "value": "0xFFD8",
+   "file_off": "0xA000C",
+   "in_fixed_bank": true
+  },
+  "IRQ": {
+   "vector_cpu": "0xFFFE",
+   "value": "0xF0D6",
+   "file_off": "0xA000E",
+   "in_fixed_bank": true
+  }
+ },
+ "traversal": {
+  "starts": [
+   "0xffd8",
+   "0xf0d6"
+  ],
+  "visited_insns": 281,
+  "far_refs": 2,
+  "far_targets_top": [
+   [
+    32771,
+    1
+   ],
+   [
+    32768,
+    1
+   ]
+  ]
+ },
+ "write_protocol_scan": {
+  "note": "固定 bank 全偏移线性普查；密度证据>单点证据",
+  "write_targets_top": [
+   {
+    "target": "0x8000",
+    "count": 7,
+    "example_off": "0x9c733",
+    "example_insn": "STA $8000"
+   },
+   {
+    "target": "0x8001",
+    "count": 7,
+    "example_off": "0x9c737",
+    "example_insn": "STA $8001"
+   },
+   {
+    "target": "0xA79A",
+    "count": 4,
+    "example_off": "0x9da61",
+    "example_insn": "STA $A79A"
+   },
+   {
+    "target": "0xA699",
+    "count": 4,
+    "example_off": "0x9daa6",
+    "example_insn": "STY $A699"
+   },
+   {
+    "target": "0xB3A6",
+    "count": 4,
+    "example_off": "0x9daa7",
+    "example_insn": "STA $B3A6,Y"
+   },
+   {
+    "target": "0x8C8C",
+    "count": 2,
+    "example_off": "0x9e01c",
+    "example_insn": "STY $8C8C"
+   },
+   {
+    "target": "0xA9C7",
+    "count": 1,
+    "example_off": "0x9d0dd",
+    "example_insn": "STA $A9C7,X"
+   },
+   {
+    "target": "0x8E8D",
+    "count": 1,
+    "example_off": "0x9d241",
+    "example_insn": "STY $8E8D"
+   },
+   {
+    "target": "0x8F8E",
+    "count": 1,
+    "example_off": "0x9d242",
+    "example_insn": "STA $8F8E"
+   },
+   {
+    "target": "0x908F",
+    "count": 1,
+    "example_off": "0x9d243",
+    "example_insn": "STX $908F"
+   },
+   {
+    "target": "0x9B9A",
+    "count": 1,
+    "example_off": "0x9d254",
+    "example_insn": "STA $9B9A,Y"
+   },
+   {
+    "target": "0x8B88",
+    "count": 1,
+    "example_off": "0x9e019",
+    "example_insn": "STY $8B88"
+   },
+   {
+    "target": "0x8F8C",
+    "count": 1,
+    "example_off": "0x9e01e",
+    "example_insn": "STY $8F8C"
+   },
+   {
+    "target": "0x928F",
+    "count": 1,
+    "example_off": "0x9e01f",
+    "example_insn": "STY $928F"
+   },
+   {
+    "target": "0xA5C7",
+    "count": 1,
+    "example_off": "0x9e2d2",
+    "example_insn": "STA $A5C7,X"
+   },
+   {
+    "target": "0xA066",
+    "count": 1,
+    "example_off": "0x9e919",
+    "example_insn": "STA $A066,Y"
+   },
+   {
+    "target": "0xBC66",
+    "count": 1,
+    "example_off": "0x9e92c",
+    "example_insn": "STA $BC66"
+   },
+   {
+    "target": "0xA5C8",
+    "count": 1,
+    "example_off": "0x9edbb",
+    "example_insn": "STA $A5C8,X"
+   },
+   {
+    "target": "0xA000",
+    "count": 1,
+    "example_off": "0x9f17e",
+    "example_insn": "STA $A000"
+   },
+   {
+    "target": "0xA001",
+    "count": 1,
+    "example_off": "0x9f183",
+    "example_insn": "STA $A001"
+   }
+  ],
+  "far_targets_top": [
+   {
+    "target": "0x8512",
+    "count": 8
+   },
+   {
+    "target": "0xBDE8",
+    "count": 4
+   },
+   {
+    "target": "0x8000",
+    "count": 4
+   },
+   {
+    "target": "0x837D",
+    "count": 4
+   },
+   {
+    "target": "0x80B9",
+    "count": 3
+   },
+   {
+    "target": "0x8003",
+    "count": 3
+   },
+   {
+    "target": "0xBD00",
+    "count": 3
+   },
+   {
+    "target": "0xB220",
+    "count": 3
+   },
+   {
+    "target": "0x8849",
+    "count": 3
+   },
+   {
+    "target": "0x88E8",
+    "count": 2
+   },
+   {
+    "target": "0xA505",
+    "count": 2
+   },
+   {
+    "target": "0x805A",
+    "count": 2
+   },
+   {
+    "target": "0xA300",
+    "count": 2
+   },
+   {
+    "target": "0x9516",
+    "count": 2
+   },
+   {
+    "target": "0xAA68",
+    "count": 1
+   },
+   {
+    "target": "0x8560",
+    "count": 1
+   },
+   {
+    "target": "0xA88A",
+    "count": 1
+   },
+   {
+    "target": "0xB04C",
+    "count": 1
+   },
+   {
+    "target": "0xA560",
+    "count": 1
+   },
+   {
+    "target": "0xA5C7",
+    "count": 1
+   }
+  ],
+  "ppu_reg_hits": [
+   {
+    "reg": "0x2006",
+    "count": 22
+   },
+   {
+    "reg": "0x2000",
+    "count": 14
+   },
+   {
+    "reg": "0x2007",
+    "count": 10
+   },
+   {
+    "reg": "0x2005",
+    "count": 10
+   },
+   {
+    "reg": "0x2002",
+    "count": 7
+   },
+   {
+    "reg": "0x2001",
+    "count": 6
+   },
+   {
+    "reg": "0x2003",
+    "count": 1
+   },
+   {
+    "reg": "0x4014",
+    "count": 1
+   }
+  ],
+  "io_hits": [
+   {
+    "reg": "0x4016",
+    "count": 3
+   },
+   {
+    "reg": "0x4017",
+    "count": 1
+   }
+  ]
+ },
+ "ptr_tables": {
+  "count": 1000,
+  "top_by_len": [
+   {
+    "file_off": 377343,
+    "bank": 23,
+    "bank_off": 495,
+    "count": 257,
+    "first": 33913,
+    "last": 45230
+   },
+   {
+    "file_off": 393727,
+    "bank": 24,
+    "bank_off": 495,
+    "count": 257,
+    "first": 33801,
+    "last": 45228
+   },
+   {
+    "file_off": 344575,
+    "bank": 21,
+    "bank_off": 495,
+    "count": 256,
+    "first": 33885,
+    "last": 45746
+   },
+   {
+    "file_off": 360959,
+    "bank": 22,
+    "bank_off": 495,
+    "count": 256,
+    "first": 33890,
+    "last": 47545
+   },
+   {
+    "file_off": 240325,
+    "bank": 14,
+    "bank_off": 10933,
+    "count": 157,
+    "first": 32895,
+    "last": 48830
+   },
+   {
+    "file_off": 239360,
+    "bank": 14,
+    "bank_off": 9968,
+    "count": 133,
+    "first": 45746,
+    "last": 64760
+   },
+   {
+    "file_off": 239872,
+    "bank": 14,
+    "bank_off": 10480,
+    "count": 133,
+    "first": 47031,
+    "last": 64760
+   },
+   {
+    "file_off": 288587,
+    "bank": 17,
+    "bank_off": 10043,
+    "count": 130,
+    "first": 43690,
+    "last": 63471
+   },
+   {
+    "file_off": 238848,
+    "bank": 14,
+    "bank_off": 9456,
+    "count": 129,
+    "first": 44204,
+    "last": 63731
+   },
+   {
+    "file_off": 429759,
+    "bank": 26,
+    "bank_off": 3759,
+    "count": 96,
+    "first": 36616,
+    "last": 42662
+   },
+   {
+    "file_off": 598272,
+    "bank": 36,
+    "bank_off": 8432,
+    "count": 89,
+    "first": 33410,
+    "last": 44714
+   },
+   {
+    "file_off": 549120,
+    "bank": 33,
+    "bank_off": 8432,
+    "count": 82,
+    "first": 33410,
+    "last": 43962
+   },
+   {
+    "file_off": 581888,
+    "bank": 35,
+    "bank_off": 8432,
+    "count": 82,
+    "first": 33410,
+    "last": 47786
+   },
+   {
+    "file_off": 532736,
+    "bank": 32,
+    "bank_off": 8432,
+    "count": 81,
+    "first": 33410,
+    "last": 43530
+   },
+   {
+    "file_off": 565504,
+    "bank": 34,
+    "bank_off": 8432,
+    "count": 81,
+    "first": 33410,
+    "last": 60074
+   },
+   {
+    "file_off": 614656,
+    "bank": 37,
+    "bank_off": 8432,
+    "count": 81,
+    "first": 33410,
+    "last": 61066
+   },
+   {
+    "file_off": 540927,
+    "bank": 33,
+    "bank_off": 239,
+    "count": 80,
+    "first": 33367,
+    "last": 38293
+   },
+   {
+    "file_off": 557311,
+    "bank": 34,
+    "bank_off": 239,
+    "count": 80,
+    "first": 33348,
+    "last": 38293
+   },
+   {
+    "file_off": 573695,
+    "bank": 35,
+    "bank_off": 239,
+    "count": 80,
+    "first": 33349,
+    "last": 38293
+   },
+   {
+    "file_off": 590079,
+    "bank": 36,
+    "bank_off": 239,
+    "count": 80,
+    "first": 33357,
+    "last": 38293
+   },
+   {
+    "file_off": 606463,
+    "bank": 37,
+    "bank_off": 239,
+    "count": 80,
+    "first": 33349,
+    "last": 38293
+   },
+   {
+    "file_off": 450409,
+    "bank": 27,
+    "bank_off": 8025,
+    "count": 75,
+    "first": 43427,
+    "last": 48316
+   },
+   {
+    "file_off": 424591,
+    "bank": 25,
+    "bank_off": 14975,
+    "count": 72,
+    "first": 47874,
+    "last": 48830
+   },
+   {
+    "file_off": 421247,
+    "bank": 25,
+    "bank_off": 11631,
+    "count": 64,
+    "first": 32792,
+    "last": 32796
+   },
+   {
+    "file_off": 426368,
+    "bank": 26,
+    "bank_off": 368,
+    "count": 64,
+    "first": 33410,
+    "last": 34181
+   }
+  ]
+ }
+}
