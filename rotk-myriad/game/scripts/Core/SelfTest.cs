@@ -470,6 +470,54 @@ public static class SelfTest
             DirAccess.RemoveAbsolute(svPath);
         }
 
+        // ST-KB1..3：第 9 轮打磨（设定/按键重绑定域）——损坏绑定文件 null 值防护 / settings 原子写与损坏 resiliency / 单键独占回归
+        {
+            // ST-KB1：损坏绑定文件（动作值显式 null，手改/半截写常见形态）不得打崩加载路径，该动作回落默认绑定
+            const string bindPath = "user://input_bindings.json";
+            bool hadBind = FileAccess.FileExists(bindPath);
+            string bindBak = "";
+            if (hadBind) { using var fr = FileAccess.Open(bindPath, FileAccess.ModeFlags.Read); bindBak = fr?.GetAsText() ?? ""; }
+            using (var fb = FileAccess.Open(bindPath, FileAccess.ModeFlags.Write)) fb?.StoreString("{\"Confirm\": null, \"Menu\": null}");
+            var fLoaded = typeof(GameInput).GetField("_loaded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            fLoaded.SetValue(null, false);
+            bool kbLoaded = true;
+            try { GameInput.LoadBindings(); } catch { kbLoaded = false; }
+            Check(kbLoaded && GameInput.Bindings(GAct.Confirm).Count > 0 && GameInput.Bindings(GAct.Menu).Count > 0,
+               "ST-KB1 损坏绑定文件（动作值 null）加载不崩且回落默认绑定", "loaded=" + kbLoaded + " confirmN=" + GameInput.Bindings(GAct.Confirm).Count);
+
+            // ST-KB2：settings 改动即写盘（原子写）+ 重读一致；损坏 settings.json 回落默认不崩
+            const string setPath = "user://settings.json";
+            bool hadSet = FileAccess.FileExists(setPath);
+            string setBak = "";
+            if (hadSet) { using var fsr = FileAccess.Open(setPath, FileAccess.ModeFlags.Read); setBak = fsr?.GetAsText() ?? ""; }
+            Settings.Set("selftest.kb", "7");
+            Settings.Load();   // 从盘重读：改动即写盘生效
+            Check(Settings.Get("selftest.kb", 0) == 7,
+               "ST-KB2a settings 改动即写盘且重读一致", "v=" + Settings.Get("selftest.kb", -1));
+            using (var fs = FileAccess.Open(setPath, FileAccess.ModeFlags.Write)) fs?.StoreString("{损坏 json");
+            bool setLoaded = true;
+            try { Settings.Load(); } catch { setLoaded = false; }
+            Check(setLoaded && Settings.FontScale is >= 0.79f and <= 1.51f && Settings.Language.Length > 0,
+               "ST-KB2b 损坏 settings.json 回落默认不崩", "loaded=" + setLoaded + " lang=" + Settings.Language);
+
+            // ST-KB3：单键独占回归（第 9 轮前的修复仍在位）——夺取多绑定动作的键 / 零绑定保护
+            GameInput.Rebind(GAct.Menu, new GBinding { Kind = "key", Code = (int)Key.Z });   // 菜单绑到确认默认键 Z
+            bool zInConfirm = GameInput.Bindings(GAct.Confirm).Any(b => b.Kind == "key" && b.Code == (int)Key.Z);
+            bool zInMenu = GameInput.Bindings(GAct.Menu).Any(b => b.Kind == "key" && b.Code == (int)Key.Z);
+            Check(!zInConfirm && zInMenu,
+               "ST-KB3a 重绑定夺取：Z 从 Confirm 摘除、Menu 独占（同帧多动作饿死的修复在位）", "inConfirm=" + zInConfirm + " inMenu=" + zInMenu);
+            GameInput.Rebind(GAct.Menu, new GBinding { Kind = "key", Code = (int)Key.F5 });  // 夺取 QuickSave 唯一键
+            bool qsHasF5 = GameInput.Bindings(GAct.QuickSave).Any(b => b.Kind == "key" && b.Code == (int)Key.F5);
+            Check(qsHasF5,
+               "ST-KB3b 零绑定保护：夺取对方唯一键时保留共享（不制造无键可用动作）", "qsF5=" + qsHasF5);
+
+            // 还原真实键位/设置文件（selftest 不得污染玩家配置）
+            if (hadBind) SaveLoad.WriteTextAtomic(bindPath, bindBak); else DirAccess.RemoveAbsolute(bindPath);
+            fLoaded.SetValue(null, false); GameInput.LoadBindings();
+            if (hadSet) SaveLoad.WriteTextAtomic(setPath, setBak); else DirAccess.RemoveAbsolute(setPath);
+            Settings.Load();
+        }
+
         // ST-MS6/7：P3 打磨新增纯函数回归（字号菜单标题行越界防护 / 记录码特殊格功能映射）
         {
             Check(Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) == -1, "ST-MS6 字号菜单标题行（索引=字体数）映射 -1（此前 scales[-1] 越界崩溃）");

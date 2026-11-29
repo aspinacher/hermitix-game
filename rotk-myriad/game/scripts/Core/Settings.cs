@@ -83,9 +83,8 @@ public static class Settings
 
     public static void Save()
     {
-        DirAccess.MakeDirRecursiveAbsolute("user://");
-        using var f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
-        if (f == null) return;
-        f.StoreString(JsonSerializer.Serialize(Store, new JsonSerializerOptions { WriteIndented = true }));
+        // 第 9 轮打磨：改走 SaveLoad.WriteTextAtomic（.tmp+Flush+查错+原子替换）——旧实现直接截断 settings.json 且
+        // StoreString 不查错：磁盘满/IO 失效时静默丢配置（下次启动全部回落默认），原文件已无从恢复。
+        SaveLoad.WriteTextAtomic(Path, JsonSerializer.Serialize(Store, new JsonSerializerOptions { WriteIndented = true }));
     }
 }

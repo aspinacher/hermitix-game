@@ -61,7 +61,10 @@ public static class GameInput
                     var saved = JsonSerializer.Deserialize<Dictionary<string, List<GBinding>>>(f.GetAsText());
                     if (saved != null)
                         foreach (var kv in saved)
-                            if (System.Enum.TryParse(kv.Key, out GAct act))
+                            // 第 9 轮打磨：null 值防护（手改/损坏绑定文件的 {"Confirm": null} 形态）——
+                            // 旧实现直接 Map[act]=null，静态构造器末尾的 Map[GAct.Menu].Exists 即 NRE →
+                            // TypeInitializationException 打崩启动（GameInput 被全场景触摸，无一幸免）。
+                            if (System.Enum.TryParse(kv.Key, out GAct act) && kv.Value != null)
                                 Map[act] = kv.Value;
                 }
                 catch (JsonException) { /* 损坏则用默认 */ }
@@ -79,9 +82,9 @@ public static class GameInput
     {
         var dto = new Dictionary<string, List<GBinding>>();
         foreach (var kv in Map) dto[kv.Key.ToString()] = kv.Value;
-        DirAccess.MakeDirRecursiveAbsolute("user://");
-        using var f = FileAccess.Open(BindPath, FileAccess.ModeFlags.Write);
-        if (f != null) f.StoreString(JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
+        // 第 9 轮打磨：改走 SaveLoad.WriteTextAtomic——旧实现直接截断 input_bindings.json 且不查错：
+        // 磁盘满/IO 失效时静默丢键位（下次启动回落默认），原文件已无从恢复。
+        SaveLoad.WriteTextAtomic(BindPath, JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public static void Rebind(GAct act, GBinding binding)

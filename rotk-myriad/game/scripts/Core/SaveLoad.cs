@@ -16,15 +16,25 @@ public static class SaveLoad
 
     public static bool Save(SaveData sd, string path)
     {
-        DirAccess.MakeDirRecursiveAbsolute("user://saves");
-        // 第 8 轮打磨（写盘 IO 异常路径）：旧实现直接对目标档 Write 开流（立刻截断旧档）+ StoreString 后不查错——
-        // 磁盘满/IO 失效时静默返回 true（UI 报「已保存」而下次读档=损坏），且旧档已被截断无从恢复。
-        // 改为「先写 .tmp → Flush 强制落盘 → 查错 → 原子替换」：任何写失败都不触碰原档。
+        return WriteTextAtomic(path, JsonSerializer.Serialize(sd, WriteOpt));
+    }
+
+    /// <summary>
+    /// 原子文本写盘（第 8 轮为 Save 引入，第 9 轮 Settings/input_bindings 两处静默失败同源共用）：
+    /// 先写 path+".tmp" → Flush 强制落盘 → GetError 查错 → RenameAbsolute 覆盖替换。
+    /// 旧实现直接对目标 Write 开流（立刻截断旧文件）+ StoreString 不查错：
+    /// 磁盘满/IO 失效时静默"成功"而文件是半截内容（下次读入=损坏/回落默认值），旧文件已无从恢复。
+    /// </summary>
+    public static bool WriteTextAtomic(string path, string content)
+    {
+        int slash = path.LastIndexOf('/');
+        string dir = slash > 0 ? path.Substring(0, slash) : "user://";
+        DirAccess.MakeDirRecursiveAbsolute(dir);
         string tmp = path + ".tmp";
         using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
         {
             if (f == null) return false;
-            f.StoreString(JsonSerializer.Serialize(sd, WriteOpt));
+            f.StoreString(content);
             f.Flush();                                 // StoreString 仅入缓冲：必须强制落盘后 GetError 才反映真实结果
             if (f.GetError() != Error.Ok) return false;
         }
