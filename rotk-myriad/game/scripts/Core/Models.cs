@@ -24,7 +24,7 @@ public class GeneralDef : HasId
 public class ItemDef : HasId
 {
     public string Name { get; set; } = "";
-    public string Type { get; set; } = "";   // weapon / armor / consume / key
+    public string Type { get; set; } = "";   // weapon / armor / mount / accessory / consume / key
     public int Atk { get; set; }
     public int Def { get; set; }
     public string Effect { get; set; } = ""; // heal / revive / crit / teleport / provision
@@ -95,6 +95,7 @@ public class TriggerDef
     public List<ChoiceDef>? Choices { get; set; }   // 剧情选项（分支）
     public string? ChoiceTitle { get; set; }         // 选项面板标题（缺省用 story.choice）
     public List<string> After { get; set; } = new();
+    public ExitDef? Warp { get; set; }   // 结算后传送（跨章/副本入口；复用 ExitDef 的 ToMap/ToX/ToY；#63 走查修复）
 }
 
 /// <summary>剧情选项（分支）：条件满足才可选；选中后写旗标 / 给奖励 / 记一次仁善。
@@ -156,6 +157,7 @@ public class GeneralState
     public string Weapon { get; set; } = "";
     public string Armor { get; set; } = "";
     public string Mount { get; set; } = "";   // 坐骑
+    public string Accessory { get; set; } = "";   // 饰品槽（E5 接线，一周目闭环）
     public GeneralDef Def { get; set; } = new();
 
     // E-HP 校准：复利成长 12%/级（原作吞2 兵力指数成长——线性成长导致 ch8 敌 HP 11289 不可战胜）
@@ -214,6 +216,7 @@ public class SaveGeneral
     public string Weapon { get; set; } = "";
     public string Armor { get; set; } = "";
     public string Mount { get; set; } = "";
+    public string Accessory { get; set; } = "";   // 饰品槽（E5 接线；旧档缺字段反序列化为空串，向后兼容）
 }
 
 public class BagEntry

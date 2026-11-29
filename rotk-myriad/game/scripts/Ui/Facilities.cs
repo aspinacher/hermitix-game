@@ -231,7 +231,7 @@ public static partial class Overlays
         {
             var it = main.Db.GetItem(kv.Key);
             if (it == null) continue;
-            bool match = slot == "weapon" ? it.Type == "weapon" : slot == "armor" ? it.Type == "armor" : it.Type == "mount";
+            bool match = slot == "weapon" ? it.Type == "weapon" : slot == "armor" ? it.Type == "armor" : slot == "accessory" ? it.Type == "accessory" : it.Type == "mount";
             if (!match) continue;
             opts.Add(TierLabel(it) + it.Name + (it.ExclusiveFor.Length > 0 ? "［専］" : "") + " ×" + kv.Value + "　" + it.Desc);
             ids.Add(it.Id);

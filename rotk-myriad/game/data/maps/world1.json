@@ -73,7 +73,7 @@
       "X": 3,
       "Y": 3,
       "Name": "白发渔翁",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt1",
       "SetFlag": "t_truth2",
       "Dialog": [
@@ -87,7 +87,7 @@
       "X": 22,
       "Y": 4,
       "Name": "青袍术士",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt2",
       "SetFlag": "t_truth3",
       "Dialog": [
@@ -118,7 +118,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_jiling",
-      "Gold": 80,
+      "GiveGold": 80,
       "After": [
         "纪灵败退！众人沿官道继续东南行。"
       ]
@@ -141,7 +141,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_yuanyin",
-      "Gold": 80,
+      "GiveGold": 80,
       "After": [
         "袁胤溃逃。东北方的山洞便是袁术藏身之处。"
       ]
@@ -188,8 +188,72 @@
       "SetFlag": "ch1_end",
       "After": [
         "—— 第一章 徐州沉浮 完 ——",
-        "（第二章 官渡之战：制作中）"
+        "（第二章 官渡之战，启。）"
       ]
+    },
+    {
+      "X": 11,
+      "Y": 11,
+      "Flag": "t_gate_jizhou",
+      "NeedFlag": "ch2_begin",
+      "Before": [
+        "官道旁立着一座新设的路标，指向东北——",
+        "『北渡黄河，可至冀州地界。』",
+        "（踏上路标，前往冀州。）"
+      ],
+      "Warp": {
+        "ToMap": "jizhou",
+        "ToX": 9,
+        "ToY": 11
+      }
+    },
+    {
+      "X": 12,
+      "Y": 11,
+      "Flag": "t_gate_xinye",
+      "NeedFlag": "ch3_begin",
+      "Before": [
+        "路标指向南方——",
+        "『荆州北门，新野屯兵之所。』",
+        "（踏上路标，前往新野。）"
+      ],
+      "Warp": {
+        "ToMap": "xinye",
+        "ToX": 9,
+        "ToY": 11
+      }
+    },
+    {
+      "X": 13,
+      "Y": 11,
+      "Flag": "t_gate_jiangxia",
+      "NeedFlag": "ch4_begin",
+      "Before": [
+        "路标指向东南——",
+        "『顺江东下，可至江夏水陆要冲。』",
+        "（踏上路标，前往江夏。）"
+      ],
+      "Warp": {
+        "ToMap": "jiangxia",
+        "ToX": 9,
+        "ToY": 11
+      }
+    },
+    {
+      "X": 11,
+      "Y": 12,
+      "Flag": "t_road_guanyu",
+      "NeedFlag": "t_guanyu_start",
+      "Before": [
+        "一辆青丝辎车停在道旁，车上美髯客按刀而立——",
+        "『关某挂印封金，就此千里寻兄。』",
+        "（踏上官道，开始千里走单骑。）"
+      ],
+      "Warp": {
+        "ToMap": "guanyu_road",
+        "ToX": 4,
+        "ToY": 7
+      }
     }
   ],
   "Encounters": [

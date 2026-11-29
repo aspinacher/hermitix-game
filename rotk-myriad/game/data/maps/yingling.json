@@ -46,8 +46,8 @@
     "StoryBattle": true
    },
    "SetFlag": "t_yl1",
-   "Items": [
-    "qingLongYanYueHun"
+   "GiveItems": [
+    "qingLongYanYueHun:1"
    ],
    "After": [
     "关羽英灵收刀而笑：『好！不愧是破局之人。』",

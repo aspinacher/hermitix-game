@@ -36,7 +36,7 @@
       "X": 2,
       "Y": 2,
       "Name": "黄巾残魂",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt1",
       "SetFlag": "t_ghost_zhangjiao",
       "Dialog": [
@@ -50,7 +50,7 @@
       "X": 3,
       "Y": 8,
       "Name": "幽冥入口",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt1",
       "SetFlag": "t_ym_entry",
       "Dialog": [
@@ -85,7 +85,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_yuanshu",
-      "Gold": 120,
+      "GiveGold": 120,
       "After": [
         "僭主授首，淮南平定！回徐州复命吧。"
       ]
@@ -113,7 +113,7 @@
       "SetFlag": "cave_chest2"
     },
     {
-      "X": 2,
+      "X": 1,
       "Y": 2,
       "Flag": "hs_liuBei",
       "NeedFlag": "t_yuanyin",
@@ -130,8 +130,8 @@
       ]
     },
     {
-      "X": 3,
-      "Y": 2,
+      "X": 1,
+      "Y": 3,
       "Flag": "hs_guanYu",
       "NeedFlag": "ch2_begin",
       "Before": [

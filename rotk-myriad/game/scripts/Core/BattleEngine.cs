@@ -65,6 +65,8 @@ public class Battler
     public string Name => Gen.Def.Name;
     public bool Defending { get; set; }
     public bool CritNext { get; set; }
+    public bool Confused { get; set; }   // 疑心计：本回合无法行动（一周目辅助计策实装 #63）
+    public bool Betrayed { get; set; }   // 离间计：本回合攻击己方（一周目辅助计策实装 #63）
     public bool Alive => Gen.Hp > 0;
 }
 
@@ -120,6 +122,12 @@ public class BattleEngine
 
     private int WeaponAtk(Battler b) { var it = b.Gen.Weapon.Length > 0 ? _db.GetItem(b.Gen.Weapon) : null; return it != null ? Formulas.TierAtk(it.Atk, it.Tier) : 0; }
     private int ArmorDef(Battler b) { var it = b.Gen.Armor.Length > 0 ? _db.GetItem(b.Gen.Armor) : null; return it != null ? Formulas.TierDef(it.Def, it.Tier) : 0; }
+    /// 饰品加成（E5 接线 #63）：Type=accessory 时按品级折算攻/防，并入有效攻防。
+    private int AccessoryAtk(Battler b) { var it = b.Gen.Accessory.Length > 0 ? _db.GetItem(b.Gen.Accessory) : null; return it != null && it.Type == "accessory" ? Formulas.TierAtk(it.Atk, it.Tier) : 0; }
+    private int AccessoryDef(Battler b) { var it = b.Gen.Accessory.Length > 0 ? _db.GetItem(b.Gen.Accessory) : null; return it != null && it.Type == "accessory" ? Formulas.TierDef(it.Def, it.Tier) : 0; }
+    /// 有效攻防 = 武器/防具 + 饰品加成（伤害公式统一入口）。
+    private int EffAtk(Battler b) => WeaponAtk(b) + AccessoryAtk(b);
+    private int EffDef(Battler b) => ArmorDef(b) + AccessoryDef(b);
     /// 坐骑速度加成：Mount 槽物品 Type==mount 时取其 Value（≥0），否则 0 [生成系统 G4]
     private int MountSpeed(Battler b) { var it = b.Gen.Mount.Length > 0 ? _db.GetItem(b.Gen.Mount) : null; return it != null && it.Type == "mount" ? System.Math.Max(0, it.Value) : 0; }
     /// 有效速度=基础速度（缺省按 60）+坐骑加成 [2026-11-22 速度维扩展]
@@ -141,7 +149,7 @@ public class BattleEngine
         if (!d.Alive) return;
         bool crit = a.CritNext || _rnd.NextDouble() < CritChance(a, d);
         a.CritNext = false;
-        int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
+        int dmg = Formulas.PhysDamage(a.Gen, EffAtk(a), d.Gen, EffDef(d));
         if (Formation == "chongfang") dmg = dmg * 5 / 4;   // 冲方阵：我方伤害+25% [复刻采用]
         if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
         if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
@@ -168,8 +176,8 @@ public class BattleEngine
         var t = _db.GetTactic(tacticId);
         var c = Current();
         var strategist = _st.Strategist();
-        var strategistD = strategist!.Def;   // 军师已确认存在
         if (strategist == null || strategist.Id != _st.StrategistId) { Say(L.T("battle.noStrategist")); return false; }
+        var strategistD = strategist.Def;   // 军师已确认存在（null 检查后取 Def，防无军师进入计策菜单的 NRE）
         if (t == null || _st.SpPool < t.Mp) return false;   // 军师施放，消耗共享 SP [吞2]
         _st.SpPool -= t.Mp;   // 未命中也消耗 [docs/03 §6]
 
@@ -184,7 +192,43 @@ public class BattleEngine
             AdvanceCommand();
             return true;
         }
-        if (t.School == "support" || t.School == "special")   // 注：tactics.json 实际辅助系为 assist（BattleScene 已过滤不入菜单），本分支现仅 special 占位——assist 效果实装时统一（2026-11-22 勘误标注）
+        if (t.School == "assist")   // 辅助计策（一周目实装：疑心/离间/暗杀/完生；缩地/烟遁 Target=field 战斗外，BattleScene 已过滤不入菜单）
+        {
+            var tgt = Enemies[targetIdx];
+            if (!tgt.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
+            switch (t.Id)
+            {
+                case "yiXin":   // 疑心计：目标本回合混乱无法行动
+                    tgt.Confused = true;
+                    Say(L.T("battle.tacticConfuse", strategistD.Name, tgt.Name, t.Name));
+                    break;
+                case "liJian":  // 离间计：目标本回合内讧攻击己方
+                    tgt.Betrayed = true;
+                    Say(L.T("battle.tacticBetray", strategistD.Name, tgt.Name, t.Name));
+                    break;
+                case "anSha":   // 暗杀计：直接斩杀；智力 ≥150 的顶级谋主识破无效
+                    if (tgt.Gen.Def.Int >= 150)
+                        Say(L.T("battle.tacticAssassinateFail", strategistD.Name, tgt.Name, t.Name));
+                    else
+                    {
+                        tgt.Gen.Hp = 0;
+                        Say(L.T("battle.tacticAssassinate", strategistD.Name, tgt.Name, t.Name));
+                        VoiceService.SpeakBat("bat_skill");
+                    }
+                    break;
+                case "wanSheng":   // 完生计：目标兵力减半（保留至少 1）
+                    tgt.Gen.Hp = System.Math.Max(1, tgt.Gen.Hp / 2);
+                    Say(L.T("battle.tacticHalve", strategistD.Name, tgt.Name, t.Name, tgt.Gen.Hp));
+                    break;
+                default:
+                    Say(L.T("battle.tacticGeneric", strategistD.Name, t.Name));
+                    break;
+            }
+            CheckEnd();
+            if (!Ended) AdvanceCommand();
+            return true;
+        }
+        if (t.School == "support" || t.School == "special")   // special 占位（tactics.json 无 special 系数据）；assist 已独立实装（2026-11-25 #63）
         {
             c.CritNext = true;
             Say(L.T("battle.tacticCritNext", c.Name, t.Name));
@@ -247,7 +291,7 @@ public class BattleEngine
             if (d == null) break;
             bool crit = a.CritNext || _rnd.NextDouble() < CritChance(a, d);
             a.CritNext = false;
-            int dmg = Formulas.PhysDamage(a.Gen, WeaponAtk(a), d.Gen, ArmorDef(d));
+            int dmg = Formulas.PhysDamage(a.Gen, EffAtk(a), d.Gen, EffDef(d));
             if (Formation == "chongfang") dmg = dmg * 5 / 4;
             if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
             if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
@@ -296,7 +340,7 @@ public class BattleEngine
         if (!_enemyActedThisRound) { StartEnemyPhase(); return; }
         Round++;   // 敌方先手轮：玩家阶段收尾即入下回合（敌方不重复行动）
         foreach (var p in Players) p.Defending = false;
-        foreach (var e in Enemies) e.Defending = false;
+        foreach (var e in Enemies) { e.Defending = false; e.Confused = false; e.Betrayed = false; }   // 疑心/离间状态回合末清除
         BeginRound(true);
     }
 
@@ -353,8 +397,22 @@ public class BattleEngine
         foreach (var e in Enemies)
         {
             if (!e.Alive) continue;
+            if (e.Confused) { Say(L.T("battle.confusedSkip", e.Name)); continue; }   // 疑心计：无法行动
             var target = PickPlayerTarget();
             if (target == null) { CheckEnd(); return; }
+            if (e.Betrayed)   // 离间计：攻击己方另一名存活敌将（无存活队友则照常行动）
+            {
+                var mate = Enemies.FirstOrDefault(x => x != e && x.Alive);
+                if (mate != null)
+                {
+                    int dmg = Formulas.PhysDamage(e.Gen, EffAtk(e), mate.Gen, EffDef(mate));
+                    mate.Gen.Hp = System.Math.Max(0, mate.Gen.Hp - dmg);
+                    Say(L.T("battle.betrayHit", e.Name, mate.Name, dmg));
+                    if (!mate.Alive) Say(L.T("battle.defeated", mate.Name));
+                    if (CheckEnd()) return;
+                    continue;
+                }
+            }
             var fire = _db.GetTactic("lianHuo");
             if (e.Gen.Def.Int >= 120 && fire != null && Round % 2 == 0 && e.Gen.Msp >= fire.Mp)
             {
@@ -371,7 +429,7 @@ public class BattleEngine
             }
             else
             {
-        int dmg = Formulas.PhysDamage(e.Gen, WeaponAtk(e), target.Gen, ArmorDef(target));
+        int dmg = Formulas.PhysDamage(e.Gen, EffAtk(e), target.Gen, EffDef(target));
         if (Formation == "chongfang") dmg = dmg * 23 / 20;   // 冲方阵代价：承受+15%
         if (Formation == "fangyuan") dmg = dmg * 4 / 5;      // 方圆阵：承受-20%
                 if (target.Defending) dmg = System.Math.Max(1, dmg / 2);
@@ -410,7 +468,7 @@ public class BattleEngine
         if (_awaitPlayerPhase) { _awaitPlayerPhase = false; OpenPlayerPhase(); return; }   // 敌方先手轮：转玩家阶段（同回合）
         Round++;
         foreach (var p in Players) p.Defending = false;
-        foreach (var e in Enemies) e.Defending = false;
+        foreach (var e in Enemies) { e.Defending = false; e.Confused = false; e.Betrayed = false; }   // 疑心/离间状态回合末清除
         BeginRound(true);
     }
 

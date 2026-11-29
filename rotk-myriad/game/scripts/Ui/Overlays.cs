@@ -61,13 +61,14 @@ public static partial class Overlays
                 var g = st.Party[i];
                 var w = main.Db.GetItem(g.Weapon);
                 var a = main.Db.GetItem(g.Armor);
+                var acc = main.Db.GetItem(g.Accessory);
                 var lines = new List<string>
                 {
                     g.Def.Name + "　" + g.Def.Bio,
                     L.T("status.level", g.Level, g.Exp, Formulas.ExpNeed(g.Level)),
                     L.T("status.hp", g.Hp, g.MaxHp, g.Msp, g.MaxMsp),
                     w != null ? L.T("status.atk", g.Def.Str, w.Atk, g.Def.Int) : L.T("status.atkPlain", g.Def.Str, g.Def.Int),
-                    L.T("status.gear", w?.Name ?? L.T("status.none"), a?.Name ?? L.T("status.none"))
+                    L.T("status.gear3", w?.Name ?? L.T("status.none"), a?.Name ?? L.T("status.none"), acc?.Name ?? L.T("status.none"))
                 };
                 if (st.Ach.Equipped.TryGetValue("title", out var tid))
                 {
@@ -76,14 +77,14 @@ public static partial class Overlays
                 }
                 lines.Add(g.IsStrategist ? L.T("status.strategist") : L.T("status.notStrategist"));
                 main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name),
-                    new List<string> { L.T("equip.weapon"), L.T("equip.armor"), L.T("equip.mount"), L.T("menu.close") },
+                    new List<string> { L.T("equip.weapon"), L.T("equip.armor"), L.T("equip.mount"), L.T("equip.accessory"), L.T("menu.close") },
                     j =>
                     {
-                        if (j >= 3) { OpenStatus(main); return; }
-                        OpenEquipSlot(main, g, j == 0 ? "weapon" : j == 1 ? "armor" : "mount");
+                        if (j >= 4) { OpenStatus(main); return; }
+                        OpenEquipSlot(main, g, j == 0 ? "weapon" : j == 1 ? "armor" : j == 2 ? "mount" : "accessory");
                     },
                     () => OpenStatus(main),
-                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 4));
+                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 5));
             },
             () => OpenFieldMenu(main),
             pos: new Vector2(600, 90));

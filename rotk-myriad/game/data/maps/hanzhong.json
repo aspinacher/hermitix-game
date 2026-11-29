@@ -59,7 +59,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_zhanghe",
-      "Gold": 300,
+      "GiveGold": 300,
       "After": [
         "张郃败退天荡山。火烧山寨——韩浩出战！"
       ]
@@ -83,7 +83,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_hanhao",
-      "Gold": 300,
+      "GiveGold": 300,
       "After": [
         "天荡山已取！前方就是定军山——夏侯渊本阵。"
       ]
@@ -109,7 +109,7 @@
         "StoryBattle": true
       },
       "SetFlag": "t_xiahouYuan",
-      "Gold": 500,
+      "GiveGold": 500,
       "LeaveIds": [],
       "After": [
         "黄忠阵斩夏侯渊！曹军大溃——",
@@ -126,7 +126,7 @@
         "刘备：『曹操虽来，无能为也。汉中必为我所有！』",
         "（对峙数月，曹军粮尽退走——刘备自立汉中王，封五虎上将！）",
         "—— 第七章 定军山之战 完 ——",
-        "（第八章 关羽大意失荆州：制作中）"
+        "（第八章 关羽大意失荆州，启。）"
       ],
       "Battle": {
         "Name": "汉中·曹操亲征",
@@ -139,7 +139,7 @@
         "StoryBattle": true
       },
       "SetFlag": "ch7_end",
-      "Gold": 800,
+      "GiveGold": 800,
       "After": [
         "刘备自立汉中王。封关羽/张飞/赵云/马超/黄忠为五虎上将。"
       ]

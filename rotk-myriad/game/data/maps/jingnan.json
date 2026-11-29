@@ -31,7 +31,7 @@
         "『吾有上将军邢道荣，敢与刘皇叔决一死战！』"
       ],
       "Battle": { "Name": "零陵·邢道荣战", "Enemies": [ "xingDaoRong", "liuXian", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_lingling", "Gold": 200,
+      "SetFlag": "t_lingling", "GiveGold": 200,
       "After": [ "邢道荣被擒诈降复叛，终被赵云一枪刺死。零陵平定！" ]
     },
     {
@@ -42,14 +42,14 @@
         "赵范惭惧，部将陈应鲍隆却举兵抗拒——"
       ],
       "Battle": { "Name": "桂阳·陈应鲍隆战", "Enemies": [ "zhaoFan", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_guiyang", "Gold": 200,
+      "SetFlag": "t_guiyang", "GiveGold": 200,
       "After": [ "桂阳平定。赵范复守其地。" ]
     },
     {
       "X": 26, "Y": 7, "Flag": "t_wuling", "NeedFlag": "t_guiyang",
       "Before": [ "武陵太守金旋拒战，亲率兵出城迎战：", "『刘备假仁假义，安敢犯我城池！』" ],
       "Battle": { "Name": "武陵·金旋战", "Enemies": [ "jinXuan", "huangJinBing", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_wuling", "Gold": 200,
+      "SetFlag": "t_wuling", "GiveGold": 200,
       "After": [ "金旋败亡，武陵平定。只剩长沙——" ]
     },
     {
@@ -65,8 +65,7 @@
       "JoinIds": [ "huangZhong", "weiYan" ],
       "After": [
         "黄忠、魏延归顺！荆南四郡平定！",
-        "—— 第五章 平定荆南 完 ——",
-        "（第六章 入主西川：制作中）"
+        "（大军休整，入川在即。）"
       ]
     }
   ],

@@ -218,7 +218,7 @@ public partial class BattleScene : Control
         foreach (var tid in st.LearnedTactics)
         {
             var t = Main.I.Db.GetTactic(tid);
-            if (t == null || t.School == "assist") continue;   // 辅助类效果待实装，暂不入菜单
+            if (t == null || t.Target == "field") continue;   // 缩地/烟遁为战斗外计策（Target=field），不入战斗菜单；战斗内辅助计策已实装（#63）
             opts.Add(t.Name + "　MP " + t.Mp + (c.Gen.Msp < t.Mp ? "（不足）" : ""));
             ids.Add(t.Id);
         }
@@ -366,6 +366,7 @@ public partial class BattleScene : Control
         if (offer.Mode == "gold") st.Gold -= offer.GoldCost;
         if (offer.Mode == "mount") st.RemoveItem("mingMa", 1);
         st.AddGeneral(Main.I.Db, offer.EnemyId);
+        VoiceService.SpeakBat("bat_join");   // M4：入队喊话（战后招降路径，与地图入队路径一致）
         _engine.Result.JoinedNames.Add(offer.EnemyName);
         var joinMsgs = new List<string> { L.T("surrender.joined", offer.EnemyName) };
         if (offer.Mode == "gold") joinMsgs.Add(L.T("surrender.paid", offer.GoldCost));

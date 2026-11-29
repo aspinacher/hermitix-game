@@ -41,6 +41,13 @@
    "ToMap": "yizhou",
    "ToX": 1,
    "ToY": 7
+  },
+  {
+   "X": 8,
+   "Y": 12,
+   "ToMap": "world1",
+   "ToX": 10,
+   "ToY": 12
   }
  ],
  "Npcs": [

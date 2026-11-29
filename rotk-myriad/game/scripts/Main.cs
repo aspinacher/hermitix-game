@@ -400,9 +400,13 @@ public partial class Main : Node
     {
         State.Gold /= 2;
         State.HealAll();
-        string map = State.TownReturnMap.Length > 0 ? State.TownReturnMap : "louSang";
+        bool hasTown = State.TownReturnMap.Length > 0;
+        // 兜底：无城镇返回点（尚未进城）时回世界图出生区 (2,2)——原 "louSang" 无对应地图文件（#63 走查修复）
+        string map = hasTown ? State.TownReturnMap : "world1";
+        int tx = hasTown ? State.TownReturnX : 2;
+        int ty = hasTown ? State.TownReturnY : 2;
         Ui.ShowMessages(new List<string> { L.T("sys.defeat") },
-            () => EnterMap(map, State.TownReturnX, State.TownReturnY));
+            () => EnterMap(map, tx, ty));
     }
 
     public List<string> CheckAchievements()

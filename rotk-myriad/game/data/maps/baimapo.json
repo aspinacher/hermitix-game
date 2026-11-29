@@ -28,7 +28,7 @@
   ],
   "Exits": [
     {
-      "X": 0,
+      "X": 1,
       "Y": 7,
       "ToMap": "jizhou",
       "ToX": 9,
@@ -55,7 +55,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_weixu",
-      "Gold": 100,
+      "GiveGold": 100,
       "After": [
         "魏续败退，前方便是曹军主营。"
       ]
@@ -79,7 +79,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_yuejin",
-      "Gold": 120,
+      "GiveGold": 120,
       "After": [
         "乐进败退。前方出现一位红脸长须的将军……"
       ]

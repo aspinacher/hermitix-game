@@ -1,6 +1,6 @@
 {
  "Id": "wuzhangyuan",
- "Name": "Wuzhangyuan",
+ "Name": "五丈原",
  "IsWorld": false,
  "W": 16,
  "H": 12,
@@ -51,7 +51,7 @@
     "CanFlee": false
    },
    "SetFlag": "ch9_end",
-   "Gold": 9999,
+   "GiveGold": 9999,
    "After": [
     "司马懿败退，魏军大溃——",
     "秋风五丈原，出师未捷身先死；然北伐之志，永照汗青！",

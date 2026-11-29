@@ -52,7 +52,7 @@
       "X": 4,
       "Y": 4,
       "Name": "赤壁火魂",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt2",
       "SetFlag": "t_ghost_chibi",
       "Dialog": [
@@ -85,7 +85,7 @@
         "StoryBattle": true
       },
       "SetFlag": "t_chibi_fire",
-      "Gold": 500,
+      "GiveGold": 500,
       "After": [
         "曹操率残部沿华容道狼狈北逃——",
         "（前面便是华容道，关羽率伏兵截住去路……）"
@@ -100,7 +100,7 @@
         "华容道上，关羽横刀立马拦住曹操去路。",
         "曹操以旧日恩情相求——关羽义释曹操，放其北归。",
         "—— 第四章 赤壁之战 完 ——",
-        "（第五章 平定荆南：制作中）"
+        "（第五章 平定荆南，启。）"
       ],
       "SetFlag": "ch4_end",
       "After": [

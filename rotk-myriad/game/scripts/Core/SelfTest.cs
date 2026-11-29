@@ -216,6 +216,27 @@ public static class SelfTest
             Check(atk == 75, "E2 专武：蛇矛 T4 乘区 Atk 50→75");
         }
 
+        // E5 饰品槽（accessory 第四槽接线：类型校验/装备出包/卸下回包/存档往返）
+        var accA = new ItemDef { Id = "selftest_accA", Name = "自检玉佩", Type = "accessory", Atk = 10, Def = 8, Tier = 3 };
+        var accB = new ItemDef { Id = "selftest_accB", Name = "自检护符", Type = "accessory", Atk = 6, Def = 12, Tier = 2 };
+        m.Db.Items[accA.Id] = accA; m.Db.Items[accB.Id] = accB;   // 注入 Db（测试夹具，仅内存）
+        var accG = m.State.Party[0];
+        var accWrong = m.State.Equip(m.Db, accG, "accessory", "tongJian");   // 武器塞饰品槽
+        Check(accWrong == "equip.wrongType", "E5 饰品槽：类型不符被拒（equip.wrongType）");
+        m.State.AddItem(accA.Id, 1);   // 先入包再穿（Equip 检查 CountItem>=1）
+        var accOk = m.State.Equip(m.Db, accG, "accessory", accA.Id);
+        Check(accOk == null && accG.Accessory == accA.Id && m.State.CountItem(accA.Id) == 0, "E5 饰品槽：正确装备至 Accessory 槽并出包");
+        m.State.AddItem(accB.Id, 1);
+        var accSwap = m.State.Equip(m.Db, accG, "accessory", accB.Id);
+        Check(accSwap == null && accG.Accessory == accB.Id && m.State.CountItem(accA.Id) == 1 && m.State.CountItem(accB.Id) == 0, "E5 饰品槽：换装旧饰品回包（CountItem 恢复）");
+        var sdAcc = m.State.ToSaveData();
+        Check(sdAcc.Party[0].Accessory == accB.Id, "E5 饰品槽：ToSaveData 保留 Accessory");
+        var sAcc = new GameState(); sAcc.FromSaveData(m.Db, sdAcc);
+        Check(sAcc.Party[0].Accessory == accB.Id, "E5 饰品槽：内存往返后 Accessory 保留");
+        Check(SaveLoad.Save(sdAcc, SaveLoad.QuickPath), "E5 饰品槽：落盘写档成功");
+        var sdAcc2 = SaveLoad.Load(SaveLoad.QuickPath);
+        Check(sdAcc2 != null && sdAcc2.Party[0].Accessory == accB.Id, "E5 饰品槽：JSON 序列化往返后 Accessory 保留");
+
         // 成就三态：达成 → 奇人领取（外观零加成）
         AchievementService.Check(m.State, m.Db);
         Check(m.State.Ach.Unlocked.Contains("first_blood"), "成就达成：初阵立功（Unlocked）");

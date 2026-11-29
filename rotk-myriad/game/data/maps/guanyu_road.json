@@ -91,7 +91,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_kongxiu",
-      "Gold": 60,
+      "GiveGold": 60,
       "After": [
         "孔秀被斩，五关第一关已过。"
       ]
@@ -115,7 +115,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_hanfu",
-      "Gold": 80,
+      "GiveGold": 80,
       "After": [
         "韩福败亡。关羽左臂中箭，强行拔箭继续前行。"
       ]
@@ -139,7 +139,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_bianxi",
-      "Gold": 100,
+      "GiveGold": 100,
       "After": [
         "卞喜被斩。（找到镇国寺的普净可完全恢复。）"
       ]
@@ -163,7 +163,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_wangzhi",
-      "Gold": 120,
+      "GiveGold": 120,
       "After": [
         "王植被斩。五关已过其四。"
       ]
@@ -187,7 +187,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_qinqi",
-      "Gold": 150,
+      "GiveGold": 150,
       "After": [
         "五关皆过，六将皆斩。渡河北去，千里寻兄。"
       ]
@@ -212,17 +212,25 @@
         "CanFlee": false
       },
       "SetFlag": "t_gucheng",
+      "SetFlags": [
+        "ch2_end"
+      ],
       "PartyMode": "restore",
       "JoinIds": [
         "zhouCang",
         "zhaoYun",
         "guanPing"
       ],
+      "Warp": {
+        "ToMap": "world1",
+        "ToX": 10,
+        "ToY": 12
+      },
       "After": [
         "张飞亲眼见关羽斩蔡阳自证，兄弟冰释。",
         "『大哥就在冀州袁绍处！』兄弟三人重聚在望。",
         "—— 第二章 官渡之战 完 ——",
-        "（第三章 卧龙觉醒：制作中）"
+        "（第三章 卧龙觉醒，启。）"
       ]
     },
     {

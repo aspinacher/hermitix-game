@@ -30,7 +30,7 @@
       "Before": [ "洞窟尽头，一杆方天画戟插在白骨堆中——", "吕布残影执戟而立：『能拔此戟者，方配谈论天下。』" ],
       "Battle": { "Name": "幽冥·吕布残影", "Enemies": [ "huangJinBing", "huangJinBing", "huangJinBing" ], "CanFlee": false },
       "SetFlag": "t_ym2",
-      "Items": [ "fangTianHuaJi" ],
+      "GiveItems": [ "fangTianHuaJi:1" ],
       "After": [ "吕布残影散去。你拔出了【方天画戟】——武力冠绝天下！" ]
     }
   ],

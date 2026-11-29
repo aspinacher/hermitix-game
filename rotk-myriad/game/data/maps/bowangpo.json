@@ -53,7 +53,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_yujin",
-      "Gold": 180,
+      "GiveGold": 180,
       "After": [
         "先锋溃败。夏侯惇亲率本队杀到——"
       ]
@@ -78,7 +78,7 @@
         "CanFlee": false
       },
       "SetFlag": "t_xiahoudun",
-      "Gold": 300,
+      "GiveGold": 300,
       "After": [
         "火光冲天，曹军大乱！夏侯惇败走。速回新野，曹仁大军将至！"
       ]
@@ -87,7 +87,7 @@
       "X": 1,
       "Y": 1,
       "Flag": "hs_zhuGeLiang",
-      "NeedFlag": "t_huogong",
+      "NeedFlag": "t_xiahoudun",
       "Before": [
         "博望坡余烬中，一把白羽扇插在焦土上，纤尘不染。",
         "扇骨刻着小字：卧龙所赐，持者如吾。"
@@ -104,7 +104,7 @@
       "X": 2,
       "Y": 1,
       "Flag": "hs_zhaoYun",
-      "NeedFlag": "t_huogong",
+      "NeedFlag": "t_xiahoudun",
       "Before": [
         "坡侧古松下埋着一杆银枪，枪缨如火。",
         "枪杆刻字：龙胆。"

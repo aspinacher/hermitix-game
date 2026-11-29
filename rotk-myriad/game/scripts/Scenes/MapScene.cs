@@ -132,6 +132,8 @@ public partial class MapScene : Node2D
 
     private bool IsExitTile(int x, int y) => _map.Exits.Exists(e => e.X == x && e.Y == y);
 
+    private ExitDef? _pendingWarp;   // 触发器结算后的待执行传送（TriggerDef.Warp，#63 走查修复）
+
     public override void _Ready()
     {
         QueueRedraw();   // P0-1：进树首帧必定绘制一次（按需重绘模式下不等状态变化）
@@ -141,6 +143,13 @@ public partial class MapScene : Node2D
     {
         RequestRedrawIfDirty();   // P0-1：按需重绘，替代无条件每帧全图重绘
         if (Main.I.Ui.IsBlocked) return;
+
+        if (_pendingWarp != null)   // 触发器结算完成（消息队列清空）后执行跨图传送
+        {
+            var w = _pendingWarp; _pendingWarp = null;
+            Main.I.EnterMap(w.ToMap, w.ToX, w.ToY);
+            return;
+        }
 
         if (_moving)
         {
@@ -262,6 +271,7 @@ public partial class MapScene : Node2D
                     if (t.SetFlags != null)
                         foreach (var f in t.SetFlags) st.AddFlag(f);
                     ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);
+                    _pendingWarp = t.Warp;   // 结算完成后传送（Warp 支持激活）
             if (!string.IsNullOrEmpty(t.PartyMode))
             {
                 if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
@@ -287,7 +297,8 @@ public partial class MapScene : Node2D
                     {
                         if (t.SetFlags != null)
                             foreach (var f in t.SetFlags) st.AddFlag(f);
-                        ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag);
+                        ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);   // 战斗分支补 LeaveIds（失散/被斩离队，#63 走查修复）
+                        _pendingWarp = t.Warp;   // 战后传送（副本入口等）
                         var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
                         msgs.AddRange(Main.I.CheckAchievements());
                         Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
@@ -441,7 +452,7 @@ public partial class MapScene : Node2D
     {
         if (!string.IsNullOrEmpty(ch.SetFlag)) st.AddFlag(ch.SetFlag);
         if (ch.Mercy) st.AddMercyFlag();
-        if (ch.GiveGold > 0) st.Gold += ch.GiveGold;
+        if (ch.GiveGold != 0) st.Gold = System.Math.Max(0, st.Gold + ch.GiveGold);   // 支持负数花费（仁善选项 -300 等，#63 走查修复）
         if (ch.GiveItems != null && ch.GiveItems.Count > 0)
             ApplyGains(st, null, 0, 0, ch.GiveItems, null, null);
         var note = ch.Note ?? new List<string>();
@@ -498,6 +509,8 @@ public partial class MapScene : Node2D
                 if (g == null) continue;
                 if (g.Weapon.Length > 0) st.AddItem(g.Weapon, 1);   // 装备自动转交 [吞2]
                 if (g.Armor.Length > 0) st.AddItem(g.Armor, 1);
+                if (g.Mount.Length > 0) st.AddItem(g.Mount, 1);   // 坐骑同回包（防稀有坐骑蒸发，#63）
+                if (g.Accessory.Length > 0) st.AddItem(g.Accessory, 1);   // 饰品同回包（E5）
                 st.Party.RemoveAll(x => x.Id == id);
                 st.Reserve.RemoveAll(x => x.Id == id);
             }

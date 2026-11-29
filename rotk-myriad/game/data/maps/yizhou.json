@@ -43,7 +43,7 @@
       "X": 20, "Y": 7, "Flag": "t_zhangren1", "NeedFlag": "t_luofengpo",
       "Before": [ "雒城城下。张任设伏再擒刘备，却被诸葛亮用计反擒——", "张任：『忠臣不事二主！要杀便杀！』", "（义释不遂，斩之——蜀中悲情名将陨落。）" ],
       "Battle": { "Name": "雒城·张任战", "Enemies": [ "zhangRen", "wuYi", "huangJinBing" ], "CanFlee": true },
-      "SetFlag": "t_zhangren1", "Gold": 300,
+      "SetFlag": "t_zhangren1", "GiveGold": 300,
       "After": [ "张任授首。雒城门户洞开。" ]
     },
     {
@@ -66,11 +66,11 @@
       ],
       "Battle": { "Name": "成都·刘璋本阵", "Enemies": [ "liuZhang", "wuYi", "huangJinBing" ], "CanFlee": false },
       "SetFlag": "ch6_end",
-      "Gold": 500,
+      "GiveGold": 500,
       "After": [
         "—— 第六章 入主西川 完 ——",
         "益州既定，北望汉中——",
-        "（第七章 定军山之战：制作中）"
+        "（第七章 定军山之战，启。）"
       ]
     }
   ],

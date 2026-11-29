@@ -7,7 +7,7 @@ namespace Tstd.Systems;
 /// G3 装备/道具生成器：武器/防具/饰品/消耗品，T1~T5 品级乘区。
 /// 口径：基础值 roll 后经 Formulas.TierAtk/TierDef 乘区=最终入库值
 /// （与 E2 专武 ex_guanYu Atk48=T4×32 同口径）。
-/// 饰品 Type=accessory 为新类型：本版仅数据+管理（槽位接线=E5 待评审）。
+/// 饰品 Type=accessory：槽位已接线（E5 完成，一周目闭环 #63），可装备至武将第四槽。
 /// </summary>
 public static class ItemGen
 {

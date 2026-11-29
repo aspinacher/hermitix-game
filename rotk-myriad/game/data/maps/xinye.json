@@ -34,6 +34,13 @@
       "ToMap": "longzhong",
       "ToX": 9,
       "ToY": 9
+    },
+    {
+      "X": 8,
+      "Y": 12,
+      "ToMap": "world1",
+      "ToX": 10,
+      "ToY": 12
     }
   ],
   "Npcs": [
@@ -118,7 +125,7 @@
         "CanFlee": true
       },
       "SetFlag": "t_lvkuang",
-      "Gold": 150,
+      "GiveGold": 150,
       "After": [
         "吕旷吕翔授首。水镜先生已在城中等候多时。"
       ]
@@ -144,7 +151,12 @@
         "StoryBattle": true
       },
       "SetFlag": "t_caoren",
-      "Gold": 300,
+      "GiveGold": 300,
+      "Warp": {
+        "ToMap": "changbanpo",
+        "ToX": 2,
+        "ToY": 8
+      },
       "After": [
         "新野火起，曹仁败退！",
         "『携百姓渡江，走当阳——』",

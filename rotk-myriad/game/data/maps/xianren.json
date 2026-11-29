@@ -67,9 +67,9 @@
         "StoryBattle": true
       },
       "SetFlag": "t_xr2",
-      "Items": [
-        "taiPingYaoShu",
-        "chiTuMa"
+      "GiveItems": [
+        "taiPingYaoShu:1",
+        "chiTuMa:1"
       ],
       "After": [
         "南华老仙大笑：『善！天命所归。』",

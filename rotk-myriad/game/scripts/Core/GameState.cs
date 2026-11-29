@@ -112,6 +112,8 @@ public class GameState
         if (g == null) return false;
         if (g.Weapon.Length > 0) AddItem(g.Weapon, 1);
         if (g.Armor.Length > 0) AddItem(g.Armor, 1);
+        if (g.Mount.Length > 0) AddItem(g.Mount, 1);   // 坐骑同回包（防稀有坐骑蒸发，#63）
+        if (g.Accessory.Length > 0) AddItem(g.Accessory, 1);   // 饰品槽（E5 接线）离队同回包
         Party.RemoveAll(x => x.Id == id);
         Reserve.RemoveAll(x => x.Id == id);
         if (StrategistId == id) AutoAppointStrategist();
@@ -119,7 +121,6 @@ public class GameState
         return true;
     }
 
-        /// 更换装备：槽位 weapon/armor/mount；旧装备回包，新装备出包。返回 null=成功，否则为错误文案键。
     /// 双线切换：进入单人线（备份编队，只留指定武将）[吞2 关羽千里走单骑]
     public void EnterSoloLine(string soloId)
     {
@@ -238,19 +239,21 @@ public class GameState
         return true;
     }
 
-        public string? Equip(Data db, GeneralState g, string slot, string itemId)
+    /// 更换装备：槽位 weapon/armor/mount/accessory（E5 四槽）；旧装备回包，新装备出包。返回 null=成功，否则为错误文案键。
+    public string? Equip(Data db, GeneralState g, string slot, string itemId)
     {
         var it = db.GetItem(itemId);
         if (it == null) return "status.none";
-        string wantType = slot == "weapon" ? "weapon" : slot == "armor" ? "armor" : "mount";
+        string wantType = slot == "weapon" ? "weapon" : slot == "armor" ? "armor" : slot == "accessory" ? "accessory" : "mount";
         if (it.Type != wantType) return "equip.wrongType";
         if (it.ExclusiveFor.Length > 0 && it.ExclusiveFor != g.Id) return "equip.exclusive";   // E2 专武绑定：非绑定角色不可穿
         if (CountItem(itemId) < 1) return "sys.noItem";
-        string old = slot == "weapon" ? g.Weapon : slot == "armor" ? g.Armor : g.Mount;
+        string old = slot == "weapon" ? g.Weapon : slot == "armor" ? g.Armor : slot == "accessory" ? g.Accessory : g.Mount;
         if (old.Length > 0) AddItem(old, 1);
         RemoveItem(itemId, 1);
         if (slot == "weapon") g.Weapon = itemId;
         else if (slot == "armor") g.Armor = itemId;
+        else if (slot == "accessory") g.Accessory = itemId;
         else g.Mount = itemId;
         return null;
     }
@@ -400,7 +403,7 @@ public class GameState
     }
 
     private static SaveGeneral ToGeneral(GeneralState g) => new()
-    { Id = g.Id, Level = g.Level, Exp = g.Exp, Hp = g.Hp, Msp = g.Msp, Weapon = g.Weapon, Armor = g.Armor, Mount = g.Mount };
+    { Id = g.Id, Level = g.Level, Exp = g.Exp, Hp = g.Hp, Msp = g.Msp, Weapon = g.Weapon, Armor = g.Armor, Mount = g.Mount, Accessory = g.Accessory };
 
     public void FromSaveData(Data db, SaveData sd)
     {
@@ -426,7 +429,7 @@ public class GameState
                 if (def == null) continue;
                 var g2 = new GeneralState { Id = pg.Id, Def = def, Level = pg.Level };
                 g2.Exp = pg.Exp; g2.Hp = System.Math.Clamp(pg.Hp, 1, g2.MaxHp); g2.Msp = System.Math.Clamp(pg.Msp, 0, g2.MaxMsp);
-                g2.Weapon = pg.Weapon; g2.Armor = pg.Armor; g2.Mount = pg.Mount;
+                g2.Weapon = pg.Weapon; g2.Armor = pg.Armor; g2.Mount = pg.Mount; g2.Accessory = pg.Accessory;
                 PartyBackup.Add(g2);
             }
         foreach (var f in sd.Flags) Flags.Add(f);
@@ -455,6 +458,7 @@ public class GameState
         g.Hp = System.Math.Clamp(s.Hp, 1, g.MaxHp);
         g.Msp = System.Math.Clamp(s.Msp, 0, g.MaxMsp);
         g.Mount = s.Mount;
+        g.Accessory = s.Accessory;
         return g;
     }
 }

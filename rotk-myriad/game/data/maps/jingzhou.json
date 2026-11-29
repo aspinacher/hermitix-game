@@ -36,7 +36,7 @@
       "X": 6,
       "Y": 4,
       "Name": "关羽英灵",
-      "Role": "wanderer",
+      "Role": "plain",
       "NeedFlag": "pt2",
       "SetFlag": "t_ghost_guanyu",
       "Dialog": [
@@ -89,7 +89,7 @@
         "CanFlee": false
       },
       "SetFlag": "t_macheng",
-      "Gold": 0,
+      "GiveGold": 0,
       "After": [
         "潘璋马忠败退。前有朱然截击——"
       ]
@@ -114,6 +114,7 @@
         "StoryBattle": true
       },
       "SetFlag": "t_linzhu",
+      "PartyMode": "restore",
       "After": [
         "一代武圣，魂断临沮……",
         "（复仇线开始：PartyMode restore + 成都称帝 + 张飞遇刺 + 猇亭夷陵）"
@@ -132,7 +133,6 @@
         "白帝城托孤：『君才十倍曹丕……嗣子可辅则辅之，如其不才，君可自取。』",
         "诸葛亮：『臣敢竭股肱之力，效忠贞之节，继之以死！』",
         "—— 第八章 关羽大意失荆州 完 ——",
-        "—— 《吞食天地2 诸葛孔明传》复刻版 全篇终 ——",
         "荆州的失守，拉开了北伐的序幕……（前往汉中，出师北伐！）"
       ],
       "Battle": {
@@ -147,7 +147,7 @@
       },
       "SetFlag": "ch8_end",
       "After": [
-        "全篇终"
+        "夷陵火熄，白帝托孤。蜀汉的旗帜，将由丞相扛向北方——"
       ]
     },
     {

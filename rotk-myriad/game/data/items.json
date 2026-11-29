@@ -143,6 +143,15 @@
     "Tier": 3
   },
   {
+    "Id": "qingLongYanYueHun",
+    "Name": "青龙偃月魂",
+    "Type": "weapon",
+    "Atk": 52,
+    "Price": 0,
+    "Desc": "四周目试炼之奖。关羽英灵认可的魂兵——青龙魂刀，认主不认将。",
+    "Tier": 4
+  },
+  {
     "Id": "ex_liuBei",
     "Name": "双股剑·仁德",
     "Type": "weapon",
