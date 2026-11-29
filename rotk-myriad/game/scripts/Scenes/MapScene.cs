@@ -236,8 +236,8 @@ public partial class MapScene : Node2D
             // 吞2 已废除兵粮系统 [docs/03 §3]
         }
 
-        var trig = _map.Triggers.Find(t => t.X == _px && t.Y == _py && !st.Flags.Contains(t.Flag)
-            && (t.NeedFlag == null || st.Flags.Contains(t.NeedFlag)));
+        var trig = _map.Triggers.Find(t => t.X == _px && t.Y == _py && !st.HasFlag(t.Flag)
+            && (t.NeedFlag == null || st.HasFlag(t.NeedFlag)));
         if (trig != null) { RunTrigger(trig); return; }
 
         if (_map.IsWorld)
@@ -297,14 +297,21 @@ public partial class MapScene : Node2D
                         if (t.SetFlags != null)
                             foreach (var f in t.SetFlags) st.AddFlag(f);
                         ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);   // 战斗分支补 LeaveIds（失散/被斩离队，#63 走查修复）
-                        _pendingWarp = t.Warp;   // 战后传送（副本入口等）
                         if (!string.IsNullOrEmpty(t.PartyMode))   // 战斗分支补 PartyMode（单人线进入/restore，动态走查 B1）
                         {
                             if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
                             else if (t.PartyMode == "restore") st.ExitSoloLine();
                         }
                         var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
-                        Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
+                        // 战后回图（P0-1）：固定战的回图责任在本分支——Main.StartBattle 仅在无 onWinCustom 时回图，
+                        // 旧实现只把 Warp 写进战斗期间已被 SwitchScene 释放的旧 MapScene._pendingWarp（静默丢失），
+                        // 消息排空后 BattleScene._Process 每帧再入 Finish() 复演结算并困死画面。
+                        // Warp 优先（副本入口等），否则回触发格所在图（旗标已写 → 不会立即重触发）。
+                        var warp = t.Warp;
+                        Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After, () =>
+                            Main.I.EnterMap(warp != null ? warp.ToMap : st.Map,
+                                            warp != null ? warp.ToX : st.X,
+                                            warp != null ? warp.ToY : st.Y)));
                     }
                     if (t.Choices != null && t.Choices.Count > 0)
                         ShowChoices(st, t.Choices, t.ChoiceTitle, Settle);
@@ -324,39 +331,40 @@ public partial class MapScene : Node2D
 
     private void RunNpc(NpcDef n)
     {
+        // 门控前置（P3-15）：RequiresFlag 未达成一律 notNow——旧实现设施 role 早退先于门控，
+        // 「未解锁的设施 NPC」会被直接放开（现状数据无此组合，防御性校正）。
+        var st0 = Main.I.State;
+        if (n.RequiresFlag != null && !st0.HasFlag(n.RequiresFlag))
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("npc.notNow") });
+            return;
+        }
         if (n.Role == "training") { TrainingDialog(); return; }
         if (n.Role == "shop") { Overlays.OpenShop(Main.I, "weapon"); return; }        // 武器店：武器/防具
         if (n.Role == "itemShop") { Overlays.OpenShop(Main.I, "item"); return; }      // 道具店：消耗品/饰品
         if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
         if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
         var st = Main.I.State;
-        bool gated = n.RequiresFlag != null && !st.Flags.Contains(n.RequiresFlag);
-        if (gated)
-        {
-            // 门控未达成：中性台词，不剧透、不结算收益/旗标（郑玄舆图可提前领取→第一章整章可跳的修复）
-            Main.I.Ui.ShowMessages(new List<string> { L.T("npc.notNow") });
-            return;
-        }
-        bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
+        // pending 口径统一走 HasFlag（{cycle} 展开；MapScene 旧用裸 Contains，与 AddFlag/HasFlag 三处不一致——P2-9）
+        bool pending = n.SetFlag != null && !st.HasFlag(n.SetFlag);
         var lines = pending ? n.Dialog : (n.DialogAfter != null ? n.DialogAfter : n.Dialog);
         var shown = new List<string>(lines);
-        if (n.Role != "plain") shown.Add(L.T("menu.p4"));
-
+        // palace 等剧情 NPC 与 plain 同走对白：不再追加 menu.p4 开发占位文案（P2-11：4 个 palace NPC 对玩家曝光「P4 实装」）
         Main.I.Ui.ShowMessages(shown, () =>
         {
             // 剧情选项分支：条件不足的选项置灰但仍可见（「限定可错过」需让玩家看得见错过的是什么）
             if (n.Choices != null && n.Choices.Count > 0)
             {
+                if (!pending) return;   // 已结算的 NPC 不再重放选项：防重选刷奖励/剧透「已错过」（P1-4）
                 ShowChoices(st, n.Choices, n.ChoiceTitle, () =>
                 {
-                    if (!pending) return;
                     ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
                     var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
                     Main.I.Ui.ShowMessages(msgs, () =>
                     {
                         if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
                     });
-                });
+                }, onCancel: null);   // NPC 选项取消=本次不选：NPC 保持 pending，下次交谈仍可抉择（旧实现取消即写 SetFlag 标记完成，与「限定可错过」耦合）
                 return;
             }
             if (!pending) return;
@@ -371,29 +379,36 @@ public partial class MapScene : Node2D
 
     /// <summary>弹出剧情选项并处理选中。
     /// 条件不足的选项仍列出但标注「已错过」，选中时提示并重新弹出（保留可见性，不静默消失）。</summary>
-    private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, Action then)
+/// <summary>弹出剧情选项并处理选中。
+/// 条件不足的选项仍列出但标注「已错过」，选中时提示并重新弹出（保留可见性，不静默消失）。
+/// onCancel：取消回调——触发器传 then（剧情继续），NPC 传 null（不选、不标记完成）。</summary>
+private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, Action then, Action? onCancel = null)
+{
+    var opts = new List<string>();
+    var usable = new List<bool>();
+    foreach (var ch in choices)
     {
-        var opts = new List<string>();
-        var usable = new List<bool>();
-        foreach (var ch in choices)
-        {
-            bool ok = st.ChoiceAvailable(ch);
-            usable.Add(ok);
-            opts.Add(ok ? ch.Text : ch.Text + "　" + L.T("story.locked"));
-        }
-        Main.I.Ui.ShowMenu(title ?? L.T("story.choice"), opts, i =>
-        {
-            if (!usable[i])
-            {
-                Main.I.Ui.ShowMessages(new List<string> { L.T("story.locked") },
-                    () => ShowChoices(st, choices, title, then));
-                return;
-            }
-            ApplyChoice(st, choices[i], then);
-        },
-        then,   // 取消 = 不选（剧情继续，旗标不写 → 一周目内该结局永久错过）
-        pos: new Vector2(520, 250), size: new Vector2(380, 52 + 38 * choices.Count));
+        bool ok = st.ChoiceAvailable(ch);
+        usable.Add(ok);
+        opts.Add(ok ? ch.Text : ch.Text + "　" + L.T("story.locked"));
     }
+    // 面板宽度按最长选项自适应（P3-16b：15 字选项 + 已错过后缀 19 字符 ≈ 361px 超出旧固定 380-48=332px 可视区）
+    int longest = 0;
+    foreach (var o in opts) longest = System.Math.Max(longest, o.Length);
+    float w = System.Math.Clamp(64f + longest * 19f, 380f, 920f);
+    Main.I.Ui.ShowMenu(title ?? L.T("story.choice"), opts, i =>
+    {
+        if (!usable[i])
+        {
+            Main.I.Ui.ShowMessages(new List<string> { L.T("story.locked") },
+                () => ShowChoices(st, choices, title, then, onCancel));
+            return;
+        }
+        ApplyChoice(st, choices[i], then);
+    },
+    onCancel ?? then,   // 取消：触发器=剧情继续；NPC=null 传入时仅关面板（不结算）
+    pos: new Vector2(520, 250), size: new Vector2(w, 52 + 38 * choices.Count));
+}
 
     /// <summary>应用选项结果：写旗标 / 记仁善 / 给奖励 / 显示后续叙述。</summary>
     private void ApplyChoice(GameState st, ChoiceDef ch, Action then)
@@ -557,7 +572,7 @@ public partial class MapScene : Node2D
         // 未完成触发器
         foreach (var t in _map.Triggers)
         {
-            if (st.Flags.Contains(t.Flag)) continue;
+            if (st.HasFlag(t.Flag)) continue;
             DrawString(Main.I.CnFont, origin + new Vector2(t.X * CurTile() + 8, t.Y * CurTile() + CurTile() - 6),
                 "!", HorizontalAlignment.Left, -1, 18, new Color(1f, 0.3f, 0.25f));
         }

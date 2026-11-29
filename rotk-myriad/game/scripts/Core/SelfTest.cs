@@ -268,8 +268,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=299" && dtKeys[1] == "zh-Hant=299" && dtKeys[2] == "en=299",
-               "ST-DT3 三语文本各 299 键对称（P3 文案铁律清扫 +44 键后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=302" && dtKeys[1] == "zh-Hant=302" && dtKeys[2] == "en=302",
+               "ST-DT3 三语文本各 302 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -359,6 +359,73 @@ public static class SelfTest
                "ST-MS7b 记录码第 3/4 行特殊格=提交");
             Check(Tstd.Ui.RecordCodeUi.SpecialCellAction(0, 9) == null && Tstd.Ui.RecordCodeUi.SpecialCellAction(2, 3) == null,
                "ST-MS7c 数字格（含 0 行第 10 列）无特殊功能=填入数字");
+            // ST-MS8：战斗初靶落点 FirstAlive——死者打头/全倒/空表（NextAlive dir=0 只原地检查的退化防护）
+            var msDown = new Battler { Gen = new GeneralState { Def = m.Db.Generals["liuBei"], Hp = 0 } };
+            var msUp = new Battler { Gen = new GeneralState { Def = m.Db.Generals["guanYu"], Hp = 100 } };
+            Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler> { msDown, msUp }) == 1,
+               "ST-MS8a 0 号阵亡时初靶落在首个存活（此前 NextAlive(0,0) 死守阵亡单位，确认被静默拒绝）",
+               "first=" + Tstd.Scenes.BattleScene.FirstAlive(new List<Battler> { msDown, msUp }));
+            Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler> { msDown, new Battler { Gen = new GeneralState { Def = m.Db.Generals["zhangFei"], Hp = 0 } } }) == -1,
+               "ST-MS8b 全体倒地时初靶 -1（调用侧守卫拒绝进入选择态）");
+            Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler>()) == -1, "ST-MS8c 空列表初靶 -1");
+        }
+
+        // ============================================================
+        // 剧情/场景流域缺陷回归（ST-SC10..12，2026-11-30 audit-story 修复验收）
+        // ============================================================
+        // ST-SC10：固定战结算一次性收尾（P0-1：消息排空后 _Process 每帧再入 Finish() → 结算消息复推/
+        // _onEnd 反复执行（金/加入/旗标复演）+ 永不回图困死画面）。守卫：二次进入 Finish 不再推模态。
+        {
+            var bs10 = new Tstd.Scenes.BattleScene();
+            bs10.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-SC10", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => { });
+            var eng10 = (BattleEngine)typeof(Tstd.Scenes.BattleScene).GetField("_engine", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bs10)!;
+            eng10.Result.SettleMsgs = new List<string> { "settle-once" };   // 灌一条结算消息使 Finish 的 ShowMessages 可观测（模态入栈）
+            var fin10 = typeof(Tstd.Scenes.BattleScene).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var stack10 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(!m.Ui.IsBlocked && stack10.Count == 0, "ST-SC10 前置：模态栈为空", "stack=" + stack10.Count);
+            fin10.Invoke(bs10, null);
+            int after1 = stack10.Count;
+            fin10.Invoke(bs10, null);   // 模拟消息排空后的再一次 _Process→Finish
+            int after2 = stack10.Count;
+            Check(after1 == 1 && after2 == 1, "ST-SC10a Finish() 一次性：重复进入不再复推结算消息（P0-1 死循环回归）",
+               "after1=" + after1 + " after2=" + after2);
+            Check((bool)typeof(Tstd.Scenes.BattleScene).GetField("_finished", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bs10)!,
+               "ST-SC10b _finished 守卫置位（一次性收尾）");
+            while (m.Ui.IsBlocked) m.Ui.Pop();   // 清理模态，避免污染后续断言
+        }
+
+        // ST-SC11：章号推进口径（P2-5：Chapter 仅 NewGame=1 → 记录码/记录码摘要/调试导出永远第 1 章）
+        {
+            var gsCh = new GameState();
+            gsCh.NewGame(m.Db);
+            Check(gsCh.Chapter == 1, "ST-SC11a 新游戏 Chapter=1", "ch=" + gsCh.Chapter);
+            gsCh.ApplyStoryFlag("ch1_end", m.Db);
+            Check(gsCh.Chapter == 2 && gsCh.Flags.Contains("ch2_begin"),
+               "ST-SC11b ch1_end → Chapter=2 且自动解锁 ch2_begin", "ch=" + gsCh.Chapter);
+            var sdCh = gsCh.ToSaveData();
+            sdCh.Chapter = 1;   // 模拟旧档/损坏档：旗标已推进但章号字段滞后
+            gsCh.FromSaveData(m.Db, sdCh);
+            Check(gsCh.Chapter == 2, "ST-SC11c 读档按旗标重算 Chapter（SyncChapter）", "ch=" + gsCh.Chapter);
+        }
+
+        // ST-SC12：固定战触发器自标记约定（P1-2：Flag 必须由自身 SetFlag/SetFlags/选项写——
+        // t_yiling/t_wuzhangyuan 曾缺 → 终章战可重复触发、重复结算 +9999 金）
+        {
+            int badSelf = 0; string? firstBad = null;
+            foreach (var mp in m.Db.Maps.Values)
+                foreach (var t in mp.Triggers)
+                {
+                    if (t.Battle == null) continue;
+                    var writers = new List<string>();
+                    if (!string.IsNullOrEmpty(t.SetFlag)) writers.Add(t.SetFlag);
+                    if (t.SetFlags != null) writers.AddRange(t.SetFlags);
+                    if (t.Choices != null)
+                        foreach (var ch in t.Choices)
+                            if (!string.IsNullOrEmpty(ch.SetFlag)) writers.Add(ch.SetFlag);
+                    if (!writers.Contains(t.Flag)) { badSelf++; firstBad ??= t.Flag; }
+                }
+            Check(badSelf == 0, "ST-SC12 固定战触发器全部自标记（战后写自身 Flag，不可重复触发）",
+               "bad=" + badSelf + " first=" + (firstBad ?? "-"));
         }
 
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）

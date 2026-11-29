@@ -309,6 +309,7 @@ public partial class FcIntroSequence : Node2D
     public override void _Process(double delta)
     {
         if (_finished) return;
+        if (GameInput.JustPressed(GAct.Confirm)) { Advance(); return; }   // 确认键跳过当前卡（P3-12：3×2.4s 无跳过）
         _t += delta;
         if (_t >= Dwell) Advance();
     }

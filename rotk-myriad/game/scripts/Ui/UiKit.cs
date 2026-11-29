@@ -12,12 +12,13 @@ public static class UiKit
     public static readonly Color TextDim = new(0.62f, 0.62f, 0.60f);
     public static readonly Color Accent = new(1f, 0.84f, 0.36f);
 
-    public static Label Label(string text, int size, Vector2 pos, Color? color = null)
+    public static Label Label(string text, int size, Vector2 pos, Color? color = null, bool wrap = false)
     {
         var l = new Label { Text = text, Position = pos };
         l.AddThemeFontOverride("font", Main.I.CnFont);
         l.AddThemeFontSizeOverride("font_size", size);
         l.AddThemeColorOverride("font_color", color ?? TextMain);
+        if (wrap) l.AutowrapMode = TextServer.AutowrapMode.Word;   // 超长对白折行（P2-7：47 字行超出 920px 面板）
         return l;
     }
 

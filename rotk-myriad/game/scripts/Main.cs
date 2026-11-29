@@ -211,6 +211,12 @@ public partial class Main : Node
     public void LoadFromData(SaveData sd)
     {
         State.FromSaveData(Db, sd);
+        // 空编队降级态提示（P3-17：全部 Party 元素损坏/被跳过时静默空队进图，战斗层才暴露）
+        if (State.Party.Count == 0)
+        {
+            Ui.ShowMessages(new List<string> { L.T("sys.loadEmptyParty") }, () => EnterMap(State.Map, State.X, State.Y));
+            return;
+        }
         EnterMap(State.Map, State.X, State.Y);
     }
 

@@ -96,7 +96,7 @@ public static partial class Overlays
         foreach (var kv in st.Bag)
         {
             var it = main.Db.GetItem(kv.Key);
-            opts.Add((it?.Name ?? kv.Key) + " ×" + kv.Value);
+            opts.Add(L.T("menu.bagLine", it?.Name ?? kv.Key, kv.Value));
         }
         var ids = new List<string>(st.Bag.Keys);
         main.Ui.ShowMenu(L.T("menu.bagTitle"), opts,

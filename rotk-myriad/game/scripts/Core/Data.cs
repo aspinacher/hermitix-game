@@ -141,6 +141,9 @@ public class Data
                 if (!InBounds(map, n.X, n.Y)) { Errors.Add(head + "NPC 越界: " + n.Name); continue; }
                 if (BlockedTile(map, map.Tiles[n.Y][n.X])) Errors.Add(head + "NPC 站在阻挡格: " + n.Name);
                 if (!npcCells.Add(n.X + "," + n.Y)) Errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
+                // 对白集合边界（P2-8）：默认非空的 List（C# = new()）被 JSON 显式 null 覆盖 → 裸 foreach/拷贝构造 NRE。
+                // 可空字段（DialogAfter/Note，List<string>?）的 null=设计上的缺表态，不校验。
+                CheckLines(head + "NPC[" + n.Name + "] ", n.Dialog, "Dialog");
                 CheckJoinIds(head + "NPC[" + n.Name + "] ", n.JoinIds);
             }
 
@@ -149,8 +152,34 @@ public class Data
                 if (!InBounds(map, t.X, t.Y)) { Errors.Add(head + "触发器越界"); continue; }
                 if (string.IsNullOrEmpty(t.Flag)) Errors.Add(head + "触发器缺 Flag");
                 if (t.Battle != null)
+                {
                     foreach (var en in t.Battle.Enemies)
                         if (GetGeneral(en) == null) Errors.Add(head + "固定战引用不存在武将: " + en);
+                    // 固定战自标记约定：Flag 必须由自身 SetFlag/SetFlags/选项写（P1-2：
+                    // t_yiling/t_wuzhangyuan 曾缺自身旗标 → 战后 Flag 不落位，可重复触发终章战/重复结算 +9999 金）
+                    var writers = new List<string>();
+                    if (!string.IsNullOrEmpty(t.SetFlag)) writers.Add(t.SetFlag);
+                    if (t.SetFlags != null) writers.AddRange(t.SetFlags);
+                    if (t.Choices != null)
+                        foreach (var ch in t.Choices)
+                            if (!string.IsNullOrEmpty(ch.SetFlag)) writers.Add(ch.SetFlag);
+                    if (!writers.Contains(t.Flag))
+                        Errors.Add(head + "固定战[" + t.Flag + "] 无自身旗标置位来源（战后可重复触发，请在 SetFlag/SetFlags/选项补自身 Flag）");
+                }
+                // 触发器 Warp 目标校验（P3-14：与 Exits 同口径——旧校验只管 Exits，战后 Warp 指向不存在图=静默丢失）
+                if (t.Warp != null)
+                {
+                    if (!Maps.ContainsKey(t.Warp.ToMap)) Errors.Add(head + "触发器[" + t.Flag + "] Warp 指向不存在的地图: " + t.Warp.ToMap);
+                    else
+                    {
+                        var to = Maps[t.Warp.ToMap];
+                        if (!InBounds(to, t.Warp.ToX, t.Warp.ToY) || !Walkable(to, to.Tiles[t.Warp.ToY][t.Warp.ToX]))
+                            Errors.Add(head + "触发器[" + t.Flag + "] Warp 落点不可走: " + t.Warp.ToMap + " " + t.Warp.ToX + "," + t.Warp.ToY);
+                    }
+                }
+                // 对白集合边界（P2-8：JSON 显式 null 覆盖 C# 默认值 → ShowMessages foreach NRE；空元素打爆单行渲染）
+                CheckLines(head + "触发器[" + t.Flag + "] ", t.Before, "Before");
+                CheckLines(head + "触发器[" + t.Flag + "] ", t.After, "After");
                 CheckJoinIds(head + "触发器[" + t.Flag + "] ", t.JoinIds);
             }
 
@@ -174,6 +203,15 @@ public class Data
             if (g == null) Errors.Add(head + "加入不存在的武将: " + id);
             else if (g.Enemy) Errors.Add(head + "敌将不可直接加入: " + id);
         }
+    }
+
+    /// <summary>对白集合边界校验（P2-8）：null 集合/ null 元素一律报错——
+    /// JSON 显式 null 会覆盖 C# 默认值，裸 foreach 直接 NRE；Data 加载期拦截代替运行时崩溃。</summary>
+    private void CheckLines(string head, List<string>? lines, string field)
+    {
+        if (lines == null) { Errors.Add(head + field + " 为 null"); return; }
+        foreach (var l in lines)
+            if (l == null) { Errors.Add(head + field + " 含 null 元素"); break; }
     }
 
     private static bool InBounds(MapDef m, int x, int y) =>

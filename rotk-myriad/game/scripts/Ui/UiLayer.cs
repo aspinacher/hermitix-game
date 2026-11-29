@@ -29,6 +29,7 @@ public partial class UiLayer : CanvasLayer
 
     public void ShowMessages(List<string> lines, System.Action? onDone = null)
     {
+        if (lines == null) { onDone?.Invoke(); return; }   // 集合级 null 防护（JSON 显式 null 覆盖 C# 默认值的损坏态——P2-8；Data.Validate 另有加载期拦截）
         if (lines.Count == 0) { onDone?.Invoke(); return; }
         Push(new MsgPanel(this, lines, onDone));
     }
@@ -60,7 +61,7 @@ public partial class MsgPanel : Control
         Size = new Vector2(920, 164);
         AddChild(UiKit.Panel(new Vector2(0, 0), Size, UiKit.PanelBg));
         AddChild(UiKit.Panel(new Vector2(0, 0), new Vector2(Size.X, 3), UiKit.PanelBorder));
-        _text = UiKit.Label("", 20, new Vector2(24, 24));
+        _text = UiKit.Label("", 20, new Vector2(24, 24), wrap: true);
         AddChild(_text);
         _more = UiKit.Label("▼", 15, new Vector2(880, 132), UiKit.Accent);
         AddChild(_more);
@@ -83,8 +84,8 @@ public partial class MsgPanel : Control
         {
             _chars += (float)delta * 32f;
             _text.VisibleCharacters = System.Math.Min(total, (int)_chars);
-            if (_text.VisibleCharacters >= total) _more.Visible = true;
         }
+        _more.Visible = _text.VisibleCharacters >= total;   // 空串行（total=0）同样即时显示 ▼ more（P3-16：旧条件分支内赋值，空行永不可见）
 
         if (GameInput.JustPressed(GAct.Confirm))
         {

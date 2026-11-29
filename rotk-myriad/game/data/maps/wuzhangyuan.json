@@ -60,6 +60,7 @@
     "「此战之后，前路如何，全在你一念之间。」"
    ],
    "SetFlags": [
+    "t_wuzhangyuan",
     "pt{cycle}_flag_clear",
     "pt{cycle}_flag_ng"
    ]

@@ -158,14 +158,29 @@ public class GameState
 
     /// 剧情旗标落位（2026-11-21 全量数据链审计修复）：章末旗标自动解锁下一章入口。
     /// 此前仅 ch1 链完整，ch3_begin（三顾茅庐入口）等无任何置位来源，后续章节内容永久锁死。
+    /// {cycle} 占位与 AddFlag/HasFlag 同口径展开（MapScene 门控已统一走 HasFlag——P2-9）。
     public void ApplyStoryFlag(string flag, Data db)
     {
+        flag = ExpandFlag(flag);
         if (string.IsNullOrEmpty(flag) || Flags.Contains(flag)) return;
         Flags.Add(flag);
         if (db == null || db.Chapters.Count == 0) return;
         for (int i = 0; i < db.Chapters.Count - 1; i++)
             if (db.Chapters[i].EndFlag == flag && !Flags.Contains(db.Chapters[i + 1].StartFlag))
                 Flags.Add(db.Chapters[i + 1].StartFlag);
+        SyncChapter(db);   // 章末旗标落位即推进章号（记录码/记录码摘要/调试导出此前永远第 1 章——P2-5）
+    }
+
+    /// <summary>按章起始旗标重算章号：取已解锁章节的最大序号。
+    /// 读档/旗标解锁后口径一致——此前 Chapter 仅 NewGame（=1）与 FromSaveData 赋值，
+    /// ApplyStoryFlag 解锁 ch{N+1}_begin 不推进 Chapter。</summary>
+    public void SyncChapter(Data? db)
+    {
+        if (db == null || db.Chapters.Count == 0) return;
+        int ch = 1;
+        for (int i = 0; i < db.Chapters.Count; i++)
+            if (Flags.Contains(db.Chapters[i].StartFlag)) ch = System.Math.Max(ch, i + 1);
+        Chapter = ch;
     }
 
     // ===== 剧情旗标（一周目复刻：周目/修仙旗标体系已随 B1 拆壳移除，{cycle} 占位一期恒展开为 1）=====
@@ -406,6 +421,7 @@ public class GameState
         RecomputeSp();
         SpPool = SpMax;   // 读档回满（简化）
         if (LearnedTactics.Count == 0) InitTactics(db);
+        SyncChapter(db);   // 旧档/损坏档可能 Chapter=1 但旗标已推进多章——按旗标重算（P2-5）
     }
 
     private static GeneralState RestoreGeneral(Data db, SaveGeneral s)

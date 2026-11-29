@@ -18,6 +18,7 @@ public partial class BattleScene : Control
     private int _targetIdx;
     private string _tacticId = "";
     private string _itemId = "";
+    private bool _finished;   // Finish() 一次性守卫（P0-1：_Process 每帧再入致结算复演/困死画面）
 
     private Label _logLabel = null!;
     private readonly List<Label> _enemyNames = new();
@@ -154,6 +155,16 @@ public partial class BattleScene : Control
         if (_sub == "targetEnemy") _fc?.SetCursor(_targetIdx);
     }
 
+    /// 首个存活单位下标；无存活（含全倒/空表）返回 -1，由调用侧守卫拒绝进入选择态。
+    /// 注意不能用 NextAlive(list,0,0) 取初靶：dir=0 时循环内 j 恒等于 idx，只原地检查一次——
+    /// 0 号单位倒地时落靶会停在阵亡者身上，确认被引擎静默拒绝（ST-MS8）。
+    public static int FirstAlive(List<Battler> list)
+    {
+        for (int i = 0; i < list.Count; i++)
+            if (list[i].Alive) return i;
+        return -1;
+    }
+
     private static int NextAlive(List<Battler> list, int idx, int dir)
     {
         int n = list.Count;
@@ -183,6 +194,10 @@ public partial class BattleScene : Control
 
     private void ShowCommandMenu()
     {
+        // 指令菜单是每条指令流的唯一漏斗：回到此处即作废未提交的计策/道具选择，
+        // 消「选计策→取消→选攻击却放计策」类来路残留（P1：_tacticId/_itemId 跨指令存活）。
+        _tacticId = "";
+        _itemId = "";
         UpdateMarks();
         var c = _engine.Current();
         Main.I.Ui.ShowMenu(L.T("cmd.title", c.Name),
@@ -191,7 +206,7 @@ public partial class BattleScene : Control
             {
                 switch (i)
                 {
-                    case 0: _targetIdx = NextAlive(_engine.Enemies, 0, 0); if (_targetIdx < 0) return; _sub = "targetEnemy"; break;
+                    case 0: _targetIdx = FirstAlive(_engine.Enemies); if (_targetIdx < 0) return; _sub = "targetEnemy"; break;
                     case 1: ShowTacticMenu(); break;
                     case 2: ShowItemMenu(); break;
                     case 3: ShowFormationMenu(); break;
@@ -214,7 +229,7 @@ public partial class BattleScene : Control
         {
             var t = Main.I.Db.GetTactic(tid);
             if (t == null || t.Target == "field") continue;   // 缩地/烟遁为战斗外计策（Target=field），不入战斗菜单；战斗内辅助计策已实装（#63）
-            opts.Add(t.Name + "　MP " + t.Mp + (_engine.CanAfford(t) ? "" : "（不足）"));
+            opts.Add(L.T("battle.tacticRow", t.Name, t.Mp) + (_engine.CanAfford(t) ? "" : L.T("battle.tacticPoor")));
             ids.Add(t.Id);
         }
         if (opts.Count == 0)
@@ -236,13 +251,15 @@ public partial class BattleScene : Control
                         Act(() => _engine.ChooseTactic(tidAll, -1));
                         return;
                     }
+                    _targetIdx = FirstAlive(_engine.Players);
+                    if (_targetIdx < 0) { ShowCommandMenu(); return; }
                     _sub = "targetAlly";
-                    _targetIdx = NextAlive(_engine.Players, 0, 0);
                 }
                 else
                 {
+                    _targetIdx = FirstAlive(_engine.Enemies);
+                    if (_targetIdx < 0) { ShowCommandMenu(); return; }
                     _sub = "targetEnemy";
-                    _targetIdx = NextAlive(_engine.Enemies, 0, 0);
                 }
             },
             () => ShowCommandMenu(),
@@ -276,7 +293,7 @@ public partial class BattleScene : Control
             var it = Main.I.Db.GetItem(kv.Key);
             if (it == null || it.Type != "consume") continue;
             if (it.Effect != "heal" && it.Effect != "revive" && it.Effect != "crit") continue;
-            opts.Add(it.Name + " ×" + kv.Value);
+            opts.Add(L.T("menu.bagLine", it.Name, kv.Value));
             ids.Add(it.Id);
         }
         if (opts.Count == 0)
@@ -285,7 +302,13 @@ public partial class BattleScene : Control
             return;
         }
         Main.I.Ui.ShowMenu(L.T("menu.bagTitle"), opts,
-            i => { _itemId = ids[i]; _targetIdx = NextAlive(_engine.Players, 0, 0); if (_targetIdx >= 0) _sub = "targetAlly"; },
+            i =>
+            {
+                _targetIdx = FirstAlive(_engine.Players);
+                if (_targetIdx < 0) { ShowCommandMenu(); return; }
+                _itemId = ids[i];   // 守卫之后才置 id：失败即退回指令菜单，不残留来路 id
+                _sub = "targetAlly";
+            },
             () => ShowCommandMenu(),
             pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
     }
@@ -327,6 +350,11 @@ public partial class BattleScene : Control
 
     private void Finish()
     {
+        // 一次性收尾守卫（P0-1）：消息排空后 _Process:93 每帧再入 Finish()——
+        // 无守卫时重复推送结算消息、_onEnd（Settle）反复执行（金/加入/旗标复演）、
+        // Before/After 无限重播，玩家永久困在战斗画面（fixed battle 无回图时尤甚）。
+        if (_finished) return;
+        _finished = true;
         var res = _engine.Result;
         var msgs = new List<string>(res.SettleMsgs);
 

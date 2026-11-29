@@ -123,6 +123,9 @@
       "X": 34,
       "Y": 7,
       "Flag": "t_yiling",
+      "SetFlags": [
+        "t_yiling"
+      ],
       "NeedFlag": "t_linzhu",
       "Before": [
         "成都。刘备称帝，倾国之兵为关羽报仇——",
