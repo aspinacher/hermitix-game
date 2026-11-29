@@ -1663,6 +1663,109 @@ public static class SelfTest
             stTL.Bag.Clear(); foreach (var kv in saveBag) stTL.Bag[kv.Key] = kv.Value;
         }
 
+        // ST-EC1：第 17 轮打磨（训练所/宿屋/商店经济面深审）——
+        {
+            // ST-EC1a/b/c：练兵核心 TrainPartyToLevel——SP 池随等级重算（旧实现只改 Level 不 RecomputeSp：
+            // 场外训练所练级后 SpMax=20+Int/5+Level*2 陈旧到下次任命/读档，与 NPC 训练所 MapScene.TrainingDialog
+            // 第 5 轮补齐的 AutoAppoint/RecomputeSp/SpPool 三件套口径分裂）、E-HP 升级回复、混合编队只补未达级者
+            var savePartyEc = m.State.Party.ToList();
+            var saveStratEc = m.State.StrategistId;
+            var saveSpMaxEc = m.State.SpMax; var saveSpPoolEc = m.State.SpPool;
+            m.State.Party.Clear();
+            m.State.AddGeneral(m.Db, "liuBei");
+            m.State.AddGeneral(m.Db, "guanYu");
+            m.State.SetStrategist("liuBei");   // 刘备 智 200 > 武 130 → 可任命；SpMax=20+40+Lv*2
+            var ecLiu = m.State.Party.First(g => g.Id == "liuBei");
+            var ecGuan = m.State.Party.First(g => g.Id == "guanYu");
+            ecLiu.Level = 1; ecLiu.Hp = 1;
+            ecGuan.Level = 3; ecGuan.Hp = 1;
+            int ecLvUp = Tstd.Ui.Overlays.TrainPartyToLevel(m.State, 5);
+            Check(ecLvUp == 6 && ecLiu.Level == 5 && ecGuan.Level == 5,
+               "ST-EC1a 混合编队练兵只补未达级者（刘备 1→5、关羽 3→5 共 6 级）",
+               "lvUp=" + ecLvUp + " liu=" + ecLiu.Level + " guan=" + ecGuan.Level);
+            Check(m.State.SpMax == 20 + 200 / 5 + 5 * 2 && m.State.SpPool == m.State.SpMax,
+               "ST-EC1b 练兵后 SP 池按新等级重算并回满（旧实现 SpMax 陈旧为 LV1 时的 62）",
+               "spMax=" + m.State.SpMax + " spPool=" + m.State.SpPool);
+            Check(ecLiu.Hp == ecLiu.MaxHp && ecGuan.Hp == ecGuan.MaxHp,
+               "ST-EC1b 练兵升级回复至复利上限（E-HP，与 GainPartyExp/ NPC 训练所同口径）",
+               "liuHp=" + ecLiu.Hp + "/" + ecLiu.MaxHp + " guanHp=" + ecGuan.Hp + "/" + ecGuan.MaxHp);
+            // 还原行军编队与 SP 态（selftest 不得污染全局态）
+            m.State.Party.Clear(); m.State.Party.AddRange(savePartyEc);
+            m.State.StrategistId = saveStratEc; m.State.SpMax = saveSpMaxEc; m.State.SpPool = saveSpPoolEc;
+
+            // ST-EC1d：背包菜单面板 14 行封顶——旧实现不传 size 走 ShowMenu 默认 360×(52+38n)：
+            // 全收集背包可达 39 种 distinct 物品 → 默认高 1534px 冲出 720 视口底缘（MenuPanel MaxRows=14 滚动窗口与面板高割裂）
+            var saveBagEc = m.State.Bag.ToDictionary(kv => kv.Key, kv => kv.Value);
+            m.State.Bag.Clear();
+            int ecFill = 0;
+            foreach (var kv in m.Db.Items) { if (ecFill >= 30) break; m.State.AddItem(kv.Key, 2); ecFill++; }
+            Tstd.Ui.Overlays.OpenBag(m);
+            var stackEc = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var bagPanel = stackEc.Count > 0 ? stackEc[stackEc.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(bagPanel != null && bagPanel.Size.Y == 52 + 36 * 14 && bagPanel.Position.Y + bagPanel.Size.Y <= 720,
+               "ST-EC1d 背包 30 种物品时面板按 14 行封顶且不出 720 视口（旧默认 52+38*30=1192 → 底缘 1282）",
+               "h=" + (bagPanel == null ? -1 : bagPanel.Size.Y.ToString("0")) + " bottom=" + (bagPanel == null ? -1 : (bagPanel.Position.Y + bagPanel.Size.Y).ToString("0")));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.Bag.Clear(); foreach (var kv in saveBagEc) m.State.Bag[kv.Key] = kv.Value;
+
+            // ST-EC1e：商店出售面板显式尺寸=52+36n 且与买入同公式；卖出链扣 1 件得半价、入账与显示一致
+            var saveGoldEc = m.State.Gold;
+            m.State.Bag.Clear();
+            foreach (var id in new[] { "gunZi", "duanJian", "tongJian", "piHuXiong", "touJin", "shangYao", "daShangYao", "huiXinDan", "shenXingFu", "rice", "mingMa" })
+                m.State.AddItem(id, 1);   // 11 种 = 现状数据 Price>0 且非 key 的全部可售面（含名马半价回收）
+            var sellMi = typeof(Tstd.Ui.Overlays).GetMethod("ShopSell", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            sellMi.Invoke(null, new object[] { m });
+            var sellPanel = stackEc.Count > 0 ? stackEc[stackEc.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(sellPanel != null && sellPanel.Size.Y == 52 + 36 * 11,
+               "ST-EC1e 出售面板高=52+36n（旧默认 52+38*11=470 与 MenuPanel 36 行距不符且无 14 行封顶）",
+               "h=" + (sellPanel == null ? -1 : sellPanel.Size.Y.ToString("0")));
+            var sellOpts = sellPanel == null ? new List<string>() : (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(sellPanel)!;
+            Check(sellOpts.Count == 11 && sellOpts[0].Contains("10"),
+               "ST-EC1e 出售列表 11 项且首项显示半价（棍子 20 金 → 10 金，与入账公式 it.Price/2 一致）",
+               "opts0=" + (sellOpts.Count > 0 ? sellOpts[0] : "<none>"));
+            var sellPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(sellPanel)!;
+            m.Ui.Pop();                   // 复刻真实流：先 Pop 再回调
+            sellPick.Invoke(0);           // 卖出棍子
+            Check(m.State.CountItem("gunZi") == 0 && m.State.Gold == saveGoldEc + 10,
+               "ST-EC1e 卖出扣 1 件且恰好入账半价（显示价=入账价，无差一）",
+               "n=" + m.State.CountItem("gunZi") + " gold=" + m.State.Gold + " Δ=" + (m.State.Gold - saveGoldEc));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.Gold = saveGoldEc;
+            m.State.Bag.Clear(); foreach (var kv in saveBagEc) m.State.Bag[kv.Key] = kv.Value;
+
+            // ST-EC1f：神行符面板 14 行封顶（零行为变化对齐 UiLayer 不变量；城镇数现状 10 不触顶，公式锁定）
+            var saveTownsEc = m.State.VisitedTowns.ToList();
+            m.State.VisitedTowns.Clear();
+            foreach (var mv in m.Db.Maps.Values) if (!mv.IsWorld && mv.Exits.Count > 0) m.State.VisitedTowns.Add(mv.Id);
+            Tstd.Ui.Overlays.OpenTeleport(m);
+            var tpPanelEc = stackEc.Count > 0 ? stackEc[stackEc.Count - 1] as Tstd.Ui.MenuPanel : null;
+            var tpOptsEc = tpPanelEc == null ? new List<string>() : (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tpPanelEc)!;
+            Check(tpPanelEc != null && tpPanelEc.Size.Y == 52 + 36 * System.Math.Min(tpOptsEc.Count, 14) && tpPanelEc.Position.Y + tpPanelEc.Size.Y <= 720,
+               "ST-EC1f 传送面板按 14 行封顶且不出视口（现状 10 城不触顶；锁定 MenuPanel MaxRows 同口径公式）",
+               "rows=" + tpOptsEc.Count + " h=" + (tpPanelEc == null ? -1 : tpPanelEc.Size.Y.ToString("0")));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.VisitedTowns.Clear(); foreach (var tid in saveTownsEc) m.State.VisitedTowns.Add(tid);
+
+            // ST-EC1g：训练所面板宽 800 容纳 7 人待训名单——旧 480 宽：最长行 708px 冲出面板背景、末 8px 削出 960 屏右缘
+            m.State.Party.Clear();
+            foreach (var gid in new[] { "liuBei", "guanYu", "zhangFei", "zhaoYun", "maChao", "huangZhong", "zhuGeLiang" })
+                m.State.AddGeneral(m.Db, gid);
+            foreach (var g in m.State.Party) { g.Level = 1; g.Hp = 1; }
+            Tstd.Ui.Overlays.OpenTraining(m);
+            var trPanel = stackEc.Count > 0 ? stackEc[stackEc.Count - 1] as Tstd.Ui.MenuPanel : null;
+            var trTitle = trPanel == null ? null : trPanel.GetChildren().OfType<Godot.Label>().FirstOrDefault();
+            float trLineW = 0f;
+            if (trTitle != null)
+                foreach (var ln in trTitle.Text.Split('\n'))
+                    trLineW = System.Math.Max(trLineW, Main.I.CnFont.GetStringSize(ln, Godot.HorizontalAlignment.Left, -1f, 19).X);
+            Check(trPanel != null && trTitle != null && trLineW + 20f <= trPanel.Size.X && trPanel.Position.X + trPanel.Size.X <= 960,
+               "ST-EC1g 训练所面板容纳 7 人待训名单最长行（708px+左边距 ≤ 面板宽且面板不出 960 屏宽）",
+               "lineW=" + trLineW.ToString("0") + " panelW=" + (trPanel == null ? -1 : trPanel.Size.X.ToString("0")) + " right=" + (trPanel == null ? -1 : (trPanel.Position.X + trPanel.Size.X).ToString("0")));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.Party.Clear(); m.State.Party.AddRange(savePartyEc);
+            m.State.StrategistId = saveStratEc;
+        }
+
         // 逐条打印全部断言结果（392+ 条）：PASS 与 FAIL 都走 stdout（GD.Print）——
         // 原实现把 FAIL 走 PushError(stderr)，headless 下 stderr 不落 stdout，导致失败内容完全不可见。
         // 每条一行纯文本，便于 grep 与 CI 解析；FAIL 行含 ctx / expr / src 三段定位信息。

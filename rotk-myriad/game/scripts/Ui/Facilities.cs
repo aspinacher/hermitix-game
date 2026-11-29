@@ -84,8 +84,8 @@ public static partial class Overlays
                 else ShopSell(main);
             },
             () => OpenShop(main),
-            pos: new Vector2(600, 90));
-    }
+            pos: new Vector2(600, 90), size: new Vector2(360, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 行几何=MenuPanel 且 14 行封顶（UiLayer MaxRows 同口径）——旧实现不传 size 走默认 360×(52+38n) 无封顶
+        }
 
     // ===== 宿屋 =====
     public static void OpenInn(Main main)
@@ -134,15 +134,26 @@ public static partial class Overlays
                     return;
                 }
                 st.Gold -= price;
-                int lvUp = 0;
-                foreach (var g in st.Party)
-                {
-                    while (g.Level < targetLv) { g.Level++; g.Hp = g.MaxHp; lvUp++; }   // E-HP：升级回复至复利上限（原作行为，与 GainPartyExp 同口径）
-                }
+                int lvUp = TrainPartyToLevel(st, targetLv);
                 main.Ui.ShowMessages(new List<string> { L.T("training.doneLv", targetLv, lvUp) }, () => OpenFieldMenu(main));
             },
             () => OpenFieldMenu(main),
-            pos: new Vector2(240, 280), size: new Vector2(480, 170));
+            pos: new Vector2(120, 280), size: new Vector2(800, 170));   // 宽 800：待训名单最坏 7 人（含诸葛亮）=708px，旧 480 宽面板标题第二行冲出面板背景、末 8px 削出 960 屏右缘
+    }
+
+    /// 练兵核心（纯状态变更，可测）：行军全员练至 targetLv——升级回复至复利上限（E-HP，与 GainPartyExp/ NPC 训练所同口径），
+    /// 并刷新军师 SP 池。第 17 轮打磨：SpMax=20+Int/5+Level*2 随等级增长，旧实现只改 Level 不 RecomputeSp，
+    /// 场外菜单练级后 SP 上限陈旧到下次任命/读档（NPC 训练所 MapScene.TrainingDialog 第 5 轮已补三件套，此入口同款口径分裂）。
+    public static int TrainPartyToLevel(GameState st, int targetLv)
+    {
+        int lvUp = 0;
+        foreach (var g in st.Party)
+        {
+            while (g.Level < targetLv) { g.Level++; g.Hp = g.MaxHp; lvUp++; }   // E-HP：升级回复至复利上限（原作行为，与 GainPartyExp 同口径）
+        }
+        st.RecomputeSp();      // 等级变了 SP 上限必须重算（与 MapScene.TrainingDialog（NPC 训练所）同口径）
+        st.SpPool = st.SpMax;  // 重算即回满（RecomputeSp 内置同式，显式兜底）
+        return lvUp;
     }
 
     // ===== 编成所 =====
@@ -281,6 +292,6 @@ public static partial class Overlays
                 Main.I.EnterMap(t.Map, t.X, t.Y);
             },
             () => OpenBag(main),
-            pos: new Vector2(320, 130), size: new Vector2(340, 52 + 36 * opts.Count));
+            pos: new Vector2(320, 130), size: new Vector2(340, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 14 行封顶与 MenuPanel MaxRows 同口径（城镇数现状 10 不触顶，公式对齐 UiLayer 不变量声明）
     }
 }

@@ -106,7 +106,7 @@ public static partial class Overlays
         main.Ui.ShowMenu(L.T("menu.bagTitle"), opts,
             i => { UseItem(main, ids[i]); },
             () => OpenFieldMenu(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(600, 90), size: new Vector2(360, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 行几何=MenuPanel 且 14 行封顶（UiLayer MaxRows 同口径）——旧实现不传 size 走默认 52+38n 无封顶：全收集背包可达 39 种 distinct 物品 → 默认高 1534px 冲出 720 视口底缘
     }
 
     private static void UseItem(Main main, string itemId)
