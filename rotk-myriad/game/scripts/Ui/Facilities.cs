@@ -167,7 +167,7 @@ public static partial class Overlays
                 else DepotReserveMenu(main, i - st.Party.Count);
             },
             () => OpenFieldMenu(main),
-            pos: new Vector2(80, 90), size: new Vector2(820, 60 + 30 * System.Math.Min(opts.Count, 14)));   // 面板高按 14 行封顶（MenuPanel MaxRows 同口径；行军≤7+预备可远超，ShopBuy/OpenEquipSlot 同一模式）
+            pos: new Vector2(80, 90), size: new Vector2(820, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 行几何=MenuPanel（首行 54+行距 36+字高≈42+36n）且 14 行封顶（MaxRows 同口径）——旧 60+30n 系数与 36 行距不符，≥5 个选项时底部行渲染到面板背景之外；与 ShopBuy/OpenEquipSlot 同一公式
     }
 
     private static void DepotMemberMenu(Main main, int idx)
@@ -196,7 +196,7 @@ public static partial class Overlays
                 }
             },
             () => OpenDepot(main),
-            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 4));
+            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 36 * 4));
     }
 
     private static void DepotReserveMenu(Main main, int idx)
@@ -221,7 +221,7 @@ public static partial class Overlays
                 }
             },
             () => OpenDepot(main),
-            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 3));
+            pos: new Vector2(300, 200), size: new Vector2(360, 52 + 36 * 3));
     }
     /// 装备槽更换：列出背包中对应类型的装备。
     public static void OpenEquipSlot(Main main, GeneralState g, string slot)
@@ -280,6 +280,6 @@ public static partial class Overlays
                 Main.I.EnterMap(t.Map, t.X, t.Y);
             },
             () => OpenBag(main),
-            pos: new Vector2(320, 130), size: new Vector2(340, 52 + 32 * opts.Count));
+            pos: new Vector2(320, 130), size: new Vector2(340, 52 + 36 * opts.Count));
     }
 }

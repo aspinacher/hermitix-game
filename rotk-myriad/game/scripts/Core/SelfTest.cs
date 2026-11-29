@@ -557,6 +557,63 @@ public static class SelfTest
             Check(Tstd.Scenes.BattleScene.FirstAlive(new List<Battler>()) == -1, "ST-MS8c 空列表初靶 -1");
         }
 
+        // ST-MP1：第 12 轮打磨（地图/设施菜单面板几何）——MenuPanel 调用方行高公式必须容纳全部行
+        {
+            // MenuPanel 行几何：首行标签 y=54、行距 36、字号 19（行盒≈23）→ 面板高需 ≥ 54+(n-1)*36+23 ≈ 42+36n。
+            // 旧公式用 30/32/34 系数（编成所 60+30n、计策/道具/阵形 52+32n、指令/装备子菜单 52+34n）→ 底部行渲染到面板背景之外
+            // （≥5 个选项即可见）。本轮全部统一为 52+36n。
+            System.Func<Tstd.Ui.MenuPanel, string> contained = panel =>
+            {
+                var rows = (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(panel)!;
+                if (rows.Count == 0) return "rows=0";
+                float lastBottom = rows[rows.Count - 1].Position.Y + 23f;   // 23=字号19行盒
+                return "panelH=" + panel.Size.Y.ToString("0") + " lastBottom=" + lastBottom.ToString("0");
+            };
+            // ST-MP1a：编成所面板（行军 6 人 + 关闭 = 7 选项）——旧 60+30*7=270 < 需要的 42+36*7=294
+            var savedParty = m.State.Party.ToList();
+            m.State.Party.Clear();
+            foreach (var gid in new[] { "liuBei", "guanYu", "zhangFei", "zhaoYun", "maChao", "huangZhong" })
+                m.State.AddGeneral(m.Db, gid);
+            Tstd.Ui.Overlays.OpenDepot(m);
+            var stackMp = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var depotPanel = stackMp.Count > 0 ? stackMp[stackMp.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(depotPanel != null, "ST-MP1a 前置：编成所面板已弹出", "stack=" + stackMp.Count);
+            int depotRows = depotPanel == null ? 0 : ((List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(depotPanel)!).Count;
+            Check(depotPanel != null && depotRows == 7 && depotPanel.Size.Y >= 42 + 36 * depotRows,
+               "ST-MP1a 编成所面板容纳全部 7 行（旧 60+30n 系数致底部行溢出面板背景）", contained(depotPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.Party.Clear(); m.State.Party.AddRange(savedParty);   // 还原行军编队（selftest 不得污染全局态）
+
+            // ST-MP1b：战斗计策菜单（6 个非 field 计策）——旧 52+32*6=244 < 需要的 42+36*6=258
+            var savedTactics = new HashSet<string>(m.State.LearnedTactics);
+            m.State.LearnedTactics.Clear();
+            foreach (var tid in new[] { "lianHuo", "gouHuo", "yanRe", "taiYan", "yiXin", "anSha" }) m.State.LearnedTactics.Add(tid);
+            var bsMp = new Tstd.Scenes.BattleScene();
+            bsMp.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-MP1b", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => { });
+            var showTactic = typeof(Tstd.Scenes.BattleScene).GetMethod("ShowTacticMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            showTactic.Invoke(bsMp, null);
+            var stackMp2 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var tacticPanel = stackMp2.Count > 0 ? stackMp2[stackMp2.Count - 1] as Tstd.Ui.MenuPanel : null;
+            int tacticRows = tacticPanel == null ? 0 : ((List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tacticPanel)!).Count;
+            Check(tacticPanel != null && tacticRows == 6 && tacticPanel.Size.Y >= 42 + 36 * tacticRows,
+               "ST-MP1b 计策菜单面板容纳全部 6 行（旧 52+32n 系数致底部行溢出面板背景）", contained(tacticPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            m.State.LearnedTactics.Clear();
+            foreach (var tid in savedTactics) m.State.LearnedTactics.Add(tid);   // 还原习得计策集合
+
+            // ST-MP1c：战斗指令菜单（固定 7 行）——旧 52+34*7=290 < 需要的 42+36*7=294
+            var bsMp2 = new Tstd.Scenes.BattleScene();
+            bsMp2.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-MP1c", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => { });
+            var showCmd = typeof(Tstd.Scenes.BattleScene).GetMethod("ShowCommandMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            showCmd.Invoke(bsMp2, null);
+            var stackMp3 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var cmdPanel = stackMp3.Count > 0 ? stackMp3[stackMp3.Count - 1] as Tstd.Ui.MenuPanel : null;
+            int cmdRows = cmdPanel == null ? 0 : ((List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(cmdPanel)!).Count;
+            Check(cmdPanel != null && cmdRows == 7 && cmdPanel.Size.Y >= 42 + 36 * cmdRows,
+               "ST-MP1c 指令菜单面板容纳全部 7 行（旧 52+34*7=290 临界不足）", contained(cmdPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+        }
+
         // ST-SR1：第 11 轮打磨（招降约生成域）——已在花名册的武将不再出价 + 同战同 id 只出一个要约
         {
             // 构造战胜局：新 GameState → 敌位灌入指定武将 → 敌全倒地后反射调用私有 CheckEnd → WinBattle 生成要约。

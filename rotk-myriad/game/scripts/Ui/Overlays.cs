@@ -78,7 +78,7 @@ public static partial class Overlays
                         OpenEquipSlot(main, g, j == 0 ? "weapon" : j == 1 ? "armor" : j == 2 ? "mount" : "accessory");
                     },
                     () => OpenStatus(main),
-                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 34 * 5));
+                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 36 * 5));   // 行几何=MenuPanel（54+36i+字高≈42+36n）；旧 34 系数临界贴边无余量
             },
             () => OpenFieldMenu(main),
             pos: new Vector2(600, 90));

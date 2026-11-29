@@ -218,7 +218,7 @@ public partial class BattleScene : Control
                 }
             },
             onCancel: () => ShowCommandMenu(),   // 指令菜单取消=回指令菜单：MenuPanel 取消必出栈，_Process 无回显分支——null 时战斗冻结（P0 软锁，与 ShowTactic/Item/Formation 三菜单的兜底口径一致）
-            pos: new Vector2(40, 220), size: new Vector2(200, 52 + 34 * 7));
+            pos: new Vector2(40, 220), size: new Vector2(200, 52 + 36 * 7));   // 行高=MenuPanel 行几何（54+36i+字高≈42+36n）：旧 34/32/30 系数小于实际 36 行距，底部行渲染到面板背景之外
     }
 
     /// <summary>
@@ -274,7 +274,7 @@ public partial class BattleScene : Control
                 }
             },
             () => ShowCommandMenu(),
-            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
+            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 36 * opts.Count));
     }
 
     private void ShowFormationMenu()
@@ -291,7 +291,7 @@ public partial class BattleScene : Control
                 Act(() => _engine.ChooseFormation(fid));
             },
             () => ShowCommandMenu(),
-            pos: new Vector2(40, 200), size: new Vector2(280, 52 + 32 * opts.Count));
+            pos: new Vector2(40, 200), size: new Vector2(280, 52 + 36 * opts.Count));
     }
 
     private void ShowItemMenu()
@@ -321,7 +321,7 @@ public partial class BattleScene : Control
                 _sub = "targetAlly";
             },
             () => ShowCommandMenu(),
-            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
+            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 36 * opts.Count));
     }
 
     private void CommitTarget()
