@@ -11,10 +11,15 @@ public partial class FcBattle : Node2D
     private BattleSpec _spec = null!;
     private IReadOnlyList<Battler> _enemies = null!;
     private IReadOnlyList<Battler> _players = null!;
-    private int _cursor;
+    private int _cursor = -1;      // 敌方选靶光标（-1=无：旧默认 0 致开战即敌 0 号常驻 ▼ 假标，第 18 轮修正）
+    private int _cursorAlly = -1;  // 友方选靶光标（第 18 轮新增：治疗计策 Lv2 即达/治疗道具必入 targetAlly 态，此前该态无任何视觉反馈）
 
     /// 出战显示上限（原版口径固定 4；修仙版规则修正器 battleDisplayCap 已随 B1 拆壳回落为常量）。
     private int _displayCap = 4;
+
+    /// 光标可读状态（selftest 断言用；BattleScene.UpdateMarks 经 SetCursor/SetCursorAlly 维护）
+    public int Cursor => _cursor;
+    public int CursorAlly => _cursorAlly;
 
     // ===== P2-2 演出状态 =====
     private readonly List<(float v, Vector2 pos, float t, bool crit, bool heal)> _dmgs = new();
@@ -57,6 +62,9 @@ public partial class FcBattle : Node2D
     }
 
     public void SetCursor(int idx) => _cursor = idx;
+
+    /// 友方选靶光标（idx=-1 清除）
+    public void SetCursorAlly(int idx) => _cursorAlly = idx;
 
     public override void _Process(double delta) => QueueRedraw();   // 每帧重绘（伤害数字/闪白/前冲需要）
 
@@ -107,7 +115,7 @@ public partial class FcBattle : Node2D
             var e = _enemies[i];
             float px = 600 + (i % 2) * 172f;
             float py = 46 + (i / 2) * 186f;
-            float s = 2.4f;                       // 像素单位缩放（64x72 -> 205x230）
+            float s = 2.4f;                       // 像素单位缩放（64x72 → 154x173@2.4；旧注释 205x230 为 3.2 系笔误）
             bool dead = e.Gen.Hp <= 0;
             FcPortrait.Draw(this, new Vector2(px, py), s, e.Gen.Id, dead);
             // 选中光标
@@ -120,15 +128,8 @@ public partial class FcBattle : Node2D
             }
         }
 
-        // ===== 我方横排小兵（左下，FC 式站位）=====
-        for (int i = 0; i < _players.Count && i < 7; i++)
-        {
-            var p = _players[i];
-            float px = 60 + i * 64f;
-            float py = 400 - (i % 2) * 8f;
-            var pal = i == 0 ? FcChar.Lord() : FcChar.Strategist();
-            FcChar.Draw(this, new Vector2(px, py), 34f, 0, 0, pal);
-        }
+        // ===== 我方横排小兵（左下，FC 式站位）——唯一定位绘制在演出层（前冲/闪白/友方光标同处）；
+        // 旧实现在此另有基础位循环，前冲 0.16s 内同帧双画 → 原位残留重影（P3，第 18 轮删冗余）=====
 
         // ===== 顶部标题 FC 窗口 =====
         FcWindow.Box(this, new Rect2(0, 0, 960, 36));
@@ -139,7 +140,7 @@ public partial class FcBattle : Node2D
 
         // ===== P2-2 演出层 =====
         _frameCount++;
-        // 1) 我方小兵（重绘以便前冲/闪白，先清除旧位置由背景覆盖）
+        // 1) 我方小兵（唯一定位绘制：前冲偏移+受击闪白+友方选靶光标）
         for (int i = 0; i < _players.Count && i < 7; i++)
         {
             var p = _players[i];
@@ -152,6 +153,14 @@ public partial class FcBattle : Node2D
             {
                 // 受击闪白：角色区域白块
                 DrawRect(new Rect2(px - 2, py - 22, 38, 40), new Color(1f, 1f, 1f, 0.32f), true);
+            }
+            if (i == _cursorAlly)
+            {
+                // 友方选靶光标（▼ 置于小兵下方、伤害数字上浮区之外）
+                float t = (float)Time.GetTicksMsec() / 300f;
+                float bob = (t % 1f) * 6f;
+                DrawString(Main.I.CnFont, new Vector2(px + 17, py + 36 + bob), "▼",
+                    HorizontalAlignment.Center, -1, 16, new Color(1f, 0.85f, 0.3f));
             }
         }
         // 2) 伤害数字（上浮渐隐）

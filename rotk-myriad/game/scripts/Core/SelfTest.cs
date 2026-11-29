@@ -1766,6 +1766,70 @@ public static class SelfTest
             m.State.StrategistId = saveStratEc;
         }
 
+        // ST-BR1：第 18 轮打磨（战斗演出与选靶呈现面）——友方选靶光标缺失/敌标残留/计策菜单无界
+        {
+            // 前置：确保行军非空且全员存活（治疗选靶 FirstAlive 需存活者），保存并还原全局态
+            var saveHpEc2 = m.State.Party.Select(g => (g.Id, g.Hp, g.Msp)).ToList();
+            if (!m.State.Party.Any(g => g.Id == "liuBei")) m.State.AddGeneral(m.Db, "liuBei");
+            foreach (var g in m.State.Party) { g.Hp = g.MaxHp; g.Msp = g.MaxMsp; }
+            var savedLearnedBr = new HashSet<string>(m.State.LearnedTactics);
+            var savedSpBr = m.State.SpPool; var savedSpMaxBr = m.State.SpMax;
+            m.State.LearnedTactics.Clear();
+            m.State.LearnedTactics.Add("huiFu");   // Lv2 单体恢复计策：进场最早可达的 oneAlly 选靶入口
+            m.State.SpPool = 99; m.State.SpMax = 99;
+
+            var bsBr = new Tstd.Scenes.BattleScene();
+            bsBr.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-BR1", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => { });
+            bsBr._Ready();
+            var fcBr = (Tstd.Scenes.FcBattle)typeof(Tstd.Scenes.BattleScene).GetField("_fc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bsBr)!;
+            Check(fcBr.Cursor == -1,
+               "ST-BR1a 开战无选靶态时敌方无常驻光标（旧实现 _cursor 默认 0 → 敌 0 号常亮 ▼ 假标）",
+               "cursor=" + fcBr.Cursor);
+
+            var showTacticBr = typeof(Tstd.Scenes.BattleScene).GetMethod("ShowTacticMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            showTacticBr.Invoke(bsBr, null);
+            var stackBr = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var tacPanel = stackBr.Count > 0 ? stackBr[stackBr.Count - 1] as Tstd.Ui.MenuPanel : null;
+            var tacOpts = tacPanel == null ? new List<string>() : (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tacPanel)!;
+            int brIdx = tacOpts.FindIndex(o => o.Contains(m.Db.GetTactic("huiFu")!.Name));
+            Check(brIdx >= 0, "ST-BR1a 前置：恢复计策入菜单", "opts=[" + string.Join("|", tacOpts) + "]");
+            if (brIdx >= 0)
+            {
+                var tacPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tacPanel)!;
+                m.Ui.Pop();               // 复刻真实流：先 Pop 再回调
+                tacPick.Invoke(brIdx);    // 选「恢复」→ 进 targetAlly 选靶态
+                var subBr = (string)typeof(Tstd.Scenes.BattleScene).GetField("_sub", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bsBr)!;
+                var tgtBr = (int)typeof(Tstd.Scenes.BattleScene).GetField("_targetIdx", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bsBr)!;
+                Check(subBr == "targetAlly" && tgtBr == 0 && fcBr.CursorAlly == 0 && fcBr.Cursor == -1,
+                   "ST-BR1a 治疗选靶态：友方光标出现且敌方光标清净（旧实现友方光标不存在——Up/Down 切换不可见靶位）",
+                   "sub=" + subBr + " idx=" + tgtBr + " curAlly=" + fcBr.CursorAlly + " cur=" + fcBr.Cursor);
+                // 取消/提交后退出选靶态 → 双光标必须齐清（旧实现只设不清：敌标残留最后靶位）
+                typeof(Tstd.Scenes.BattleScene).GetField("_sub", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(bsBr, "");
+                typeof(Tstd.Scenes.BattleScene).GetMethod("UpdateMarks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(bsBr, null);
+                Check(fcBr.Cursor == -1 && fcBr.CursorAlly == -1,
+                   "ST-BR1a 退出选靶态双光标清除（旧实现 SetCursor 只设不清 → ▼ 残留）",
+                   "cur=" + fcBr.Cursor + " curAlly=" + fcBr.CursorAlly);
+            }
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // ST-BR1b：计策菜单 14 行封顶——LV20+ 习得 ≥15 条，旧 52+36n 无封顶 → 592~988 高冲出 720 视口
+            m.State.LearnedTactics.Clear();
+            foreach (var t in m.Db.Tactics.Values)
+                if (t.Target != "field" && t.LearnLevel <= 32) m.State.LearnedTactics.Add(t.Id);   // 非 field 且 Lv≤32 = 15 条
+            showTacticBr.Invoke(bsBr, null);
+            var tacPanel2 = stackBr.Count > 0 ? stackBr[stackBr.Count - 1] as Tstd.Ui.MenuPanel : null;
+            var tacOpts2 = tacPanel2 == null ? new List<string>() : (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tacPanel2)!;
+            Check(tacPanel2 != null && tacOpts2.Count == 15 && tacPanel2.Size.Y == 52 + 36 * 14 && tacPanel2.Position.Y + tacPanel2.Size.Y <= 720,
+               "ST-BR1b 计策 15 条时面板按 14 行封顶且不出 720 视口（旧 52+36*15=592、pos(40,200) 底缘 792；满习得 26 条时 988）",
+               "rows=" + tacOpts2.Count + " h=" + (tacPanel2 == null ? -1 : tacPanel2.Size.Y.ToString("0")) + " bottom=" + (tacPanel2 == null ? -1 : (tacPanel2.Position.Y + tacPanel2.Size.Y).ToString("0")));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // 还原全局态（selftest 不得污染）
+            m.State.LearnedTactics.Clear(); foreach (var tid in savedLearnedBr) m.State.LearnedTactics.Add(tid);
+            m.State.SpPool = savedSpBr; m.State.SpMax = savedSpMaxBr;
+            foreach (var (id, hp, msp) in saveHpEc2) { var g = m.State.Party.FirstOrDefault(x => x.Id == id); if (g != null) { g.Hp = hp; g.Msp = msp; } }
+        }
+
         // 逐条打印全部断言结果（392+ 条）：PASS 与 FAIL 都走 stdout（GD.Print）——
         // 原实现把 FAIL 走 PushError(stderr)，headless 下 stderr 不落 stdout，导致失败内容完全不可见。
         // 每条一行纯文本，便于 grep 与 CI 解析；FAIL 行含 ctx / expr / src 三段定位信息。

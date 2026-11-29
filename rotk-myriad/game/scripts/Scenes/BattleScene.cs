@@ -47,8 +47,8 @@ public partial class BattleScene : Control
 
         for (int i = 0; i < _engine.Enemies.Count && i < 4; i++)   // 名/HP/▶ 标签与 FcBattle 立绘同口径：同屏上限 4（P2d，超限敌人不建标签防坐标重叠）
         {
-            // 敌人布局：立绘 560+(i%2)*190 / 60+(i/2)*210（与 FcBattle 一致），名/HP 在立绘下方
-        float ex = 600 + (i % 2) * 172f;
+            // 敌人布局：立绘 600+(i%2)*172 / 46+(i/2)*186、尺寸 154x173（FcBattle 同参，名/HP 在立绘下方）
+            float ex = 600 + (i % 2) * 172f;
             float ey = 46 + (i / 2) * 186f;
             var mark = UiKit.Label("▶", 20, new Vector2(ex - 22, ey + 72), UiKit.Accent);
             mark.Visible = false;
@@ -154,7 +154,11 @@ public partial class BattleScene : Control
     {
         for (int i = 0; i < _marks.Count; i++)
             _marks[i].Visible = _sub == "targetEnemy" && i == _targetIdx;
-        if (_sub == "targetEnemy") _fc?.SetCursor(_targetIdx);
+        // 第 18 轮打磨：光标双向卫生——旧实现只在 targetEnemy 时 SetCursor，
+        // ① 取消/提交后敌标 ▼ 残留（停在最后敌靶）；② _cursor 默认 0 致开战即敌 0 号常驻假标；
+        // ③ targetAlly（治疗计策 Lv2 即达/治疗道具必入）此前无任何光标概念。
+        _fc?.SetCursor(_sub == "targetEnemy" ? _targetIdx : -1);
+        _fc?.SetCursorAlly(_sub == "targetAlly" ? _targetIdx : -1);
     }
 
     /// 首个存活单位下标；无存活（含全倒/空表）返回 -1，由调用侧守卫拒绝进入选择态。
@@ -265,16 +269,18 @@ public partial class BattleScene : Control
                     _targetIdx = FirstAlive(_engine.Players);
                     if (_targetIdx < 0) { ShowCommandMenu(); return; }
                     _sub = "targetAlly";
+                    UpdateMarks();   // 第 18 轮：进入选靶态即绘光标（旧实现等 _Process 下一帧，且友方光标根本不存在）
                 }
                 else
                 {
                     _targetIdx = FirstAlive(_engine.Enemies);
                     if (_targetIdx < 0) { ShowCommandMenu(); return; }
                     _sub = "targetEnemy";
+                    UpdateMarks();
                 }
             },
             () => ShowCommandMenu(),
-            pos: new Vector2(40, 200), size: new Vector2(320, 52 + 36 * opts.Count));
+            pos: new Vector2(40, 160), size: new Vector2(320, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 14 行封顶=MenuPanel MaxRows 同口径：LV20+ 习得 ≥15 条计策，旧 52+36n 无封顶 → 592~988 高冲出 720 视口底缘
     }
 
     private void ShowFormationMenu()
@@ -319,6 +325,7 @@ public partial class BattleScene : Control
                 if (_targetIdx < 0) { ShowCommandMenu(); return; }
                 _itemId = ids[i];   // 守卫之后才置 id：失败即退回指令菜单，不残留来路 id
                 _sub = "targetAlly";
+                UpdateMarks();   // 第 18 轮：道具选靶即时绘友方光标（与计策选靶同口径）
             },
             () => ShowCommandMenu(),
             pos: new Vector2(40, 200), size: new Vector2(320, 52 + 36 * opts.Count));
@@ -387,9 +394,9 @@ public partial class BattleScene : Control
                     new List<string> { offerMsg, L.T("surrender.accept"), L.T("surrender.refuse") },
                     j =>
                     {
-if (j == 1) AcceptOffer(captured, later);
-                    else later();
-                },
+                        if (j == 1) AcceptOffer(captured, later);
+                        else later();
+                    },
                 () => later(),
                     pos: new Vector2(240, 300), size: new Vector2(480, 150));
             });
