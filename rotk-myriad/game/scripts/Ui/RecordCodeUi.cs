@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Tstd.Core;
 
@@ -251,7 +252,7 @@ public partial class RecordCodeUi : Control
             int digit = -1;
             if (k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9) digit = (int)(k.Keycode - Key.Key0);
             else if (k.Keycode >= Key.Kp0 && k.Keycode <= Key.Kp9) digit = (int)(k.Keycode - Key.Kp0);
-            if (digit >= 0) { if (!_awaitConfirm) PushChar((char)('0' + digit)); GetViewport().SetInputAsHandled(); return; }   // 待确认态只接受确认/取消：数字键不得改动码槽（与 _pendingLoad 脱节防护）
+            if (digit >= 0 && !IsActionBoundKey((int)k.Keycode)) { if (!_awaitConfirm) PushChar((char)('0' + digit)); GetViewport().SetInputAsHandled(); return; }   // 待确认态只接受确认/取消：数字键不得改动码槽（与 _pendingLoad 脱节防护）；改键绑到数字的 Confirm/Cancel 让位给动作通道（防一次按键填两位）
         }
         else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
@@ -341,6 +342,15 @@ public partial class RecordCodeUi : Control
     /// <summary>网格特殊格功能（对齐格上标签）：行 1/2/3 的第 10 列 = 退格 / 继续(提交) / 确认(提交)；其余（数字格）返回 null。</summary>
     public static string? SpecialCellAction(int row, int col)
         => (row >= 1 && col == SpecialCol) ? (row == 1 ? "backspace" : "submit") : null;
+
+    /// <summary>
+    /// 该键盘键是否已被 Confirm/Cancel 动作绑定（第 10 轮打磨）：本界面数字直输走 _GuiInput、
+    /// Confirm/Cancel 走 _Process 的 GameInput.JustPressed——改键把动作绑到数字键后同一次按键会被
+    /// 两条通道双重消费（一次按键填两位码/退两格），数字直输须对这类键让位。
+    /// </summary>
+    public static bool IsActionBoundKey(int keycode) =>
+        GameInput.Bindings(GAct.Confirm).Any(b => b.Kind == "key" && b.Code == keycode)
+     || GameInput.Bindings(GAct.Cancel).Any(b => b.Kind == "key" && b.Code == keycode);
 
     /// <summary>光标移动：左右在 0-9 列内循环；上下在 4 行内循环（数字格与特殊格同列）。</summary>
     private void MoveCursor(int dir)

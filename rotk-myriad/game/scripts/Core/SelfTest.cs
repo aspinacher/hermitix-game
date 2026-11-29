@@ -518,6 +518,24 @@ public static class SelfTest
             Settings.Load();
         }
 
+        // ST-RC7：第 10 轮打磨（记录码界面交互）——数字直输对 Confirm/Cancel 改键绑定让位（双重消费防护）
+        {
+            const string bindPath2 = "user://input_bindings.json";
+            bool hadBind2 = FileAccess.FileExists(bindPath2);
+            string bindBak2 = "";
+            if (hadBind2) { using var fr2 = FileAccess.Open(bindPath2, FileAccess.ModeFlags.Read); bindBak2 = fr2?.GetAsText() ?? ""; }
+            Check(!Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5) && Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Z),
+               "ST-RC7a 默认键位：数字键 5 未被 Confirm/Cancel 绑定（数字直输生效）、Z 已绑定（让位）",
+               "k5=" + Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5) + " z=" + Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Z));
+            GameInput.Rebind(GAct.Confirm, new GBinding { Kind = "key", Code = (int)Key.Key5 });   // 把确认改绑到数字键 5
+            Check(Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5),
+               "ST-RC7b Confirm 改绑数字键 5 后该键让位动作通道（_GuiInput 数字直输与 _Process JustPressed 双重消费防护在位）",
+               "k5=" + Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5));
+            if (hadBind2) SaveLoad.WriteTextAtomic(bindPath2, bindBak2); else DirAccess.RemoveAbsolute(bindPath2);
+            var fLoaded2 = typeof(GameInput).GetField("_loaded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            fLoaded2.SetValue(null, false); GameInput.LoadBindings();
+        }
+
         // ST-MS6/7：P3 打磨新增纯函数回归（字号菜单标题行越界防护 / 记录码特殊格功能映射）
         {
             Check(Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) == -1, "ST-MS6 字号菜单标题行（索引=字体数）映射 -1（此前 scales[-1] 越界崩溃）");
