@@ -5,7 +5,7 @@ using Tstd.Ui;
 
 namespace Tstd.Scenes;
 
-/// 标题场景：主菜单（新游戏/读档/显示设置/退出），全部文案走文本配置层。
+/// 标题场景：主菜单（新游戏/读档/记录码/操作说明/显示设置/退出），全部文案走文本配置层。
 public partial class TitleScene : Control
 {
     public override void _Ready()

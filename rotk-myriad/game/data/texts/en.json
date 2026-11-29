@@ -5,7 +5,7 @@
   "title.menu": "Main Menu",
   "title.newGame": "New Game",
   "title.load": "Load",
-  "title.language": "语言 Language",
+  "title.language": "Language",
   "title.textStyle": "Text Style",
   "title.quit": "Quit",
   "sys.dataError": "Data validation failed. Fix the JSON under game/data:",

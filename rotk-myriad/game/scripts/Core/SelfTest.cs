@@ -678,6 +678,67 @@ public static class SelfTest
                + " si(2,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(2, 3));
         }
 
+        // ST-TI1：第 15 轮打磨（标题/序章界面域）——序章卡长行折行 + 三语标题文案渗漏
+        {
+            // ST-TI1a：折行后每行实测 ≤440px（右栏可用宽 420/444 的保守交集）；超宽行必折、未超宽行不折
+            // （保住中文 3 行旧观感）；折行内容守恒不丢字。旧实现整行 DrawString 不折不裁：
+            // 英文行 28-45 字符（≈470-760px）从 tx=468 起算冲出 960 屏右缘。
+            var tiFont = Main.I.CnFont;
+            bool tiFontOk = tiFont != null;
+            string tiLang0 = Settings.Language;
+            int wrapped = 0, wrappedExpect = 0, tiCount = 0;
+            string tiCtx = "font=" + tiFontOk;
+            bool tiOk = tiFontOk;
+            foreach (var lang in new[] { "zh-Hans", "zh-Hant", "en" })
+            {
+                Settings.SetLanguage(lang); L.Load();   // LinesFor 走 L.T：必须切语言才取到该语文案
+                var tiLines = new List<string>();
+                foreach (var id in new[] { "liuBei", "guanYu", "zhangFei" })
+                    tiLines.AddRange(Tstd.Scenes.FcIntroCard.LinesFor(id));
+                foreach (var ln in tiLines)
+                {
+                    tiCount++;
+                    var rows = Tstd.Scenes.FcIntroCard.WrapLine(ln, tiFont, 32, 440f);
+                    // 内容守恒（去掉折行丢掉的空格后逐字保留）
+                    if (string.Concat(rows).Replace(" ", "").Replace("\u3000", "") != ln.Replace(" ", "").Replace("\u3000", ""))
+                    { tiOk = false; tiCtx += " lost:" + ln; break; }
+                    float full = tiFont.GetStringSize(ln, HorizontalAlignment.Left, -1f, 32).X;
+                    if (full > 440f)
+                    {
+                        wrappedExpect++;
+                        if (rows.Count < 2) { tiOk = false; tiCtx += " nowrap:" + ln; break; }
+                        foreach (var r in rows)
+                            if (tiFont.GetStringSize(r, HorizontalAlignment.Left, -1f, 32).X > 440f)
+                            { tiOk = false; tiCtx += " over:" + r; break; }
+                        wrapped++;
+                    }
+                    else if (rows.Count != 1) { tiOk = false; tiCtx += " gratuitous:" + ln; break; }
+                }
+                if (!tiOk) break;
+            }
+            Settings.SetLanguage(tiLang0); L.Load();   // 还原全局语言态（selftest 不得污染）
+            Check(tiOk && tiCount == 27 && wrapped == wrappedExpect && wrappedExpect >= 3,
+               "ST-TI1a 序章卡三语长行折行：每行 ≤440px、超宽必折/未超不折、内容守恒（旧实现整行 DrawString 冲出 960 屏右缘）",
+               tiCtx + " lines=" + tiCount + " wrapped=" + wrapped + "/" + wrappedExpect);
+
+            // ST-TI1b：无字体回落路径（font=null）折行且内容守恒（Main.I.CnFont 恒在，此为兜底）
+            var tiNull = Tstd.Scenes.FcIntroCard.WrapLine("Wields the 80-jin Green Dragon Crescent Blade", null, 32, 440f);
+            Check(tiNull.Count >= 2 && string.Concat(tiNull).Replace(" ", "") == "Wieldsthe80-jinGreenDragonCrescentBlade",
+               "ST-TI1b WrapLine 无字体回落路径折行且内容守恒", "rows=" + tiNull.Count);
+
+            // ST-TI2：en 的 title.language 无汉字渗漏（旧值「语言 Language」在英文 UI 曝光）
+            string tiLangSaved = Settings.Language;
+            Settings.SetLanguage("en");
+            L.Load();   // ST-TI2 修正：SetLanguage 只改 Settings，表格须显式 L.Load() 才切（与 OpenLanguage 同构）
+            bool tiEnClean = true;
+            foreach (var ch in L.T("title.language"))
+                if (ch >= '\u4e00' && ch <= '\u9fff') { tiEnClean = false; break; }
+            string tiEnVal = L.T("title.language");
+            Settings.SetLanguage(tiLangSaved);
+            L.Load();
+            Check(tiEnClean && tiEnVal == "Language", "ST-TI2 en title.language 无汉字渗漏（旧值「语言 Language」→ Language）", "en=" + tiEnVal);
+        }
+
         // ST-SR1：第 11 轮打磨（招降约生成域）——已在花名册的武将不再出价 + 同战同 id 只出一个要约
         {
             // 构造战胜局：新 GameState → 敌位灌入指定武将 → 敌全倒地后反射调用私有 CheckEnd → WinBattle 生成要约。

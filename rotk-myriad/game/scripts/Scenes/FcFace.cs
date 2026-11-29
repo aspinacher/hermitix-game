@@ -251,6 +251,36 @@ public partial class FcIntroCard : Node2D
         _ => new[] { L.T("intro.ellipsis"), L.T("intro.ellipsis"), L.T("intro.ellipsis") },
     };
 
+    /// <summary>第 15 轮打磨：右栏文案按实测宽度折行——旧实现整行 DrawString(width=-1) 不折不裁，
+    /// 英文行 28-45 字符（≈470-760px）从 tx=468 起算整行冲出 960 屏右缘（中文 ≤11 字×32px 无此患）。
+    /// 口径：优先在末个空格/全角空格断词，无空格（CJK/长单词）按字符硬断；单字符即超宽也至少落 1 字防死循环。
+    /// font 为空时回落字宽估算（Main.I.CnFont 恒在，此为纯函数可测性兜底）。</summary>
+    public static List<string> WrapLine(string text, Godot.Font font, int size, float maxW)
+    {
+        var rows = new List<string>();
+        if (string.IsNullOrEmpty(text)) { rows.Add(""); return rows; }
+        float Measure(string s) => font != null ? font.GetStringSize(s, HorizontalAlignment.Left, -1f, size).X : s.Length * size * 0.9f;
+        int start = 0;
+        while (start < text.Length)
+        {
+            int end = start, lastBreak = -1;
+            while (end < text.Length)
+            {
+                char c = text[end];
+                if (c == ' ' || c == '\u3000' || (c >= '\u4e00' && c <= '\u9fff')) lastBreak = end;
+                end++;
+                if (Measure(text.Substring(start, end - start)) > maxW) break;
+            }
+            if (end >= text.Length) { rows.Add(text.Substring(start)); break; }
+            int cut = lastBreak >= start ? lastBreak + 1 : end - 1;
+            if (cut <= start) cut = start + 1;   // 单字符即超宽：硬断，防死循环
+            rows.Add(text.Substring(start, cut - start).TrimEnd(' ', '\u3000'));
+            start = cut;
+            while (start < text.Length && (text[start] == ' ' || text[start] == '\u3000')) start++;
+        }
+        return rows.Count == 0 ? new List<string> { text } : rows;
+    }
+
     public override void _Draw()
     {
         DrawRect(new Rect2(0, 0, 960, 720), NesPal.FaceBg, true);
@@ -260,8 +290,18 @@ public partial class FcIntroCard : Node2D
         const float py = 176f;
         float tx = _portraitLeft ? 468f : 76f;
         FcFace.Draw(this, new Vector2(px, py), 7.5f, _id);
-        for (int i = 0; i < _lines.Length; i++)
-            DrawString(Main.I.CnFont, new Vector2(tx, 306 + i * 54), _lines[i], HorizontalAlignment.Left, -1, 32, NesPal.FaceWhite);
+        // 第 15 轮打磨：折行绘制——子行距 36 + 逻辑行补差 18（3 行案合计 54 与旧观感一致；
+        // 折行案 6 子行最底 306+5×36+18×2=522，基线+字高 554 < 720；右栏 76/468 起算不侵头像槽位）。
+        float y = 306f;
+        foreach (var line in _lines)
+        {
+            foreach (var row in WrapLine(line, Main.I.CnFont, 32, 440f))
+            {
+                DrawString(Main.I.CnFont, new Vector2(tx, y), row, HorizontalAlignment.Left, -1, 32, NesPal.FaceWhite);
+                y += 36f;
+            }
+            y += 18f;
+        }
     }
 }
 
