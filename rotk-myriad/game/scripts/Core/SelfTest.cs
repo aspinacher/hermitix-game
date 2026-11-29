@@ -233,6 +233,26 @@ public static class SelfTest
             Check(!eSp.CanAfford(tLh), "ST-BT5b CanAfford 按 SpPool 判定（0 池→否）");
             m.State.SpPool = spBefore4;
             m.State.LearnedTactics.Remove("jinChuan");
+
+            // ST-BT6：指令目标索引越界防御（第 4 轮打磨：ChooseItem/ChooseTactic 补 ChooseAttack 同款 P1c 口径）
+            var eOob = new BattleEngine(m.Db, m.State, btSpec());
+            m.State.AddItem("shangYao", 2);
+            int bagOob = m.State.CountItem("shangYao");
+            int spOob = m.State.SpPool;
+            bool itemOob = eOob.ChooseItem("shangYao", 99);          // playerIdx 越界（旧实现先扣道具后取下标=蒸发+异常逃逸）
+            bool tacOobEnemy = eOob.ChooseTactic("lianHuo", 99);     // 直接伤害系敌军索引越界（须先于 SP 扣费拒绝）
+            bool tacOobAlly = eOob.ChooseTactic("tongChuan", 99);    // heal 单体我军索引越界
+            Check(!itemOob && m.State.CountItem("shangYao") == bagOob,
+               "ST-BT6a ChooseItem 目标越界：拒绝且道具不扣（先扣后取=道具蒸发旧路径已堵）",
+               "ok=" + itemOob + " bag=" + m.State.CountItem("shangYao") + "/" + bagOob);
+            Check(!tacOobEnemy && !tacOobAlly && m.State.SpPool == spOob,
+               "ST-BT6b ChooseTactic 目标越界：拒绝且 SP 不扣（越界检查先于扣费）",
+               "enemy=" + tacOobEnemy + " ally=" + tacOobAlly + " sp=" + m.State.SpPool + "/" + spOob);
+            bool tacOobOk = eOob.ChooseTactic("tongChuan", 0);       // 合法索引仍可执行（防误伤正常路径）
+            Check(tacOobOk && m.State.SpPool < spOob && eOob.Phase == "Command",
+               "ST-BT6c 合法索引计策照常执行（越界防御不误伤正常路径）",
+               "ok=" + tacOobOk + " sp=" + m.State.SpPool + " phase=" + eOob.Phase);
+            m.State.RemoveItem("shangYao", 2);
         }
 
         // ============================================================
@@ -846,6 +866,57 @@ public static class SelfTest
                 corruptFsdCtx = "map=" + sc2.Map + " party=" + sc2.Party.Count + " spMax=" + sc2.SpMax;
             }
             Check(corruptFsdOk, "ST-SV18b 损坏档 FromSaveData 全路径不抛 NRE（空编队降级态）", corruptFsdCtx);
+
+            // ST-SV19：值域损坏档（第 4 轮打磨：Level 负/超界、Exp 负、Hp 负、Gold 负、Party 超编 9 人、未知武将 id）
+            // 旧缺陷：Level≤-3 → MaxMsp<0 → Clamp(Msp,0,MaxMsp) ArgumentException 逃逸（Load 仅捕 JsonException）；
+            //         未知 id → 兜底 GeneralDef.Hp=0 → MaxHp=0 → Clamp(Hp,1,0) 必抛；Party>PartyMax 无截断。
+            const string rangePath = "user://saves/_selftest_range.json";
+            using (var frg = FileAccess.Open(rangePath, FileAccess.ModeFlags.Write))
+                frg.StoreString("{\"SaveVersion\":1,\"SavedAt\":\"range-corrupt\",\"Chapter\":2,\"Flags\":[\"ch1_begin\"]," +
+                                "\"Gold\":-500,\"Provisions\":-10,\"Map\":\"xuzhou\",\"X\":9,\"Y\":12,\"TownReturnMap\":\"\",\"TownReturnX\":0,\"TownReturnY\":0," +
+                                "\"VisitedTowns\":null,\"LearnedTactics\":null,\"PartyBackup\":null,\"StrategistId\":\"\"," +
+                                "\"Party\":[" +
+                                "{\"Id\":\"liuBei\",\"Level\":-3,\"Exp\":-100,\"Hp\":-50,\"Msp\":-9,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"guanYu\",\"Level\":999,\"Exp\":-5,\"Hp\":999999,\"Msp\":999999,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"zhangFei\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"zhuGeLiang\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"zhaoYun\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"zhouCang\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"guanPing\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"weiYan\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}," +
+                                "{\"Id\":\"pangTong\",\"Level\":5,\"Exp\":10,\"Hp\":200,\"Msp\":5,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}]," +
+                                "\"Reserve\":[{\"Id\":\"noSuchGeneral\",\"Level\":1,\"Exp\":0,\"Hp\":100,\"Msp\":0,\"Weapon\":\"\",\"Armor\":\"\",\"Mount\":\"\",\"Accessory\":\"\"}]}");
+            var ldr = SaveLoad.Load(rangePath);
+            Check(ldr != null, "ST-SV19a 值域损坏档可反序列化（JSON 形态合法）", ldr == null ? "load=null" : "gold=" + ldr.Gold);
+            bool rangeOk = false; string rangeCtx = "skip(load=null)";
+            if (ldr != null)
+            {
+                var sr = new GameState();
+                sr.FromSaveData(m.Db, ldr);   // 抛异常即进程退出码非 0（旧实现 ArgumentException 逃逸点）
+                var allG = sr.Party.Concat(sr.Reserve).ToList();
+                rangeOk = sr.Party.Count == GameState.PartyMax && sr.Reserve.Count == 2 && allG.Count == 9
+                    && !allG.Any(g => g.Id == "noSuchGeneral")   // 未知武将 id 跳过（与 PartyBackup 口径同一化）
+                    && allG.All(g => g.Level >= 1 && g.Level <= GameState.MaxLevel && g.Exp >= 0 && g.Hp >= 1 && g.Msp >= 0)
+                    && sr.Gold == 0 && sr.Provisions == 0
+                    && sr.Party[0].Id == "liuBei" && sr.Party[1].Id == "guanYu"
+                    && sr.Reserve.Any(g => g.Id == "weiYan") && sr.Reserve.Any(g => g.Id == "pangTong");
+                rangeCtx = "party=" + sr.Party.Count + " reserve=" + sr.Reserve.Count + " gold=" + sr.Gold +
+                           " lv=" + string.Join(",", allG.Select(g => g.Id + ":" + g.Level + "/hp" + g.Hp + "/msp" + g.Msp));
+            }
+            Check(rangeOk, "ST-SV19b 超编截断至 PartyMax / Level 夹紧 [1,MaxLevel] / 负 HP·MSP·Exp·Gold 归位 / 未知 id 跳过 / 9 人不丢", rangeCtx);
+            if (ldr != null)
+            {
+                // ST-SV19c：夹紧后回存再读（往返幂等——防止修复只做单向夹紧、写档侧重新溢出）
+                var sr = new GameState();
+                sr.FromSaveData(m.Db, ldr);
+                var svRt = new GameState();
+                svRt.FromSaveData(m.Db, sr.ToSaveData());
+                Check(svRt.Party.Count == GameState.PartyMax && svRt.Reserve.Count == 2
+                   && svRt.Party.Concat(svRt.Reserve).All(g => g.Level >= 1 && g.Level <= GameState.MaxLevel)
+                   && svRt.Gold == sr.Gold,
+                   "ST-SV19c 夹紧后存档往返幂等（回存再读：编制/值域稳定）",
+                   "party=" + svRt.Party.Count + " reserve=" + svRt.Reserve.Count + " gold=" + svRt.Gold);
+            }
 
             // ST-SV16：终章口径 = 末章 EndFlag，且存在地图事件置位它（通关点可达）
             string lastEnd = m.Db.Chapters.Count > 0 ? m.Db.Chapters[^1].EndFlag : "";

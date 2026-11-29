@@ -389,7 +389,7 @@ public class GameState
     public void FromSaveData(Data db, SaveData sd)
     {
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
-        Chapter = sd.Chapter; Gold = sd.Gold; Provisions = sd.Provisions;
+        Chapter = sd.Chapter; Gold = System.Math.Max(0, sd.Gold); Provisions = System.Math.Max(0, sd.Provisions);   // 第 4 轮打磨：损坏档负经济值归零（手改档/旧档残留），拒绝负金流
         Map = sd.Map; X = sd.X; Y = sd.Y;
         TownReturnMap = sd.TownReturnMap; TownReturnX = sd.TownReturnX; TownReturnY = sd.TownReturnY;
         PartyBackup.Clear();
@@ -399,8 +399,8 @@ public class GameState
                 if (pg == null || string.IsNullOrEmpty(pg.Id)) continue;   // #71 打磨：元素级 null/空 Id 跳过（集合边界同一口径）
                 var def = db.GetGeneral(pg.Id);
                 if (def == null) continue;
-                var g2 = new GeneralState { Id = pg.Id, Def = def, Level = pg.Level };
-                g2.Exp = pg.Exp; g2.Hp = System.Math.Clamp(pg.Hp, 1, g2.MaxHp); g2.Msp = System.Math.Clamp(pg.Msp, 0, g2.MaxMsp);
+                var g2 = new GeneralState { Id = pg.Id, Def = def, Level = ClampSaveLevel(pg.Level) };
+                g2.Exp = System.Math.Max(0, pg.Exp); g2.Hp = System.Math.Clamp(pg.Hp, 1, System.Math.Max(1, g2.MaxHp)); g2.Msp = System.Math.Clamp(pg.Msp, 0, System.Math.Max(0, g2.MaxMsp));
                 g2.Weapon = pg.Weapon; g2.Armor = pg.Armor; g2.Mount = pg.Mount; g2.Accessory = pg.Accessory;
                 PartyBackup.Add(g2);
             }
@@ -423,12 +423,16 @@ public class GameState
             foreach (var s in sd.Party)
             {
                 if (s == null || string.IsNullOrEmpty(s.Id)) continue;
-                Party.Add(RestoreGeneral(db, s));
+                if (db.GetGeneral(s.Id) == null) continue;   // 第 4 轮打磨：未知武将 id 跳过——与 PartyBackup 既有口径同一化（旧兜底 new GeneralDef{Hp=0} → MaxHp=0 → Clamp(Hp,1,0) 必抛 ArgumentException 打崩读档；拼错 id/旧档已删武将的浅触发形态）
+                // 第 4 轮打磨：超编截断——损坏/遗留档 Party 可 >PartyMax=7（双线合流修复前产生的 9 人档即活例），
+                // 溢出按序入 Reserve 不丢人（与 ExitSoloLine/MoveToParty 同一 PartyMax 不变量口径）
+                if (Party.Count < PartyMax) Party.Add(RestoreGeneral(db, s)); else Reserve.Add(RestoreGeneral(db, s));
             }
         if (sd.Reserve != null)
             foreach (var s in sd.Reserve)
             {
                 if (s == null || string.IsNullOrEmpty(s.Id)) continue;
+                if (db.GetGeneral(s.Id) == null) continue;   // 第 4 轮打磨：未知武将 id 跳过（与 Party/PartyBackup 遍历口径同一化）
                 Reserve.Add(RestoreGeneral(db, s));
             }
         StrategistId = sd.StrategistId;
@@ -442,11 +446,19 @@ public class GameState
     private static GeneralState RestoreGeneral(Data db, SaveGeneral s)
     {
         var def = db.GetGeneral(s.Id) ?? new GeneralDef { Id = s.Id, Name = s.Id };
-        var g = new GeneralState { Id = s.Id, Def = def, Level = s.Level, Exp = s.Exp, Weapon = s.Weapon, Armor = s.Armor };
-        g.Hp = System.Math.Clamp(s.Hp, 1, g.MaxHp);
-        g.Msp = System.Math.Clamp(s.Msp, 0, g.MaxMsp);
+        var g = new GeneralState { Id = s.Id, Def = def, Level = ClampSaveLevel(s.Level), Exp = System.Math.Max(0, s.Exp), Weapon = s.Weapon, Armor = s.Armor };
+        g.Hp = System.Math.Clamp(s.Hp, 1, System.Math.Max(1, g.MaxHp));
+        g.Msp = System.Math.Clamp(s.Msp, 0, System.Math.Max(0, g.MaxMsp));
         g.Mount = s.Mount;
         g.Accessory = s.Accessory;
         return g;
     }
+
+    /// <summary>
+    /// 第 4 轮打磨：存档 Level 夹紧 [1, MaxLevel]（值域损坏防御）。损坏档 Level ≤0 / >MaxLevel 时：
+    /// ① MaxMsp=8+4*Level+Int/10 在 Level≤-3 即 <0；MaxHp 复利公式在 Level ≳150 时 (int)double 转换溢出（不定值）；
+    /// ② 下游 Math.Clamp(Hp,1,MaxHp) 因 min>max 抛 ArgumentException；SaveLoad.Load 仅捕 JsonException
+    ///    → 异常逃逸打崩读档界面（#71 集合 null 防护的同源更深层：元素值域损坏）。
+    /// </summary>
+    private static int ClampSaveLevel(int lv) => System.Math.Clamp(lv, 1, MaxLevel);
 }

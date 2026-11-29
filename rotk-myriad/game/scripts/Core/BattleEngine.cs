@@ -185,6 +185,12 @@ public class BattleEngine
         var strategistD = strategist.Def;   // 军师已确认存在（null 检查后取 Def，防无军师进入计策菜单的 NRE）
         if (t == null) return false;   // 计策不存在（数据缺陷）：静默
         if (!CanAfford(t)) { Say(L.T("battle.noSp")); return false; }   // SP 不足：提示（P3d，与 CanAfford 同口径）
+        // 第 4 轮打磨：目标索引越界防御（P1c 同口径，先于 SP 扣费，避免「扣了费又是无效指令」的双重不一致）。
+        // heal 单体查我军、assist/直接伤害系查敌军；heal allAlly / support / special 无目标索引（-1 亦合法）。
+        bool needAllyTarget = t.School == "heal" && t.Target != "allAlly";
+        bool needEnemyTarget = !(t.School == "heal" || t.School == "support" || t.School == "special");
+        if (needAllyTarget && (targetIdx < 0 || targetIdx >= Players.Count)) return false;
+        if (needEnemyTarget && (targetIdx < 0 || targetIdx >= Enemies.Count)) return false;
         _st.SpPool -= t.Mp;   // 未命中也消耗 [docs/03 §6]
 
         if (t.School == "heal")
@@ -277,6 +283,9 @@ public class BattleEngine
     public bool ChooseItem(string itemId, int playerIdx)
     {
         if (Phase != "Command") return false;
+        // 第 4 轮打磨：目标索引越界防御（P1c 同口径）。须先于 RemoveItem——旧实现先扣道具后取 Players[playerIdx]，
+        // 越界时道具已扣、效果未生效（蒸发）且 ArgumentOutOfRangeException 逃逸出引擎打崩战斗界面。
+        if (playerIdx < 0 || playerIdx >= Players.Count) return false;
         var it = _db.GetItem(itemId);
         var target = Players[playerIdx];
         if (it == null || it.Type != "consume" || !_st.RemoveItem(itemId, 1)) return false;
