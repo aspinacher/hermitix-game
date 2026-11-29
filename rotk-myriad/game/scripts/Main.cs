@@ -31,7 +31,18 @@ public partial class Main : Node
         AddChild(Ui);
         State = new GameState();
         var userArgs = OS.GetCmdlineUserArgs();
-        if (userArgs != null && System.Array.IndexOf(userArgs, "--selftest") >= 0) { SelfTest.Run(this); return; }
+        if (userArgs != null && System.Array.IndexOf(userArgs, "--selftest") >= 0)
+        {
+            // 测试体异常必须显式退出：旧行为异常仅被 Godot 记录，主循环继续空转——headless 进程永不退出，
+            // 外部观察即「假挂起」（本轮 ST-SC13 曾因此空转 10 分钟才定位到 NRE@SelfTest.cs）。
+            try { SelfTest.Run(this); }
+            catch (System.Exception ex)
+            {
+                GD.PrintErr("SELFTEST_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
+                GetTree().Quit(1);
+            }
+            return;
+        }
         foreach (var a in userArgs ?? System.Array.Empty<string>())
         {
             if (a.StartsWith("--shot="))

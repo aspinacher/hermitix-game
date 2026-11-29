@@ -428,6 +428,33 @@ public static class SelfTest
                "bad=" + badSelf + " first=" + (firstBad ?? "-"));
         }
 
+        // ST-SC13：剧情选项取消回调透传（onCancel 回归：曾用 `onCancel ?? then`——NPC 取消也会走结算，
+        // 与「NPC 不选不标记完成」意图相反；修正为直传后，触发器调用点须显式传 then，否则取消不再推进剧情）
+        {
+            var ms13 = new Tstd.Scenes.MapScene();
+            var sc13 = new GameState();
+            sc13.NewGame(m.Db);
+            var ch13 = new List<ChoiceDef> { new ChoiceDef { Text = "st-sc13" } };
+            int settleRuns = 0;
+            System.Action settle13 = () => settleRuns++;
+            var show13 = typeof(Tstd.Scenes.MapScene).GetMethod("ShowChoices",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            // 复刻两处触发器调用点的第五参形态：ShowChoices(st, choices, title, Settle, Settle)
+            show13.Invoke(ms13, new object[] { sc13, ch13, "st-sc13", settle13, settle13 });
+            var stack13 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            // MenuPanel 是 Tstd.Ui 命名空间级公有类（非 UiLayer 嵌套类——曾误用 GetNestedType 得 null 致 NRE 崩断整轮）
+            var panel13 = stack13.Count == 1 ? stack13[0] as Tstd.Ui.MenuPanel : null;
+            Check(panel13 != null, "ST-SC13 前置：选项面板（MenuPanel）入栈", "stack=" + stack13.Count);
+            var oc13 = panel13 == null ? null : (System.Action?)typeof(Tstd.Ui.MenuPanel)
+                .GetField("_onCancel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(panel13);
+            Check(oc13 != null && settleRuns == 0, "ST-SC13 前置：取消回调已挂接，结算尚未执行", "runs=" + settleRuns);
+            oc13?.Invoke();   // 模拟玩家在选项面板按取消键（MenuPanel._Process 的 Cancel 分支：先 Pop 再 Invoke）
+            Check(settleRuns == 1, "ST-SC13 触发器选项取消 → 结算回调仍推进（onCancel 显式传 then）", "runs=" + settleRuns);
+            while (m.Ui.IsBlocked) m.Ui.Pop();   // 清理模态，避免污染后续断言
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

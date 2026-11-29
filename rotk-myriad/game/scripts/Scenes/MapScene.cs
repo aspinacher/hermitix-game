@@ -281,7 +281,7 @@ public partial class MapScene : Node2D
                 }
                 // 剧情选项分支：选中 → 应用选项 → 再结算触发器本体
                 if (t.Choices != null && t.Choices.Count > 0)
-                    ShowChoices(st, t.Choices, t.ChoiceTitle, Settle);
+                    ShowChoices(st, t.Choices, t.ChoiceTitle, Settle, Settle);   // 触发器取消=剧情继续结算（与旧 onCancel ?? then 语义一致，防止取消卡死剧情）
                 else
                     Settle();
             });
@@ -314,7 +314,7 @@ public partial class MapScene : Node2D
                                             warp != null ? warp.ToY : st.Y)));
                     }
                     if (t.Choices != null && t.Choices.Count > 0)
-                        ShowChoices(st, t.Choices, t.ChoiceTitle, Settle);
+                        ShowChoices(st, t.Choices, t.ChoiceTitle, Settle, Settle);   // 同普通触发器分支：取消=继续结算（战后回图/奖励发放）
                     else
                         Settle();
                 });
@@ -377,8 +377,6 @@ public partial class MapScene : Node2D
         });
     }
 
-    /// <summary>弹出剧情选项并处理选中。
-    /// 条件不足的选项仍列出但标注「已错过」，选中时提示并重新弹出（保留可见性，不静默消失）。</summary>
 /// <summary>弹出剧情选项并处理选中。
 /// 条件不足的选项仍列出但标注「已错过」，选中时提示并重新弹出（保留可见性，不静默消失）。
 /// onCancel：取消回调——触发器传 then（剧情继续），NPC 传 null（不选、不标记完成）。</summary>
@@ -406,7 +404,7 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         }
         ApplyChoice(st, choices[i], then);
     },
-    onCancel ?? then,   // 取消：触发器=剧情继续；NPC=null 传入时仅关面板（不结算）
+    onCancel,   // null=仅关面板不结算（NPC 不选）；触发器调用点显式传 then（剧情继续）
     pos: new Vector2(520, 250), size: new Vector2(w, 52 + 38 * choices.Count));
 }
 
