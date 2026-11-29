@@ -37,7 +37,6 @@
       "Y": 2,
       "Name": "黄巾残魂",
       "Role": "plain",
-      "NeedFlag": "pt1",
       "SetFlag": "t_ghost_zhangjiao",
       "Dialog": [
         "（洞穴深处，一团青色幽火凝成人形——）",
@@ -51,7 +50,6 @@
       "Y": 8,
       "Name": "幽冥入口",
       "Role": "plain",
-      "NeedFlag": "pt1",
       "SetFlag": "t_ym_entry",
       "Dialog": [
         "（石壁裂开一道缝隙，里面吹出阴风——）",

@@ -19,7 +19,7 @@
   "Npcs": [],
   "Triggers": [
     {
-      "X": 5, "Y": 2, "Flag": "t_ym1", "NeedFlag": "pt1",
+      "X": 5, "Y": 2, "Flag": "t_ym1",
       "Before": [ "幽冥洞深处，怨气凝成兵形——", "『生人……止步……』" ],
       "Battle": { "Name": "幽冥·怨灵兵一", "Enemies": [ "huangJinBing", "huangJinBing" ], "CanFlee": false },
       "SetFlag": "t_ym1",

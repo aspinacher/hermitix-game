@@ -101,7 +101,6 @@
    "Y": 2,
    "Name": "貂蝉",
    "Role": "plain",
-   "NeedFlag": "pt1",
    "SetFlag": "t_diaochan",
    "Dialog": [
     "（一道倩影立于城中，似曾相识……）",
@@ -117,7 +116,6 @@
    "Y": 3,
    "Name": "游方郎中",
    "Role": "plain",
-   "NeedFlag": "pt1",
    "SetFlag": "t_truth1",
    "Dialog": [
     "游方郎中：『客人面色有异……你可曾梦见过这一生？』",
@@ -208,7 +206,6 @@
    "X": 18,
    "Y": 2,
    "Flag": "t_nanhua",
-   "NeedFlag": "pt2",
    "Before": [
     "一阵仙风卷过，白须老者凭空而立——",
     "南华老仙：『三入轮回，尘缘将满。』",

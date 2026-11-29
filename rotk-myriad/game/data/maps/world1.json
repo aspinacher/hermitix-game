@@ -74,7 +74,6 @@
       "Y": 3,
       "Name": "白发渔翁",
       "Role": "plain",
-      "NeedFlag": "pt1",
       "SetFlag": "t_truth2",
       "Dialog": [
         "白发渔翁：『后生，这江水……你觉不觉得，它流了千年，还是这个流法？』",
@@ -88,7 +87,6 @@
       "Y": 4,
       "Name": "青袍术士",
       "Role": "plain",
-      "NeedFlag": "pt2",
       "SetFlag": "t_truth3",
       "Dialog": [
         "青袍术士：『你已看破几分？』",

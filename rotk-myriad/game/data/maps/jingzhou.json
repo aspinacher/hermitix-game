@@ -37,7 +37,6 @@
       "Y": 4,
       "Name": "关羽英灵",
       "Role": "plain",
-      "NeedFlag": "pt2",
       "SetFlag": "t_ghost_guanyu",
       "Dialog": [
         "（青袍长髯的身影立于麦城残垣，青龙偃月刀寒光凛冽——）",

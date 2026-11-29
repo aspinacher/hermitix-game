@@ -37,7 +37,6 @@
       "Y": 3,
       "Name": "长坂坡英灵",
       "Role": "plain",
-      "NeedFlag": "pt1",
       "SetFlag": "t_ghost_cbp",
       "Dialog": [
         "（夜风呜咽，无数半透明的身影在坡下列阵——）",
