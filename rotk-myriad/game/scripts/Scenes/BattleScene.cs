@@ -130,10 +130,9 @@ public partial class BattleScene : Control
         for (int i = 0; i < _engine.Players.Count && i < _playerRows.Count; i++)
         {
             var b = _engine.Players[i];
-            string tag = "";
+            string def = b.Defending ? L.T("battle.rowDefend") : "";
             _playerRows[i].Text = (b.Alive ? ((i == _engine.CommandIndex && _engine.Phase == "Command" ? "▶" : "")
-                + tag + b.Name + "　兵力 " + System.Math.Max(0, b.Gen.Hp) + "/" + b.Gen.MaxHp
-                + (b.Defending ? "　[防]" : "")) : L.T("battle.down"));
+                + L.T("battle.rowPlayer", b.Name, System.Math.Max(0, b.Gen.Hp), b.Gen.MaxHp, def)) : L.T("battle.down"));
             if (_fc != null)
             {
                 if (i < _prevPlayerHp.Count && _prevPlayerHp[i] != b.Gen.Hp)

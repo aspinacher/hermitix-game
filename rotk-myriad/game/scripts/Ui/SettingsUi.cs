@@ -39,11 +39,14 @@ public static class SettingsUi
         };
         var scales = new List<(float V, string Name)>
         {
-            (0.8f, "0.8x（小）"), (1.0f, "1.0x（标准）"), (1.25f, "1.25x（大）"), (1.5f, "1.5x（特大）"),
+            (0.8f, "0.8x" + L.T("settings.scaleLabel.small")),
+            (1.0f, "1.0x" + L.T("settings.scaleLabel.standard")),
+            (1.25f, "1.25x" + L.T("settings.scaleLabel.large")),
+            (1.5f, "1.5x" + L.T("settings.scaleLabel.xl")),
         };
         var opts = new List<string>();
         foreach (var f in fonts) opts.Add((f.Id == Settings.FontFamily ? "▶ " : "　") + f.Name);
-        opts.Add(L.T("settings.scale") + "：" + (scales.Find(s => System.Math.Abs(s.V - Settings.FontScale) < 1e-4).Name ?? ""));
+        opts.Add(L.T("settings.scaleCurrent", scales.Find(s => System.Math.Abs(s.V - Settings.FontScale) < 1e-4).Name ?? ""));
         foreach (var s in scales) opts.Add((System.Math.Abs(s.V - Settings.FontScale) < 1e-4 ? "　　▶ " : "　　　") + s.Name);
         main.Ui.ShowMenu(L.T("settings.font"), opts,
             i =>
@@ -56,7 +59,9 @@ public static class SettingsUi
                 }
                 else
                 {
-                    var pick = scales[i - fonts.Count - 1];
+                    int si = ScaleIndexFor(i, fonts.Count);
+                    if (si < 0 || si >= scales.Count) { OpenFont(main); return; }   // 标题行（索引=字体数，非可选）/越界索引：不再 scales[-1] 或越界崩溃
+                    var pick = scales[si];
                     Settings.FontScale = pick.V;
                     FontLibrary.ApplyGlobal();
                     main.Ui.ShowMessages(new List<string> { L.T("settings.scaleChanged", pick.Name) }, () => OpenFont(main));
@@ -65,6 +70,10 @@ public static class SettingsUi
             () => OpenSettingsMenu(main),
             pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));
     }
+
+    /// <summary>字号档在 scales 中的下标；菜单索引=字体数的那行是「字号缩放」标题行（非可选），返回 -1；
+/// 此前标题行可选中执行 scales[-1] → IndexOutOfRangeException 崩溃（P1）。</summary>
+    public static int ScaleIndexFor(int menuIndex, int fontCount) => menuIndex - fontCount - 1;
 
     // ===== 显示模式（M1-F10）：窗口 / 无边框窗口 / 全屏，即选即生效，F11 亦可循环 =====
     public static void OpenWindowMode(Main main)
@@ -99,7 +108,7 @@ public static class SettingsUi
     {
         var acts = new List<GAct> { GAct.Up, GAct.Down, GAct.Left, GAct.Right, GAct.Confirm, GAct.Cancel, GAct.Menu, GAct.QuickSave, GAct.QuickLoad };
         var opts = new List<string>();
-        foreach (var a in acts) opts.Add(GameInput.ActName(a) + "：" + GameInput.Describe(a));
+        foreach (var a in acts) opts.Add(L.T("keybind.line", GameInput.ActName(a), GameInput.Describe(a)));
         opts.Add(L.T("keybind.reset"));
         main.Ui.ShowMenu(L.T("keybind.title"), opts,
             i =>

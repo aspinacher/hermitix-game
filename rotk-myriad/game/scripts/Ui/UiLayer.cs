@@ -156,7 +156,16 @@ public partial class MenuPanel : Control
     public override void _Process(double delta)
     {
         if (_layer.Top != this) return;
-        if (_options.Count == 0) return;
+        if (_options.Count == 0)
+        {
+            // 0 选项菜单（如空队伍用治疗道具）：确认/取消均可关闭——此前 return 连取消键一并吞掉致软锁
+            if (GameInput.JustPressed(GAct.Confirm) || GameInput.JustPressed(GAct.Cancel))
+            {
+                _layer.Pop();
+                _onCancel?.Invoke();
+            }
+            return;
+        }
         if (GameInput.JustPressed(GAct.Down))
         {
             _index = (_index + 1) % _options.Count;

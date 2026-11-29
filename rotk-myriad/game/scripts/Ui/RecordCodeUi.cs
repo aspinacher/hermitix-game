@@ -244,14 +244,22 @@ public partial class RecordCodeUi : Control
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
             if (k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); return; }
-            if (k.Keycode == Keys.Confirm) { if (_awaitConfirm) CommitLoad(); else Submit(); GetViewport().SetInputAsHandled(); return; }
+            if (k.Keycode == Keys.Confirm)
+            {
+                if (_awaitConfirm) { CommitLoad(); GetViewport().SetInputAsHandled(); return; }
+                var cell = SpecialCellAction(_row, _col);
+                if (cell == "backspace") Backspace();                       // 退格格：X 同效
+                else if (cell == "submit") Submit();                        // 继续/确认格：提交
+                else PushChar((char)('0' + ((_row * 3 + _col) % 10)));      // 数字格：填入该格数字（文档交互「光标选格按 Z 填入」；此前一律当提交，数字格/退格格均失灵）
+                GetViewport().SetInputAsHandled(); return;
+            }
             if (k.Keycode == Keys.Cancel) { if (_awaitConfirm) AbortConfirm(); else Backspace(); GetViewport().SetInputAsHandled(); return; }
             // 数字键直输（0-9）；也接受小键盘
             // 注意：Godot 的 Key 枚举是 long 底层，差值必须显式转 int，否则 CS0266。
             int digit = -1;
             if (k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9) digit = (int)(k.Keycode - Key.Key0);
             else if (k.Keycode >= Key.Kp0 && k.Keycode <= Key.Kp9) digit = (int)(k.Keycode - Key.Kp0);
-            if (digit >= 0) { PushChar((char)('0' + digit)); GetViewport().SetInputAsHandled(); return; }
+            if (digit >= 0) { if (!_awaitConfirm) PushChar((char)('0' + digit)); GetViewport().SetInputAsHandled(); return; }   // 待确认态只接受确认/取消：数字键不得改动码槽（与 _pendingLoad 脱节防护）
         }
         else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
@@ -325,6 +333,10 @@ public partial class RecordCodeUi : Control
             MoveCursor(dir);
         }
     }
+
+    /// <summary>网格特殊格功能（对齐格上标签）：行 1/2/3 的第 10 列 = 退格 / 继续(提交) / 确认(提交)；其余（数字格）返回 null。</summary>
+    public static string? SpecialCellAction(int row, int col)
+        => (row >= 1 && col == SpecialCol) ? (row == 1 ? "backspace" : "submit") : null;
 
     /// <summary>光标移动：左右在 0-9 列内循环；上下在 4 行内循环（数字格与特殊格同列）。</summary>
     private void MoveCursor(int dir)

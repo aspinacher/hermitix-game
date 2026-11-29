@@ -31,11 +31,15 @@ public class GameState
     public int SpPool { get; set; }
     public int SpMax { get; set; }
 
-    /// 任命军师（智力>武力者方可）；空串=解除。
-    public void SetStrategist(string id)
+    /// 任命军师（智力>武力者方可）；空串=解除。返回 false=对象不存在或不堪资格（智≤武），未任命。
+    public bool SetStrategist(string id)
     {
-        StrategistId = id.Length == 0 || HasGeneral(id) ? id : StrategistId;
+        if (id.Length == 0) { StrategistId = ""; RecomputeSp(); return true; }
+        var g = Party.FirstOrDefault(x => x.Id == id) ?? Reserve.FirstOrDefault(x => x.Id == id);
+        if (g == null || !g.IsStrategist) return false;   // 资格校验：否则 RecomputeSp 见 Strategist()!=StrategistId → SpMax=0 计策全禁
+        StrategistId = id;
         RecomputeSp();
+        return true;
     }
 
     /// 空缺时自动任命智力最高的合格者（QoL；编成所可手动改，P4）。
@@ -55,8 +59,10 @@ public class GameState
     /// SP 上限由军师智力与等级决定 [复刻采用]。
     public void RecomputeSp()
     {
-        var s = Strategist();
-        if (s == null || s.Id != StrategistId) { SpMax = 0; SpPool = 0; return; }
+        // SP 由「已任命的行军军师」决定（按 Id 查找）：此前误用 Strategist()（在队最高智候选）与 StrategistId 比对，
+        // 编入更高智武将后候选≠任命 → SpMax 直接归零、计策全禁（ST-MS1 暴露的既有缺陷）
+        var s = Party.FirstOrDefault(g => g.Id == StrategistId);
+        if (s == null || !s.IsStrategist) { SpMax = 0; SpPool = 0; return; }
         SpMax = 20 + s.Def.Int / 5 + s.Level * 2;
         SpPool = SpMax;   // 重算即回满（任命/升级/读档时机触发；战斗内不重算）
         if (SpPool < SpMax && SpPool == 0) SpPool = SpMax;   // 保底：任命后立即可用
@@ -291,10 +297,11 @@ public class GameState
             while (g.Level < MaxLevel && g.Exp >= Formulas.ExpNeed(g.Level))
             {
                 g.Exp -= Formulas.ExpNeed(g.Level);
+                int oldMaxHp = g.MaxHp;
                 g.Level++;
                 g.Hp = g.MaxHp;   // E-HP：升级回复至复利上限（原作行为）
                 if (g.Msp > g.MaxMsp) g.Msp = g.MaxMsp;
-                msgs.Add(L.T("levelup.msg", g.Def.Name, g.Level, g.Def.GrowHp));
+                msgs.Add(L.T("levelup.msg", g.Def.Name, g.Level, g.MaxHp - oldMaxHp));   // 兵力上限增量按指数曲线实算（GrowHp 线性表已弃用）
             }
             for (int lv = oldLevel + 1; lv <= g.Level; lv++)
             {

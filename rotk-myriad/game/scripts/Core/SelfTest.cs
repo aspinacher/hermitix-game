@@ -235,6 +235,132 @@ public static class SelfTest
             m.State.LearnedTactics.Remove("jinChuan");
         }
 
+        // ============================================================
+        // 数据层缺陷回归（ST-DT1..3，2026-11-30 lead 直审数据域：升级提示实算/指数式升级口径/三语键对称）
+        // ============================================================
+        {
+            // ST-DT1：升级提示的兵力上限增量按指数曲线实算（GrowHp 线性表已弃用；关羽 GrowHp=35 ≠ 实际增量）
+            var gsDt = new GameState();
+            gsDt.NewGame(m.Db);
+            gsDt.AddGeneral(m.Db, "guanYu");
+            var dtGuan = gsDt.Party.Concat(gsDt.Reserve).First(x => x.Id == "guanYu");
+            int dtMaxBefore = dtGuan.MaxHp;
+            var dtMsgs = gsDt.GainPartyExp(m.Db, Formulas.ExpNeed(dtGuan.Level));   // 恰好升 1 级
+            int dtDelta = dtGuan.MaxHp - dtMaxBefore;
+            Check(dtGuan.Level == 2 && dtDelta > 0 && dtDelta != dtGuan.Def.GrowHp,
+               "ST-DT1a 前置：关羽升 1 级，实际增量 ≠ GrowHp 线性值（指数曲线）", "delta=" + dtDelta + " growHp=" + dtGuan.Def.GrowHp);
+            Check(dtMsgs.Exists(s => s == L.T("levelup.msg", "关羽", 2, dtDelta)),
+               "ST-DT1b 升级提示展示实算增量（非 GrowHp 字面值）", "expect=" + L.T("levelup.msg", "关羽", 2, dtDelta));
+
+            // ST-DT2：GrowHp=0 的可加入武将（颜良/文丑，原版成长表 NOT_LOCATED 未填）升级后 Hp=指数上限——旧 +0 口径失效
+            gsDt.AddGeneral(m.Db, "wenChou");
+            var dtWen = gsDt.Party.Concat(gsDt.Reserve).First(x => x.Id == "wenChou");
+            dtWen.Hp = 1;
+            gsDt.GainPartyExp(m.Db, Formulas.ExpNeed(dtWen.Level));
+            Check(dtWen.Def.GrowHp == 0 && dtWen.Level == 2 && dtWen.Hp == dtWen.MaxHp,
+               "ST-DT2 GrowHp=0 武将升级：Hp 回满至指数上限（不滞留 +0 口径）", "hp=" + dtWen.Hp + " max=" + dtWen.MaxHp);
+
+            // ST-DT3：三语文本键全集对称（zh-Hant 曾缺 61 键回退简体；防再退化）
+            var dtKeys = new List<string>();
+            foreach (var lang in new[] { "zh-Hans", "zh-Hant", "en" })
+            {
+                using var f = FileAccess.Open("res://data/texts/" + lang + ".json", FileAccess.ModeFlags.Read);
+                var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
+                dtKeys.Add(lang + "=" + (d?.Count ?? -1));
+            }
+            Check(dtKeys[0] == "zh-Hans=299" && dtKeys[1] == "zh-Hant=299" && dtKeys[2] == "en=299",
+               "ST-DT3 三语文本各 299 键对称（P3 文案铁律清扫 +44 键后仍全对称）", string.Join(" ", dtKeys));
+
+            // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
+            var dtSig = new List<string>();
+            foreach (var lang in new[] { "zh-Hans", "zh-Hant", "en" })
+            {
+                using var f4 = FileAccess.Open("res://data/texts/" + lang + ".json", FileAccess.ModeFlags.Read);
+                var d4 = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f4.GetAsText());
+                var sig = new List<string>();
+                foreach (var kv in d4!)
+                {
+                    var ph = System.Text.RegularExpressions.Regex.Matches(kv.Value, @"\{(\d+)\}")
+                        .Cast<System.Text.RegularExpressions.Match>().Select(x => x.Groups[1].Value).OrderBy(x => x).ToList();
+                    if (ph.Count > 0) sig.Add(kv.Key + "=" + string.Join(",", ph));
+                }
+                sig.Sort();
+                dtSig.Add(string.Join("|", sig));
+            }
+            Check(dtSig[0] == dtSig[1] && dtSig[1] == dtSig[2] && dtSig[0].Length > 0,
+               "ST-DT4 三语占位符签名全对称（格式化键参数集一致）", "sigLen=" + dtSig[0].Length);
+        }
+
+        // ============================================================
+        // 地图/UI 域缺陷回归（ST-MS1..5，2026-11-30 audit-mapscene-2 修复验收：军师资格/编成保底/HUD 参数/落点安全网）
+        // ============================================================
+        {
+            var gsMs = new GameState();
+            gsMs.NewGame(m.Db);                      // 行军=刘备
+            gsMs.AddGeneral(m.Db, "zhangFei");       // 张飞智≤武
+            gsMs.AddGeneral(m.Db, "zhuGeLiang");     // 诸葛亮智>武
+            bool appointFei = gsMs.SetStrategist("zhangFei");
+            Check(!appointFei && gsMs.StrategistId != "zhangFei" && gsMs.SpMax > 0,
+               "ST-MS1 任命智≤武将（张飞）被拒且 SP 池不归零", "ok=" + appointFei + " spMax=" + gsMs.SpMax);
+            bool appointZhuge = gsMs.SetStrategist("zhuGeLiang");
+            Check(appointZhuge && gsMs.StrategistId == "zhuGeLiang" && gsMs.SpMax > 0,
+               "ST-MS2 任命智>武军师（诸葛亮）成功", "spMax=" + gsMs.SpMax);
+            gsMs.SetStrategist("");
+
+            // ST-MS3：编成保底——最后 1 人不可调入预备；满 7 人不可再调入
+            var gsOne = new GameState();
+            gsOne.NewGame(m.Db);
+            Check(!gsOne.MoveToReserve(0), "ST-MS3a 最后 1 名行军成员不可调入预备", "party=" + gsOne.Party.Count);
+            var gsFull = new GameState();
+            gsFull.NewGame(m.Db);
+            foreach (var gid in new[] { "zhangFei", "zhuGeLiang", "zhaoYun", "maChao", "huangZhong", "weiYan" })
+                gsFull.AddGeneral(m.Db, gid);
+            gsFull.AddGeneral(m.Db, "yanLiang");   // 溢出入预备
+            Check(gsFull.Party.Count == GameState.PartyMax && gsFull.Reserve.Count > 0
+                  && !gsFull.MoveToParty(0), "ST-MS3b 出战满 7 人时拒绝再调入", "party=" + gsFull.Party.Count + " reserve=" + gsFull.Reserve.Count);
+
+            // ST-MS4：HUD 键位提示参数全消费（hudKeys 5 参/hud2 4 参，防占位符错位回归）
+            var hudKeys = L.T("map.hudKeys", L.T("menu.keyConfirm"), "K1", L.T("menu.keyCancel"), "K2", GameInput.Describe(GAct.Menu));
+            Check(!hudKeys.Contains("{") && hudKeys.Contains(GameInput.Describe(GAct.Menu)),
+               "ST-MS4 hudKeys 五位参数全消费且菜单键为实键名", "hud=" + hudKeys);
+            var hud2 = L.T("map.hud2", 100, 3, L.T("act.menu"), GameInput.Describe(GAct.Menu));
+            Check(!hud2.Contains("{"), "ST-MS4b hud2 四位参数全消费", "hud=" + hud2);
+
+            // ST-MS5：进图落点安全网——越界/阻挡坐标经 NearestWalkable 校正到界内可行格（P0 软锁修复）
+            var townMap = m.Db.GetMap("xuzhou");
+            var fpx = typeof(Tstd.Scenes.MapScene).GetField("_px", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var fpy = typeof(Tstd.Scenes.MapScene).GetField("_py", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var msScene = new Tstd.Scenes.MapScene();
+            msScene.Setup(townMap!, 9999, 9999);
+            int msX = (int)fpx!.GetValue(msScene)!, msY = (int)fpy!.GetValue(msScene)!;
+            Check(msX >= 0 && msX < townMap!.W && msY >= 0 && msY < townMap.H,
+               "ST-MS5a 越界进图坐标被校正到界内", "x=" + msX + " y=" + msY);
+            int wallX = -1, wallY = -1;
+            for (int yy = 0; yy < townMap!.H && wallX < 0; yy++)
+                for (int xx = 0; xx < townMap.W; xx++)
+                    if (townMap.Tiles[yy][xx] == 'W') { wallX = xx; wallY = yy; break; }
+            if (wallX >= 0)
+            {
+                var msWall = new Tstd.Scenes.MapScene();
+                msWall.Setup(townMap, wallX, wallY);
+                int wx = (int)fpx.GetValue(msWall)!, wy = (int)fpy.GetValue(msWall)!;
+                Check(!(wx == wallX && wy == wallY), "ST-MS5b 阻挡格落点被校正移开", "in=(" + wallX + "," + wallY + ") out=(" + wx + "," + wy + ")");
+            }
+            else Check(false, "ST-MS5b 前置：城内存在 'W' 墙格", "no wall found");
+        }
+
+        // ST-MS6/7：P3 打磨新增纯函数回归（字号菜单标题行越界防护 / 记录码特殊格功能映射）
+        {
+            Check(Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) == -1, "ST-MS6 字号菜单标题行（索引=字体数）映射 -1（此前 scales[-1] 越界崩溃）");
+            Check(Tstd.Ui.SettingsUi.ScaleIndexFor(4, 3) == 0 && Tstd.Ui.SettingsUi.ScaleIndexFor(7, 3) == 3
+               && Tstd.Ui.SettingsUi.ScaleIndexFor(8, 3) >= 4, "ST-MS6b 字号四档映射 0..3；越界索引 ≥4 由调用侧守卫拒绝");
+            Check(Tstd.Ui.RecordCodeUi.SpecialCellAction(1, 9) == "backspace", "ST-MS7 记录码第 2 行特殊格=退格");
+            Check(Tstd.Ui.RecordCodeUi.SpecialCellAction(2, 9) == "submit" && Tstd.Ui.RecordCodeUi.SpecialCellAction(3, 9) == "submit",
+               "ST-MS7b 记录码第 3/4 行特殊格=提交");
+            Check(Tstd.Ui.RecordCodeUi.SpecialCellAction(0, 9) == null && Tstd.Ui.RecordCodeUi.SpecialCellAction(2, 3) == null,
+               "ST-MS7c 数字格（含 0 行第 10 列）无特殊功能=填入数字");
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

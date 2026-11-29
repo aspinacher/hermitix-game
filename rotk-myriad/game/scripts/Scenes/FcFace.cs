@@ -245,10 +245,10 @@ public partial class FcIntroCard : Node2D
     /// <summary>各武将开场介绍词（原版开场文案）。</summary>
     public static string[] LinesFor(string id) => id switch
     {
-        "liuBei" => new[] { "为复兴汉室举兵", "中山靖王刘胜之后", "刘备·玄德" },
-        "guanYu" => new[] { "手使80斤重青龙偃月刀", "有万夫不当之勇的豪杰", "关羽　云长" },   // 原版开场文案（截图定谳 80斤重/万夫不当之勇）
-        "zhangFei" => new[] { "豹头环眼 燕颔虎须", "声若巨雷 势如奔马", "张飞　翼德" },   // 原截图未含张飞文案，按三国演义口径暂拟，待原版实拍校对
-        _ => new[] { "……", "……", "……" },
+        "liuBei" => new[] { L.T("intro.liuBei.1"), L.T("intro.liuBei.2"), L.T("intro.liuBei.3") },
+        "guanYu" => new[] { L.T("intro.guanYu.1"), L.T("intro.guanYu.2"), L.T("intro.guanYu.3") },   // 原版开场文案（键值逐字一致，走文本层）
+        "zhangFei" => new[] { L.T("intro.zhangFei.1"), L.T("intro.zhangFei.2"), L.T("intro.zhangFei.3") },   // 原截图未含张飞文案，按三国演义口径暂拟，待原版实拍校对
+        _ => new[] { L.T("intro.ellipsis"), L.T("intro.ellipsis"), L.T("intro.ellipsis") },
     };
 
     public override void _Draw()

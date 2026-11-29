@@ -44,6 +44,8 @@ public partial class MapScene : Node2D
     public void Setup(MapDef map, int x, int y)
     {
         _map = map;
+        // 落点安全网：越界/被阻挡的进图坐标自动就近校正（神行符旧坐标口径、越界存档、脏 Warp 的落点不再全封锁卡死，P0）
+        if (!InBounds(x, y) || Blocked(x, y)) (x, y) = NearestWalkable(x, y);
         _px = x; _py = y;
         _drawPos = TileTopLeft(x, y);
         _npcs.Clear();
@@ -114,6 +116,30 @@ public partial class MapScene : Node2D
     }
 
     private bool IsExitTile(int x, int y) => _map.Exits.Exists(e => e.X == x && e.Y == y);
+
+    /// <summary>就近可走格（BFS 全图扫描）：进图落点校正用——越界/阻挡/占位坐标不再导致全封锁软锁。</summary>
+    private (int X, int Y) NearestWalkable(int x, int y)
+    {
+        int cx = System.Math.Clamp(x, 0, _map.W - 1), cy = System.Math.Clamp(y, 0, _map.H - 1);
+        if (!Blocked(cx, cy)) return (cx, cy);
+        var seen = new HashSet<string> { cx + "," + cy };
+        var q = new Queue<(int X, int Y)>();
+        q.Enqueue((cx, cy));
+        int[] dx = { 0, 0, 1, -1 }, dy = { 1, -1, 0, 0 };
+        while (q.Count > 0)
+        {
+            var (qx, qy) = q.Dequeue();
+            for (int i = 0; i < 4; i++)
+            {
+                int nx = qx + dx[i], ny = qy + dy[i];
+                if (!InBounds(nx, ny)) continue;
+                if (!seen.Add(nx + "," + ny)) continue;
+                if (!Blocked(nx, ny)) return (nx, ny);
+                q.Enqueue((nx, ny));
+            }
+        }
+        return (cx, cy);   // 全图不可走（理论上不可达）：保持夹紧坐标
+    }
 
     private ExitDef? _pendingWarp;   // 触发器结算后的待执行传送（TriggerDef.Warp，#63 走查修复）
 
@@ -299,14 +325,20 @@ public partial class MapScene : Node2D
     private void RunNpc(NpcDef n)
     {
         if (n.Role == "training") { TrainingDialog(); return; }
-        if (n.Role == "shop" || n.Role == "itemShop") { Overlays.OpenShop(Main.I); return; }
+        if (n.Role == "shop") { Overlays.OpenShop(Main.I, "weapon"); return; }        // 武器店：武器/防具
+        if (n.Role == "itemShop") { Overlays.OpenShop(Main.I, "item"); return; }      // 道具店：消耗品/饰品
         if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
         if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
         var st = Main.I.State;
-        bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
         bool gated = n.RequiresFlag != null && !st.Flags.Contains(n.RequiresFlag);
+        if (gated)
+        {
+            // 门控未达成：中性台词，不剧透、不结算收益/旗标（郑玄舆图可提前领取→第一章整章可跳的修复）
+            Main.I.Ui.ShowMessages(new List<string> { L.T("npc.notNow") });
+            return;
+        }
+        bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
         var lines = pending ? n.Dialog : (n.DialogAfter != null ? n.DialogAfter : n.Dialog);
-        if (gated) lines = n.Dialog;
         var shown = new List<string>(lines);
         if (n.Role != "plain") shown.Add(L.T("menu.p4"));
 
@@ -393,8 +425,7 @@ public partial class MapScene : Node2D
                 {
                     if (g.Level >= GameState.MaxLevel) continue;
                     g.Level++;
-                    g.Hp += g.Def.GrowHp;
-                    if (g.Hp > g.MaxHp) g.Hp = g.MaxHp;
+                    g.Hp = g.MaxHp;   // E-HP：升级回复至复利上限（原作行为，与 GainPartyExp 同口径；GrowHp 线性表已弃用）
                 }
                 Main.I.State.AutoAppointStrategist();
                 Main.I.State.RecomputeSp();
@@ -500,7 +531,7 @@ public partial class MapScene : Node2D
                     case 'S': FcHd.StoneWall(this, rect, CurTile()); break;
                     case 'p': FcHd.PalaceRoof(this, rect, CurTile()); break;
                     case 'v': FcHd.PalaceWall(this, rect, CurTile()); break;
-                    case 's': FcHd.Shop(this, rect, CurTile(), "店"); break;
+                    case 's': FcHd.Shop(this, rect, CurTile(), L.T("map.shopSign")); break;
                     case 'h': FcHd.Tree(this, rect, CurTile()); break;
                     case 'r': FcHd.Lamp(this, rect, CurTile()); break;
                     default:  FcTile.Grass(this, rect, CurTile(), x, y); break; // T/C 城郭在出口层有名称标识
@@ -548,10 +579,10 @@ public partial class MapScene : Node2D
             _map.Name + (_map.IsWorld ? L.T("map.worldSuffix") : ""),
             HorizontalAlignment.Left, -1, 15, UiKit.Accent);
         DrawString(Main.I.CnFont, new Vector2(12, 708),
-            L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            L.T("map.hud2", st.Gold, st.Party.Count, L.T("act.menu"), GameInput.Describe(GAct.Menu)),
             HorizontalAlignment.Left, -1, 14, UiKit.TextDim);
         DrawString(Main.I.CnFont, new Vector2(12, 688),
-            L.T("map.hudKeys", L.T("menu.keyConfirm"), GameInput.Describe(GAct.Confirm), L.T("menu.keyCancel"), GameInput.Describe(GAct.Cancel), L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            L.T("map.hudKeys", L.T("menu.keyConfirm"), GameInput.Describe(GAct.Confirm), L.T("menu.keyCancel"), GameInput.Describe(GAct.Cancel), GameInput.Describe(GAct.Menu)),
             HorizontalAlignment.Left, -1, 12, UiKit.TextDim);
     }
 
@@ -575,7 +606,7 @@ public partial class MapScene : Node2D
         else
         {
             // NPC 职业造型差异化（铁匠/药师/老板娘/训练师/军师/文人/百姓）
-            FcJob.Draw(this, vcell, vt / 16f, string.IsNullOrEmpty(role) ? "common" : role, frame);   // FcJob=16 逻辑格坐标系，u=vt/16（修复：此前误传 vt 致 NPC 本体 8 倍超大画飞——核验 V5 根因）
+            FcJob.Draw(this, vcell, vt / 16f, FcJob.JobKey(role), frame);   // FcJob=16 逻辑格坐标系，u=vt/16（修复：此前误传 vt 致 NPC 本体 8 倍超大画飞——核验 V5 根因）
         }
 
         // 辨识度：NPC 头顶名牌（白字+深色偏移描边）

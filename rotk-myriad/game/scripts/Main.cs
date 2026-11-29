@@ -194,6 +194,8 @@ public partial class Main : Node
         var map = Db.GetMap(mapId);
         GameLog.Log($"EnterMap {mapId} ({x},{y}) 存在={map != null}");
         if (map == null) { Ui.ShowMessages(new List<string> { L.T("sys.mapMissing", mapId) }); return; }
+        x = System.Math.Clamp(x, 0, map.W - 1);   // 坐标夹紧：越界进图坐标不再索引越界（阻挡校正由 MapScene.Setup 安全网完成）
+        y = System.Math.Clamp(y, 0, map.H - 1);
         State.Map = mapId;
         State.X = x; State.Y = y;
         if (!map.IsWorld)
@@ -224,15 +226,16 @@ public partial class Main : Node
                 if (onWinCustom != null) onWinCustom(res);
                 else EnterMap(State.Map, State.X, State.Y);
             }
+            else if (info.StoryBattle)
+            {
+                // 剧情战（劣势战口径）：撤退/败北均推进剧情（t_caocao_battle CanFlee=true 设计语义）
+                if (onWinCustom != null) onWinCustom(res);
+                else EnterMap(State.Map, State.X, State.Y);
+            }
             else if (res.Fled)
             {
                 // 撤退成功提示已由引擎日志单次播报（BattleEngine.ChooseFlee Say(fleeOk)），此处不二次展示（P3b）
                 EnterMap(State.Map, State.X, State.Y);
-            }
-            else if (info.StoryBattle)
-            {
-                if (onWinCustom != null) onWinCustom(res);   // 剧情劣势战：撤退/败北均推进
-                else EnterMap(State.Map, State.X, State.Y);
             }
             else HandleDefeat();
         });

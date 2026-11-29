@@ -134,7 +134,7 @@ public partial class FcBattle : Node2D
         FcWindow.Box(this, new Rect2(0, 0, 960, 36));
         DrawString(Main.I.CnFont, new Vector2(12, 9), _spec.Name,
             HorizontalAlignment.Left, -1, 15, new Color(0.95f, 0.95f, 1f));
-        DrawString(Main.I.CnFont, new Vector2(948, 9), "FC·战斗",
+        DrawString(Main.I.CnFont, new Vector2(948, 9), L.T("fc.battleTag"),
             HorizontalAlignment.Right, -1, 13, new Color(0.55f, 0.65f, 0.9f));
 
         // ===== P2-2 演出层 =====

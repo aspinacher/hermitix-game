@@ -51,7 +51,7 @@ public static partial class Overlays
         var st = main.State;
         var opts = new List<string>();
         foreach (var g in st.Party)
-            opts.Add(g.Def.Name + "  Lv" + g.Level + "  " + L.T("status.hpShort", g.Hp, g.MaxHp));
+            opts.Add(L.T("status.partyLine", g.Def.Name, g.Level, L.T("status.hpShort", g.Hp, g.MaxHp)));
         if (opts.Count == 0) opts.Add(L.T("menu.emptyParty"));
         main.Ui.ShowMenu(L.T("menu.selectGeneral"), opts,
             i =>
@@ -63,7 +63,7 @@ public static partial class Overlays
                 var acc = main.Db.GetItem(g.Accessory);
                 var lines = new List<string>
                 {
-                    g.Def.Name + "　" + g.Def.Bio,
+                    L.T("status.nameBio", g.Def.Name, g.Def.Bio),
                     L.T("status.level", g.Level, g.Exp, Formulas.ExpNeed(g.Level)),
                     L.T("status.hp", g.Hp, g.MaxHp, g.Msp, g.MaxMsp),
                     w != null ? L.T("status.atk", g.Def.Str, w.Atk, g.Def.Int) : L.T("status.atkPlain", g.Def.Str, g.Def.Int),
@@ -114,8 +114,9 @@ public static partial class Overlays
         {
             if (it.Effect == "heal")
             {
+                if (st.Party.Count == 0) { OpenBag(main); return; }   // 空队无可选目标：不开 0 选项菜单（UiLayer 已有保底，此处更利落）
                 var names = new List<string>();
-                foreach (var g in st.Party) names.Add(g.Def.Name + "  " + g.Hp + "/" + g.MaxHp);
+                foreach (var g in st.Party) names.Add(L.T("menu.healTarget", g.Def.Name, g.Hp, g.MaxHp));
                 main.Ui.ShowMenu(L.T("menu.useWho", it.Name), names,
                     j =>
                     {
@@ -143,15 +144,15 @@ public static partial class Overlays
                 else OpenBag(main);
                 return;
             }
-                        main.Ui.ShowMessages(new List<string> { it.Name + "：", it.Desc }, () => OpenBag(main));
+                        main.Ui.ShowMessages(new List<string> { L.T("menu.itemName", it.Name), it.Desc }, () => OpenBag(main));
             return;
         }
         if (it.Type == "weapon" || it.Type == "armor" || it.Type == "mount")
         {
-            main.Ui.ShowMessages(new List<string> { L.T("menu.equipP4"), it.Name + "：" + it.Desc }, () => OpenBag(main));
+            main.Ui.ShowMessages(new List<string> { L.T("menu.equipP4"), L.T("menu.itemDesc", it.Name, it.Desc) }, () => OpenBag(main));
             return;
         }
-        main.Ui.ShowMessages(new List<string> { it.Name + "：" + it.Desc }, () => OpenBag(main));
+        main.Ui.ShowMessages(new List<string> { L.T("menu.itemDesc", it.Name, it.Desc) }, () => OpenBag(main));
     }
 
     private static void OpenSave(Main main)
@@ -163,8 +164,9 @@ public static partial class Overlays
             if (!SaveLoad.Has(p)) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotEmpty")); continue; }
             // 有档：附上该槽的记录码（记录码系统的对外标识，玩家据此在标题「记录码」处续局）
             var sd = SaveLoad.Load(p);
-            string code = sd != null ? RecordCode.Encode(sd) : "";
-            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? "　" + L.T("record.slot", code) : ""));
+            if (sd == null) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotCorrupt")); continue; }   // 损坏档显式标记，不冒充「已有存档」无码态（与 OpenLoad 口径一致）
+            string code = RecordCode.Encode(sd);
+            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? L.T("menu.slotCode", code) : ""));
         }
         main.Ui.ShowMenu(L.T("menu.saveTitle"), opts,
             i =>
@@ -187,7 +189,7 @@ public static partial class Overlays
             var sd0 = SaveLoad.Load(p);
             if (sd0 == null) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotCorrupt")); continue; }   // 损坏档≠空槽：显式标损坏，不冒充 used
             string code = RecordCode.Encode(sd0);
-            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? "　" + L.T("record.slot", code) : ""));
+            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? L.T("menu.slotCode", code) : ""));
         }
         main.Ui.ShowMenu(L.T("menu.loadTitle"), opts,
             i =>

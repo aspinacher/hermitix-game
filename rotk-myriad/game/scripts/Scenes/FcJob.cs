@@ -15,6 +15,16 @@ public static class FcJob
     private static Pal Scholar() => new() { Hat = new(0.20f, 0.18f, 0.16f), Hair = new(0.14f, 0.12f, 0.11f), Skin = new(0.95f, 0.82f, 0.66f), Cloth = new(0.60f, 0.58f, 0.50f), Cloth2 = new(0.45f, 0.43f, 0.37f), Trim = new(0.30f, 0.28f, 0.22f), Boot = new(0.22f, 0.19f, 0.15f) };
     private static Pal Commoner() => new() { Hat = new(0.45f, 0.38f, 0.28f), Hair = new(0.15f, 0.13f, 0.11f), Skin = new(0.94f, 0.79f, 0.63f), Cloth = new(0.62f, 0.55f, 0.42f), Cloth2 = new(0.48f, 0.42f, 0.32f), Trim = new(0.35f, 0.30f, 0.24f), Boot = new(0.25f, 0.21f, 0.16f) };
 
+    /// NPC 数据 Role → 造型库 job 键（此前直接透传 n.Role：shop/itemShop/training/palace 均不在 FcJob.Draw  switch 内 → 除宿屋外全部回落百姓）
+    public static string JobKey(string role) => role switch
+    {
+        "shop" => "shopWeapon",
+        "itemShop" => "shopItem",
+        "training" => "train",
+        "office" or "palace" => "scholar",
+        _ => "common",
+    };
+
     public static void Draw(Node2D d, Vector2 cell, float u, string job, int frame = 0)
     {
         Pal p = job switch

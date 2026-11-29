@@ -9,13 +9,13 @@ namespace Tstd.Ui;
 public static partial class Overlays
 {
     // ===== 商店 =====
-    public static void OpenShop(Main main)
+    public static void OpenShop(Main main, string kind = "weapon")
     {
         main.Ui.ShowMenu(L.T("shop.title"),
             new List<string> { L.T("shop.buy"), L.T("shop.sell"), L.T("shop.leave") },
             i =>
             {
-                if (i == 0) ShopBuy(main);
+                if (i == 0) ShopBuy(main, kind);
                 else if (i == 1) ShopSell(main);
                 else OpenFieldMenu(main);
             },
@@ -23,7 +23,7 @@ public static partial class Overlays
             pos: new Vector2(600, 90));
     }
 
-    private static void ShopBuy(Main main)
+    private static void ShopBuy(Main main, string kind = "weapon")
     {
         var st = main.State;
         var opts = new List<string>();
@@ -31,7 +31,10 @@ public static partial class Overlays
         foreach (var it in main.Db.Items.Values)
         {
             if (it.Price <= 0 || it.Type == "key" || it.Type == "mount") continue;
-            opts.Add(it.Name + "　" + it.Price + "金　" + it.Desc);
+            // 武器店=武器/防具，道具店=消耗品/饰品（此前两种店混售全部 29 把武器）
+            bool match = kind == "item" ? (it.Type == "consume" || it.Type == "accessory") : (it.Type == "weapon" || it.Type == "armor");
+            if (!match) continue;
+            opts.Add(L.T("shop.itemEntry", it.Name, it.Price, it.Desc));
             ids.Add(it.Id);
         }
         main.Ui.ShowMenu(L.T("shop.buy"), opts,
@@ -61,7 +64,7 @@ public static partial class Overlays
         {
             var it = main.Db.GetItem(kv.Key);
             if (it == null || it.Price <= 0 || it.Type == "key") continue;
-            opts.Add(it.Name + " ×" + kv.Value + "　→ " + it.Price / 2 + "金");
+            opts.Add(L.T("shop.sellEntry", it.Name, kv.Value, it.Price / 2));
             ids.Add(it.Id);
         }
         if (opts.Count == 0)
@@ -119,7 +122,7 @@ public static partial class Overlays
             main.Ui.ShowMessages(new List<string> { L.T("training.full", targetLv) }, () => OpenFieldMenu(main));
             return;
         }
-        var names = string.Join("、", eligible.Select(g => g.Def.Name + " LV" + g.Level));
+        var names = string.Join("、", eligible.Select(g => L.T("training.eligibleLine", g.Def.Name, g.Level)));
         main.Ui.ShowMenu(L.T("training.toLv", price, targetLv, names),
             new List<string> { L.T("training.go"), L.T("training.leave") },
             j =>
@@ -134,7 +137,7 @@ public static partial class Overlays
                 int lvUp = 0;
                 foreach (var g in st.Party)
                 {
-                    while (g.Level < targetLv) { g.Level++; g.Hp += g.Def.GrowHp; lvUp++; }
+                    while (g.Level < targetLv) { g.Level++; g.Hp = g.MaxHp; lvUp++; }   // E-HP：升级回复至复利上限（原作行为，与 GainPartyExp 同口径）
                 }
                 main.Ui.ShowMessages(new List<string> { L.T("training.doneLv", targetLv, lvUp) }, () => OpenFieldMenu(main));
             },
@@ -150,11 +153,11 @@ public static partial class Overlays
         for (int i = 0; i < st.Party.Count; i++)
         {
             var g = st.Party[i];
-            string tag = i < 5 ? "[战] " : "[预] ";
-            if (g.Id == st.StrategistId) tag += "[军] ";
-            opts.Add(tag + g.Def.Name + " Lv" + g.Level);
+            string tag = i < 5 ? L.T("depot.tagFront") : L.T("depot.tagBackup");
+            if (g.Id == st.StrategistId) tag += L.T("depot.tagStrategist");
+            opts.Add(tag + L.T("depot.memberLine", g.Def.Name, g.Level));
         }
-        foreach (var g in st.Reserve) opts.Add("[编] " + g.Def.Name + " Lv" + g.Level);
+        foreach (var g in st.Reserve) opts.Add(L.T("depot.tagReserve") + L.T("depot.memberLine", g.Def.Name, g.Level));
         opts.Add(L.T("depot.close"));
         main.Ui.ShowMenu(L.T("depot.title"), opts,
             i =>
@@ -172,19 +175,18 @@ public static partial class Overlays
         var st = main.State;
         var g = st.Party[idx];
         var opts = new List<string> { L.T("depot.out"), L.T("depot.strategist"), L.T("depot.dismiss"), L.T("depot.close") };
-        main.Ui.ShowMenu(L.T("depot.title") + " · " + g.Def.Name, opts,
+        main.Ui.ShowMenu(L.T("depot.titleMember", g.Def.Name), opts,
             i =>
             {
                 switch (i)
                 {
                     case 0:
-                        st.MoveToReserve(idx);
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        if (st.MoveToReserve(idx)) main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        else main.Ui.ShowMessages(new List<string> { L.T("depot.moveFail") }, () => OpenDepot(main));   // 保底留 1 人：失败不再弹成功
                         break;
                     case 1:
-                        st.SetStrategist(g.Id);
-                        var s = st.Strategist();
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", s?.Def.Name ?? L.T("status.none")) }, () => OpenDepot(main));
+                        if (st.SetStrategist(g.Id)) main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", g.Def.Name) }, () => OpenDepot(main));
+                        else main.Ui.ShowMessages(new List<string> { L.T("strategist.notQualified") }, () => OpenDepot(main));   // 智≤武任命→SP 池归零计策全禁的修复
                         break;
                     case 2:
                         bool dismissedP = st.Dismiss(g.Id, out var dMsgP);
@@ -201,15 +203,15 @@ public static partial class Overlays
     {
         var st = main.State;
         var g = st.Reserve[idx];
-        main.Ui.ShowMenu(L.T("depot.title") + " · " + g.Def.Name,
+        main.Ui.ShowMenu(L.T("depot.titleMember", g.Def.Name),
             new List<string> { L.T("depot.in"), L.T("depot.dismiss"), L.T("depot.close") },
             i =>
             {
                 switch (i)
                 {
                     case 0:
-                        st.MoveToParty(idx);
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        if (st.MoveToParty(idx)) main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
+                        else main.Ui.ShowMessages(new List<string> { L.T("depot.moveFail") }, () => OpenDepot(main));   // 出战已满 7 人：失败不再弹成功
                         break;
                     case 1:
                         bool dismissedR = st.Dismiss(g.Id, out var dMsgR);
@@ -233,7 +235,7 @@ public static partial class Overlays
             if (it == null) continue;
             bool match = slot == "weapon" ? it.Type == "weapon" : slot == "armor" ? it.Type == "armor" : slot == "accessory" ? it.Type == "accessory" : it.Type == "mount";
             if (!match) continue;
-            opts.Add(TierLabel(it) + it.Name + (it.ExclusiveFor.Length > 0 ? "［専］" : "") + " ×" + kv.Value + "　" + it.Desc);
+            opts.Add(L.T("equip.slotLine", TierLabel(it), it.Name, it.ExclusiveFor.Length > 0 ? L.T("equip.exclusiveMark") : "", kv.Value, it.Desc));
             ids.Add(it.Id);
         }
         main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name), opts,
@@ -249,17 +251,7 @@ public static partial class Overlays
     }
 
     /// E4 品级色标（T1 凡/T2 良/T3 精/T4 绝/T5 神——纯文本前缀，ShowMenu 无色文字用符号标识）。
-    private static string TierLabel(ItemDef it)
-    {
-        return it.Tier switch
-        {
-            2 => "［良］",
-            3 => "［精］",
-            4 => "［绝］",
-            5 => "［神］",
-            _ => ""
-        };
-    }
+    private static string TierLabel(ItemDef it) => it.Tier is >= 2 and <= 5 ? L.T("tier." + it.Tier) : "";
 
     /// 神行符：传送至已到访城镇。
     public static void OpenTeleport(Main main)
@@ -273,7 +265,7 @@ public static partial class Overlays
             if (map == null || map.IsWorld || map.Exits.Count == 0) continue;
             var e = map.Exits[0];
             opts.Add(map.Name);
-            targets.Add((tid, e.ToX, e.ToY));
+            targets.Add((tid, e.X, e.Y));   // 落点=本图出口格（城门）：此前误用 e.ToX/ToY（目的图坐标）→ 徐州落石墙、仙人居/山洞越界全封锁
         }
         if (opts.Count == 0)
         {

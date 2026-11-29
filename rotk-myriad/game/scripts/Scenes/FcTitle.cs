@@ -47,7 +47,7 @@ public partial class FcTitle : Node2D
         DrawLine(new Vector2(480 - lineW2 / 2, 382), new Vector2(480 + lineW2 / 2, 382), new Color(1f, 1f, 1f, 0.5f), 1f);
         // PRESS START 闪烁
         if (dropE >= 1f && (Mathf.Sin(_t * 3f) > -0.2f))
-            DrawString(Main.I.CnFont, new Vector2(480, 620), "按 确认键 开始", HorizontalAlignment.Center, -1, 20, new Color(1f, 0.92f, 0.55f));
+            DrawString(Main.I.CnFont, new Vector2(480, 620), L.T("title.pressStart"), HorizontalAlignment.Center, -1, 20, new Color(1f, 0.92f, 0.55f));
     }
 
     private void DrawMountain(float x0, float baseY, float scale, Color col)
@@ -84,10 +84,10 @@ public partial class FcTitle : Node2D
     public override void _Ready()
     {
         // 双层 Label 做描边标题（深色底 + 金主体）
-        _logoLabels[0] = MkLabel("三国演义", 60, new Vector2(160, 164), new Color(0.18f, 0.10f, 0.05f));
-        _logoLabels[1] = MkLabel("三国演义", 60, new Vector2(156, 160), new Color(0.95f, 0.80f, 0.30f));
-        _logoLabels[2] = MkLabel("万 象 书", 26, new Vector2(160, 250), new Color(0.18f, 0.10f, 0.05f));
-        _logoLabels[3] = MkLabel("万 象 书", 26, new Vector2(156, 246), new Color(0.97f, 0.90f, 0.70f));
+        _logoLabels[0] = MkLabel(L.T("title.logo"), 60, new Vector2(160, 164), new Color(0.18f, 0.10f, 0.05f));
+        _logoLabels[1] = MkLabel(L.T("title.logo"), 60, new Vector2(156, 160), new Color(0.95f, 0.80f, 0.30f));
+        _logoLabels[2] = MkLabel(L.T("title.logoSub"), 26, new Vector2(160, 250), new Color(0.18f, 0.10f, 0.05f));
+        _logoLabels[3] = MkLabel(L.T("title.logoSub"), 26, new Vector2(156, 246), new Color(0.97f, 0.90f, 0.70f));
     }
 
     public override void _Process(double delta)
