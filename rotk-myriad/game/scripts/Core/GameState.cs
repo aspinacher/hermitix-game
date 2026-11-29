@@ -355,6 +355,7 @@ public class GameState
         if (sd.PartyBackup != null)
             foreach (var pg in sd.PartyBackup)
             {
+                if (pg == null || string.IsNullOrEmpty(pg.Id)) continue;   // #71 打磨：元素级 null/空 Id 跳过（集合边界同一口径）
                 var def = db.GetGeneral(pg.Id);
                 if (def == null) continue;
                 var g2 = new GeneralState { Id = pg.Id, Def = def, Level = pg.Level };
@@ -362,12 +363,33 @@ public class GameState
                 g2.Weapon = pg.Weapon; g2.Armor = pg.Armor; g2.Mount = pg.Mount; g2.Accessory = pg.Accessory;
                 PartyBackup.Add(g2);
             }
-        foreach (var f in sd.Flags) Flags.Add(f);
-        foreach (var t in sd.LearnedTactics) LearnedTactics.Add(t);
-        foreach (var t in sd.VisitedTowns) VisitedTowns.Add(t);
-        foreach (var b in sd.Bag) Bag[b.Id] = b.Count;
-        foreach (var s in sd.Party) Party.Add(RestoreGeneral(db, s));
-        foreach (var s in sd.Reserve) Reserve.Add(RestoreGeneral(db, s));
+        // #71 打磨：损坏存档（JSON 显式 null，如 {"Flags": null}）反序列化会把 List 属性整体置 null，
+        // System.Text.Json 不抛 JsonException，裸 foreach 直接 NRE 打崩读档界面（355 行 PartyBackup 已有防护，
+        // 此处六处口径不一致——修齐）。集合一律空安全遍历；元素 null 或 Id 空者跳过（元素级损坏同理不进运行时状态）。
+        if (sd.Flags != null)
+            foreach (var f in sd.Flags) Flags.Add(f);
+        if (sd.LearnedTactics != null)
+            foreach (var t in sd.LearnedTactics) LearnedTactics.Add(t);
+        if (sd.VisitedTowns != null)
+            foreach (var t in sd.VisitedTowns) VisitedTowns.Add(t);
+        if (sd.Bag != null)
+            foreach (var b in sd.Bag)
+            {
+                if (b == null || string.IsNullOrEmpty(b.Id)) continue;
+                Bag[b.Id] = b.Count;
+            }
+        if (sd.Party != null)
+            foreach (var s in sd.Party)
+            {
+                if (s == null || string.IsNullOrEmpty(s.Id)) continue;
+                Party.Add(RestoreGeneral(db, s));
+            }
+        if (sd.Reserve != null)
+            foreach (var s in sd.Reserve)
+            {
+                if (s == null || string.IsNullOrEmpty(s.Id)) continue;
+                Reserve.Add(RestoreGeneral(db, s));
+            }
         StrategistId = sd.StrategistId;
         AutoAppointStrategist();
         RecomputeSp();

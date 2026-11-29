@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
 using Tstd.Core;
@@ -33,6 +34,21 @@ public static class SaveLoad
         {
             var sd = JsonSerializer.Deserialize<SaveData>(f.GetAsText(), new JsonSerializerOptions { AllowTrailingCommas = true });
             if (sd == null) return null;
+            // 反序列化边界归一化（#71 打磨）：JSON 显式 null（手改/损坏存档常见形态，如 {"Flags": null}）
+            // 会把 List 属性整体置 null 且不抛 JsonException，击穿下游 FromSaveData 的集合遍历（NRE 打崩读档界面）。
+            // 此处统一归一化为空集合/空串，使 Load 的任何调用方（读档 UI / 回放导入 / SelfTest）拿到一致形状；
+            // GameState.FromSaveData 侧保留同名防御（双边界：SelfTest 直调路径同样受保护）。
+            sd.Flags ??= new List<string>();
+            sd.VisitedTowns ??= new List<string>();
+            sd.LearnedTactics ??= new List<string>();
+            sd.Party ??= new List<SaveGeneral>();
+            sd.Reserve ??= new List<SaveGeneral>();
+            sd.Bag ??= new List<BagEntry>();
+            sd.PartyBackup ??= new List<SaveGeneral>();
+            sd.SavedAt ??= "";
+            sd.Map ??= "";
+            sd.TownReturnMap ??= "";
+            sd.StrategistId ??= "";
             if (sd.SaveVersion < SaveData.CurrentSaveVersion) MigrateToCurrent(sd);
             else if (sd.SaveVersion > SaveData.CurrentSaveVersion)
                 // 高版本存档：按现状忽略（宽松读入，多余字段由 System.Text.Json 丢弃）——

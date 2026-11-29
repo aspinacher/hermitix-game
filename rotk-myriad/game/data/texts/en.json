@@ -180,7 +180,7 @@
   "help.move": "Move: Arrow keys or WASD",
   "help.confirm": "Confirm/Talk: Z or Enter",
   "help.cancel": "Cancel/Back: X or Esc",
-  "help.menu": "Open menu: C (status/items/achievements/settings/saves)",
+  "help.menu": "Open menu: C (status/items/settings/saves)",
   "help.quickSave": "Quick save: F5　Quick load: F9",
   "help.battle": "Battle: pick a command and confirm; Defend halves damage; Formations set by strategist",
   "help.rebind": "Rebind keys: Menu > Settings > Key Bindings (keyboard & gamepad, saved instantly)",

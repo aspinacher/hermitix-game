@@ -306,6 +306,33 @@ public static class SelfTest
             var fresh = new SaveData();
             Check(fresh.SaveVersion == 1, "ST-SV11 SaveData 默认 SaveVersion=1", "v=" + fresh.SaveVersion);
 
+            // ST-SV18：损坏档（集合字段显式 null）读入不崩、归一化后非 null、已知标量字段保留
+            // （#71 打磨回归：JSON {"Flags": null} 等形态曾令 List 属性整体置 null，
+            //   FromSaveData 裸 foreach NRE 打崩读档界面；修于 SaveLoad.Load 边界 + FromSaveData 双侧）
+            const string corruptPath = "user://saves/_selftest_corrupt.json";
+            using (var fcor = FileAccess.Open(corruptPath, FileAccess.ModeFlags.Write))
+                fcor.StoreString("{\"SaveVersion\":1,\"SavedAt\":\"corrupt\",\"Chapter\":2,\"Flags\":null," +
+                                 "\"Gold\":100,\"Provisions\":50,\"Map\":\"xuzhou\",\"X\":3,\"Y\":4,\"VisitedTowns\":null," +
+                                 "\"LearnedTactics\":null,\"TownReturnMap\":\"\",\"PartyBackup\":null," +
+                                 "\"StrategistId\":\"\",\"Party\":null,\"Reserve\":null,\"Bag\":null}");
+            var ldc = SaveLoad.Load(corruptPath);
+            Check(ldc != null && ldc.Flags != null && ldc.Party != null && ldc.Reserve != null
+               && ldc.Bag != null && ldc.VisitedTowns != null && ldc.LearnedTactics != null
+               && ldc.Gold == 100 && ldc.Map == "xuzhou",
+               "ST-SV18 损坏档（集合字段显式 null）读入归一化后不为 null 且已知字段保留",
+               ldc == null ? "load=null" : ("flags=" + (ldc.Flags?.Count ?? -1) + " party=" + (ldc.Party?.Count ?? -1) + " gold=" + ldc.Gold));
+
+            // ST-SV18b：同一损坏档经 FromSaveData 全路径（含军师重任命/SP 重算/初始计策补齐）不抛异常
+            bool corruptFsdOk = false; string corruptFsdCtx = "skip(load=null)";
+            if (ldc != null)
+            {
+                var sc2 = new GameState();
+                sc2.FromSaveData(m.Db, ldc);   // 抛异常即进程退出码非 0（无头自检失败）
+                corruptFsdOk = sc2.Map == "xuzhou" && sc2.Party.Count == 0 && sc2.StrategistId == "";
+                corruptFsdCtx = "map=" + sc2.Map + " party=" + sc2.Party.Count + " spMax=" + sc2.SpMax;
+            }
+            Check(corruptFsdOk, "ST-SV18b 损坏档 FromSaveData 全路径不抛 NRE（空编队降级态）", corruptFsdCtx);
+
             // ST-SV16：终章口径 = 末章 EndFlag，且存在地图事件置位它（通关点可达）
             string lastEnd = m.Db.Chapters.Count > 0 ? m.Db.Chapters[^1].EndFlag : "";
             bool endReachable = false;
