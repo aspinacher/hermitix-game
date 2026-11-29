@@ -31,11 +31,11 @@ public class GameState
     public int SpPool { get; set; }
     public int SpMax { get; set; }
 
-    /// 任命军师（智力>武力者方可）；空串=解除。返回 false=对象不存在或不堪资格（智≤武），未任命。
+    /// 任命军师（行军队伍中智力>武力者方可）；空串=解除。返回 false=对象不存在/不在行军或不堪资格（智≤武），未任命。
     public bool SetStrategist(string id)
     {
         if (id.Length == 0) { StrategistId = ""; RecomputeSp(); return true; }
-        var g = Party.FirstOrDefault(x => x.Id == id) ?? Reserve.FirstOrDefault(x => x.Id == id);
+        var g = Party.FirstOrDefault(x => x.Id == id);   // 第 7 轮打磨：仅行军成员可任命——RecomputeSp/AutoAppointStrategist/Strategist 三处均只扫行军，预备任命即 SpMax 恒 0 的静默死局（UI 无此入口，API 侧纵深对齐）
         if (g == null || !g.IsStrategist) return false;   // 资格校验：否则 RecomputeSp 见 Strategist()!=StrategistId → SpMax=0 计策全禁
         StrategistId = id;
         RecomputeSp();
@@ -111,6 +111,7 @@ public class GameState
         if (g.Accessory.Length > 0) AddItem(g.Accessory, 1);   // 饰品槽（E5 接线）离队同回包
         Party.RemoveAll(x => x.Id == id);
         Reserve.RemoveAll(x => x.Id == id);
+        PartyBackup.RemoveAll(x => x.Id == id);   // 第 7 轮打磨：单人线备份同步摘除——否则 ExitSoloLine 把已解雇武将连同装备一起还原（装备还额外复制一份进包）
         if (StrategistId == id) AutoAppointStrategist();
 
         return true;

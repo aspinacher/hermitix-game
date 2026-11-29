@@ -404,6 +404,46 @@ public static class SelfTest
             else Check(false, "ST-MS5b 前置：城内存在 'W' 墙格", "no wall found");
         }
 
+        // ST-DP1..3：第 7 轮打磨（编成所交互层）——军师仅限行军任命 / 解雇摘除单人线备份（防复活+装备复制）/ 解雇保底
+        {
+            // ST-DP1：预备成员任命军师须被拒（旧实现 SetStrategist 接受预备，而 RecomputeSp/AutoAppoint/Strategist 三处只认行军→SpMax 恒 0 静默死局）
+            var gsDp1 = new GameState();
+            gsDp1.NewGame(m.Db);
+            gsDp1.AddGeneral(m.Db, "zhuGeLiang");     // 智>武，入行军
+            Check(gsDp1.SetStrategist("zhuGeLiang") && gsDp1.SpMax > 0,
+               "ST-DP0 前置：行军内任命智>武军师成功且 SP 正常", "spMax=" + gsDp1.SpMax);
+            gsDp1.MoveToReserve(gsDp1.Party.FindIndex(x => x.Id == "zhuGeLiang"));   // 诸葛亮调入预备（行军仍 ≥1）
+            bool appointReserve = gsDp1.SetStrategist("zhuGeLiang");
+            Check(!appointReserve && gsDp1.StrategistId != "zhuGeLiang",
+               "ST-DP1 预备成员任命军师被拒（SpMax 恒 0 静默死局已堵）", "ok=" + appointReserve + " sid=" + gsDp1.StrategistId);
+            Check(!gsDp1.SetStrategist("noSuchGeneral"), "ST-DP1b 不存在 id 任命同样被拒", "sid=" + gsDp1.StrategistId);
+
+            // ST-DP2：解雇摘除单人线备份——旧实现 dismiss 后 ExitSoloLine 把被解雇武将连同装备一起还原（装备还额外复制一份进包）
+            var gsDp2 = new GameState();
+            gsDp2.NewGame(m.Db);                              // 行军=刘备
+            gsDp2.AddGeneral(m.Db, "zhouCang");               // 2 人：否则单人线仅 1 人，解雇被保底拒绝
+            gsDp2.AddItem("duanJian", 1);
+            gsDp2.Equip(m.Db, gsDp2.Party.Find(x => x.Id == "liuBei"), "weapon", "duanJian");
+            int bagBefore = gsDp2.CountItem("duanJian");
+            gsDp2.EnterSoloLine("liuBei");                   // 备份=[刘备(持短剑),周仓]；行军=刘备
+            gsDp2.AddGeneral(m.Db, "guanPing");               // 单人线途中入队（行军 2 人，解雇放行）
+            bool dmLiu = gsDp2.Dismiss("liuBei", out var dmMsgLiu);
+            Check(dmLiu && !gsDp2.HasGeneral("liuBei") && gsDp2.CountItem("duanJian") == bagBefore + 1,
+               "ST-DP2a 单人线解雇先行军成员生效且装备恰好回包 1 把", "ok=" + dmLiu + " bag=" + gsDp2.CountItem("duanJian") + "/" + (bagBefore + 1));
+            gsDp2.ExitSoloLine();                            // 旧实现：刘备连同短剑被备份还原（背包短剑+身上短剑=装备复制）
+            Check(!gsDp2.HasGeneral("liuBei") && gsDp2.HasGeneral("zhouCang") && gsDp2.HasGeneral("guanPing")
+                  && gsDp2.CountItem("duanJian") == bagBefore + 1,
+               "ST-DP2b 合流不复活被解雇武将、装备不复制（单人线新成员仍在）",
+               "hasLiu=" + gsDp2.HasGeneral("liuBei") + " hasZhou=" + gsDp2.HasGeneral("zhouCang") + " hasGuanP=" + gsDp2.HasGeneral("guanPing") + " bag=" + gsDp2.CountItem("duanJian"));
+
+            // ST-DP3：仅 1 名成员时解雇被拒且给出原因（保底留 1 人：否则战斗层 Current() 越界）
+            var gsDp3 = new GameState();
+            gsDp3.NewGame(m.Db);
+            bool dm3 = gsDp3.Dismiss("liuBei", out var dmMsg3);
+            Check(!dm3 && gsDp3.HasGeneral("liuBei") && !string.IsNullOrEmpty(dmMsg3),
+               "ST-DP3 仅 1 名成员时解雇被拒且播报原因", "ok=" + dm3 + " msg=" + (dmMsg3 ?? "<null>"));
+        }
+
         // ST-MS6/7：P3 打磨新增纯函数回归（字号菜单标题行越界防护 / 记录码特殊格功能映射）
         {
             Check(Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) == -1, "ST-MS6 字号菜单标题行（索引=字体数）映射 -1（此前 scales[-1] 越界崩溃）");

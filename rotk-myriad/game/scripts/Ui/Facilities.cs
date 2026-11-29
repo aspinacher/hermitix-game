@@ -167,7 +167,7 @@ public static partial class Overlays
                 else DepotReserveMenu(main, i - st.Party.Count);
             },
             () => OpenFieldMenu(main),
-            pos: new Vector2(80, 90), size: new Vector2(820, 60 + 30 * opts.Count));
+            pos: new Vector2(80, 90), size: new Vector2(820, 60 + 30 * System.Math.Min(opts.Count, 14)));   // 面板高按 14 行封顶（MenuPanel MaxRows 同口径；行军≤7+预备可远超，ShopBuy/OpenEquipSlot 同一模式）
     }
 
     private static void DepotMemberMenu(Main main, int idx)
@@ -190,7 +190,7 @@ public static partial class Overlays
                         break;
                     case 2:
                         bool dismissedP = st.Dismiss(g.Id, out var dMsgP);
-                        main.Ui.ShowMessages(new List<string> { dMsgP ?? L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        main.Ui.ShowMessages(new List<string> { dismissedP ? L.T("depot.dismissed", g.Def.Name) : dMsgP ?? L.T("depot.moveFail") }, () => OpenDepot(main));   // 失败不再弹成功（与调动/任命同口径；null 兜底仅理论可达：模态流中成员必在场）
                         break;
                     default: OpenDepot(main); break;
                 }
@@ -215,7 +215,7 @@ public static partial class Overlays
                         break;
                     case 1:
                         bool dismissedR = st.Dismiss(g.Id, out var dMsgR);
-                        main.Ui.ShowMessages(new List<string> { dMsgR ?? L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        main.Ui.ShowMessages(new List<string> { dismissedR ? L.T("depot.dismissed", g.Def.Name) : dMsgR ?? L.T("depot.moveFail") }, () => OpenDepot(main));   // 失败不再弹成功（同行军成员解雇口径）
                         break;
                     default: OpenDepot(main); break;
                 }
