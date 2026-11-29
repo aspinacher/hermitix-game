@@ -134,6 +134,17 @@ public static class RecordCode
     }
 
     /// <summary>
+    /// 是否为第 1 组原版码（新局码，正本标注「新局」）——D-07 §5.1：命中即新开局
+    /// （其余 5 组目标态未载明，走「暂不可读取」提示，不得虚构加载效果）。
+    /// </summary>
+    public static bool IsNewGameCode(string code)
+    {
+        if (string.IsNullOrEmpty(code)) return false;
+        string norm = NormalizeLegacy(code);
+        return norm == LegacyProjections[0] || norm == LegacyByteCodes[0];
+    }
+
+    /// <summary>
     /// 扫描 4 个存档槽（slot1/slot2/slot3/quick），各自算码比对。
     /// 命中返回该槽路径（user://saves/slotN.json 或 user://saves/quick.json），未命中返回 null。
     /// 读档失败（文件缺失/损坏/版本异常）的槽跳过。

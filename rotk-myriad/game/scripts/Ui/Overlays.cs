@@ -11,7 +11,7 @@ public static partial class Overlays
     {
         main.Ui.ShowMenu(
             L.T("menu.title", Main.I.Db.GetMap(main.State.Map)?.Name ?? ""),
-            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.settings"), "训练所", L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
+            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.settings"), L.T("training.title"), L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
             i =>
             {
                 switch (i)

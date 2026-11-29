@@ -16,8 +16,10 @@ namespace Tstd.Ui;
 ///   · X 退格（删最后一位）；确认格 / Z 提交；Esc 取消回标题。
 ///   · 满 4 位自动提交；确认格也可强制提交（未满 4 位 → record.invalid）。
 ///
-/// 提交结果：命中槽 → Main.I.LoadFromData(sd)；未命中 → record.notFound /
-///   record.legacy（FC 原版码）/ record.invalid，均留在本界面不退出。
+/// 提交结果：命中槽 → 状态摘要 + 二次确认后 Main.I.LoadFromData(sd)（4 位码空间
+///   碰撞缓解：同码不同态不得静默读错档，D-07 §9 风险2 / D-09 §4）；新局码 → 新开局
+///   （D-07 §5.1）；其余原版码 → record.legacy（目标态未载明，不得虚构加载效果）；
+///   未命中 → record.notFound / record.invalid，均留在本界面不退出。
 /// </summary>
 public partial class RecordCodeUi : Control
 {
@@ -42,6 +44,8 @@ public partial class RecordCodeUi : Control
     private readonly Label _newGame;
 
     private readonly List<char> _entered = new();      // 已输入的码字符
+    private bool _awaitConfirm;                        // 命中存档待二次确认（码空间碰撞缓解）
+    private SaveData? _pendingLoad;                    // 待确认的命中存档
     private int _row;                                  // 光标行 0..3
     private int _col;                                  // 光标列 0..9
 
@@ -172,6 +176,7 @@ public partial class RecordCodeUi : Control
     /// <summary>提交：扫描 4 个存档槽比对记录码。</summary>
     private void Submit()
     {
+        if (_awaitConfirm) return;   // 命中待确认态：只接受确认键提交/取消键中止，防重复提交穿透
         if (_entered.Count < RecordCode.Length)
         {
             SetMessage(L.T("record.invalid"));
@@ -180,7 +185,9 @@ public partial class RecordCodeUi : Control
         string code = new string(_entered.ToArray());
         if (RecordCode.IsLegacyCode(code))
         {
-            SetMessage(L.T("record.legacy"));
+            // D-07 §5.1：新局码（第 1 组，正本标注「新局」）→ 新开局；其余 5 组目标态未载明 → 暂不可读取
+            if (RecordCode.IsNewGameCode(code)) { Close(); Main.I.NewGame(); }
+            else SetMessage(L.T("record.legacy"));
             return;
         }
         string? path = RecordCode.FindSlotByCode(code);
@@ -195,9 +202,32 @@ public partial class RecordCodeUi : Control
             SetMessage(L.T("record.notFound"));
             return;
         }
+        // 码空间碰撞缓解（D-07 §9 风险2 / D-09 §4）：展示状态摘要，玩家确认后再读档
+        _pendingLoad = sd;
+        _awaitConfirm = true;
+        string mapName = Main.I.Db.GetMap(sd.Map)?.Name ?? sd.Map;
+        SetMessage(L.T("record.summary", sd.Chapter, mapName, sd.Gold));
+    }
+
+    /// <summary>确认读取待确认的命中存档（二次确认，防同码不同态读错档）。</summary>
+    private void CommitLoad()
+    {
+        var sd = _pendingLoad;
+        _pendingLoad = null;
+        _awaitConfirm = false;
         SetMessage(L.T("record.ok"));
         Close();
-        Main.I.LoadFromData(sd);
+        if (sd != null) Main.I.LoadFromData(sd);
+    }
+
+    /// <summary>中止待确认态：清空已输入，回到码输入。</summary>
+    private void AbortConfirm()
+    {
+        _pendingLoad = null;
+        _awaitConfirm = false;
+        _entered.Clear();
+        SetMessage("");
+        Refresh();
     }
 
     private void Close()
@@ -214,8 +244,8 @@ public partial class RecordCodeUi : Control
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
             if (k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); return; }
-            if (k.Keycode == Keys.Confirm) { Submit(); GetViewport().SetInputAsHandled(); return; }
-            if (k.Keycode == Keys.Cancel) { Backspace(); GetViewport().SetInputAsHandled(); return; }
+            if (k.Keycode == Keys.Confirm) { if (_awaitConfirm) CommitLoad(); else Submit(); GetViewport().SetInputAsHandled(); return; }
+            if (k.Keycode == Keys.Cancel) { if (_awaitConfirm) AbortConfirm(); else Backspace(); GetViewport().SetInputAsHandled(); return; }
             // 数字键直输（0-9）；也接受小键盘
             // 注意：Godot 的 Key 枚举是 long 底层，差值必须显式转 int，否则 CS0266。
             int digit = -1;

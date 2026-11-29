@@ -66,7 +66,7 @@ public static partial class Overlays
         }
         if (opts.Count == 0)
         {
-            main.Ui.ShowMessages(new List<string> { L.T("menu.bagEmpty") }, () => OpenShop(main));
+            main.Ui.ShowMessages(new List<string> { L.T("shop.noSellable") }, () => OpenShop(main));
             return;
         }
         main.Ui.ShowMenu(L.T("shop.sell"), opts,
@@ -116,18 +116,18 @@ public static partial class Overlays
         var eligible = st.Party.Where(g => g.Level < targetLv).ToList();
         if (eligible.Count == 0)
         {
-            main.Ui.ShowMessages(new List<string> { "全员已达 LV" + targetLv + "，无需训练。" }, () => OpenFieldMenu(main));
+            main.Ui.ShowMessages(new List<string> { L.T("training.full", targetLv) }, () => OpenFieldMenu(main));
             return;
         }
         var names = string.Join("、", eligible.Select(g => g.Def.Name + " LV" + g.Level));
-        main.Ui.ShowMenu("训练所（" + price + " 金 → 全员 LV" + targetLv + "）\n待训：" + names,
-            new List<string> { "训练", "离开" },
+        main.Ui.ShowMenu(L.T("training.toLv", price, targetLv, names),
+            new List<string> { L.T("training.go"), L.T("training.leave") },
             j =>
             {
                 if (j != 0) { OpenFieldMenu(main); return; }
                 if (st.Gold < price)
                 {
-                    main.Ui.ShowMessages(new List<string> { "金币不足（需 " + price + "）。" }, () => OpenFieldMenu(main));
+                    main.Ui.ShowMessages(new List<string> { L.T("training.noGold", price) }, () => OpenFieldMenu(main));
                     return;
                 }
                 st.Gold -= price;
@@ -136,7 +136,7 @@ public static partial class Overlays
                 {
                     while (g.Level < targetLv) { g.Level++; g.Hp += g.Def.GrowHp; lvUp++; }
                 }
-                main.Ui.ShowMessages(new List<string> { "训练完成！全员提升至 LV" + targetLv + "（共升 " + lvUp + " 级）。" }, () => OpenFieldMenu(main));
+                main.Ui.ShowMessages(new List<string> { L.T("training.doneLv", targetLv, lvUp) }, () => OpenFieldMenu(main));
             },
             () => OpenFieldMenu(main),
             pos: new Vector2(240, 280), size: new Vector2(480, 170));
@@ -187,8 +187,8 @@ public static partial class Overlays
                         main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", s?.Def.Name ?? L.T("status.none")) }, () => OpenDepot(main));
                         break;
                     case 2:
-                        st.Dismiss(g.Id);
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        bool dismissedP = st.Dismiss(g.Id, out var dMsgP);
+                        main.Ui.ShowMessages(new List<string> { dMsgP ?? L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
                         break;
                     default: OpenDepot(main); break;
                 }
@@ -212,8 +212,8 @@ public static partial class Overlays
                         main.Ui.ShowMessages(new List<string> { L.T("depot.moved", g.Def.Name) }, () => OpenDepot(main));
                         break;
                     case 1:
-                        st.Dismiss(g.Id);
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
+                        bool dismissedR = st.Dismiss(g.Id, out var dMsgR);
+                        main.Ui.ShowMessages(new List<string> { dMsgR ?? L.T("depot.dismissed", g.Def.Name) }, () => OpenDepot(main));
                         break;
                     default: OpenDepot(main); break;
                 }
@@ -283,7 +283,7 @@ public static partial class Overlays
         main.Ui.ShowMenu(L.T("teleport.title"), opts,
             i =>
             {
-                if (!st.RemoveItem("shenXingFu", 1)) { main.Ui.ShowMessages(new List<string> { L.T("menu.bagEmpty") }, () => OpenBag(main)); return; }
+                if (!st.RemoveItem("shenXingFu", 1)) { main.Ui.ShowMessages(new List<string> { L.T("sys.noItem") }, () => OpenBag(main)); return; }
                 var t = targets[i];
                 Main.I.EnterMap(t.Map, t.X, t.Y);
             },
