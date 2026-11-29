@@ -68,3 +68,11 @@ research/tunshi-fc/工具链/临时/fb16/
 research/tunshi-fc/工具链/临时/fbv/
 research/tunshi-fc/工具链/临时/pg/
 research/tunshi-fc/工具链/临时/*.png
+
+# ===== 作废方向遗留（修仙版 rotk-myriad 全盘作废，用户裁决 2026-11-29）=====
+rotk-myriad/installer/
+tools/make_portable.py
+
+# ===== 暂存/任务档案（本地工作区）=====
+_trash_20261129/
+.task-memory/

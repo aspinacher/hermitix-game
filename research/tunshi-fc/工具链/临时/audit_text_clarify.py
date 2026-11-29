@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""澄清三项：glyph-table 乱码性质 / pg36-37-records 比对修正 / 控制段按段长判定"""
+"""澄清三项：glyph-table 乱码性质 / pg36-37-records 比对修正 / 控制段按段长判定
+
+2026-11-29 勘误（本脚本旧版误报）：
+旧版用 `s.encode("utf-8").decode("gbk")` 探测「双重编码」——该变换对**正确编码的 UTF-8 中文同样会产出
+乱码**（不可逆损失变换），凡含汉字的单元格都会被判为乱码，得出「205/256 行 mojibake」的假阳性结论。
+正确判据（现版）：
+  a) 文件原始字节以 strict UTF-8 解码无错误、无 U+FFFD；
+  b) 已知期望值抽检（如 agree_sources 应为「单源」）实读命中；
+  c) 真正双重编码的文本特征是**解码失败/替换符**或十进制以上异常高位串，本文件均不满足。
+"""
 import csv
 import io
 from collections import Counter
@@ -9,12 +18,14 @@ ROOT = "D:/workspace/hermitix-game/research/tunshi-fc"
 ROM = "D:/Desktop/吞食天地2 诸葛孔明传.nes"
 
 
-def moji(s):
+def encoding_health(path):
+    raw = open(path, "rb").read()
     try:
-        r = s.encode("utf-8").decode("gbk")
-        return r
-    except Exception:
-        return None
+        t = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        return "UTF-8 strict 解码失败: %s" % e
+    n_fffd = t.count("\ufffd")
+    return "strict-UTF-8 OK; U+FFFD=%d; bytes=%d" % (n_fffd, len(raw))
 
 
 gt = list(csv.reader(io.open(ROOT + "/数据表/角色/glyph-table.csv", encoding="utf-8-sig")))
@@ -23,20 +34,13 @@ print("glyph-table row0 全18列:")
 for i, (h, v) in enumerate(zip(hdr, rows[0])):
     print("  [%02d] %-18s = %r" % (i, h, v[:60]))
 
-cnt, samples = 0, []
-for r in rows:
-    for cell in r:
-        if not cell:
-            continue
-        m = moji(cell)
-        if m and m != cell and any("\u4e00" <= ch <= "\u9fff" for ch in m):
-            cnt += 1
-            if len(samples) < 3:
-                samples.append((cell, m))
-            break
-print("\n双重编码(mojibake)行数: %d/256" % cnt)
-for a, b in samples:
-    print("  例: %r -> %r" % (a[:36], b[:36]))
+print("\n[编码健康检查] 角色/glyph-table.csv:", encoding_health(ROOT + "/数据表/角色/glyph-table.csv"))
+print("[编码健康检查] 文本/pg36-37-records.csv:", encoding_health(ROOT + "/数据表/文本/pg36-37-records.csv"))
+# 期望值抽检（旧假阳性声称 '单源'->'鍗曟簮'）
+agree_col = hdr.index("agree_sources")
+vals = Counter(r[agree_col] for r in rows)
+print("agree_sources 实读分布 top5:", vals.most_common(5))
+print("旧版声称的乱码对 '鍗曟簮' 是否为实读值:", "鍗曟簮" in vals)
 print("confidence 分布:", dict(Counter(r[14] for r in rows)))
 print("hanzi_myread 前5:", Counter(r[11] for r in rows).most_common(5))
 print("hanzi_worker 前5:", Counter(r[12] for r in rows).most_common(5))

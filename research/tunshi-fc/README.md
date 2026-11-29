@@ -50,7 +50,7 @@ research/tunshi-fc/
 │   ├── fixed-bank-disasm.txt   ← 固定 bank 全量反汇编
 │   ├── entry-traversal.txt     ← 入口遍历
 │   ├── 跑测/                   ← 模拟器跑测产物（含 framebuffer 基线）
-│   └── 临时/                   ← 全部可复现脚本（524 个 .py + 中间产物）
+│   └── 临时/                   ← 全部可复现脚本（209 个 .py + 中间产物；2026-11-29 实点，旧作 524 为笔误）
 ├── 设计文档/                   ← 取证侧方案（地图/剧情/角色/可行性报告）
 ├── 数据表/                     ← 机读数据（CSV）
 │   ├── maps/                   ← 地图域全链
@@ -134,6 +134,10 @@ bank 0x37 页0x37 CPU $A0E0-$BD4F（文件 0x6E0F0-0x6FD5F），按 $FF 切 467 
 ---
 
 ## 5. 复现方式
+
+> **2026-11-29 复现性实证**：map_decode2.py 重跑 7 张地图 CSV（world-grid / blocks-128B /
+> tile-table / tile-table-alt / attr-table / event-ptr-tables / map-bank-zones）与正本**逐字节一致**
+> （`工具链/临时/audit_repro_map.py`，输出 `工具链/临时/repro_out/`）；209 个取证脚本已从暂存区全量恢复。
 
 ```bash
 # 环境：Python3（标准库即可）
