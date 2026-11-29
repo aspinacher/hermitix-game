@@ -209,7 +209,33 @@ public class Data
             }
         }
 
-        if (Chapters.Count == 0) Errors.Add("chapters.json 未定义任何章节");
+        ValidateChapters(Chapters, Errors);
+    }
+
+    /// <summary>章节数据边界校验（第 16 轮，承接 ShowChapterIntro/NewGame/SyncChapter 的数据面）：
+    /// Title 缺失→章节头渲染「——  ——」；StartFlag 缺失/重复→ResetToInitialState 与 SyncChapter
+    /// 章号推进静默失效（封顶或按最大序号跳章）；EndFlag 缺失/重复→章末无法置位、后续章节内容锁死；
+    /// Intro 元素 null→MsgPanel 单行 Label.Text=null 未定义行为（与 Before/After 的 P2-8 同款）。
+    /// 口径同 CheckLines：加载期拦截代替运行时崩溃。返回原样错误列表（便于单测）。</summary>
+    public static void ValidateChapters(List<ChapterDef> chapters, List<string> errors)
+    {
+        if (chapters == null || chapters.Count == 0) { errors.Add("chapters.json 未定义任何章节"); return; }
+        var seenStart = new HashSet<string>();
+        var seenEnd = new HashSet<string>();
+        for (int i = 0; i < chapters.Count; i++)
+        {
+            var ch = chapters[i];
+            string head = "章节[" + (string.IsNullOrEmpty(ch.Id) ? i.ToString() : ch.Id) + "] ";
+            if (string.IsNullOrEmpty(ch.Id)) errors.Add(head + "缺 Id");
+            if (string.IsNullOrEmpty(ch.Title)) errors.Add(head + "缺 Title（章节头渲染为空）");
+            if (string.IsNullOrEmpty(ch.StartFlag)) errors.Add(head + "缺 StartFlag（新游戏落旗/章号推进失效）");
+            else if (!seenStart.Add(ch.StartFlag)) errors.Add(head + "StartFlag 重复: " + ch.StartFlag + "（章号按最大序号重算会跳章）");
+            if (string.IsNullOrEmpty(ch.EndFlag)) errors.Add(head + "缺 EndFlag（章末旗标无法置位，后续章节内容锁死）");
+            else if (!seenEnd.Add(ch.EndFlag)) errors.Add(head + "EndFlag 重复: " + ch.EndFlag);
+            if (ch.Intro != null)
+                foreach (var l in ch.Intro)
+                    if (l == null) { errors.Add(head + "Intro 含 null 元素（MsgPanel 单行渲染未定义行为）"); break; }
+        }
     }
 
     private void CheckJoinIds(string head, List<string>? joinIds)

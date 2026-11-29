@@ -739,6 +739,54 @@ public static class SelfTest
             Check(tiEnClean && tiEnVal == "Language", "ST-TI2 en title.language 无汉字渗漏（旧值「语言 Language」→ Language）", "en=" + tiEnVal);
         }
 
+        // ST-CI1：第 16 轮打磨（章节介绍承接面）——chapters.json 数据契约 + ValidateChapters 坏数据实锤
+        {
+            // ST-CI1a：九章数据契约实况（ShowChapterIntro 读 [0]、NewGame/SyncChapter 读 StartFlag/EndFlag）
+            var chs = m.Db.Chapters;
+            bool ciOk = chs.Count == 9;
+            for (int i = 0; i < chs.Count && ciOk; i++)
+                ciOk = chs[i].Id == "ch" + (i + 1) && !string.IsNullOrEmpty(chs[i].Title)
+                    && !string.IsNullOrEmpty(chs[i].StartFlag) && !string.IsNullOrEmpty(chs[i].EndFlag)
+                    && chs[i].Intro != null && chs[i].Intro.Count > 0 && chs[i].Intro.All(l => l != null);
+            Check(ciOk, "ST-CI1a 九章顺序 id ch1..ch9 且 Title/StartFlag/EndFlag 非空、Intro 非空无 null 元素",
+                "n=" + chs.Count + " ids=" + string.Join(",", chs.Select(c => c.Id)));
+            Check(L.T("sys.chapterHead", "X") == "—— X ——", "ST-CI1a chapterHead 占位格式", L.T("sys.chapterHead", "X"));
+            // NewGame 落旗=Chapters[0].StartFlag（章一门控的数据耦合点：ResetToInitialState/SyncChapter 同源）
+            var gsCi = new GameState();
+            gsCi.NewGame(m.Db);
+            Check(gsCi.HasFlag(m.Db.Chapters[0].StartFlag) && gsCi.Chapter == 1,
+               "ST-CI1a NewGame 落旗=Chapters[0].StartFlag 且 Chapter=1（数据耦合点回归护栏）",
+               "flag=" + m.Db.Chapters[0].StartFlag);
+
+            // ST-CI1b：ValidateChapters 坏数据逐项报错、干净数据零报错（加载期拦截的可测纯函数）
+            System.Func<List<ChapterDef>, int> errCount = list =>
+            {
+                var errs = new List<string>();
+                Data.ValidateChapters(list, errs);
+                return errs.Count;
+            };
+            var ciOk1 = new List<ChapterDef>
+            {
+                new ChapterDef { Id = "ch1", Title = "t", StartFlag = "a", EndFlag = "b", Intro = new List<string> { "x" } },
+                new ChapterDef { Id = "ch2", Title = "t", StartFlag = "c", EndFlag = "d", Intro = new List<string>() },
+            };
+            var ciBad = new List<ChapterDef>
+            {
+                new ChapterDef { Id = "ch1", Title = "", StartFlag = "", EndFlag = "", Intro = new List<string> { null } },
+                new ChapterDef { Id = "", Title = "t", StartFlag = "a", EndFlag = "c", Intro = new List<string>() },
+                new ChapterDef { Id = "ch3", Title = "t", StartFlag = "a", EndFlag = "d", Intro = null },
+            };
+            var errsBad = new List<string>();
+            Data.ValidateChapters(ciBad, errsBad);
+            Check(errCount(ciOk1) == 0 && errsBad.Count >= 5
+               && errsBad.Any(e => e.Contains("Title")) && errsBad.Any(e => e.Contains("StartFlag"))
+               && errsBad.Any(e => e.Contains("EndFlag")) && errsBad.Any(e => e.Contains("null 元素"))
+               && errsBad.Any(e => e.Contains("重复")) && errsBad.Any(e => e.Contains("缺 Id")),
+               "ST-CI1b ValidateChapters 坏数据逐项报错（Title/StartFlag/EndFlag/Intro null 元素/重复旗标/缺 Id）+ 干净数据零报错",
+               "ok=" + errCount(ciOk1) + " bad=" + errsBad.Count + " | " + string.Join(" / ", errsBad));
+            Check(errCount(new List<ChapterDef>()) == 1, "ST-CI1b 空章节列表报「未定义任何章节」", "n=0");
+        }
+
         // ST-SR1：第 11 轮打磨（招降约生成域）——已在花名册的武将不再出价 + 同战同 id 只出一个要约
         {
             // 构造战胜局：新 GameState → 敌位灌入指定武将 → 敌全倒地后反射调用私有 CheckEnd → WinBattle 生成要约。
