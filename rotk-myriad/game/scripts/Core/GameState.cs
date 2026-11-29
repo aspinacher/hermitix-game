@@ -132,8 +132,23 @@ public class GameState
     public void ExitSoloLine()
     {
         if (PartyBackup.Count == 0) return;
+        // 单人线期间入队的新成员先摘出（#71 接缝审计：t_gucheng 的 JoinIds=周仓/关平/赵云 在 ApplyGains
+        // 先于 restore 落队，旧实现一句 Party.Clear() 把它们连同已写的一次性旗标一起蒸发——不走隐藏剧情线
+        // 即永久失去这三名武将）。按 Id 去重：备份已有同名者保留备份实例（避免单人线重入生成 1 级副本）。
+        var backupIds = new HashSet<string>(PartyBackup.Select(g => g.Id));
+        var soloJoins = Party.Concat(Reserve).Where(g => !backupIds.Contains(g.Id)).ToList();
         Party.Clear(); Reserve.Clear();
-        foreach (var g in PartyBackup) { Party.Add(g); }
+        // 备份合流同样遵守 PartyMax=7（与 MoveToParty/AddGeneral 同一不变量）：旧实现无脑全塞 Party，
+        // 备份含预备时（7+N）行军超编——战斗 7 行位/编成所均按 ≤7 假设（P3 行距批同源）。
+        foreach (var g in PartyBackup)
+        {
+            if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);
+        }
+        foreach (var g in soloJoins)
+        {
+            if (HasGeneral(g.Id)) continue;
+            if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);
+        }
         PartyBackup.Clear();
         AutoAppointStrategist();
         RecomputeSp();

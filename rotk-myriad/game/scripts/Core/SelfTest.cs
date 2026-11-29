@@ -604,6 +604,49 @@ public static class SelfTest
             Check(seen18.Count == m.Db.Maps.Count, "ST-SC18c 全部地图从起点可达（无死图）", "seen=" + seen18.Count + "/" + m.Db.Maps.Count);
         }
 
+        // ST-SC19：双线恢复合流（#71 接缝审计：t_gucheng 的 restore 与 JoinIds 同结算——旧 ExitSoloLine
+        // 一句 Party.Clear() 蒸发单人线期间入队的周仓/关平/赵云（旗标一次性，无隐藏剧情线即永久丢失）；
+        // 另备份回填无脑全塞 Party，备份含预备时行军超编 7）
+        {
+            var st19 = m.State;
+            var snapP19 = st19.Party.ToList(); var snapR19 = st19.Reserve.ToList();
+            // 场景A：单人线途中入队 → 恢复后保留（t_gucheng 口径）
+            st19.Party.Clear(); st19.Reserve.Clear(); st19.PartyBackup.Clear();
+            st19.AddGeneral(m.Db, "liuBei");
+            st19.AddGeneral(m.Db, "guanYu");
+            st19.EnterSoloLine("guanYu");
+            Check(st19.Party.Count == 1 && st19.Party[0].Id == "guanYu" && st19.PartyBackup.Count == 2,
+                "ST-SC19 前置：单人线仅存关羽、备份 2 人", "p=" + st19.Party.Count + " b=" + st19.PartyBackup.Count);
+            st19.AddGeneral(m.Db, "zhouCang");    // 模拟 t_gucheng JoinIds 第一人
+            st19.AddGeneral(m.Db, "guanPing");
+            Check(st19.Party.Count == 3, "ST-SC19 前置：单人线途中入队 2 人（行军 3 人）");
+            st19.ExitSoloLine();
+            Check(st19.HasGeneral("zhouCang") && st19.HasGeneral("guanPing"),
+                "ST-SC19a 单人线途中入队武将在恢复后保留（旧实现被 Party.Clear 蒸发）");
+            Check(st19.HasGeneral("liuBei") && st19.Party.Count + st19.Reserve.Count == 4,
+                "ST-SC19a 备份成员+新成员全员在场（刘备/关羽/周仓/关平=4）",
+                "n=" + (st19.Party.Count + st19.Reserve.Count));
+            Check(st19.Party.Count <= GameState.PartyMax, "ST-SC19a 行军编队 ≤ PartyMax=7", "p=" + st19.Party.Count);
+            // 场景B：备份含预备（行军满 7 + 预备 2）→ 恢复后行军不超编、全员不丢
+            st19.Party.Clear(); st19.Reserve.Clear(); st19.PartyBackup.Clear();
+            foreach (var id in new[] { "liuBei", "guanYu", "zhangFei", "zhuGeLiang", "zhaoYun", "maChao", "huangZhong" })
+                st19.AddGeneral(m.Db, id);          // 行军 7（满编）
+            st19.AddGeneral(m.Db, "weiYan");        // 预备 1
+            st19.AddGeneral(m.Db, "pangTong");      // 预备 2
+            int totalB = st19.Party.Count + st19.Reserve.Count;
+            Check(totalB == 9 && st19.Reserve.Count == 2, "ST-SC19b 前置：行军 7 满编 + 预备 2", "n=" + totalB);
+            st19.EnterSoloLine("guanYu");
+            st19.ExitSoloLine();
+            Check(st19.Party.Count + st19.Reserve.Count == 9,
+                "ST-SC19b 备份合流全员不丢（含预备成员）", "n=" + (st19.Party.Count + st19.Reserve.Count));
+            Check(st19.Party.Count <= GameState.PartyMax,
+                "ST-SC19b 行军编队 ≤ PartyMax=7（溢出入预备，旧实现 9 人全塞行军超编）", "p=" + st19.Party.Count);
+            // 还原名册（后续用例的名册假设不受影响）
+            st19.Party.Clear(); st19.Reserve.Clear(); st19.PartyBackup.Clear();
+            foreach (var g in snapP19) st19.Party.Add(g);
+            foreach (var g in snapR19) st19.Reserve.Add(g);
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");
