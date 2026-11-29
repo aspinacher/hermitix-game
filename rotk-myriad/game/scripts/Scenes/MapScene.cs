@@ -352,6 +352,14 @@ public partial class MapScene : Node2D
         if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
         if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
         var st = Main.I.State;
+        // 副本入口 NPC：结算全落定后传送（#71 数据域审计补修——NpcDef.Warp 曾未建模被 JSON 静默丢弃，
+        // cave1「幽冥入口」/jingzhou「关羽英灵」两处副本永久锁死）。入口语义=传送门：首次结算与
+        // 已读 DialogAfter 两条闭合路径都进图（出洞后可再进）。Data.Validate 已加落点合法性拦截。
+        System.Action enterWarp = () =>
+        {
+            if (n.Warp == null) return;
+            Main.I.EnterMap(n.Warp.ToMap, n.Warp.ToX, n.Warp.ToY);
+        };
         // pending 口径统一走 HasFlag（{cycle} 展开；MapScene 旧用裸 Contains，与 AddFlag/HasFlag 三处不一致——P2-9）
         bool pending = n.SetFlag != null && !st.HasFlag(n.SetFlag);
         var lines = pending ? n.Dialog : (n.DialogAfter != null ? n.DialogAfter : n.Dialog);
@@ -362,24 +370,24 @@ public partial class MapScene : Node2D
             // 剧情选项分支：条件不足的选项置灰但仍可见（「限定可错过」需让玩家看得见错过的是什么）
             if (n.Choices != null && n.Choices.Count > 0)
             {
-                if (!pending) return;   // 已结算的 NPC 不再重放选项：防重选刷奖励/剧透「已错过」（P1-4）
+                if (!pending) { enterWarp(); return; }   // 已结算的 NPC 不再重放选项：防重选刷奖励/剧透「已错过」（P1-4）；入口 NPC 仍放行
                 ShowChoices(st, n.Choices, n.ChoiceTitle, () =>
                 {
                     ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
                     var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
                     Main.I.Ui.ShowMessages(msgs, () =>
                     {
-                        if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
+                        if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter, enterWarp); else enterWarp();
                     });
                 }, onCancel: null);   // NPC 选项取消=本次不选：NPC 保持 pending，下次交谈仍可抉择（旧实现取消即写 SetFlag 标记完成，与「限定可错过」耦合）
                 return;
             }
-            if (!pending) return;
+            if (!pending) { enterWarp(); return; }
             ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
             var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
             Main.I.Ui.ShowMessages(msgs, () =>
             {
-                if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
+                if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter, enterWarp); else enterWarp();
             });
         });
     }

@@ -565,6 +565,45 @@ public static class SelfTest
             Settings.Set("fontScale", scaleSave.ToString(System.Globalization.CultureInfo.InvariantCulture));   // 还原（Set 即写盘）
         }
 
+        // ST-SC18：NPC Warp 接线 + 全图可达（#71 数据域审计：NpcDef.Warp 曾未建模 → JSON 静默丢弃 →
+        // cave1「幽冥入口」/jingzhou「关羽英灵」两副本永久锁死；Data.Validate 加落点拦截，RunNpc 结算后传送）
+        {
+            Check(typeof(Tstd.Core.NpcDef).GetProperty("Warp") != null, "ST-SC18a NpcDef 建模 Warp 字段（副本入口数据不再被静默丢弃）");
+            int npcWarps = 0;
+            foreach (var mp in m.Db.Maps.Values)
+                foreach (var n2 in mp.Npcs)
+                {
+                    if (n2.Warp == null) continue;
+                    npcWarps++;
+                    var to = m.Db.GetMap(n2.Warp.ToMap);
+                    bool landingOk = to != null && n2.Warp.ToX >= 0 && n2.Warp.ToY >= 0
+                        && n2.Warp.ToY < to.Tiles.Count && n2.Warp.ToX < to.Tiles[n2.Warp.ToY].Length
+                        && Data.Walkable(to, to.Tiles[n2.Warp.ToY][n2.Warp.ToX]);
+                    Check(landingOk, "ST-SC18b NPC[" + n2.Name + "] Warp → " + n2.Warp.ToMap + " 落点可走");
+                }
+            Check(npcWarps == 2, "ST-SC18b 全库 NPC Warp 恰为 2 处（幽冥入口/关羽英灵）", "n=" + npcWarps);
+            // 可达性：Exits + 触发器 Warp + NPC Warp，从新档起点 xuzhou BFS 覆盖全部地图（死图检测）
+            var adj18 = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+            foreach (var mp in m.Db.Maps.Values)
+            {
+                var outs = new System.Collections.Generic.HashSet<string>();
+                foreach (var e2 in mp.Exits) outs.Add(e2.ToMap);
+                foreach (var t2 in mp.Triggers) if (t2.Warp != null) outs.Add(t2.Warp.ToMap);
+                foreach (var n2 in mp.Npcs) if (n2.Warp != null) outs.Add(n2.Warp.ToMap);
+                adj18[mp.Id] = outs;
+            }
+            var seen18 = new System.Collections.Generic.HashSet<string>();
+            var stack18 = new System.Collections.Generic.Stack<string>();
+            stack18.Push("xuzhou");
+            while (stack18.Count > 0)
+            {
+                var cur = stack18.Pop();
+                if (!seen18.Add(cur)) continue;
+                if (adj18.TryGetValue(cur, out var nxt)) foreach (var t3 in nxt) if (m.Db.GetMap(t3) != null) stack18.Push(t3);
+            }
+            Check(seen18.Count == m.Db.Maps.Count, "ST-SC18c 全部地图从起点可达（无死图）", "seen=" + seen18.Count + "/" + m.Db.Maps.Count);
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

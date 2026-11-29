@@ -41,7 +41,7 @@ public class TacticDef : HasId
     public string School { get; set; } = ""; // fire / water / stone / heal / assist / special（对齐 tactics.json 实际值，2026-11-22 修 R1 注释漂移）
     public int Mp { get; set; }
     public double Power { get; set; }
-    public string Target { get; set; } = "one"; // one / allEnemies / oneAlly / allAllies / self
+    public string Target { get; set; } = "one"; // one / allEnemies / oneAlly / allAllies / allAlly / field / self（allAlly=全体恢复一次扣 SP；field=战斗外计策，BattleEngine.cs:192/BattleScene.cs:232 实装——2026-11-30 补注释漂移）
     public int LearnLevel { get; set; }
     public int? IntMin { get; set; }   // 军师智力区间，null = 无门槛
     public int? IntMax { get; set; }
@@ -53,7 +53,7 @@ public class NpcDef
     public int X { get; set; }
     public int Y { get; set; }
     public string Name { get; set; } = "";
-    public string Role { get; set; } = "plain"; // plain / shop / itemShop / inn / pub / depot / office / palace
+    public string Role { get; set; } = "plain"; // plain / shop / itemShop / inn / pub / depot / office / palace / training（训练所：MapScene.RunNpc 早退分支，2026-11-30 补注释漂移）
     public List<string> Dialog { get; set; } = new();
     public string? RequiresFlag { get; set; }
     public string? SetFlag { get; set; }
@@ -65,6 +65,7 @@ public class NpcDef
     public List<string>? DialogAfter { get; set; }
     public List<ChoiceDef>? Choices { get; set; }   // 剧情选项（分支）
     public string? ChoiceTitle { get; set; }         // 选项面板标题（缺省用 story.choice）
+    public ExitDef? Warp { get; set; }   // 结算后传送（副本入口：对白/选项/奖励全落定后进图；复用 ExitDef 的 ToMap/ToX/ToY）
 }
 
 public class ExitDef

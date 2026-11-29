@@ -141,6 +141,18 @@ public class Data
                 if (!InBounds(map, n.X, n.Y)) { Errors.Add(head + "NPC 越界: " + n.Name); continue; }
                 if (BlockedTile(map, map.Tiles[n.Y][n.X])) Errors.Add(head + "NPC 站在阻挡格: " + n.Name);
                 if (!npcCells.Add(n.X + "," + n.Y)) Errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
+                // NPC Warp 目标校验（#71 数据域审计补：与触发器 Warp 同口径——NpcDef.Warp 曾未建模，
+                // cave1/jingzhou 两处副本入口的 Warp 被 JSON 静默丢弃，幽冥洞/英灵殿永久锁死）
+                if (n.Warp != null)
+                {
+                    if (!Maps.ContainsKey(n.Warp.ToMap)) Errors.Add(head + "NPC[" + n.Name + "] Warp 指向不存在的地图: " + n.Warp.ToMap);
+                    else
+                    {
+                        var to = Maps[n.Warp.ToMap];
+                        if (!InBounds(to, n.Warp.ToX, n.Warp.ToY) || !Walkable(to, to.Tiles[n.Warp.ToY][n.Warp.ToX]))
+                            Errors.Add(head + "NPC[" + n.Name + "] Warp 落点不可走: " + n.Warp.ToMap + " " + n.Warp.ToX + "," + n.Warp.ToY);
+                    }
+                }
                 // 对白集合边界（P2-8）：默认非空的 List（C# = new()）被 JSON 显式 null 覆盖 → 裸 foreach/拷贝构造 NRE。
                 // 可空字段（DialogAfter/Note，List<string>?）的 null=设计上的缺表态，不校验。
                 CheckLines(head + "NPC[" + n.Name + "] ", n.Dialog, "Dialog");
