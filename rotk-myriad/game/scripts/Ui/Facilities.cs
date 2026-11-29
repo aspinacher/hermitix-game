@@ -184,7 +184,7 @@ public static partial class Overlays
                     case 1:
                         st.SetStrategist(g.Id);
                         var s = st.Strategist();
-                        main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", s?.Def.Name ?? L.T("ach.none")) }, () => OpenDepot(main));
+                        main.Ui.ShowMessages(new List<string> { L.T("depot.appointed", s?.Def.Name ?? L.T("status.none")) }, () => OpenDepot(main));
                         break;
                     case 2:
                         st.Dismiss(g.Id);

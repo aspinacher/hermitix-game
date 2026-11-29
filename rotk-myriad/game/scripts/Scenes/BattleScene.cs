@@ -131,12 +131,6 @@ public partial class BattleScene : Control
         {
             var b = _engine.Players[i];
             string tag = "";
-            var st = Main.I.State;
-            if (st.Ach.Equipped.TryGetValue("aura", out var cid))
-            {
-                var c = Main.I.Db.GetCosmetic(cid);
-                if (c != null) tag = "◆";
-            }
             _playerRows[i].Text = (b.Alive ? ((i == _engine.CommandIndex && _engine.Phase == "Command" ? "▶" : "")
                 + tag + b.Name + "　兵力 " + System.Math.Max(0, b.Gen.Hp) + "/" + b.Gen.MaxHp
                 + (b.Defending ? "　[防]" : "")) : L.T("battle.down"));
@@ -328,7 +322,6 @@ public partial class BattleScene : Control
     {
         var res = _engine.Result;
         var msgs = new List<string>(res.SettleMsgs);
-        msgs.AddRange(Main.I.CheckAchievements());
 
         var next = new Queue<System.Action>();
         for (int i = res.Offers.Count - 1; i >= 0; i--)
@@ -366,8 +359,7 @@ public partial class BattleScene : Control
         if (offer.Mode == "gold") st.Gold -= offer.GoldCost;
         if (offer.Mode == "mount") st.RemoveItem("mingMa", 1);
         st.AddGeneral(Main.I.Db, offer.EnemyId);
-        VoiceService.SpeakBat("bat_join");   // M4：入队喊话（战后招降路径，与地图入队路径一致）
-        _engine.Result.JoinedNames.Add(offer.EnemyName);
+        _engine.Result.JoinedNames.Add(offer.EnemyId);
         var joinMsgs = new List<string> { L.T("surrender.joined", offer.EnemyName) };
         if (offer.Mode == "gold") joinMsgs.Add(L.T("surrender.paid", offer.GoldCost));
         Main.I.Ui.ShowMessages(joinMsgs);

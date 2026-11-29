@@ -10,15 +10,12 @@ public class Data
     public Dictionary<string, GeneralDef> Generals { get; } = new();
     public Dictionary<string, ItemDef> Items { get; } = new();
     public Dictionary<string, TacticDef> Tactics { get; } = new();
-    public Dictionary<string, AchievementDef> Achievements { get; } = new();
-    public Dictionary<string, CosmeticDef> Cosmetics { get; } = new();
     public Dictionary<string, MapDef> Maps { get; } = new();
     public List<ChapterDef> Chapters { get; } = new();
     public List<string> Errors { get; } = new();
 
     public GeneralDef? GetGeneral(string id) => Generals.TryGetValue(id, out var v) ? v : null;
     public ItemDef? GetItem(string id) => Items.TryGetValue(id, out var v) ? v : null;
-    public CosmeticDef? GetCosmetic(string id) => Cosmetics.TryGetValue(id, out var v) ? v : null;
         public TacticDef? GetTactic(string id) => Tactics.TryGetValue(id, out var v) ? v : null;
     public MapDef? GetMap(string id) => Maps.TryGetValue(id, out var v) ? v : null;
 
@@ -63,24 +60,6 @@ public class Data
         var chapters = d.ParseList<ChapterDef>("res://data/story/chapters.json");
         if (chapters != null) d.Chapters.AddRange(chapters);
         else d.Errors.Add("加载 res://data/story/chapters.json 失败");
-
-        var achFile = d.ParseOne<AchievementFile>("res://data/achievements.json");
-        if (achFile != null)
-        {
-            foreach (var c in achFile.Cosmetics)
-            {
-                if (string.IsNullOrEmpty(c.Id)) { d.Errors.Add("外观存在空 id"); continue; }
-                if (!d.Cosmetics.TryAdd(c.Id, c)) d.Errors.Add("外观 id 重复: " + c.Id);
-            }
-            foreach (var a in achFile.Achievements)
-            {
-                if (string.IsNullOrEmpty(a.Id)) { d.Errors.Add("成就存在空 id"); continue; }
-                if (!d.Achievements.TryAdd(a.Id, a)) { d.Errors.Add("成就 id 重复: " + a.Id); continue; }
-                if (a.RewardId.Length > 0 && !d.Cosmetics.ContainsKey(a.RewardId))
-                    d.Errors.Add("成就[" + a.Id + "] 奖励外观不存在: " + a.RewardId);
-            }
-        }
-        else d.Errors.Add("加载 res://data/achievements.json 失败");
 
         d.Validate();
         return d;
@@ -184,7 +163,6 @@ public class Data
         }
 
         if (Chapters.Count == 0) Errors.Add("chapters.json 未定义任何章节");
-        if (Cosmetics.Count == 0 && Achievements.Count > 0) Errors.Add("成就定义了但外观奖励表为空");
     }
 
     private void CheckJoinIds(string head, List<string>? joinIds)
@@ -206,11 +184,4 @@ public class Data
 public abstract class HasId
 {
     public string Id { get; set; } = "";
-}
-
-/// achievements.json 的根结构
-public class AchievementFile
-{
-    public List<CosmeticDef> Cosmetics { get; set; } = new();
-    public List<AchievementDef> Achievements { get; set; } = new();
 }

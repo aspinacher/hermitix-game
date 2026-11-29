@@ -99,7 +99,7 @@ public class TriggerDef
 }
 
 /// <summary>剧情选项（分支）：条件满足才可选；选中后写旗标 / 给奖励 / 记一次仁善。
-/// 旗标字符串支持 <c>{cycle}</c> 占位，运行时替换为当前周目号（旗标网 pt{n}_flag_* 同口径）。</summary>
+/// 旗标字符串支持 <c>{cycle}</c> 占位，运行时替换为当前周期号（一周目恒 1，pt1_ 前缀）。</summary>
 public class ChoiceDef
 {
     public string Text { get; set; } = "";
@@ -170,8 +170,9 @@ public class GeneralState
 
 public class SaveData
 {
-    /// 当前存档结构版本（v2 = 增周目/修仙层字段；v1 为旧结构，读入时按迁移兜底，见 Core/SaveLoad.cs）。
-    public const int CurrentSaveVersion = 2;
+    /// 当前存档结构版本（一周目复刻基线 = 1；修仙 v1→v2 迁移链已随 B1 拆壳删除，
+    /// 迁移机制框架保留以应对后续演进，见 Core/SaveLoad.cs。旧 v2 存档宽松读入、未知字段忽略、回存为 v1）。
+    public const int CurrentSaveVersion = 1;
 
     public int SaveVersion { get; set; } = CurrentSaveVersion;
     public string SavedAt { get; set; } = "";
@@ -186,21 +187,9 @@ public class SaveData
     public List<string> LearnedTactics { get; set; } = new();
     public string TownReturnMap { get; set; } = "";
     public List<SaveGeneral>? PartyBackup { get; set; }   // 双线切换时备份的编队
-    public int PlayThrough { get; set; }   // 多周目计数（0=一周目）
-    public int Cycle { get; set; } = 1;   // 当前所在周目的 cycle 号（1=一周目；= PlayThrough+1）
-    public string Realm { get; set; } = "";   // 境界（修仙层 §4.5；""=凡人/一周目）
-    public int RealmTier { get; set; }   // 境界内序号 1-6（0=无）
-    public List<int> HeavensCleared { get; set; } = new();   // 已通过重天 k 列表（跨周目共享坐标系）
-    public int DaoMarks { get; set; }   // 本周目累计道痕（周目内数值）
     public int TownReturnX { get; set; }
     public int TownReturnY { get; set; }
     public string StrategistId { get; set; } = "";
-    public List<string> AchUnlocked { get; set; } = new();
-    public List<string> AchClaimed { get; set; } = new();
-    public List<string> AchAccepted { get; set; } = new();
-    public List<string> AchCosmetics { get; set; } = new();
-    public Dictionary<string, string> AchEquipped { get; set; } = new();
-    public Dictionary<string, int> AchStats { get; set; } = new();
     public List<SaveGeneral> Party { get; set; } = new();
     public List<SaveGeneral> Reserve { get; set; } = new();
     public List<BagEntry> Bag { get; set; } = new();

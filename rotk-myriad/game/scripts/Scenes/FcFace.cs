@@ -229,7 +229,7 @@ public static class FcFace
 
 /// <summary>
 /// 开场人物介绍卡（黑底 + 头像左上 + 右侧三行介绍，吞食天地开场式样）。
-/// 高清版构图: FcFaceHd 120x120 逻辑头像(原版 48x48 形制锚点上的加料重绘) x u=3 = 360 槽位, 右侧三行文案。
+/// 原版构图: FcFace 48x48 四色头像 x u=7.5 = 360 槽位, 右侧三行文案。
 /// </summary>
 public partial class FcIntroCard : Node2D
 {
@@ -255,11 +255,11 @@ public partial class FcIntroCard : Node2D
     {
         DrawRect(new Rect2(0, 0, 960, 720), NesPal.FaceBg, true);
         // 原版开场卡两种构图：头像左+文右（刘备/张飞）、文左+头像右（关羽）。
-        // 高清版槽位：FcFaceHd 120x120 逻辑像素 × u=3 → 360x360；文案三行竖排随槽居中。
+        // 原版口径：FcFace 48x48 四色头像 × u=7.5 → 360x360 槽位；文案三行竖排随槽居中。
         float px = _portraitLeft ? 56f : 544f;
         const float py = 176f;
         float tx = _portraitLeft ? 468f : 76f;
-        FcFaceHd.Draw(this, new Vector2(px, py), 3f, _id);
+        FcFace.Draw(this, new Vector2(px, py), 7.5f, _id);
         for (int i = 0; i < _lines.Length; i++)
             DrawString(Main.I.CnFont, new Vector2(tx, 306 + i * 54), _lines[i], HorizontalAlignment.Left, -1, 32, NesPal.FaceWhite);
     }

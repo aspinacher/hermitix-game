@@ -72,36 +72,6 @@ public static class NesPal
     public static readonly Color ScholarShd = C(0x3C, 0x58, 0x88);  // 文官袍暗
     public static readonly Color HairGray   = C(0xC8, 0xC8, 0xC8);  // 苍发/白须（黄忠/严颜/司马徽）
     public static readonly Color HairGrLit  = C(0xE8, 0xE8, 0xE8);  // 苍发提亮
-// ===== 高清头像色阶（FcFaceHd·2026-11-22 注册）=====
-    // 口径：原版 4 色抖动原型（FaceBg/White/Skin/Red）为同一色的最亮/基准档，
-    // 高清重绘在其基础上补 暗部/阴影/墨线 档，全部取自 NES 16 基色同族，禁止全彩漂移。
-    public static readonly Color Ink      = C(0x18, 0x14, 0x10);  // 墨线/须发底
-    public static readonly Color SkinLit  = C(0xFC, 0xE8, 0xD0);  // 肤色·高光
-    public static readonly Color SkinShd  = C(0xE0, 0xA0, 0x70);  // 肤色·阴影
-    public static readonly Color SkinDeep = C(0xC0, 0x78, 0x48);  // 肤色·暗部
-    public static readonly Color RedLit   = C(0xFC, 0xA8, 0xA0);  // 红脸·高光
-    public static readonly Color RedShd   = C(0xD0, 0x58, 0x58);  // 红脸·阴影
-    public static readonly Color RedDeep  = C(0xA0, 0x38, 0x38);  // 红脸·暗部
-    public static readonly Color FaceBrown= C(0xD0, 0x80, 0x58);  // 张飞脸·基准
-    public static readonly Color FaceBrShd= C(0xA0, 0x50, 0x38);  // 张飞脸·阴影
-    public static readonly Color FaceBrLit= C(0xE8, 0xA8, 0x88);  // 张飞脸·高光
-    public static readonly Color HairBase = C(0x24, 0x1C, 0x18);  // 须发·基准
-    public static readonly Color HairLit  = C(0x3A, 0x2C, 0x24);  // 须发·中调
-    public static readonly Color HairHi   = C(0x6B, 0x50, 0x40);  // 须发·高光丝
-    public static readonly Color GoldBase = C(0xEA, 0xB8, 0x38);  // 金饰·基准
-    public static readonly Color GoldLit  = C(0xF8, 0xD8, 0x78);  // 金饰·高光
-    public static readonly Color GoldShd  = C(0xB8, 0x88, 0x20);  // 金饰·阴影
-    public static readonly Color GreenBase= C(0x58, 0xB8, 0x40);  // 关羽巾袍·基准（NES C29 族）
-    public static readonly Color GreenLit = C(0x88, 0xD8, 0x00);  // 关羽巾袍·高光（NES C29）
-    public static readonly Color GreenShd = C(0x38, 0x98, 0x38);  // 关羽巾袍·阴影（NES C1A 族）
-    public static readonly Color ArmorBase= C(0xF0, 0xE8, 0xD8);  // 刘备甲·基准
-    public static readonly Color ArmorShd = C(0xC0, 0xB8, 0xA8);  // 刘备甲·阴影
-    public static readonly Color SteelBase= C(0x88, 0x90, 0xA8);  // 蓝灰甲·基准
-    public static readonly Color SteelLit = C(0xB0, 0xB8, 0xD0);  // 蓝灰甲·高光
-    public static readonly Color SteelShd = C(0x60, 0x68, 0x80);  // 蓝灰甲·阴影
-    public static readonly Color MouthDeep= C(0x38, 0x08, 0x08);  // 口内
-    public static readonly Color TongueCol= C(0xC0, 0x40, 0x40);  // 舌
-    public static readonly Color Leather  = C(0x5A, 0x40, 0x28);  // 皮带/木
 
     static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
 }

@@ -21,15 +21,13 @@ public partial class MapScene : Node2D
     private Vector2 _from, _to;
     private int _faceX = 1, _faceY = 0;
     private bool _exitLock;
-    private int _encGrace;
-    private int _encGraceMax = 3;   // 遇敌宽限步数基准值（周目规则 encounterGraceSteps）
     private readonly Dictionary<string, NpcDef> _npcs = new();
 
     // ===== 按需重绘脏区跟踪（P0-1）=====
     // 旧行为：_Process 每帧 QueueRedraw() → 世界图 40×28=1120 格×多 Draw 调用每帧全量重绘，
     // 而构图要素实际变化率极低（水波帧 400ms/行走 bob 130ms/其余由游戏状态驱动）。
     // 新行为：只在下列 dirty 源变化的帧重绘——移动插值中（每帧）、水波帧切换（仅含水格图）、
-    // 玩家格/世界坐标、旗标数（触发器感叹号显隐）、金/队伍数/周目（HUD）、成就光环（玩家光环）、
+    // 玩家格/世界坐标、旗标数（触发器感叹号显隐）、金/队伍数（HUD）、
     // 输入绑定版本、文本表版本、全局字体引用（设置内改动后 HUD 提示即时刷新）。
     private bool _hasWater;
     private int _lastWaterFrame = -1;
@@ -38,8 +36,7 @@ public partial class MapScene : Node2D
     private int _lastFlagCount = -1;
     private int _lastGold = int.MinValue;
     private int _lastPartyCount = -1;
-    private int _lastPlayThrough = int.MinValue;
-    private string _lastAura = "";
+    private int _trainingUses;   // 训练所付费练兵次数（B1 拆壳：原 Ach.Stats["trained"] 计数随成就系统移除，递价改会话内计数）
     private int _lastBindVersion = -1;
     private int _lastTextVersion = -1;
     private Font? _lastFont;
@@ -52,22 +49,11 @@ public partial class MapScene : Node2D
         _npcs.Clear();
         foreach (var n in map.Npcs) _npcs[n.X + "," + n.Y] = n;
         _exitLock = IsExitTile(x, y);
-        SpawnWanderer(x, y);
-        // 遇敌宽限步数：周目规则 encounterGraceSteps（默认 3；周目1 显式 set 3）
-        _encGraceMax = (int)RuleEngine.GetNumber("encounterGraceSteps", 3, CurrentThemeModifiers());
-        _encGrace = _encGraceMax;
         // P0-1 按需重绘：水格扫描（决定是否轮询水波帧）+ dirty 基线快照
         _hasWater = false;
         foreach (var row in _map.Tiles)
             if (!string.IsNullOrEmpty(row) && row.Contains('w')) { _hasWater = true; break; }
         SnapshotBaseline();
-    }
-
-    /// 当前周目的规则修正器（周目层 → 契包层 → 其他来源层的叠加入口；此处只取主题层）。
-    private static List<RuleModifier> CurrentThemeModifiers()
-    {
-        int pt = Main.I.State?.PlayThrough ?? 0;
-        return WorldTheme.CurrentForPlayThrough(pt).RuleModifiers;
     }
 
     /// 基线快照：Setup 时定格当前全部 dirty 源值——进树首帧由引擎自动重绘，之后仅变化触发。
@@ -79,9 +65,6 @@ public partial class MapScene : Node2D
         _lastFlagCount = st.Flags.Count;
         _lastGold = st.Gold;
         _lastPartyCount = st.Party.Count;
-        _lastPlayThrough = st.PlayThrough;
-        st.Ach.Equipped.TryGetValue("aura", out var cid);
-        _lastAura = cid ?? "";
         _lastWaterFrame = (int)(Time.GetTicksMsec() / 400) % 2;   // 与 _Draw 水波帧公式一致
         _lastBindVersion = GameInput.BindVersion;
         _lastTextVersion = L.Version;
@@ -201,12 +184,6 @@ public partial class MapScene : Node2D
         if (_lastFlagCount != st.Flags.Count) { _lastFlagCount = st.Flags.Count; dirty = true; }
         if (_lastGold != st.Gold) { _lastGold = st.Gold; dirty = true; }
         if (_lastPartyCount != st.Party.Count) { _lastPartyCount = st.Party.Count; dirty = true; }
-        if (_lastPlayThrough != st.PlayThrough) { _lastPlayThrough = st.PlayThrough; dirty = true; }
-        if (st.Ach.Equipped.TryGetValue("aura", out var cid))
-        {
-            if (_lastAura != cid) { _lastAura = cid; dirty = true; }
-        }
-        else if (_lastAura.Length > 0) { _lastAura = ""; dirty = true; }
         if (_lastBindVersion != GameInput.BindVersion) { _lastBindVersion = GameInput.BindVersion; dirty = true; }
         if (_lastTextVersion != L.Version) { _lastTextVersion = L.Version; dirty = true; }
         var font = Main.I.CnFont;
@@ -239,19 +216,15 @@ public partial class MapScene : Node2D
 
         if (_map.IsWorld)
         {
-            if (_encGrace > 0) _encGrace--;
-            else
+            // 原版遇敌链：每步按遭遇率判定（B1 拆壳：周目遭遇宽限 encounterGraceSteps 已移除）
+            foreach (var enc in _map.Encounters)
             {
-                foreach (var enc in _map.Encounters)
+                if (!enc.Chars.Contains(c.ToString())) continue;
+                if (Formulas.NextDouble(0, 100) < enc.Rate)
                 {
-                    if (!enc.Chars.Contains(c.ToString())) continue;
-                    if (Formulas.NextDouble(0, 100) < enc.Rate)
-                    {
-                        Main.I.Ui.ShowMessages(new List<string> { L.T("map.encounter", enc.Name) });
-                        Main.I.StartBattle(new BattleInfo { Name = enc.Name, Enemies = enc.Enemies, CanFlee = true });
-                        _encGrace = _encGraceMax;
-                        break;
-                    }
+                    Main.I.Ui.ShowMessages(new List<string> { L.T("map.encounter", enc.Name) });
+                    Main.I.StartBattle(new BattleInfo { Name = enc.Name, Enemies = enc.Enemies, CanFlee = true });
+                    break;
                 }
             }
         }
@@ -305,7 +278,6 @@ public partial class MapScene : Node2D
                             else if (t.PartyMode == "restore") st.ExitSoloLine();
                         }
                         var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
-                        msgs.AddRange(Main.I.CheckAchievements());
                         Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
                     }
                     if (t.Choices != null && t.Choices.Count > 0)
@@ -324,71 +296,12 @@ public partial class MapScene : Node2D
         if (_npcs.TryGetValue(tx + "," + ty, out var npc)) RunNpc(npc);
     }
 
-    /// 游方奇人：随机现身，接取成就任务 / 领取外观奖励 / 给出传闻。
-    private void SpawnWanderer(int px, int py)
-    {
-        if (!_map.IsWorld) return;
-        var st = Main.I.State;
-        if (!AchievementService.HasWork(st, Main.I.Db)) return;
-        var rnd = new System.Random();
-        for (int tries = 0; tries < 200; tries++)
-        {
-            int wx = rnd.Next(1, _map.W - 1);
-            int wy = rnd.Next(1, _map.H - 1);
-            char c = _map.Tiles[wy][wx];
-            if (c != ',' && c != '.') continue;
-            if (System.Math.Abs(wx - px) + System.Math.Abs(wy - py) < 6) continue;
-            if (_npcs.ContainsKey(wx + "," + wy)) continue;
-            if (_map.Exits.Exists(e => e.X == wx && e.Y == wy)) continue;
-            if (_map.Triggers.Exists(t => t.X == wx && t.Y == wy)) continue;
-            _npcs[wx + "," + wy] = new NpcDef { X = wx, Y = wy, Name = "游方奇人", Role = "wanderer" };
-            break;
-        }
-    }
-
-    private void WandererDialog()
-    {
-        var st = Main.I.State;
-        var db = Main.I.Db;
-        var lines = new List<string> { L.T("wanderer.greet") };
-        if (st.Ach.HasClaimable)
-        {
-            lines.Add(L.T("wanderer.claimLead"));
-            Main.I.Ui.ShowMessages(lines, () =>
-            {
-                var claimMsgs = AchievementService.ClaimAll(st, db);
-                Main.I.Ui.ShowMessages(claimMsgs, WandererQuestOrHint);
-            });
-            return;
-        }
-        WandererQuestOrHint();
-    }
-
-    private void WandererQuestOrHint()
-    {
-        var st = Main.I.State;
-        var db = Main.I.Db;
-        var sug = AchievementService.Suggest(st, db);
-        if (sug == null)
-        {
-            Main.I.Ui.ShowMessages(new List<string> { L.T("wanderer.greet"), L.T("ach.empty") });
-            return;
-        }
-        var lines = new List<string> { L.T("wanderer.hintLead"), sug.QuestIntro };
-        Main.I.Ui.ShowMenu(L.T("wanderer.greet"), new List<string>(lines),
-            i => { if (i == 0 && !st.Ach.Accepted.Contains(sug.Id)) { st.Ach.Accepted.Add(sug.Id); Main.I.Ui.ShowMessages(new List<string> { L.T("wanderer.accepted", sug.Name) }); } },
-            () => { },
-            pos: new Vector2(120, 260), size: new Vector2(720, 200));
-    }
-
     private void RunNpc(NpcDef n)
     {
-        if (n.Role == "wanderer") { WandererDialog(); return; }
         if (n.Role == "training") { TrainingDialog(); return; }
         if (n.Role == "shop" || n.Role == "itemShop") { Overlays.OpenShop(Main.I); return; }
         if (n.Role == "inn") { Overlays.OpenInn(Main.I); return; }
         if (n.Role == "depot") { Overlays.OpenDepot(Main.I); return; }
-        if (n.Role == "workshop") { GenWorkshopUi.Open(Main.I); return; }   // 天工阁（G3）
         var st = Main.I.State;
         bool pending = n.SetFlag != null && !st.Flags.Contains(n.SetFlag);
         bool gated = n.RequiresFlag != null && !st.Flags.Contains(n.RequiresFlag);
@@ -407,7 +320,6 @@ public partial class MapScene : Node2D
                     if (!pending) return;
                     ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
                     var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
-                    msgs.AddRange(Main.I.CheckAchievements());
                     Main.I.Ui.ShowMessages(msgs, () =>
                     {
                         if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
@@ -418,7 +330,6 @@ public partial class MapScene : Node2D
             if (!pending) return;
             ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
             var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
-            msgs.AddRange(Main.I.CheckAchievements());
             Main.I.Ui.ShowMessages(msgs, () =>
             {
                 if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
@@ -448,7 +359,7 @@ public partial class MapScene : Node2D
             }
             ApplyChoice(st, choices[i], then);
         },
-        then,   // 取消 = 不选（剧情继续，旗标不写 → 该结局本周目永久错过）
+        then,   // 取消 = 不选（剧情继续，旗标不写 → 一周目内该结局永久错过）
         pos: new Vector2(520, 250), size: new Vector2(380, 52 + 38 * choices.Count));
     }
 
@@ -468,7 +379,7 @@ public partial class MapScene : Node2D
     private void TrainingDialog()
     {
         var st = Main.I.State;
-        int uses = st.Ach.Stats.TryGetValue("trained", out var t2) ? t2 : 0;
+        int uses = _trainingUses;
         int price = 300 + 200 * uses;
         Main.I.Ui.ShowMenu(L.T("training.offer", price),
             new List<string> { L.T("surrender.accept"), L.T("surrender.refuse") },
@@ -477,7 +388,7 @@ public partial class MapScene : Node2D
                 if (j != 0) return;
                 if (st.Gold < price) { Main.I.Ui.ShowMessages(new List<string> { L.T("training.noGold", price) }); return; }
                 st.Gold -= price;
-                st.Ach.Bump("trained");
+                _trainingUses++;
                 foreach (var g in st.Party.Concat(st.Reserve))
                 {
                     if (g.Level >= GameState.MaxLevel) continue;
@@ -498,7 +409,7 @@ public partial class MapScene : Node2D
     {
         if (joinIds != null)
             foreach (var id in joinIds)
-                if (!st.HasGeneral(id)) { st.AddGeneral(Main.I.Db, id); VoiceService.SpeakBat("bat_join"); }   // M4：入队喊话
+                if (!st.HasGeneral(id)) st.AddGeneral(Main.I.Db, id);
         if (gold != 0) st.Gold = Math.Max(0, st.Gold + gold);
         if (provisions > 0) st.Provisions += provisions;
         if (items != null)
@@ -520,29 +431,7 @@ public partial class MapScene : Node2D
                 st.Reserve.RemoveAll(x => x.Id == id);
             }
         if (setFlag != null) st.ApplyStoryFlag(setFlag, Main.I.Db);   // 章末旗标→自动解锁下一章（章节推进链）
-        // 通关弹多周目选项 [New Game+]：判据 = 本周目通关旗标 pt{cycle}_flag_ng（主判据）
-        // 或终章 EndFlag（取自 Data 不硬编码；兼容未走选项链的旧档路径）
-        var dbCh = Main.I.Db;
-        string finalEndFlag = dbCh != null && dbCh.Chapters.Count > 0 ? dbCh.Chapters[^1].EndFlag : "";
-        bool cleared = st.HasFlag("pt{cycle}_flag_ng")
-                    || (!string.IsNullOrEmpty(finalEndFlag) && setFlag == finalEndFlag);
-        if (cleared)
-        {
-            // 通关弹多周目选项 [New Game+]
-            Main.I.Ui.ShowMenu(
-                "多周目？等级/装备/道具/金钱清零重来（成就与外观保留），敌人变强（+" + (st.PlayThrough + 1) * 10 + "级）",
-                new List<string> { "开始第 " + (st.Cycle + 1) + " 周目", "继续探索" },
-                j2 =>
-                {
-                    if (j2 == 0)
-                    {
-                        st.StartNewPlayThrough();
-                        Main.I.EnterMap(st.Map, st.X, st.Y);
-                    }
-                },
-                () => { },
-                pos: new Vector2(240, 280), size: new Vector2(480, 120));
-            }
+        // B1 拆壳：通关「多周目 New Game+」选项随一周目复刻裁决移除（GameState.StartNewPlayThrough 已删）
     }
 
     private static List<string> GainMessages(List<string>? joinIds, int gold, int provisions, List<string>? items)
@@ -567,46 +456,12 @@ public partial class MapScene : Node2D
         return msgs;
     }
 
-    // ===== 2.5D 绘制 =====
-
-    private Color TileColor(char c, EnvStyleDef env)
-    {
-        if (_map.IsWorld)
-        {
-            return c switch
-            {
-                ',' => env.Grass, '.' => env.Road, 'f' => env.Forest, 'm' => env.Mountain,
-                'w' => env.Water, 'b' => env.Bridge, 'T' => env.Town, 'C' => env.Castle,
-                _ => new Color(0.9f, 0.2f, 0.8f)
-            };
-        }
-        return c switch
-        {
-            '.' => env.Floor, '#' => env.Wall, 'D' => env.Door, 'W' => env.Well,
-            _ => new Color(0.9f, 0.2f, 0.8f)
-        };
-    }
-
-    /// 3D 模式下的 2D HUD（底部状态条：金/队伍/位置/按键提示）
-    private void DrawHudOnly2D()
-    {
-        var st = Main.I.State;
-        DrawRect(new Rect2(0, 640, 960, 80), new Color(0.08f, 0.09f, 0.13f, 0.92f), true);
-        DrawRect(new Rect2(0, 640, 960, 2), new Color(0.55f, 0.65f, 0.9f), true);
-        DrawString(Main.I.CnFont, new Vector2(24, 660), "金 " + st.Gold, HorizontalAlignment.Left, -1, 18, new Color(0.95f, 0.85f, 0.45f));
-        string party = st.Party.Count > 0 ? st.Party[0].Def.Name : "";
-        for (int i = 1; i < st.Party.Count; i++) party += " / " + st.Party[i].Def.Name;
-        DrawString(Main.I.CnFont, new Vector2(150, 660), "队伍 " + party, HorizontalAlignment.Left, -1, 18, new Color(0.85f, 0.88f, 0.95f));
-        DrawString(Main.I.CnFont, new Vector2(640, 660), _map.Name + " " + st.X + "," + st.Y, HorizontalAlignment.Left, -1, 18, new Color(0.7f, 0.75f, 0.85f));
-        DrawString(Main.I.CnFont, new Vector2(24, 688), "确认键=Z / Enter / Space  取消键=X / Esc  打开菜单=按键设置", HorizontalAlignment.Left, -1, 13, new Color(0.55f, 0.6f, 0.7f));
-    }
+    // ===== 地图绘制 =====
 
     public override void _Draw()
     {
         if (_map == null) return;
         var st = Main.I.State;
-        var env = EnvStyles.Current();
-        var art = ArtStyles.Current();
         var origin = Origin();
         int frame = (int)(Time.GetTicksMsec() / 400) % 2;   // 水/动画帧
         for (int y = 0; y < _map.H && y < _map.Tiles.Count; y++)
@@ -651,13 +506,7 @@ public partial class MapScene : Node2D
             try { foreach (var n in _map.Npcs)
             {
                 if (n.Y != y) continue;
-                DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, n.Name, env, art, n.Role);
-                var wcell = origin + new Vector2(n.X * CurTile(), n.Y * CurTile());
-                if (n.Role == "wanderer")
-                {
-                    DrawString(Main.I.CnFont, wcell + new Vector2(7, -2), "✦", HorizontalAlignment.Left, -1, 13, new Color(0.75f, 0.5f, 1f));
-                    DrawArc(wcell + new Vector2(CurTile() / 2f, CurTile() / 2f), CurTile() * 0.30f, 0, 6.28318f, 20, new Color(0.75f, 0.5f, 1f, 0.6f), 1.6f, false);
-                }
+                DrawCharacter(origin + new Vector2(n.X * CurTile(), n.Y * CurTile()), false, n.Name, n.Role);
             } } catch (System.Exception ex) { GD.PrintErr("[DRAW_NPC_ERR] row " + y + ": " + ex.Message); }
         }
 
@@ -679,7 +528,7 @@ public partial class MapScene : Node2D
         }
 
         // 玩家（最后绘制，确保在最上层）
-        DrawCharacter(origin + _drawPos, true, "", env, art);
+        DrawCharacter(origin + _drawPos, true, "");
 
         // 城内遮幅带：摄像机跟随下地图会探入上下 HUD 带（世界图全屏无带、依赖窗口边缘裁剪），
         // 用与窗口底色一致的遮幅恢复干净带面，避免按键提示/标题压在地图上
@@ -695,31 +544,18 @@ public partial class MapScene : Node2D
             _map.Name + (_map.IsWorld ? L.T("map.worldSuffix") : ""),
             HorizontalAlignment.Left, -1, 15, UiKit.Accent);
         DrawString(Main.I.CnFont, new Vector2(12, 708),
-            (st.PlayThrough > 0 ? "第" + (st.PlayThrough + 1) + "周目　" : "") + L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
+            L.T("map.hud2", st.Gold, st.Party.Count, L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
             HorizontalAlignment.Left, -1, 14, UiKit.TextDim);
         DrawString(Main.I.CnFont, new Vector2(12, 688),
             L.T("map.hudKeys", L.T("menu.keyConfirm"), GameInput.Describe(GAct.Confirm), L.T("menu.keyCancel"), GameInput.Describe(GAct.Cancel), L.T("menu.keybind"), GameInput.Describe(GAct.Menu)),
             HorizontalAlignment.Left, -1, 12, UiKit.TextDim);
     }
 
-    /// 角色立绘（伪 2.5D 占位）：落影 + 成就光环 + 身体/头部 + 描边，参数随角色画风切换。
-    private void DrawCharacter(Vector2 cell, bool isPlayer, string name, EnvStyleDef env, ArtStyleDef art, string role = "")
+    /// 角色立绘：落影 + 身体/头部 + 描边（B1 拆壳：伪 2.5D 画风参数与成就光环随 EnvStyles/ArtStyles/外观体系移除）。
+    private void DrawCharacter(Vector2 cell, bool isPlayer, string name, string role = "")
     {
-        var st = Main.I.State;
-
         // 落影
-        drawShadow(cell + new Vector2(CurTile() / 2f, CurTile() - 4), art.ShadowAlpha);
-
-        // 成就光环（玩家 + 已装备 aura 外观）
-        if (isPlayer && st.Ach.Equipped.TryGetValue("aura", out var cid))
-        {
-            var c = Main.I.Db.GetCosmetic(cid);
-            if (c != null)
-            {
-                var col = new Color(c.ColorHex) { A = 0.85f };
-                DrawArc(cell + new Vector2(CurTile() / 2f, CurTile() * 0.82f), CurTile() * 0.26f, 0, 6.28318f, 24, col, 2.4f, false);
-            }
-        }
+        drawShadow(cell + new Vector2(CurTile() / 2f, CurTile() - 4), 0.35f);
 
         // 精美像素小人：按身份选调色板（主公/武将/军师/百姓/敌兵），行走帧随移动
         int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;

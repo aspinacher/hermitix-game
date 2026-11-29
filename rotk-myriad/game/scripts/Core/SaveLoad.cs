@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
 using Tstd.Core;
@@ -44,18 +43,14 @@ public static class SaveLoad
         catch (JsonException) { return null; }
     }
 
-    /// <summary>
-    /// v1 → v2 迁移（修仙体系 §4.5 / 存档 §4 T-SV3）：补齐新增的周目/修仙层字段。
-    /// 一周目为凡人：无境界、无重天进度、无道痕 → Realm="" / RealmTier=0 / HeavensCleared=[] / DaoMarks=0；
-    /// Cycle=1（当前所在周目的 cycle 号，1=一周目）。迁移只补缺失字段，不改写既有进度，绝不丢档。
-    /// </summary>
-    private static void MigrateToCurrent(SaveData sd)
-    {
-        if (sd.Cycle < 1) sd.Cycle = 1;
-        if (sd.Realm == null) sd.Realm = "";
-        if (sd.RealmTier < 0) sd.RealmTier = 0;
-        sd.HeavensCleared ??= new List<int>();
-        if (sd.DaoMarks < 0) sd.DaoMarks = 0;
-        sd.SaveVersion = SaveData.CurrentSaveVersion;
-    }
+/// <summary>
+/// 低版本存档迁移兜底（版本迁移机制框架保留以应对后续演进，D-09 §5）。
+/// 一周目为唯一基线：修仙 v1→v2 迁移链（补 Cycle/Realm/RealmTier/HeavensCleared/DaoMarks）
+/// 已随 B1 拆壳删除；旧 v2 存档（拆除前产生）含未知字段，由 System.Text.Json
+/// 宽松读入已知字段、未知字段自然丢弃，回存为 v1（D-09 §6 用例 3：不得把旧字段值搬进新结构）。
+/// </summary>
+private static void MigrateToCurrent(SaveData sd)
+{
+    sd.SaveVersion = SaveData.CurrentSaveVersion;
+}
 }

@@ -24,28 +24,12 @@ public class GameState
     public List<GeneralState> Party { get; } = new();
     public List<GeneralState> Reserve { get; } = new();
     public Dictionary<string, int> Bag { get; } = new();
-    public AchieveState Ach { get; } = new();   // 成就与外观状态
 
     // ===== 军师与计略 SP 池 [吞2 机制：军师设定后方可使用谋略；SP 为全队共享池] =====
     public string StrategistId { get; set; } = "";
     public List<GeneralState> PartyBackup { get; set; } = new();   // 双线切换备份编队
-    public int PlayThrough { get; set; }   // 多周目计数（0=初周目）
     public int SpPool { get; set; }
     public int SpMax { get; set; }
-
-    // ===== 修仙层周目状态（存档 v2 落地；境界/重天系统本体待 T-X3 接入）=====
-    /// 当前所在周目的 cycle 号（1=一周目）。与 PlayThrough 的关系：Cycle = PlayThrough + 1。
-    /// 独立成字段而非由 PlayThrough 派生：旗标网命名 pt{cycle}_flag_* 以 1 起计，
-    /// 与既有裸旗标 "pt"+PlayThrough（0 起）不同源，二者须各自独立演进。
-    public int Cycle { get; set; } = 1;
-    /// 当前境界（""=凡人/一周目；qi/foundation/... 见修仙体系 §4.5）
-    public string Realm { get; set; } = "";
-    /// 境界内序号 1-6（对应重天段）
-    public int RealmTier { get; set; }
-    /// 已通过重天 k 列表（跨周目共享坐标系；周目切换清零）
-    public List<int> HeavensCleared { get; } = new();
-    /// 本周目累计道痕（周目内数值；周目切换清零）
-    public int DaoMarks { get; set; }
 
     /// 任命军师（智力>武力者方可）；空串=解除。
     public void SetStrategist(string id)
@@ -143,47 +127,19 @@ public class GameState
         AutoAppointStrategist();
         RecomputeSp();
     }
-    /// 多周目开始（NG+ 硬重置）：清空等级/兵力/装备/道具/金钱 + 境界/修为/重天进度/道痕，
-    /// 重建刘备初始编队（复用 NewGame 初始态构造），保留成就/外观（软继承）[GDD §4 硬重置层]
-    public void StartNewPlayThrough()
-    {
-        PlayThrough++;
-        var db = Main.I.Db;
-        // 硬重置：初始态构造（清等级/兵力/装备/道具/金钱/境界/重天进度/道痕 + 刘备初始编队）
-        ResetToInitialState(db, preserveAchStats: true);
-        Flags.Add("pt" + PlayThrough);   // 周目标记（既有裸 pt{id} id 空间：地图 NeedFlag 依赖，勿改）
-        // 世界观主题自动切换（每周目一个完全不同的世界；cycle = playThrough + 1）
-        var th = WorldTheme.Current(Cycle);
-        Settings.SetEnvStyle(th.EnvStyle);
-        Settings.SetArtStyle(th.ArtStyle);
-        AutoAppointStrategist();
-    }
-
-    /// 新档与周目切换共用的初始态构造：清进度类状态 + 刘备初始编队 + 初始计策 + 徐州落点。
-    /// 保留项：成就/外观（软继承层，不在此清）；周目计数 PlayThrough 由调用方维护。
-    /// preserveAchStats：周目切换时保留成就计数（AddGeneral 会自增 generalsJoined，硬重置不应污染成就统计）。
-    private void ResetToInitialState(Data? db, bool preserveAchStats = false)
+    /// <summary>新档与初始态共用的构造：清进度类状态 + 刘备初始编队 + 初始计策 + 徐州落点。</summary>
+    private void ResetToInitialState(Data? db)
     {
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
-        PartyBackup.Clear();                 // 双线备份编队随周目清空（此前漏清）
+        PartyBackup.Clear();                 // 双线备份编队随新档清空
         Chapter = 1; Gold = 0; Provisions = 0;
         TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
         StrategistId = "";                   // 军师随编队重建后自动重任命（确定性）
-        // 修仙层硬重置：境界/修为/重天进度/道痕全清零（周目内数值，跨周目不继承）
-        Realm = ""; RealmTier = 0; HeavensCleared.Clear(); DaoMarks = 0;
-        Cycle = PlayThrough + 1;            // 周目 cycle 号（1=一周目）——旗标网 pt{cycle}_flag_* 同口径
         Flags.Add(db != null && db.Chapters.Count > 0 ? db.Chapters[0].StartFlag : "ch1_begin");
-        // 成就统计快照：重建编队会自增 generalsJoined，硬重置须还原（成就本体本就保留）
-        var achStatsBackup = preserveAchStats ? Ach.Stats.ToDictionary(kv => kv.Key, kv => kv.Value) : null;
         if (db != null)
         {
             InitTactics(db);
             AddGeneral(db, "liuBei");   // 刘备初始编队（AddGeneral 内已重任命军师）
-        }
-        if (achStatsBackup != null)
-        {
-            Ach.Stats.Clear();
-            foreach (var kv in achStatsBackup) Ach.Stats[kv.Key] = kv.Value;
         }
         AutoAppointStrategist();
         Map = "xuzhou"; X = 9; Y = 12;   // 徐州城门格（人物落点口径：起点=城门口，与世界图进城落点一致）
@@ -201,11 +157,11 @@ public class GameState
                 Flags.Add(db.Chapters[i + 1].StartFlag);
     }
 
-    // ===== 周目层旗标（2026-11-28）=====
+    // ===== 剧情旗标（一周目复刻：周目/修仙旗标体系已随 B1 拆壳移除，{cycle} 占位一期恒展开为 1）=====
 
-    /// <summary>展开旗标里的 <c>{cycle}</c> 占位 → 当前周目号。
-    /// 剧情数据用 "pt{cycle}_flag_clear" 这类写法，同一份地图数据即可在 12 个周目复用各自旗标。</summary>
-    public string ExpandFlag(string flag) => (flag ?? "").Replace("{cycle}", Cycle.ToString());
+/// <summary>展开旗标里的 <c>{cycle}</c> 占位 → 周期号。
+/// 剧情数据沿用 "pt{cycle}_flag_clear" 这类写法；一期只有一周目，故恒展开为 "1"（D-09 拆除断言）。</summary>
+    public string ExpandFlag(string flag) => (flag ?? "").Replace("{cycle}", "1");
 
     /// <summary>旗标是否存在（自动展开 {cycle}）。</summary>
     public bool HasFlag(string flag)
@@ -221,11 +177,11 @@ public class GameState
         if (!string.IsNullOrEmpty(f)) Flags.Add(f);
     }
 
-    /// <summary>本周目已记的仁善次数（旗标 pt{cycle}_mercy_{n} 计数）。
-    /// 刻意不新增存档字段——仁善计数用旗标集合承载，天然随周目硬重置清零。</summary>
-    public int MercyCount => Flags.Count(f => f.StartsWith("pt" + Cycle + "_mercy_"));
+    /// <summary>已记的仁善次数（旗标 pt1_mercy_{n} 计数）。
+    /// 刻意不新增存档字段——仁善计数用旗标集合承载（一周目 pt1_ 前缀固定）。</summary>
+    public int MercyCount => Flags.Count(f => f.StartsWith("pt1_mercy_"));
 
-    /// <summary>记一次仁善 → 写 pt{cycle}_mercy_{n}（n 从 1 递增）。</summary>
+    /// <summary>记一次仁善 → 写 pt1_mercy_{n}（n 从 1 递增）。</summary>
     public void AddMercyFlag() => AddFlag("pt{cycle}_mercy_" + (MercyCount + 1));
 
     /// <summary>某个选项的前置条件是否满足（旗标齐备 + 仁善次数达标）。</summary>
@@ -260,8 +216,6 @@ public class GameState
 
     public void NewGame(Data db)
     {
-        PlayThrough = 0;   // 新档 = 一周目起点
-        Cycle = 1;
         ResetToInitialState(db);
     }
 
@@ -279,7 +233,6 @@ public class GameState
         var g = new GeneralState { Id = def.Id, Def = def, Level = 1, Exp = 0, Weapon = def.Weapon, Armor = def.Armor };
         g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
         if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);
-        Ach.Bump("generalsJoined");
         AutoAppointStrategist();
         return g;
     }
@@ -338,7 +291,6 @@ public class GameState
                 g.Hp = g.MaxHp;   // E-HP：升级回复至复利上限（原作行为）
                 if (g.Msp > g.MaxMsp) g.Msp = g.MaxMsp;
                 msgs.Add(L.T("levelup.msg", g.Def.Name, g.Level, g.Def.GrowHp));
-                VoiceService.SpeakBat("bat_levelup");   // M4：升级喊话（去重由节流保证——一次 Gain 多级只播一次/将）
             }
             for (int lv = oldLevel + 1; lv <= g.Level; lv++)
             {
@@ -387,18 +339,6 @@ public class GameState
             PartyBackup = PartyBackup.Select(ToGeneral).ToList(),
             Bag = Bag.Select(kv => new BagEntry { Id = kv.Key, Count = kv.Value }).ToList(),
             StrategistId = StrategistId,
-            PlayThrough = PlayThrough,
-            Cycle = Cycle,
-            Realm = Realm,
-            RealmTier = RealmTier,
-            HeavensCleared = HeavensCleared.ToList(),
-            DaoMarks = DaoMarks,
-            AchUnlocked = Ach.Unlocked.ToList(),
-            AchClaimed = Ach.Claimed.ToList(),
-            AchAccepted = Ach.Accepted.ToList(),
-            AchCosmetics = Ach.Cosmetics.ToList(),
-            AchEquipped = Ach.Equipped.ToDictionary(kv => kv.Key, kv => kv.Value),
-            AchStats = Ach.Stats.ToDictionary(kv => kv.Key, kv => kv.Value)
         };
     }
 
@@ -408,18 +348,8 @@ public class GameState
     public void FromSaveData(Data db, SaveData sd)
     {
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); VisitedTowns.Clear(); LearnedTactics.Clear();
-        // 成就/外观为全量替换（读档=状态整体替换），否则重复读档会叠加重复项
-        Ach.Unlocked.Clear(); Ach.Claimed.Clear(); Ach.Accepted.Clear(); Ach.Cosmetics.Clear();
-        Ach.Equipped.Clear(); Ach.Stats.Clear();
         Chapter = sd.Chapter; Gold = sd.Gold; Provisions = sd.Provisions;
         Map = sd.Map; X = sd.X; Y = sd.Y;
-        PlayThrough = sd.PlayThrough;
-        Cycle = sd.Cycle;
-        Realm = sd.Realm ?? "";
-        RealmTier = sd.RealmTier;
-        DaoMarks = sd.DaoMarks;
-        HeavensCleared.Clear();
-        if (sd.HeavensCleared != null) HeavensCleared.AddRange(sd.HeavensCleared);
         TownReturnMap = sd.TownReturnMap; TownReturnX = sd.TownReturnX; TownReturnY = sd.TownReturnY;
         PartyBackup.Clear();
         if (sd.PartyBackup != null)
@@ -438,16 +368,10 @@ public class GameState
         foreach (var b in sd.Bag) Bag[b.Id] = b.Count;
         foreach (var s in sd.Party) Party.Add(RestoreGeneral(db, s));
         foreach (var s in sd.Reserve) Reserve.Add(RestoreGeneral(db, s));
-        foreach (var kv in sd.AchEquipped) Ach.Equipped[kv.Key] = kv.Value;
-        foreach (var kv in sd.AchStats) Ach.Stats[kv.Key] = kv.Value;
-        foreach (var u in sd.AchUnlocked) Ach.Unlocked.Add(u);
-        foreach (var u in sd.AchClaimed) Ach.Claimed.Add(u);
         StrategistId = sd.StrategistId;
         AutoAppointStrategist();
         RecomputeSp();
         SpPool = SpMax;   // 读档回满（简化）
-                foreach (var u in sd.AchAccepted) Ach.Accepted.Add(u);
-        foreach (var c in sd.AchCosmetics) Ach.Cosmetics.Add(c);
         if (LearnedTactics.Count == 0) InitTactics(db);
     }
 

@@ -6,7 +6,7 @@ using Godot;
 
 namespace Tstd.Core;
 
-/// 全局设置（持久化 user://settings.json）：语言、文本风格、角色画风、场景风格、字体、配音等。
+/// 全局设置（持久化 user://settings.json）：语言、字体、显示模式（B1 拆壳：文本风格/角色画风/场景风格随覆盖包体系移除）。
 /// F1（设置菜单 M1）：统一键值存储 + 类型安全 Get<T>/Set<T> + 改动即写盘 + 重启保留。
 public static class Settings
 {
@@ -14,9 +14,6 @@ public static class Settings
     private static readonly Dictionary<string, string> Store = new();
 
     public static string Language { get => Get("language", "zh-Hans"); set => Set("language", value); }
-    public static string TextStyle { get => Get("textStyle", "default"); set => Set("textStyle", value); }
-    public static string ArtStyle { get => Get("artStyle", "manga"); set => Set("artStyle", value); }
-    public static string EnvStyle { get => Get("envStyle", "classic"); set => Set("envStyle", value); }
     public static string FontFamily { get => Get("fontFamily", "fc_bitmap"); set => Set("fontFamily", value); }  // F2 字体三套之一
     public static float FontScale { get => Get("fontScale", 1.0f); set => Set("fontScale", value); }              // F2 字号缩放（0.8/1.0/1.25/1.5）
     public static string WindowMode { get => Get("windowMode", "windowed"); set => Set("windowMode", value); }    // 显示模式：windowed/borderless/fullscreen
@@ -68,9 +65,6 @@ public static class Settings
     }
 
     public static void SetLanguage(string lang) => Language = lang;
-    public static void SetTextStyle(string style) => TextStyle = style;
-    public static void SetArtStyle(string style) => ArtStyle = style;
-    public static void SetEnvStyle(string style) => EnvStyle = style;
 
     public static void Save()
     {

@@ -13,7 +13,7 @@ public partial class FcBattle : Node2D
     private IReadOnlyList<Battler> _players = null!;
     private int _cursor;
 
-    /// 出战显示上限（周目主题修正器 battleDisplayCap，默认 4；周目1 显式 set 4）。
+    /// 出战显示上限（原版口径固定 4；修仙版规则修正器 battleDisplayCap 已随 B1 拆壳回落为常量）。
     private int _displayCap = 4;
 
     // ===== P2-2 演出状态 =====
@@ -53,14 +53,7 @@ public partial class FcBattle : Node2D
         _spec = spec;
         _enemies = enemies;
         _players = players;
-        _displayCap = (int)RuleEngine.GetNumber("battleDisplayCap", 4, CurrentThemeModifiers());
-    }
-
-    /// 当前周目的规则修正器（周目层 → 契包层 → 其他来源层的叠加入口；此处只取主题层）。
-    private static List<RuleModifier> CurrentThemeModifiers()
-    {
-        int pt = Main.I.State?.PlayThrough ?? 0;
-        return WorldTheme.CurrentForPlayThrough(pt).RuleModifiers;
+        _displayCap = 4;   // 战斗同屏显示上限（B1 拆壳：原周目规则 battleDisplayCap 回落为固定常量 4，原版口径）
     }
 
     public void SetCursor(int idx) => _cursor = idx;
@@ -108,7 +101,7 @@ public partial class FcBattle : Node2D
         // 地平线（地面与信息区分界）
         DrawRect(new Rect2(0, 460, 960, 4), new Color(0.1f, 0.1f, 0.13f), true);
 
-        // ===== 敌人大立绘（右侧，最多 _displayCap 个；上限由周目规则 battleDisplayCap 决定）=====
+        // ===== 敌人大立绘（右侧，最多 _displayCap 个；上限为固定常量 4，原版口径）=====
         for (int i = 0; i < _enemies.Count && i < _displayCap; i++)
         {
             var e = _enemies[i];

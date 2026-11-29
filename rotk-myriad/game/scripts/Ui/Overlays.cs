@@ -4,26 +4,25 @@ using Tstd.Core;
 
 namespace Tstd.Ui;
 
-/// 场外覆盖层：主菜单（状态/道具/成就/设置/存档/读档）及子界面。全部文案走 L 文本配置层。
+/// 场外覆盖层：主菜单（状态/道具/设置/存档/读档）及子界面。全部文案走 L 文本配置层。
 public static partial class Overlays
 {
     public static void OpenFieldMenu(Main main)
     {
         main.Ui.ShowMenu(
             L.T("menu.title", Main.I.Db.GetMap(main.State.Map)?.Name ?? ""),
-            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.ach"), L.T("menu.settings"), "训练所", L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
+            new List<string> { L.T("menu.status"), L.T("menu.items"), L.T("menu.settings"), "训练所", L.T("menu.help"), L.T("menu.save"), L.T("menu.load"), L.T("menu.close") },
             i =>
             {
                 switch (i)
                 {
                     case 0: OpenStatus(main); break;
                     case 1: OpenBag(main); break;
-                    case 2: OpenAchievements(main); break;
-                    case 3: SettingsUi.OpenSettingsMenu(main); break;
-                    case 4: OpenTraining(main); break;   // Facilities.cs = partial Overlays 同类
-                    case 5: OpenHelp(main); break;
-                    case 6: OpenSave(main); break;
-                    case 7: OpenLoad(main); break;
+                    case 2: SettingsUi.OpenSettingsMenu(main); break;
+                    case 3: OpenTraining(main); break;   // Facilities.cs = partial Overlays 同类
+                    case 4: OpenHelp(main); break;
+                    case 5: OpenSave(main); break;
+                    case 6: OpenLoad(main); break;
                     default: break;
                 }
             },
@@ -70,11 +69,6 @@ public static partial class Overlays
                     w != null ? L.T("status.atk", g.Def.Str, w.Atk, g.Def.Int) : L.T("status.atkPlain", g.Def.Str, g.Def.Int),
                     L.T("status.gear3", w?.Name ?? L.T("status.none"), a?.Name ?? L.T("status.none"), acc?.Name ?? L.T("status.none"))
                 };
-                if (st.Ach.Equipped.TryGetValue("title", out var tid))
-                {
-                    var t = main.Db.GetCosmetic(tid);
-                    if (t != null) lines.Add(L.T("status.title", t.Name));
-                }
                 lines.Add(g.IsStrategist ? L.T("status.strategist") : L.T("status.notStrategist"));
                 main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name),
                     new List<string> { L.T("equip.weapon"), L.T("equip.armor"), L.T("equip.mount"), L.T("equip.accessory"), L.T("menu.close") },
@@ -158,64 +152,6 @@ public static partial class Overlays
             return;
         }
         main.Ui.ShowMessages(new List<string> { it.Name + "：" + it.Desc }, () => OpenBag(main));
-    }
-
-    /// 成就界面：进度总览 + 光环外观装备（领取须找游方奇人）。
-    public static void OpenAchievements(Main main)
-    {
-        var st = main.State;
-        var db = main.Db;
-        int total = db.Achievements.Count;
-        main.Ui.ShowMenu(L.T("ach.title", st.Ach.Unlocked.Count, total),
-            new List<string> { L.T("ach.viewProgress"), L.T("ach.equipAura"), L.T("menu.close") },
-            i =>
-            {
-                if (i == 0)
-                {
-                    var lines = new List<string>();
-                    foreach (var a in db.Achievements.Values)
-                    {
-                        string mark = st.Ach.Claimed.Contains(a.Id) ? "★" : (st.Ach.Unlocked.Contains(a.Id) ? "◐" : (st.Ach.Accepted.Contains(a.Id) ? "▸" : "·"));
-                        lines.Add(mark + " " + a.Name + "：" + a.Desc);
-                    }
-                    main.Ui.ShowMessages(lines, () => OpenAchievements(main));
-                }
-                else if (i == 1)
-                {
-                    var owned = new List<string>();
-                    foreach (var cid in st.Ach.Cosmetics)
-                    {
-                        var c = db.GetCosmetic(cid);
-                        if (c != null && c.Slot == "aura") owned.Add(c.Name);
-                    }
-                    if (owned.Count == 0)
-                    {
-                        main.Ui.ShowMessages(new List<string> { L.T("ach.none") }, () => OpenAchievements(main));
-                        return;
-                    }
-                    main.Ui.ShowMenu(L.T("ach.equipAura"), owned,
-                        j =>
-                        {
-                            int n = 0;
-                            foreach (var cid in st.Ach.Cosmetics)
-                            {
-                                var c = db.GetCosmetic(cid);
-                                if (c != null && c.Slot == "aura")
-                                {
-                                    if (n == j) st.Ach.Equipped["aura"] = c.Id;
-                                    n++;
-                                }
-                            }
-                            var eq = db.GetCosmetic(st.Ach.Equipped.GetValueOrDefault("aura", ""));
-                            main.Ui.ShowMessages(new List<string> { L.T("ach.equipped", eq?.Name ?? L.T("ach.none")) }, () => OpenAchievements(main));
-                        },
-                        () => OpenAchievements(main),
-                        pos: new Vector2(600, 90));
-                }
-                else OpenFieldMenu(main);
-            },
-            () => OpenFieldMenu(main),
-            pos: new Vector2(600, 90));
     }
 
     private static void OpenSave(Main main)

@@ -3,7 +3,6 @@ using Godot;
 using Tstd.Core;
 using Tstd.Scenes;
 using Tstd.Ui;
-using Tstd.Systems;
 
 namespace Tstd;
 
@@ -12,7 +11,6 @@ public partial class Main : Node
 {
     public static Main I = null!;
     public Data Db = null!;
-    public GenManager Gen = null!;   // 生成系统（G2：装载 res://data/gen + 合并查表 + 秘境入口）
     public GameState State = null!;
     public UiLayer Ui = null!;
     public Font CnFont => FontResolver.Resolve("global")!;   // M1-F4：属性化走 FontResolver（三套字体+字号缩放）；兜底链保证非空
@@ -26,30 +24,9 @@ public partial class Main : Node
         Settings.Load();
         WindowModeService.Apply(Settings.WindowMode);   // 显示模式恢复（窗口/无边框/全屏；headless 下 no-op）
         FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
-        VoiceService.Load();  // M3-F6：配音清单加载 + 已装风格目录扫描（配音与文本一起切换）
         L.Load();
         Db = Data.Load();
         GameLog.Log($"数据加载完成：chapters={Db.Chapters?.Count ?? -1} errors={Db.Errors?.Count ?? -1}");
-        Gen = new GenManager();   // （恢复：并发编辑中此赋值行被覆盖丢失，L32 NRE 根因）
-        // 素材库装载（采纳制）：user://gen 活库已立则以它为准（万相工坊增删即持久）；
-        // 首次启动把 res://data/gen 种子收编入活库。删除 user://gen 目录即可重置回种子。
-        if (FileAccess.FileExists("user://gen/characters_gen.json"))
-        {
-            Gen.LoadAll("user://gen");
-            GD.Print("[GEN] 素材库=user://gen（工坊活库）");
-        }
-        else
-        {
-            Gen.LoadAll("res://data/gen");
-            Gen.SaveAll("user://gen");
-            GD.Print("[GEN] 素材库=res://data/gen 种子已采纳至 user://gen");
-        }
-        Gen.MergeToData(Db);                      // 生成将/装备/秘境并入查表
-        foreach (var lg in GenRuntime.InjectRealmEntries(Db, Gen))   // 秘境入口（运行时注入·不动原版数据文件）
-            GD.Print("[GEN] " + lg);
-        foreach (var lg in GenRuntime.InjectTownEntries(Db, Gen))    // 城镇入口（G4：官府路牌·不动原版数据文件）
-            GD.Print("[GEN] " + lg);
-        GD.Print("[GEN] " + GenRuntime.InjectWorkshopNpc(Db));   // 天工阁掌柜（G3）
         Ui = new UiLayer();
         AddChild(Ui);
         State = new GameState();
@@ -174,147 +151,6 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
-        if (mapId == "portraitgrid")
-        {
-            // 捏脸渲染器目验（F2·参数化角色生成）：--shot=<png>,portraitgrid,<布局0=名家种子 1=随机DNA>,0
-            var prev = new Tstd.Scenes.FaceGenPreview();
-            if (x > 0)
-            {
-                for (int i = 0; i < 6; i++)
-                {
-                    var fp = Tstd.Core.FaceParam.Random(1717 + i, "gen_face_" + i, "随机DNA·" + (i + 1));
-                    prev.Add(fp, fp.Name);
-                }
-            }
-            else
-            {
-                prev.Add(Tstd.Core.FaceParam.Seed("liuBei"), "刘备");
-                prev.Add(Tstd.Core.FaceParam.Seed("guanYu"), "关羽");
-                prev.Add(Tstd.Core.FaceParam.Seed("zhangFei"), "张飞");
-                prev.Add(Tstd.Core.FaceParam.Seed("zhaoYun"), "赵云");
-                prev.Add(Tstd.Core.FaceParam.Seed("zhuGeLiang"), "诸葛亮");
-                prev.Add(Tstd.Core.FaceParam.Seed("huangZhong"), "黄忠");
-            }
-            AddChild(prev);
-            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
-            var imgG = GetViewport().GetTexture().GetImage();
-            imgG.SavePng(pngPath);
-            GD.Print("[SHOT] facegen saved " + pngPath);
-            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
-            return;
-        }
-        if (mapId == "portraitmaker")
-        {
-            // 捏颜台 UI 目验（F3）：--shot=<png>,portraitmaker,<0=关羽 1=随机 2=张飞 3=载入菜单>,0
-            if (x == 3)
-            {
-                // 载入菜单目验：先存一条演示配方，再开捏颜台并直接弹载入列表
-                Tstd.Core.FaceLibrary.Save(Tstd.Core.FaceParam.Seed("zhaoYun"), "演示配方·赵云", "user://faces");
-                var mk3 = new Tstd.Scenes.FcFaceCreator(Ui, Tstd.Core.FaceParam.Seed("guanYu"), () => { });
-                Ui.Push(mk3);
-                await ToSignal(GetTree().CreateTimer(0.4), "timeout");
-                mk3.OpenLoad();
-                await ToSignal(GetTree().CreateTimer(0.6), "timeout");
-                var imgL = GetViewport().GetTexture().GetImage();
-                imgL.SavePng(pngPath);
-                GD.Print("[SHOT] portraitmaker(load) saved " + pngPath);
-                await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-                GetTree().Quit();
-                return;
-            }
-            var seedParam = x switch
-            {
-                1 => Tstd.Core.FaceParam.Random(1717, "random", "随机配方"),
-                2 => Tstd.Core.FaceParam.Seed("zhangFei"),
-                _ => Tstd.Core.FaceParam.Seed("guanYu"),
-            };
-            Ui.Push(new Tstd.Scenes.FcFaceCreator(Ui, seedParam, () => { }));
-            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
-            var imgMk = GetViewport().GetTexture().GetImage();
-            imgMk.SavePng(pngPath);
-            GD.Print("[SHOT] portraitmaker saved " + pngPath);
-            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
-            return;
-        }
-        if (mapId == "assetedit")
-        {
-            // 素材编辑台目验（用户定调：编辑游戏素材数据）：--shot=<png>,assetedit,0,0
-            // 取首个装备（空则先锻造一件 T3 武器），直接开字段编辑面板
-            GenWorkshopUi.OpenEditDemo(this);
-            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
-            var imgE = GetViewport().GetTexture().GetImage();
-            imgE.SavePng(pngPath);
-            GD.Print("[SHOT] assetedit saved " + pngPath);
-            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
-            return;
-        }
-        if (mapId == "mapedit")
-        {
-            // 地图编辑器目验（G4·逐格编辑）：--shot=<png>,mapedit,<0=秘窟布景 1=POI精修 2=遭遇精修 3=原版底稿>,0
-            if (x == 3)
-            {
-                // 底稿仿绘目验：world1 深拷贝进编辑器（保存=另存为生成图·原版零改动）
-                var src = Db.GetMap("world1");
-                if (src == null) { GD.Print("[SHOT] world1 缺失"); GetTree().Quit(); return; }
-                var dr = Tstd.Systems.MapEditOps.CloneFrom(src, "(draft)", src.Name);
-                Ui.Push(new Tstd.Ui.MapEditorUi(this, Ui, dr, () => ShowTitle()));
-                await ToSignal(GetTree().CreateTimer(1.0), "timeout");
-                var imgD = GetViewport().GetTexture().GetImage();
-                imgD.SavePng(pngPath);
-                GD.Print("[SHOT] mapedit(draft) saved " + pngPath);
-                await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-                GetTree().Quit();
-                return;
-            }
-            // 确定性布景：24×16 空白秘境+两间房+走廊+灯+出口，然后开编辑器面板
-            var mm = Tstd.Systems.MapEditOps.NewBlank(Gen.NextFreeMapId(), "试绘秘窟", 24, 16, false);
-            for (int yy = 2; yy <= 5; yy++) for (int xx = 2; xx <= 8; xx++) Tstd.Systems.MapEditOps.Set(mm, xx, yy, '.');
-            for (int yy = 2; yy <= 5; yy++) for (int xx = 10; xx <= 16; xx++) Tstd.Systems.MapEditOps.Set(mm, xx, yy, '.');
-            for (int yy = 2; yy <= 5; yy++) Tstd.Systems.MapEditOps.Set(mm, 9, yy, '.');
-            Tstd.Systems.MapEditOps.Set(mm, 5, 3, 'r');
-            Tstd.Systems.MapEditOps.Set(mm, 12, 4, 'W');
-            Tstd.Systems.MapEditOps.PlaceExit(mm, Db, 2, 2);
-            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Npc, 4, 4, out _);
-            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Chest, 7, 3, out _);
-            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Battle, 12, 3, out _);
-            Tstd.Systems.MapPoiOps.Place(mm, Db, Tstd.Systems.MapPoiOps.PoiKind.Notice, 15, 5, out _);
-            Gen.Maps.Add(mm);
-            Gen.MergeToData(Db);
-            var mked = new Tstd.Ui.MapEditorUi(this, Ui, mm, () => ShowTitle());
-            Ui.Push(mked);
-            if (x == 1)   // x=1：附开 NPC 精修面板（POI 检查器目验）
-            {
-                var det = Tstd.Systems.MapPoiDetailOps.Get(mm, Db, 4, 4);
-                if (det != null) Ui.Push(new Tstd.Ui.PoiEditUi(Ui, det.Value, () => { }));
-            }
-            if (x == 2)   // x=2：附开遭遇区精修面板（字符 '.' 已预配）
-            {
-                Tstd.Systems.MapEncounterOps.Upsert(mm, '.', "窟外游兵", new List<string> { "huangJinBing", "shanYu" }, 10, 30, 20);
-                Ui.Push(new Tstd.Ui.EncounterEditUi(Ui, mm, '.', () => { }));
-            }
-            await ToSignal(GetTree().CreateTimer(1.0), "timeout");
-            var imgMp = GetViewport().GetTexture().GetImage();
-            imgMp.SavePng(pngPath);
-            GD.Print("[SHOT] mapedit saved " + pngPath);
-            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
-            return;
-        }
-        if (mapId == "workshop")
-        {
-            // 天工阁 UI 目验：--shot=<png>,workshop,0,0
-            GenWorkshopUi.Open(this);
-            await ToSignal(GetTree().CreateTimer(1.0), "timeout");
-            var imgW = GetViewport().GetTexture().GetImage();
-            imgW.SavePng(pngPath);
-            GD.Print("[SHOT] workshop saved " + pngPath);
-            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
-            return;
-        }
         else EnterMap(mapId, x, y);
         GD.Print("[SHOTFLOW] mapId=" + mapId + " kids=" + GetChildren().Count);
         await ToSignal(GetTree().CreateTimer(1.0), "timeout");
@@ -379,19 +215,14 @@ public partial class Main : Node
     /// 进入战斗：结算/招降后按胜负回调。
     public void StartBattle(BattleInfo info, System.Action<BattleResult>? onWinCustom = null)
     {
-        var spec = BattleSpec.FromInfo(Db, info, State.PlayThrough);
+        var spec = BattleSpec.FromInfo(Db, info);
         var scene = new BattleScene();
         scene.Setup(spec, res =>
         {
             if (res.Win)
             {
                 if (onWinCustom != null) onWinCustom(res);
-                else
-                {
-                    var ach = CheckAchievements();
-                    if (ach.Count > 0) Ui.ShowMessages(ach, () => EnterMap(State.Map, State.X, State.Y));
-                    else EnterMap(State.Map, State.X, State.Y);
-                }
+                else EnterMap(State.Map, State.X, State.Y);
             }
             else if (res.Fled)
             {
@@ -418,12 +249,6 @@ public partial class Main : Node
         int ty = hasTown ? State.TownReturnY : 2;
         Ui.ShowMessages(new List<string> { L.T("sys.defeat") },
             () => EnterMap(map, tx, ty));
-    }
-
-    public List<string> CheckAchievements()
-    {
-        var msgs = AchievementService.Check(State, Db);
-        return msgs;
     }
 
     public void OpenFieldMenu() => Overlays.OpenFieldMenu(this);

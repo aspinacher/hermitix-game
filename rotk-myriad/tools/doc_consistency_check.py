@@ -3,28 +3,23 @@
 """文档一致性门禁（docs 治理）—— 检查跨文档事实一致性，退出码非 0 即阻塞。
 
 检查项：
- 1. 旗标引用闭合：周目方案/索引/总纲/修仙体系 引用的 pt{n}_flag_* 必须在 旗标网.md 注册
+ 1. 旗标引用闭合：复刻方案/索引/总纲等文档引用的 pt{n}_flag_* 必须在 旗标网.md 注册
     （支持通式 pt{n}_flag_sky_{k} / pt{n}_flag_tiancai_{k} 的具体实例化与通配写法 pt{n}_flag_*）。
- 2. 周目主题名一致：GDD §3 / 周目分层索引 / 周目目录 三处同名。
- 3. 相对路径无死链（docs 目录内 .md 链接）。
- 4. 无绝对路径残留（C:/ 或 D:/ 形式，排除散文中的反例引用行）。
- 5. 十二周目主题数据连续、契包绑定正确、flag hooks 已注册，且无旧镜像换阵营配置。
+ 2. 相对路径无死链（docs 目录内 .md 链接）。
+ 3. 无绝对路径残留（C:/ 或 D:/ 形式，排除散文中的反例引用行）。
+
+B1 拆壳订正：一周目复刻立项后，「周目主题名三处一致」（原 GDD §3 / 周目分层索引 / 周目目录）
+与 game/data/worldthemes.json 十二周目主题契包数据两项检查随修仙多周目体系一并移除；
+一周目范围内旗标（pt{cycle}_* 恒展开为 pt1_*）仍按第 1 项闭合校验。
 """
 import argparse
 import io
-import json
 import os
 import re
 import sys
 
+
 FLAG_RE = re.compile(r"\bpt\d+_flag_[a-z0-9_]*")
-WILDCARD_RE = re.compile(r"\bpt\d+_flag_[a-z0-9_]*\*")
-THEMES = ["凡尘三国", "裂天初临", "仙道棋局", "宗门时代", "魔道禁区",
-          "域外战场", "天庭秩序", "镜像反转", "轮回初醒", "大道归一",
-          "道外纪元", "万象归墟"]
-DETAIL_THEMES = THEMES[:10]
-PACT_PACKS = ["classic", "qi", "fate", "sect", "demon", "outer",
-              "heaven", "mirror", "chaos", "chaos", "epoch", "nexus"]
 
 
 def read(p):
@@ -81,9 +76,12 @@ def main():
 
     reg_path = os.path.join(docs, "详细设计", "旗标网.md")
     if not os.path.exists(reg_path):
-        print("缺少旗标网.md，无法校验旗标闭合", file=sys.stderr)
-        return 2
-    reg_src = read(reg_path)
+        # B1 拆壳后旧旗标网.md 已随周目分层文档树移除；注册表缺失按空注册表处理——
+        # 文档一旦引用 pt{n}_flag_* 即报「旗标未注册」，无引用则本项空过（不静默放行已注册项）。
+        print("提示：docs/详细设计/旗标网.md 不存在，按空注册表校验旗标闭合", file=sys.stderr)
+        reg_src = ""
+    else:
+        reg_src = read(reg_path)
     ids, prefixes = registered_flags(reg_src)
 
     files = collect_md(docs)
@@ -96,47 +94,6 @@ def main():
                     continue
                 if not is_registered(fid, ids, prefixes):
                     problems.append(f"[旗标未注册] {os.path.relpath(p, root)}:{line_no}: {fid}")
-
-    gdd = read(os.path.join(docs, "游戏总纲.md"))
-    idx = read(os.path.join(docs, "周目分层", "索引.md"))
-    for t in THEMES:
-        if t not in gdd:
-            problems.append(f"[主题名缺 GDD] {t}")
-        if t not in idx:
-            problems.append(f"[主题名缺索引] {t}")
-    for t in DETAIL_THEMES:
-        dirs = [x for x in os.listdir(os.path.join(docs, "周目分层")) if x.endswith(t)] if os.path.isdir(os.path.join(docs, "周目分层")) else []
-        if not dirs:
-            problems.append(f"[主题名缺目录] {t}")
-
-    themes_path = os.path.join(root, "game", "data", "worldthemes.json")
-    themes = []
-    try:
-        with io.open(themes_path, encoding="utf-8-sig") as f:
-            theme_data = json.load(f)
-        themes = theme_data if isinstance(theme_data, list) else theme_data.get("themes", [])
-        if [t.get("cycle") for t in themes] != list(range(1, 13)):
-            problems.append("[主题数据] cycle 必须为连续的 1—12")
-        if [t.get("theme") for t in themes] != THEMES:
-            problems.append("[主题数据] theme 与十二周目权威名称或顺序不一致")
-        if [t.get("pact_pack") for t in themes] != PACT_PACKS:
-            problems.append("[主题数据] pact_pack 与方案裁决 R10 不一致")
-        if len(themes) == 12:
-            if "_mirrorFactions" in json.dumps(themes[7], ensure_ascii=False):
-                problems.append("[主题数据] cycle=8 仍含旧 _mirrorFactions 换阵营配置")
-            if "pt9_flag_one" in themes[8].get("flag_hooks", []):
-                problems.append("[主题数据] cycle=9 仍引用已废止 pt9_flag_one")
-            disabled = {m.get("target"): m.get("value") for m in themes[11].get("rule_modifiers", [])}
-            for target in ("imprintEnabled", "metaStatBonusEnabled", "freeHeatEnabled"):
-                if disabled.get(target) is not False:
-                    problems.append(f"[主题数据] cycle=12 必须禁用 {target}")
-        for t in themes:
-            cycle = t.get("cycle", "?")
-            for fid in t.get("flag_hooks", []):
-                if not is_registered(fid, ids, prefixes):
-                    problems.append(f"[主题旗标未注册] cycle={cycle}: {fid}")
-    except (OSError, ValueError, TypeError, AttributeError) as exc:
-        problems.append(f"[主题数据] 无法解析 worldthemes.json: {exc}")
 
     link_re = re.compile(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)")
     for p in files:
@@ -154,7 +111,7 @@ def main():
             for m in abs_re.finditer(line):
                 problems.append(f"[绝对路径] {os.path.relpath(p, root)}:{i} -> {m.group(1)}")
 
-    print(f"检查文件 {len(files)} 篇；注册旗标 {len(ids)} 个；通式 {sorted(prefixes)}；主题数据 {len(themes)} 条")
+    print(f"检查文件 {len(files)} 篇；注册旗标 {len(ids)} 个；通式 {sorted(prefixes)}")
     if problems:
         print(f"\n✗ 发现 {len(problems)} 个问题：")
         for x in problems:

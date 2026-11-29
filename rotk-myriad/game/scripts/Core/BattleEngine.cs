@@ -22,14 +22,14 @@ public class BattleSpec
     public bool CanFlee { get; set; } = true;
     public bool StoryBattle { get; set; }   // 剧情劣势战
 
-    public static BattleSpec FromInfo(Data db, BattleInfo info, int playThrough = 0)
+    public static BattleSpec FromInfo(Data db, BattleInfo info)
     {
         var spec = new BattleSpec { Name = info.Name, CanFlee = info.CanFlee, StoryBattle = info.StoryBattle };
         foreach (var id in info.Enemies)
         {
             var def = db.GetGeneral(id);
             if (def == null) continue;
-            var g = new GeneralState { Id = id, Def = def, Level = 1 + playThrough * 10, Weapon = def.Weapon, Armor = def.Armor };
+            var g = new GeneralState { Id = id, Def = def, Level = 1, Weapon = def.Weapon, Armor = def.Armor };
             g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
             spec.Enemies.Add(g);
         }
@@ -155,7 +155,6 @@ public class BattleEngine
         if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
         d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
         Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
-        VoiceService.SpeakBat(crit ? "bat_atk_cri" : "bat_atk");   // M3-F8：战斗喊话
         if (!d.Alive) Say(L.T("battle.defeated", d.Name));
         if (!d.Alive) Say(L.T("battle.defeated", d.Name));
         CheckEnd();
@@ -213,7 +212,6 @@ public class BattleEngine
                     {
                         tgt.Gen.Hp = 0;
                         Say(L.T("battle.tacticAssassinate", strategistD.Name, tgt.Name, t.Name));
-                        VoiceService.SpeakBat("bat_skill");
                     }
                     break;
                 case "wanSheng":   // 完生计：目标兵力减半（保留至少 1）
@@ -245,7 +243,6 @@ public class BattleEngine
             if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
             d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
             Say(L.T("battle.tacticHit", strategistD.Name, d.Name, t.Name, dmg));
-            VoiceService.SpeakBat("bat_skill");
             if (!d.Alive) Say(L.T("battle.defeated", d.Name));
         }
         else Say(L.T("battle.tacticMiss", strategistD.Name, t.Name));
@@ -369,14 +366,12 @@ public class BattleEngine
         if (_rnd.NextDouble() < FleeChance())
         {
             Say(L.T("battle.fleeOk"));
-            VoiceService.SpeakBat("bat_flee_ok");
             Phase = "Fled";
             Result.Fled = true;
         }
         else
         {
             Say(L.T("battle.fleeFail"));
-            VoiceService.SpeakBat("bat_flee_fail");
             AdvanceCommand();
         }
     }
@@ -435,7 +430,6 @@ public class BattleEngine
                 if (target.Defending) dmg = System.Math.Max(1, dmg / 2);
                 target.Gen.Hp = System.Math.Max(0, target.Gen.Hp - dmg);
                 Say(L.T("battle.attack", e.Name, target.Name, dmg));
-                VoiceService.SpeakBat("bat_hurt");   // M3-F8：受击喊话
             }
             if (!target.Alive) Say(L.T("battle.targetDown", target.Name));
             if (CheckEnd()) return;
@@ -475,16 +469,14 @@ public class BattleEngine
     private bool CheckEnd()
     {
         if (FirstAlive(Enemies) == null) { WinBattle(); return true; }
-        if (FirstAlive(Players) == null) { Phase = "Lost"; VoiceService.SpeakBat("bat_lose"); return true; }
+        if (FirstAlive(Players) == null) { Phase = "Lost"; return true; }
         return false;
     }
 
     private void WinBattle()
     {
         Phase = "Won";
-        VoiceService.SpeakBat("bat_win");
         Result.Win = true;
-        _st.Ach.Bump("battlesWon");
         int totalHp = 0;
         foreach (var e in _spec.Enemies) totalHp += e.MaxHp;
         Result.Exp = (int)(totalHp * 0.3);
