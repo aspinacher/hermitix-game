@@ -90,10 +90,15 @@ public class GameState
         return true;
     }
 
-    public bool Dismiss(string id)
+    public bool Dismiss(string id) => Dismiss(id, out _);
+
+    /// 解雇武将（装备/坐骑/饰品回包）。最后一名行军成员不可解雇（保底留 1 人，否则战斗层 Current() 越界，P1b）。
+    public bool Dismiss(string id, out string? msg)
     {
+        msg = null;
         var g = Party.FirstOrDefault(x => x.Id == id) ?? Reserve.FirstOrDefault(x => x.Id == id);
         if (g == null) return false;
+        if (Party.Count + Reserve.Count <= 1) { msg = L.T("menu.emptyParty"); return false; }   // 保底：至少留 1 名成员
         if (g.Weapon.Length > 0) AddItem(g.Weapon, 1);
         if (g.Armor.Length > 0) AddItem(g.Armor, 1);
         if (g.Mount.Length > 0) AddItem(g.Mount, 1);   // 坐骑同回包（防稀有坐骑蒸发，#63）
@@ -286,7 +291,6 @@ public class GameState
             while (g.Level < MaxLevel && g.Exp >= Formulas.ExpNeed(g.Level))
             {
                 g.Exp -= Formulas.ExpNeed(g.Level);
-                g.Level++;
                 g.Level++;
                 g.Hp = g.MaxHp;   // E-HP：升级回复至复利上限（原作行为）
                 if (g.Msp > g.MaxMsp) g.Msp = g.MaxMsp;

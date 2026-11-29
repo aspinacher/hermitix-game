@@ -43,7 +43,7 @@ public partial class BattleScene : Control
         AddChild(fc);
         _fc = fc;
 
-        for (int i = 0; i < _engine.Enemies.Count; i++)
+        for (int i = 0; i < _engine.Enemies.Count && i < 4; i++)   // 名/HP/▶ 标签与 FcBattle 立绘同口径：同屏上限 4（P2d，超限敌人不建标签防坐标重叠）
         {
             // 敌人布局：立绘 560+(i%2)*190 / 60+(i/2)*210（与 FcBattle 一致），名/HP 在立绘下方
         float ex = 600 + (i % 2) * 172f;
@@ -158,6 +158,7 @@ public partial class BattleScene : Control
     private static int NextAlive(List<Battler> list, int idx, int dir)
     {
         int n = list.Count;
+        if (n == 0) return -1;   // 空列表：返回 -1 由调用方拒绝进入选择态（P1c）
         for (int k = 1; k <= n; k++)
         {
             int j = ((idx + dir * k) % n + n) % n;
@@ -173,6 +174,7 @@ public partial class BattleScene : Control
         {
             _engine.Continue();
             _pending.AddRange(_engine.TakeLog());
+            if (_pending.Count == 0) OnLogDrained();   // 敌方先手轮 Continue→OpenPlayerPhase 不产日志；空 pending 时命令菜单永不显示（P0 软锁修复：递归排空，深度≤2）
         }
         else if (_engine.Phase == "Command")
         {
@@ -190,7 +192,7 @@ public partial class BattleScene : Control
             {
                 switch (i)
                 {
-                    case 0: _sub = "targetEnemy"; _targetIdx = NextAlive(_engine.Enemies, 0, 0); break;
+                    case 0: _targetIdx = NextAlive(_engine.Enemies, 0, 0); if (_targetIdx < 0) return; _sub = "targetEnemy"; break;
                     case 1: ShowTacticMenu(); break;
                     case 2: ShowItemMenu(); break;
                     case 3: ShowFormationMenu(); break;
@@ -213,7 +215,7 @@ public partial class BattleScene : Control
         {
             var t = Main.I.Db.GetTactic(tid);
             if (t == null || t.Target == "field") continue;   // 缩地/烟遁为战斗外计策（Target=field），不入战斗菜单；战斗内辅助计策已实装（#63）
-            opts.Add(t.Name + "　MP " + t.Mp + (c.Gen.Msp < t.Mp ? "（不足）" : ""));
+            opts.Add(t.Name + "　MP " + t.Mp + (_engine.CanAfford(t) ? "" : "（不足）"));
             ids.Add(t.Id);
         }
         if (opts.Count == 0)
@@ -229,6 +231,12 @@ public partial class BattleScene : Control
                 var t = Main.I.Db.GetTactic(_tacticId)!;
                 if (t.School == "heal")
                 {
+                    if (t.Target == "allAlly")   // 全体恢复计策：跳过选目标直接提交（P2b）
+                    {
+                        string tidAll = t.Id; _tacticId = "";
+                        Act(() => _engine.ChooseTactic(tidAll, -1));
+                        return;
+                    }
                     _sub = "targetAlly";
                     _targetIdx = NextAlive(_engine.Players, 0, 0);
                 }
@@ -278,7 +286,7 @@ public partial class BattleScene : Control
             return;
         }
         Main.I.Ui.ShowMenu(L.T("menu.bagTitle"), opts,
-            i => { _itemId = ids[i]; _sub = "targetAlly"; _targetIdx = NextAlive(_engine.Players, 0, 0); },
+            i => { _itemId = ids[i]; _targetIdx = NextAlive(_engine.Players, 0, 0); if (_targetIdx >= 0) _sub = "targetAlly"; },
             () => ShowCommandMenu(),
             pos: new Vector2(40, 200), size: new Vector2(320, 52 + 32 * opts.Count));
     }
@@ -341,10 +349,10 @@ public partial class BattleScene : Control
                     new List<string> { offerMsg, L.T("surrender.accept"), L.T("surrender.refuse") },
                     j =>
                     {
-                        if (j == 1) AcceptOffer(captured);
-                        later();
-                    },
-                    () => later(),
+if (j == 1) AcceptOffer(captured, later);
+                    else later();
+                },
+                () => later(),
                     pos: new Vector2(240, 300), size: new Vector2(480, 150));
             });
         }
@@ -352,7 +360,7 @@ public partial class BattleScene : Control
         else Main.I.Ui.ShowMessages(msgs, () => _onEnd(res));
     }
 
-    private void AcceptOffer(SurrenderOffer offer)
+    private void AcceptOffer(SurrenderOffer offer, System.Action later)
     {
         var st = Main.I.State;
         if (offer.Mode == "gold" && st.Gold < offer.GoldCost) return;
@@ -362,7 +370,8 @@ public partial class BattleScene : Control
         _engine.Result.JoinedNames.Add(offer.EnemyId);
         var joinMsgs = new List<string> { L.T("surrender.joined", offer.EnemyName) };
         if (offer.Mode == "gold") joinMsgs.Add(L.T("surrender.paid", offer.GoldCost));
-        Main.I.Ui.ShowMessages(joinMsgs);
+        // later() 压进 joinMsgs 的 onDone：同步调用会把 join 面板埋到栈底暂停（UiLayer Top!=this），招降消息需先展示完（P3c）
+        Main.I.Ui.ShowMessages(joinMsgs, later);
     }
 
     public override void _Draw()

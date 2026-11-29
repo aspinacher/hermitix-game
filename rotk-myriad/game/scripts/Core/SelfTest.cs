@@ -133,6 +133,108 @@ public static class SelfTest
         double cSF = eSlow.CritChance(bSlow, bFast);
         Check(cFS >= cSF && cFS <= 0.30 && cSF >= 0.02, "会心速度维：高速攻方≥低速攻方且钳制 2%~30%（" + cFS.ToString("F2") + "/" + cSF.ToString("F2") + "）");
 
+        // ============================================================
+        // 战斗层缺陷回归（ST-BT1..ST-BT5，2026-11-29 audit-battle 修复验收：P0 软锁/P1a 双跳级/P2a 治疗倒地/P2b allAlly/P3d SP 口径）
+        // ============================================================
+        {
+            var btEnemyDef = m.Db.GetGeneral("huangJinBing")!;
+            System.Func<BattleSpec> btSpec = () =>
+            {
+                var sp = new BattleSpec { Name = "回归之战", CanFlee = false };
+                var eg = new GeneralState { Id = "huangJinBing", Def = btEnemyDef, Level = 1 };
+                eg.Hp = eg.MaxHp; eg.Msp = eg.MaxMsp;
+                sp.Enemies.Add(eg);
+                return sp;
+            };
+
+            // ST-BT1：敌方先手闭环——模拟修复后的 BattleScene.OnLogDrained 排空逻辑（防 P0 命令菜单软锁回归）
+            var firstSpec = new BattleSpec { Name = "先攻回归", CanFlee = false };
+            var firstG = new GeneralState { Id = "tFast", Def = fastDef, Level = 1 };
+            firstG.Hp = firstG.MaxHp; firstG.Msp = firstG.MaxMsp;
+            firstSpec.Enemies.Add(firstG);
+            var eLock = new BattleEngine(m.Db, m.State, firstSpec);
+            Check(eLock.Phase == "EnemyLog" && eLock.Round == 1, "ST-BT1a 前置：敌方高速→先手开局 EnemyLog", "phase=" + eLock.Phase);
+            var btPending = new List<string>();
+            int bt1Steps = 0;
+            void DrainBattleLog()   // 等价修复后的 OnLogDrained：EnemyLog→Continue+TakeLog；pending 空则递归进下一分支
+            {
+                if (eLock.Ended) return;
+                if (eLock.Phase == "EnemyLog")
+                {
+                    eLock.Continue();
+                    btPending.AddRange(eLock.TakeLog());
+                    if (btPending.Count == 0) DrainBattleLog();
+                }
+                // Phase=="Command" = 命令菜单显示点（ShowCommandMenu）
+            }
+            btPending.AddRange(eLock.TakeLog());
+            while (btPending.Count > 0 && bt1Steps++ < 50)
+            {
+                btPending.RemoveAt(0);
+                if (btPending.Count == 0) DrainBattleLog();
+            }
+            Check(bt1Steps < 50 && eLock.Phase == "Command",
+               "ST-BT1b 敌方先手轮排空后必达 Command（命令菜单不丢失·防 P0 软锁回归）",
+               "phase=" + eLock.Phase + " steps=" + bt1Steps);
+            Check(eLock.Phase == "Command" && eLock.CommandIndex < eLock.Players.Count,
+               "ST-BT1c 达 Command 后 Current() 可取（不越界）", "idx=" + eLock.CommandIndex);
+
+            // ST-BT2：升级单级——150 经验（恰够升 2 级）→ Level 恰好 +2；旧 bug 双 Level++ 会 +4
+            var gsLv = new GameState();
+            gsLv.NewGame(m.Db);
+            gsLv.AddGeneral(m.Db, "guanYu");
+            gsLv.AddGeneral(m.Db, "zhangFei");
+            gsLv.GainPartyExp(m.Db, 150);
+            int bt2Total = gsLv.Party.Count + gsLv.Reserve.Count, bt2Ok = 0;
+            foreach (var g in gsLv.Party.Concat(gsLv.Reserve)) if (g.Level == 3 && g.Exp == 60) bt2Ok++;
+            Check(bt2Ok == bt2Total, "ST-BT2 升级单级：150 经验 → 全员 Lv3 且余 60 经验（双跳级 bug 已修）",
+               "ok=" + bt2Ok + "/" + bt2Total);
+
+            // ST-BT3：治疗道具对 Hp=0 目标 → 不生效、提示 targetDown2、指令推进、消耗照扣
+            int spBefore3 = m.State.SpPool;
+            var eItem = new BattleEngine(m.Db, m.State, btSpec());
+            m.State.AddItem("shangYao", 1);
+            int bagBefore = m.State.CountItem("shangYao");
+            var downed = eItem.Players[0];
+            int hpMax0 = downed.Gen.MaxHp;
+            downed.Gen.Hp = 0;
+            bool itemUsed = eItem.ChooseItem("shangYao", 0);
+            var itemLog = eItem.TakeLog();
+            Check(itemUsed && downed.Gen.Hp == 0 && itemLog.Exists(s => s.Contains(L.T("battle.targetDown2"))),
+               "ST-BT3 治疗道具对倒地武将：不生效且提示 targetDown2", "hp=" + downed.Gen.Hp + " used=" + itemUsed);
+            Check(eItem.Phase == "Command" && eItem.CommandIndex == 1,
+               "ST-BT3 指令推进：菜单转向下一存活武将", "phase=" + eItem.Phase + " idx=" + eItem.CommandIndex);
+            Check(m.State.CountItem("shangYao") == bagBefore - 1, "ST-BT3 消耗照扣：伤药 -1", "bag=" + m.State.CountItem("shangYao"));
+            downed.Gen.Hp = hpMax0;   // 还原状态，避免影响后续用例
+            m.State.SpPool = spBefore3;
+
+            // ST-BT4：金船计 Target=allAlly → 全体存活各治疗一次、SP 只扣一次
+            m.State.LearnedTactics.Add("jinChuan");
+            var eAll = new BattleEngine(m.Db, m.State, btSpec());
+            int spBefore4 = m.State.SpPool;
+            foreach (var p in eAll.Players) p.Gen.Hp = System.Math.Max(1, p.Gen.MaxHp / 4);
+            bool allOk = eAll.ChooseTactic("jinChuan", -1);
+            int healedCount = 0;
+            foreach (var p in eAll.Players) if (p.Gen.Hp == p.Gen.MaxHp) healedCount++;
+            Check(allOk && healedCount == eAll.Players.Count,
+               "ST-BT4 金船计全体恢复：全部存活武将回满", "healed=" + healedCount + "/" + eAll.Players.Count);
+            Check(m.State.SpPool == spBefore4 - 4, "ST-BT4 SP 只扣一次（-4）", "sp=" + m.State.SpPool + " before=" + spBefore4);
+            var allLog = eAll.TakeLog();
+            Check(allLog.Count >= eAll.Players.Count, "ST-BT4 全体恢复逐目标播报", "lines=" + allLog.Count);
+
+            // ST-BT5：SP 不足提交计策 → 拒绝施放、日志含 noSp、SP 不扣；CanAfford 同口径
+            var eSp = new BattleEngine(m.Db, m.State, btSpec());
+            m.State.SpPool = 0;
+            var tLh = m.Db.GetTactic("lianHuo")!;
+            bool castOk = eSp.ChooseTactic("lianHuo", 0);
+            var spLog = eSp.TakeLog();
+            Check(!castOk && spLog.Exists(s => s.Contains(L.T("battle.noSp"))) && m.State.SpPool == 0,
+               "ST-BT5 SP 不足：拒绝施放并提示 noSp（不扣 SP）", "ok=" + castOk + " sp=" + m.State.SpPool);
+            Check(!eSp.CanAfford(tLh), "ST-BT5b CanAfford 按 SpPool 判定（0 池→否）");
+            m.State.SpPool = spBefore4;
+            m.State.LearnedTactics.Remove("jinChuan");
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

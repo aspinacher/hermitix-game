@@ -107,7 +107,10 @@ public class BattleEngine
         _db = db; _st = st; _spec = spec;
         int n = System.Math.Min(5, st.Party.Count);   // 出战 = 编队前 5 位 [docs/03 §7]
         for (int i = 0; i < n; i++) Players.Add(new Battler { IsPlayer = true, Gen = st.Party[i] });
-        foreach (var e in spec.Enemies) Enemies.Add(new Battler { IsPlayer = false, Gen = e });
+        foreach (var e in spec.Enemies)   // 过滤 null/Id 空条目（防敌位空后续 ChooseAttack 越界，P1c）
+            if (e != null && e.Def != null && !string.IsNullOrWhiteSpace(e.Id))
+                Enemies.Add(new Battler { IsPlayer = false, Gen = e });
+        if (Players.Count == 0) Phase = "Lost";   // 空编队不开战：直接判负（纵深防御，防 Current() 越界，P1b）
         Say(spec.Name.Length > 0 ? L.T("battle.start", spec.Name) : L.T("battle.startPlain"));
         if (EnemiesActFirst()) { _enemyActedThisRound = true; _awaitPlayerPhase = true; StartEnemyPhase(); }   // 先攻：敌方均速更高→敌方先手开局 [2026-11-21 速度维]
     }
@@ -145,6 +148,7 @@ public class BattleEngine
     {
         if (Phase != "Command") return;
         var a = Current();
+        if (enemyIdx < 0 || enemyIdx >= Enemies.Count) return;   // 索引越界防御（P1c）
         var d = Enemies[enemyIdx];
         if (!d.Alive) return;
         bool crit = a.CritNext || _rnd.NextDouble() < CritChance(a, d);
@@ -155,7 +159,6 @@ public class BattleEngine
         if (crit) dmg *= 3;   // 会心段阶×3.0 [docs/02-设计/游戏系统.md 权威；2026-11-21 由×2校正]
         d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
         Say((crit ? L.T("battle.crit") : "") + L.T("battle.attack", a.Name, d.Name, dmg));
-        if (!d.Alive) Say(L.T("battle.defeated", d.Name));
         if (!d.Alive) Say(L.T("battle.defeated", d.Name));
         CheckEnd();
         if (!Ended) AdvanceCommand();
@@ -169,6 +172,9 @@ public class BattleEngine
         AdvanceCommand();
     }
 
+    /// 共享 SP 池是否足够施放该计策 [P3d：与 ChooseTactic 消耗口径一致，UI 标签同源]
+    public bool CanAfford(TacticDef t) => t != null && _st.SpPool >= t.Mp;
+
     public bool ChooseTactic(string tacticId, int targetIdx)
     {
         if (Phase != "Command") return false;
@@ -177,11 +183,28 @@ public class BattleEngine
         var strategist = _st.Strategist();
         if (strategist == null || strategist.Id != _st.StrategistId) { Say(L.T("battle.noStrategist")); return false; }
         var strategistD = strategist.Def;   // 军师已确认存在（null 检查后取 Def，防无军师进入计策菜单的 NRE）
-        if (t == null || _st.SpPool < t.Mp) return false;   // 军师施放，消耗共享 SP [吞2]
+        if (t == null) return false;   // 计策不存在（数据缺陷）：静默
+        if (!CanAfford(t)) { Say(L.T("battle.noSp")); return false; }   // SP 不足：提示（P3d，与 CanAfford 同口径）
         _st.SpPool -= t.Mp;   // 未命中也消耗 [docs/03 §6]
 
         if (t.School == "heal")
         {
+            if (t.Target == "allAlly")   // 金船计：全体恢复，SP 只扣一次（P2b，Target=allAlly）
+            {
+                int healAll = (int)(System.Math.Max(c.Gen.Def.Str, c.Gen.Def.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));
+                bool anyAlive = false;
+                foreach (var p in Players)
+                {
+                    if (!p.Alive) continue;
+                    anyAlive = true;
+                    int beforeAll = p.Gen.Hp;
+                    p.Gen.Hp = System.Math.Min(p.Gen.MaxHp, p.Gen.Hp + healAll);
+                    Say(L.T("battle.tacticHeal", strategist.Def.Name, p.Name, t.Name, p.Gen.Hp - beforeAll));
+                }
+                if (!anyAlive) Say(L.T("battle.targetDown2"));   // 全体倒地：指令已提交，消耗照扣
+                AdvanceCommand();
+                return true;
+            }
             var target = Players[targetIdx];
             if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
             int heal = (int)(System.Math.Max(c.Gen.Def.Str, c.Gen.Def.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));
@@ -259,6 +282,7 @@ public class BattleEngine
         if (it == null || it.Type != "consume" || !_st.RemoveItem(itemId, 1)) return false;
         if (it.Effect == "heal")
         {
+            if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }   // 倒地武将不可用治疗类道具（P2a，与计策 heal 同口径）
             int before = target.Gen.Hp;
             target.Gen.Hp = System.Math.Min(target.Gen.MaxHp, target.Gen.Hp + it.Value);
             Say(L.T("battle.itemHeal", target.Name, it.Name, target.Gen.Hp - before));

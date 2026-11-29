@@ -226,7 +226,8 @@ public partial class Main : Node
             }
             else if (res.Fled)
             {
-                Ui.ShowMessages(new List<string> { L.T("battle.fleeOk") }, () => EnterMap(State.Map, State.X, State.Y));
+                // 撤退成功提示已由引擎日志单次播报（BattleEngine.ChooseFlee Say(fleeOk)），此处不二次展示（P3b）
+                EnterMap(State.Map, State.X, State.Y);
             }
             else if (info.StoryBattle)
             {
