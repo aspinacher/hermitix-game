@@ -423,7 +423,7 @@ public static class SelfTest
             gsDp2.NewGame(m.Db);                              // 行军=刘备
             gsDp2.AddGeneral(m.Db, "zhouCang");               // 2 人：否则单人线仅 1 人，解雇被保底拒绝
             gsDp2.AddItem("duanJian", 1);
-            gsDp2.Equip(m.Db, gsDp2.Party.Find(x => x.Id == "liuBei"), "weapon", "duanJian");
+            gsDp2.Equip(m.Db, gsDp2.Party.Find(x => x.Id == "liuBei")!, "weapon", "duanJian");
             int bagBefore = gsDp2.CountItem("duanJian");
             gsDp2.EnterSoloLine("liuBei");                   // 备份=[刘备(持短剑),周仓]；行军=刘备
             gsDp2.AddGeneral(m.Db, "guanPing");               // 单人线途中入队（行军 2 人，解雇放行）
@@ -442,6 +442,32 @@ public static class SelfTest
             bool dm3 = gsDp3.Dismiss("liuBei", out var dmMsg3);
             Check(!dm3 && gsDp3.HasGeneral("liuBei") && !string.IsNullOrEmpty(dmMsg3),
                "ST-DP3 仅 1 名成员时解雇被拒且播报原因", "ok=" + dm3 + " msg=" + (dmMsg3 ?? "<null>"));
+        }
+
+        // ST-SV20：第 8 轮打磨（写盘 IO 异常路径）——.tmp+Flush+原子替换：覆盖写幂等 / 无 .tmp 残留 / 父级受阻时拒绝
+        {
+            var gsSv = new GameState();
+            gsSv.NewGame(m.Db);
+            const string svPath = "user://saves/_selftest_write.json";
+            var sdW1 = gsSv.ToSaveData();
+            sdW1.Gold = 111;
+            bool w1 = SaveLoad.Save(sdW1, svPath);
+            var back1 = SaveLoad.Load(svPath);
+            Check(w1 && back1 != null && back1.Gold == 111 && !FileAccess.FileExists(svPath + ".tmp"),
+               "ST-SV20a 写档落盘成功且内容正确、无 .tmp 残留", "ok=" + w1 + " gold=" + (back1?.Gold ?? -1));
+            sdW1.Gold = 222;   // 同路径覆盖写：旧档被整体替换，读回必为最新
+            bool w2 = SaveLoad.Save(sdW1, svPath);
+            var back2 = SaveLoad.Load(svPath);
+            Check(w2 && back2 != null && back2.Gold == 222 && !FileAccess.FileExists(svPath + ".tmp"),
+               "ST-SV20b 覆盖写幂等：读回为新内容且无 .tmp 残留", "ok=" + w2 + " gold=" + (back2?.Gold ?? -1));
+            // 父级被普通文件占用（磁盘满/权限失效的 headless 可构造等价形态）：Save 必须拒绝且不留下半截 .tmp
+            const string blocker = "user://saves/_selftest_blocker";
+            using (var fb = FileAccess.Open(blocker, FileAccess.ModeFlags.Write)) { fb?.StoreString("x"); }
+            bool wBlocked = SaveLoad.Save(sdW1, "user://saves/_selftest_blocker/slot.json");
+            Check(!wBlocked && !FileAccess.FileExists("user://saves/_selftest_blocker/slot.json.tmp"),
+               "ST-SV20c 父级受阻（文件占位）时 Save 拒绝且无半截 .tmp 残留", "ok=" + wBlocked);
+            DirAccess.RemoveAbsolute(blocker);
+            DirAccess.RemoveAbsolute(svPath);
         }
 
         // ST-MS6/7：P3 打磨新增纯函数回归（字号菜单标题行越界防护 / 记录码特殊格功能映射）

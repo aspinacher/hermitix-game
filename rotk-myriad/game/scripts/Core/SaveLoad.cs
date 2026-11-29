@@ -17,10 +17,26 @@ public static class SaveLoad
     public static bool Save(SaveData sd, string path)
     {
         DirAccess.MakeDirRecursiveAbsolute("user://saves");
-        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Write);
-        if (f == null) return false;
-        f.StoreString(JsonSerializer.Serialize(sd, WriteOpt));
-        return true;
+        // 第 8 轮打磨（写盘 IO 异常路径）：旧实现直接对目标档 Write 开流（立刻截断旧档）+ StoreString 后不查错——
+        // 磁盘满/IO 失效时静默返回 true（UI 报「已保存」而下次读档=损坏），且旧档已被截断无从恢复。
+        // 改为「先写 .tmp → Flush 强制落盘 → 查错 → 原子替换」：任何写失败都不触碰原档。
+        string tmp = path + ".tmp";
+        using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
+        {
+            if (f == null) return false;
+            f.StoreString(JsonSerializer.Serialize(sd, WriteOpt));
+            f.Flush();                                 // StoreString 仅入缓冲：必须强制落盘后 GetError 才反映真实结果
+            if (f.GetError() != Error.Ok) return false;
+        }
+        // 原子替换：先试直接覆盖改名（POSIX rename / Win32 MOVEFILE_REPLACE_EXISTING 均覆盖已存在目标）；
+        // 仅当平台不支持覆盖时才移除旧档补刀——旧档在任何写失败路径下都未被触碰。
+        var err = DirAccess.RenameAbsolute(tmp, path);
+        if (err != Error.Ok)
+        {
+            DirAccess.RemoveAbsolute(path);            // 个别平台 rename 不覆盖已存在目标：先删旧档再改名
+            err = DirAccess.RenameAbsolute(tmp, path);
+        }
+        return err == Error.Ok;
     }
 
     public static bool Has(string path) => FileAccess.FileExists(path);
