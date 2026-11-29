@@ -53,6 +53,7 @@
   "status.atkPlain": "武力 {0}　　智力 {1}",
   "status.gear": "武器：{0}　　防具：{1}",
   "status.gear3": "武器：{0}　　防具：{1}　　饰品：{2}",
+  "status.gear4": "武器：{0}　　防具：{1}　　饰品：{2}　　坐骑：{3}",
   "status.strategist": "具有军师资格（智力 > 武力）",
   "status.notStrategist": "无军师资格（智力未过武力）",
   "status.none": "无",

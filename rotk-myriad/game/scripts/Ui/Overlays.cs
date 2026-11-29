@@ -61,15 +61,19 @@ public static partial class Overlays
                 var w = main.Db.GetItem(g.Weapon);
                 var a = main.Db.GetItem(g.Armor);
                 var acc = main.Db.GetItem(g.Accessory);
+                var mnt = main.Db.GetItem(g.Mount);
                 var lines = new List<string>
                 {
                     L.T("status.nameBio", g.Def.Name, g.Def.Bio),
                     L.T("status.level", g.Level, g.Exp, Formulas.ExpNeed(g.Level)),
                     L.T("status.hp", g.Hp, g.MaxHp, g.Msp, g.MaxMsp),
                     w != null ? L.T("status.atk", g.Def.Str, w.Atk, g.Def.Int) : L.T("status.atkPlain", g.Def.Str, g.Def.Int),
-                    L.T("status.gear3", w?.Name ?? L.T("status.none"), a?.Name ?? L.T("status.none"), acc?.Name ?? L.T("status.none"))
+                    L.T("status.gear4", w?.Name ?? L.T("status.none"), a?.Name ?? L.T("status.none"), acc?.Name ?? L.T("status.none"), mnt?.Name ?? L.T("status.none"))
                 };
                 lines.Add(g.IsStrategist ? L.T("status.strategist") : L.T("status.notStrategist"));
+                // 第 13 轮打磨：先展示属性详情消息、确认后再进装备菜单——旧实现构建了 lines 却从未展示
+                // （选将直接弹装备菜单，状态面板整体丢失，疑为 E5/P4 重构切割）；gear3→gear4 补坐骑槽（装备菜单有 4 槽）。
+                main.Ui.ShowMessages(lines, () =>
                 main.Ui.ShowMenu(L.T("equip.menu", g.Def.Name),
                     new List<string> { L.T("equip.weapon"), L.T("equip.armor"), L.T("equip.mount"), L.T("equip.accessory"), L.T("menu.close") },
                     j =>
@@ -78,7 +82,7 @@ public static partial class Overlays
                         OpenEquipSlot(main, g, j == 0 ? "weapon" : j == 1 ? "armor" : j == 2 ? "mount" : "accessory");
                     },
                     () => OpenStatus(main),
-                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 36 * 5));   // 行几何=MenuPanel（54+36i+字高≈42+36n）；旧 34 系数临界贴边无余量
+                    pos: new Vector2(300, 200), size: new Vector2(360, 52 + 36 * 5)));   // 行几何=MenuPanel（54+36i+字高≈42+36n）；旧 34 系数临界贴边无余量
             },
             () => OpenFieldMenu(main),
             pos: new Vector2(600, 90));
@@ -140,8 +144,10 @@ public static partial class Overlays
             }
             if (it.Effect == "teleport")
             {
-                if (st.RemoveItem(itemId, 1)) OpenTeleport(main);
-                else OpenBag(main);
+                // 第 13 轮打磨：消耗改由 OpenTeleport 选中目标后执行——旧实现此处预扣 1 张、
+                // 选目标回调再扣 1 张（双重消耗）：持 1 张时选目标反被 sys.noItem 拒绝且符已消失；
+                // 持多张时一次传送扣 2 张；取消目标选择也白扣 1 张。
+                OpenTeleport(main);
                 return;
             }
                         main.Ui.ShowMessages(new List<string> { L.T("menu.itemName", it.Name), it.Desc }, () => OpenBag(main));
@@ -149,7 +155,9 @@ public static partial class Overlays
         }
         if (it.Type == "weapon" || it.Type == "armor" || it.Type == "mount")
         {
-            main.Ui.ShowMessages(new List<string> { L.T("menu.equipP4"), L.T("menu.itemDesc", it.Name, it.Desc) }, () => OpenBag(main));
+            // 第 13 轮打磨：去掉过期占位文案「装备管理将在 P4 实装。」——装备管理早已实装
+            // （状态→成员→槽位四槽全通，Equip 引擎第 6 轮已审）；同第 11 轮 palace NPC 的 P2-11 修法。
+            main.Ui.ShowMessages(new List<string> { L.T("menu.itemDesc", it.Name, it.Desc) }, () => OpenBag(main));
             return;
         }
         main.Ui.ShowMessages(new List<string> { L.T("menu.itemDesc", it.Name, it.Desc) }, () => OpenBag(main));

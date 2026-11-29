@@ -323,8 +323,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=302" && dtKeys[1] == "zh-Hant=302" && dtKeys[2] == "en=302",
-               "ST-DT3 三语文本各 302 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=303" && dtKeys[1] == "zh-Hant=303" && dtKeys[2] == "en=303",
+               "ST-DT3 三语文本各 303 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -1413,6 +1413,81 @@ public static class SelfTest
             string? hitSlot = RecordCode.FindSlotByCode("FFFF");
             Check(hitSlot == null, "ST-RC6 记录码槽扫描：无匹配返回 null 不崩",
                "hit=" + (hitSlot ?? "null"));
+        }
+
+        // ST-ST1/TL1/TL2：第 13 轮打磨（状态/装备覆盖层交互面）
+        {
+            // ST-ST1a：状态界面选将后必须先展示属性详情消息，再进装备菜单——旧实现构建了 lines
+            // （姓名/等级/HP/攻/装备/军师六行）却从未 ShowMessages，选将直接弹装备菜单，状态详情整体丢失。
+            var savedPartyST = m.State.Party.ToList();
+            m.State.Party.Clear();
+            m.State.AddGeneral(m.Db, "liuBei");
+            m.State.AddGeneral(m.Db, "zhangFei");
+            Tstd.Ui.Overlays.OpenStatus(m);
+            var stackST = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(stackST.Count == 1 && stackST[0] is Tstd.Ui.MenuPanel, "ST-ST1a 前置：状态成员列表已弹出", "stack=" + stackST.Count);
+            var partyPanel = (Tstd.Ui.MenuPanel)stackST[stackST.Count - 1];
+            var partyPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(partyPanel)!;
+            m.Ui.Pop();   // 复刻真实流：先 Pop 再 onPick
+            partyPick.Invoke(0);
+            Check(stackST.Count == 1 && stackST[stackST.Count - 1] is Tstd.Ui.MsgPanel,
+               "ST-ST1a 选将后先推属性详情消息（旧实现直接弹装备菜单=状态面板丢失）", "top=" + (stackST.Count > 0 ? stackST[stackST.Count - 1].GetType().Name : "empty"));
+            var detailMsg = stackST[stackST.Count - 1] as Tstd.Ui.MsgPanel;
+            var detailLines = detailMsg == null ? new List<string>() : (List<string>)typeof(Tstd.Ui.MsgPanel).GetField("_lines", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(detailMsg)!;
+            Check(detailMsg != null && detailLines.Count == 6 && detailLines.Any(l => l.Contains("坐骑：")),
+               "ST-ST1b 属性详情含 gear4 四槽行（武器/防具/饰品/坐骑——装备菜单有 4 槽，旧 gear3 只显 3 槽）",
+               "msg=" + (detailMsg == null ? "null" : "ok") + " n=" + detailLines.Count + " gear4=" + (detailLines.Any(l => l.Contains("坐骑："))));
+            while (m.Ui.IsBlocked) m.Ui.Pop();   // 清理模态栈（详情消息+其后入栈内容），避免污染后续断言
+            m.State.Party.Clear(); m.State.Party.AddRange(savedPartyST);   // 还原行军编队
+
+            // ST-TL1：神行符使用链路——旧实现 UseItem 预扣 1 张、OpenTeleport 选目标后再扣 1 张（双重消耗）：
+            // 持 1 张时选目标反被 sys.noItem 拒绝且符已消失；持多张一次传送扣 2 张；取消目标也白扣 1 张。
+            var stTL = m.State;
+            var saveMap = stTL.Map; var saveX = stTL.X; var saveY = stTL.Y;
+            var saveTRM = stTL.TownReturnMap; var saveTRX = stTL.TownReturnX; var saveTRY = stTL.TownReturnY;
+            var saveTowns = stTL.VisitedTowns.ToList();
+            var saveBag = stTL.Bag.ToDictionary(kv => kv.Key, kv => kv.Value);
+            stTL.VisitedTowns.Clear();
+            stTL.VisitedTowns.Add("xuzhou");   // 当前所在城镇（新档落点）
+            stTL.VisitedTowns.Add("xinye");    // 可传送目标
+            stTL.Bag.Clear();
+            stTL.AddItem("shenXingFu", 1);
+            var useItem = typeof(Tstd.Ui.Overlays).GetMethod("UseItem", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            useItem.Invoke(null, new object[] { m, "shenXingFu" });
+            var stackTL = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(stackTL.Count == 1 && stackTL[0] is Tstd.Ui.MenuPanel, "ST-TL1a 前置：神行符目标菜单已弹出", "stack=" + stackTL.Count);
+            Check(stTL.CountItem("shenXingFu") == 1,
+               "ST-TL1a 使用神行符不预扣消耗（旧实现此处即扣 1 张：取消/被拒均白扣）", "n=" + stTL.CountItem("shenXingFu"));
+            var tpPanel = (Tstd.Ui.MenuPanel)stackTL[stackTL.Count - 1];
+            var tpOpts = (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tpPanel)!;
+            string curName = m.Db.GetMap(stTL.Map)?.Name ?? "";
+            Check(tpOpts.Count == 1 && !tpOpts.Any(o => o.Contains(curName)) && tpOpts.Any(o => o.Contains("新野")),
+               "ST-TL2 传送目标排除当前城镇（旧实现含本城：自传送=白耗一张符只移动到本城出口格）",
+               "opts=[" + string.Join("|", tpOpts) + "] cur=" + curName);
+            var tpCancel = (System.Action?)typeof(Tstd.Ui.MenuPanel).GetField("_onCancel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tpPanel);
+            m.Ui.Pop();               // 复刻真实流：先 Pop 再回调
+            tpCancel!.Invoke();       // 取消目标选择
+            Check(stTL.CountItem("shenXingFu") == 1,
+               "ST-TL1b 取消目标不消耗神行符（旧实现预扣已扣：白扣一张）", "n=" + stTL.CountItem("shenXingFu"));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            // 重新走一遍：选目标 → 恰好扣 1 张且完成传送（旧实现：回调再扣失败→sys.noItem 拒绝且符已失）
+            stTL.Bag.Clear();
+            stTL.AddItem("shenXingFu", 1);
+            useItem.Invoke(null, new object[] { m, "shenXingFu" });
+            var stackTL2 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var tpPanel2 = (Tstd.Ui.MenuPanel)stackTL2[stackTL2.Count - 1];
+            var tpPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(tpPanel2)!;
+            m.Ui.Pop();               // 复刻真实流：先 Pop 再 onPick
+            tpPick.Invoke(0);         // 选「新野」→ 扣 1 张 + EnterMap 切场景（无新模态）
+            Check(stTL.CountItem("shenXingFu") == 0 && stackTL2.Count == 0,
+               "ST-TL1c 选目标恰好扣 1 张且直接传送（旧实现：双扣中的第二次失败→弹「该物品不在背包中」且未传送，符已失）",
+               "n=" + stTL.CountItem("shenXingFu") + " stack=" + stackTL2.Count);
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            // 还原全局态（EnterMap 已改写 Map/X/Y/TownReturn/VisitedTowns，selftest 不得污染）
+            stTL.Map = saveMap; stTL.X = saveX; stTL.Y = saveY;
+            stTL.TownReturnMap = saveTRM; stTL.TownReturnX = saveTRX; stTL.TownReturnY = saveTRY;
+            stTL.VisitedTowns.Clear(); foreach (var tid in saveTowns) stTL.VisitedTowns.Add(tid);
+            stTL.Bag.Clear(); foreach (var kv in saveBag) stTL.Bag[kv.Key] = kv.Value;
         }
 
         // 逐条打印全部断言结果（392+ 条）：PASS 与 FAIL 都走 stdout（GD.Print）——

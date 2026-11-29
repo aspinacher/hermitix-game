@@ -53,6 +53,7 @@
   "status.atkPlain": "STR {0}　　INT {1}",
   "status.gear": "Weapon: {0}　　Armor: {1}",
   "status.gear3": "Weapon: {0}　　Armor: {1}　　Accessory: {2}",
+  "status.gear4": "Weapon: {0}　　Armor: {1}　　Accessory: {2}　　Mount: {3}",
   "status.strategist": "Strategist qualified (INT > STR)",
   "status.notStrategist": "Not strategist qualified (INT <= STR)",
   "status.none": "None",

@@ -263,6 +263,7 @@ public static partial class Overlays
         {
             var map = main.Db.GetMap(tid);
             if (map == null || map.IsWorld || map.Exits.Count == 0) continue;
+            if (tid == st.Map) continue;   // 第 13 轮打磨：排除当前所在城镇——自传送=白耗一张神行符只移动到本城出口格（传送门语义无意义）
             var e = map.Exits[0];
             opts.Add(map.Name);
             targets.Add((tid, e.X, e.Y));   // 落点=本图出口格（城门）：此前误用 e.ToX/ToY（目的图坐标）→ 徐州落石墙、仙人居/山洞越界全封锁
