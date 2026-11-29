@@ -299,6 +299,11 @@ public partial class MapScene : Node2D
                             foreach (var f in t.SetFlags) st.AddFlag(f);
                         ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);   // 战斗分支补 LeaveIds（失散/被斩离队，#63 走查修复）
                         _pendingWarp = t.Warp;   // 战后传送（副本入口等）
+                        if (!string.IsNullOrEmpty(t.PartyMode))   // 战斗分支补 PartyMode（单人线进入/restore，动态走查 B1）
+                        {
+                            if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
+                            else if (t.PartyMode == "restore") st.ExitSoloLine();
+                        }
                         var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
                         msgs.AddRange(Main.I.CheckAchievements());
                         Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
