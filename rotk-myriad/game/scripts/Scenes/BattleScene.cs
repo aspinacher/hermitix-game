@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Tstd.Core;
 using Tstd.Ui;
@@ -220,16 +221,25 @@ public partial class BattleScene : Control
             pos: new Vector2(40, 220), size: new Vector2(200, 52 + 34 * 7));
     }
 
+    /// <summary>
+    /// 战斗计策菜单定序（第 6 轮打磨）：LearnedTactics 是 HashSet——习得新计策后内部重排，
+    /// 旧实现直接 foreach 导致菜单条目顺序漂移（同一次战斗内稳定、跨习得不稳定，玩家肌肉记忆失效）。
+    /// 按（习得等级, id）定序=设定集自然成长顺序且完全确定；Target=field（缩地/烟遁）与未知 id 一并过滤（与原循环内 continue 等价）。
+    /// </summary>
+    public static List<TacticDef> OrderTactics(Data db, IEnumerable<string> learned) =>
+        learned.Select(id => db.GetTactic(id))
+               .Where(t => t != null && t.Target != "field")
+               .OrderBy(t => t!.LearnLevel).ThenBy(t => t!.Id)
+               .ToList()!;
+
     private void ShowTacticMenu()
     {
         var st = Main.I.State;
         var c = _engine.Current();
         var opts = new List<string>();
         var ids = new List<string>();
-        foreach (var tid in st.LearnedTactics)
+        foreach (var t in OrderTactics(Main.I.Db, st.LearnedTactics))
         {
-            var t = Main.I.Db.GetTactic(tid);
-            if (t == null || t.Target == "field") continue;   // 缩地/烟遁为战斗外计策（Target=field），不入战斗菜单；战斗内辅助计策已实装（#63）
             opts.Add(L.T("battle.tacticRow", t.Name, t.Mp) + (_engine.CanAfford(t) ? "" : L.T("battle.tacticPoor")));
             ids.Add(t.Id);
         }

@@ -271,6 +271,10 @@ public class GameState
     /// 直接入队一个完整 def（生成角色路径：def 不在 Data 内）[生成系统 G1]
     public GeneralState AddGeneral(GeneralDef def)
     {
+        // 第 6 轮打磨：已在队不重复入队（招降/剧情入队多处调用——AcceptOffer 无外层守卫，
+        // 同 id offer 连接受两次会塞进两个 1 级同名副本；ApplyGains 已有 HasGeneral 先行，此处为纵深同口径）
+        var exist = Party.FirstOrDefault(g => g.Id == def.Id) ?? Reserve.FirstOrDefault(g => g.Id == def.Id);
+        if (exist != null) return exist;
         var g = new GeneralState { Id = def.Id, Def = def, Level = 1, Exp = 0, Weapon = def.Weapon, Armor = def.Armor };
         g.Hp = g.MaxHp; g.Msp = g.MaxMsp;
         if (Party.Count < PartyMax) Party.Add(g); else Reserve.Add(g);

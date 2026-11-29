@@ -255,6 +255,41 @@ public static class SelfTest
             m.State.RemoveItem("shangYao", 2);
         }
 
+        // ST-BT7/8：第 6 轮打磨（BattleScene UI 层）——计策菜单定序 / AddGeneral 纵深去重
+        {
+            // ST-BT7：战斗计策菜单定序（LearnedTactics HashSet 重排漂移修复）——按（习得等级, id）定序、field 与未知 id 过滤
+            var learned = new HashSet<string> { "anSha", "lianHuo", "yiXin", "gouHuo", "suoDi", "noSuchTactic" };
+            var ordered = Tstd.Scenes.BattleScene.OrderTactics(m.Db, learned);
+            int ll0 = ordered.Count > 0 ? ordered[0].LearnLevel : -1;
+            bool sorted = true;
+            for (int i = 1; i < ordered.Count; i++)
+                if (ordered[i - 1].LearnLevel > ordered[i].LearnLevel
+                    || (ordered[i - 1].LearnLevel == ordered[i].LearnLevel && string.CompareOrdinal(ordered[i - 1].Id, ordered[i].Id) > 0)) sorted = false;
+            var lianHuo = m.Db.GetTactic("lianHuo");
+            Check(ordered.Count >= 4 && sorted && ll0 >= 0
+               && !ordered.Any(t => t.Target == "field") && !ordered.Any(t => t.Id == "noSuchTactic")
+               && ordered.Any(t => t.Id == "anSha") && ordered.Any(t => t.Id == "yiXin"),
+               "ST-BT7a 计策菜单按（习得等级,id）定序；field（缩地）与未知 id 被过滤",
+               "n=" + ordered.Count + " first=" + ordered[0].Id + " ll=" + ll0 + " lianHuo_in=" + (lianHuo != null && ordered.Any(t => t.Id == "lianHuo")));
+            // 乱序构造同一集合：定序结果一致（确定性）
+            var learned2 = new HashSet<string> { "noSuchTactic", "suoDi", "gouHuo", "yiXin", "lianHuo", "anSha" };
+            var ordered2 = Tstd.Scenes.BattleScene.OrderTactics(m.Db, learned2);
+            Check(ordered2.Select(t => t.Id).SequenceEqual(ordered.Select(t => t.Id)),
+               "ST-BT7b 集合内容相同则菜单序一致（与 HashSet 枚举序无关）",
+               "n2=" + ordered2.Count);
+
+            // ST-BT8：AddGeneral 纵深去重（招降链两次同 id 不再塞 1 级副本；既有 HasGeneral 调用方零行为变化）
+            var gsDup = new GameState();
+            gsDup.NewGame(m.Db);
+            var g1 = gsDup.AddGeneral(m.Db, "zhouCang");
+            g1.Level = 12;   // 抬等级以验证二次调用返回的是同一实例（而非新 1 级副本）
+            var g2 = gsDup.AddGeneral(m.Db, "zhouCang");
+            int zhouCount = gsDup.Party.Count(x => x.Id == "zhouCang") + gsDup.Reserve.Count(x => x.Id == "zhouCang");
+            Check(zhouCount == 1 && ReferenceEquals(g1, g2) && g2.Level == 12,
+               "ST-BT8 AddGeneral 二次入队返回既有实例（不复制 1 级副本、不丢等级）",
+               "count=" + zhouCount + " lv=" + g2.Level);
+        }
+
         // ============================================================
         // 数据层缺陷回归（ST-DT1..3，2026-11-30 lead 直审数据域：升级提示实算/指数式升级口径/三语键对称）
         // ============================================================
