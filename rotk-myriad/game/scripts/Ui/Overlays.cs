@@ -221,7 +221,14 @@ public static partial class Overlays
     {
         var opts = new List<string>();
         for (int n = 1; n <= 3; n++)
-            opts.Add(L.T("menu.slot", n) + (SaveLoad.Has(SaveLoad.SlotPath(n)) ? L.T("menu.slotExists") : L.T("menu.slotEmpty")));
+        {
+            string p = SaveLoad.SlotPath(n);
+            if (!SaveLoad.Has(p)) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotEmpty")); continue; }
+            // 有档：附上该槽的记录码（记录码系统的对外标识，玩家据此在标题「记录码」处续局）
+            var sd = SaveLoad.Load(p);
+            string code = sd != null ? RecordCode.Encode(sd) : "";
+            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? "　" + L.T("record.slot", code) : ""));
+        }
         main.Ui.ShowMenu(L.T("menu.saveTitle"), opts,
             i =>
             {
@@ -237,7 +244,13 @@ public static partial class Overlays
     {
         var opts = new List<string>();
         for (int n = 1; n <= 3; n++)
-            opts.Add(L.T("menu.slot", n) + (SaveLoad.Has(SaveLoad.SlotPath(n)) ? L.T("menu.slotExists") : L.T("menu.slotEmpty")));
+        {
+            string p = SaveLoad.SlotPath(n);
+            if (!SaveLoad.Has(p)) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotEmpty")); continue; }
+            var sd0 = SaveLoad.Load(p);
+            string code = sd0 != null ? RecordCode.Encode(sd0) : "";
+            opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? "　" + L.T("record.slot", code) : ""));
+        }
         main.Ui.ShowMenu(L.T("menu.loadTitle"), opts,
             i =>
             {

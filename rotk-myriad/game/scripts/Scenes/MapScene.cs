@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using System.Linq;
@@ -21,7 +22,27 @@ public partial class MapScene : Node2D
     private int _faceX = 1, _faceY = 0;
     private bool _exitLock;
     private int _encGrace;
+    private int _encGraceMax = 3;   // 遇敌宽限步数基准值（周目规则 encounterGraceSteps）
     private readonly Dictionary<string, NpcDef> _npcs = new();
+
+    // ===== 按需重绘脏区跟踪（P0-1）=====
+    // 旧行为：_Process 每帧 QueueRedraw() → 世界图 40×28=1120 格×多 Draw 调用每帧全量重绘，
+    // 而构图要素实际变化率极低（水波帧 400ms/行走 bob 130ms/其余由游戏状态驱动）。
+    // 新行为：只在下列 dirty 源变化的帧重绘——移动插值中（每帧）、水波帧切换（仅含水格图）、
+    // 玩家格/世界坐标、旗标数（触发器感叹号显隐）、金/队伍数/周目（HUD）、成就光环（玩家光环）、
+    // 输入绑定版本、文本表版本、全局字体引用（设置内改动后 HUD 提示即时刷新）。
+    private bool _hasWater;
+    private int _lastWaterFrame = -1;
+    private int _lastPx = int.MinValue, _lastPy = int.MinValue;
+    private int _lastStX = int.MinValue, _lastStY = int.MinValue;
+    private int _lastFlagCount = -1;
+    private int _lastGold = int.MinValue;
+    private int _lastPartyCount = -1;
+    private int _lastPlayThrough = int.MinValue;
+    private string _lastAura = "";
+    private int _lastBindVersion = -1;
+    private int _lastTextVersion = -1;
+    private Font? _lastFont;
 
     public void Setup(MapDef map, int x, int y)
     {
@@ -32,7 +53,39 @@ public partial class MapScene : Node2D
         foreach (var n in map.Npcs) _npcs[n.X + "," + n.Y] = n;
         _exitLock = IsExitTile(x, y);
         SpawnWanderer(x, y);
-        _encGrace = 3;
+        // 遇敌宽限步数：周目规则 encounterGraceSteps（默认 3；周目1 显式 set 3）
+        _encGraceMax = (int)RuleEngine.GetNumber("encounterGraceSteps", 3, CurrentThemeModifiers());
+        _encGrace = _encGraceMax;
+        // P0-1 按需重绘：水格扫描（决定是否轮询水波帧）+ dirty 基线快照
+        _hasWater = false;
+        foreach (var row in _map.Tiles)
+            if (!string.IsNullOrEmpty(row) && row.Contains('w')) { _hasWater = true; break; }
+        SnapshotBaseline();
+    }
+
+    /// 当前周目的规则修正器（周目层 → 契包层 → 其他来源层的叠加入口；此处只取主题层）。
+    private static List<RuleModifier> CurrentThemeModifiers()
+    {
+        int pt = Main.I.State?.PlayThrough ?? 0;
+        return WorldTheme.CurrentForPlayThrough(pt).RuleModifiers;
+    }
+
+    /// 基线快照：Setup 时定格当前全部 dirty 源值——进树首帧由引擎自动重绘，之后仅变化触发。
+    private void SnapshotBaseline()
+    {
+        var st = Main.I.State;
+        _lastPx = _px; _lastPy = _py;
+        _lastStX = st.X; _lastStY = st.Y;
+        _lastFlagCount = st.Flags.Count;
+        _lastGold = st.Gold;
+        _lastPartyCount = st.Party.Count;
+        _lastPlayThrough = st.PlayThrough;
+        st.Ach.Equipped.TryGetValue("aura", out var cid);
+        _lastAura = cid ?? "";
+        _lastWaterFrame = (int)(Time.GetTicksMsec() / 400) % 2;   // 与 _Draw 水波帧公式一致
+        _lastBindVersion = GameInput.BindVersion;
+        _lastTextVersion = L.Version;
+        _lastFont = Main.I.CnFont;
     }
 
     private const float WorldTile = 36f;   // 星露谷比例（16px 源 ×2.25 视觉）
@@ -79,9 +132,14 @@ public partial class MapScene : Node2D
 
     private bool IsExitTile(int x, int y) => _map.Exits.Exists(e => e.X == x && e.Y == y);
 
+    public override void _Ready()
+    {
+        QueueRedraw();   // P0-1：进树首帧必定绘制一次（按需重绘模式下不等状态变化）
+    }
+
     public override void _Process(double delta)
     {
-        QueueRedraw();
+        RequestRedrawIfDirty();   // P0-1：按需重绘，替代无条件每帧全图重绘
         if (Main.I.Ui.IsBlocked) return;
 
         if (_moving)
@@ -112,6 +170,40 @@ public partial class MapScene : Node2D
         _from = TileTopLeft(_px, _py);
         _px = nx; _py = ny;
         _to = TileTopLeft(nx, ny);
+    }
+
+    /// 按需重绘判定（P0-1）：O(1) 标量/引用比对，任一 dirty 源变化才 QueueRedraw。
+    /// 每帧轮询成本 = 十余次标量比对 + 两次字典查 + 一次字体解析，远低于一次全图 _Draw。
+    private void RequestRedrawIfDirty()
+    {
+        bool dirty = false;
+
+        if (_moving) dirty = true;   // 插值 + 行走 bob 帧：移动中每帧连续变化
+
+        if (_hasWater)
+        {
+            int wf = (int)(Time.GetTicksMsec() / 400) % 2;   // 与 _Draw 水波帧公式一致
+            if (wf != _lastWaterFrame) { _lastWaterFrame = wf; dirty = true; }
+        }
+
+        var st = Main.I.State;
+        if (_lastPx != _px || _lastPy != _py) { _lastPx = _px; _lastPy = _py; dirty = true; }
+        if (_lastStX != st.X || _lastStY != st.Y) { _lastStX = st.X; _lastStY = st.Y; dirty = true; }
+        if (_lastFlagCount != st.Flags.Count) { _lastFlagCount = st.Flags.Count; dirty = true; }
+        if (_lastGold != st.Gold) { _lastGold = st.Gold; dirty = true; }
+        if (_lastPartyCount != st.Party.Count) { _lastPartyCount = st.Party.Count; dirty = true; }
+        if (_lastPlayThrough != st.PlayThrough) { _lastPlayThrough = st.PlayThrough; dirty = true; }
+        if (st.Ach.Equipped.TryGetValue("aura", out var cid))
+        {
+            if (_lastAura != cid) { _lastAura = cid; dirty = true; }
+        }
+        else if (_lastAura.Length > 0) { _lastAura = ""; dirty = true; }
+        if (_lastBindVersion != GameInput.BindVersion) { _lastBindVersion = GameInput.BindVersion; dirty = true; }
+        if (_lastTextVersion != L.Version) { _lastTextVersion = L.Version; dirty = true; }
+        var font = Main.I.CnFont;
+        if (!ReferenceEquals(_lastFont, font)) { _lastFont = font; dirty = true; }
+
+        if (dirty) QueueRedraw();
     }
 
     private void OnArrive()
@@ -148,7 +240,7 @@ public partial class MapScene : Node2D
                     {
                         Main.I.Ui.ShowMessages(new List<string> { L.T("map.encounter", enc.Name) });
                         Main.I.StartBattle(new BattleInfo { Name = enc.Name, Enemies = enc.Enemies, CanFlee = true });
-                        _encGrace = 3;
+                        _encGrace = _encGraceMax;
                         break;
                     }
                 }
@@ -163,14 +255,26 @@ public partial class MapScene : Node2D
         {
             Main.I.Ui.ShowMessages(t.Before, () =>
             {
-                ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);
+                void Settle()
+                {
+                    // 多旗标链先写（{cycle} 占位展开），再写单旗标——
+                    // 顺序保证「通关判定」读得到 pt{cycle}_flag_ng。
+                    if (t.SetFlags != null)
+                        foreach (var f in t.SetFlags) st.AddFlag(f);
+                    ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);
             if (!string.IsNullOrEmpty(t.PartyMode))
             {
                 if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
                 else if (t.PartyMode == "restore") st.ExitSoloLine();
             }
-                Main.I.Ui.ShowMessages(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems),
-                    () => Main.I.Ui.ShowMessages(t.After));
+                    Main.I.Ui.ShowMessages(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems),
+                        () => Main.I.Ui.ShowMessages(t.After));
+                }
+                // 剧情选项分支：选中 → 应用选项 → 再结算触发器本体
+                if (t.Choices != null && t.Choices.Count > 0)
+                    ShowChoices(st, t.Choices, t.ChoiceTitle, Settle);
+                else
+                    Settle();
             });
         }
         if (t.Battle != null)
@@ -179,10 +283,19 @@ public partial class MapScene : Node2D
             {
                 Main.I.StartBattle(t.Battle, res =>
                 {
-                    ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag);
-                    var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
-                    msgs.AddRange(Main.I.CheckAchievements());
-                    Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
+                    void Settle()
+                    {
+                        if (t.SetFlags != null)
+                            foreach (var f in t.SetFlags) st.AddFlag(f);
+                        ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag);
+                        var msgs = new List<string>(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems));
+                        msgs.AddRange(Main.I.CheckAchievements());
+                        Main.I.Ui.ShowMessages(msgs, () => Main.I.Ui.ShowMessages(t.After));
+                    }
+                    if (t.Choices != null && t.Choices.Count > 0)
+                        ShowChoices(st, t.Choices, t.ChoiceTitle, Settle);
+                    else
+                        Settle();
                 });
             });
         }
@@ -270,6 +383,22 @@ public partial class MapScene : Node2D
 
         Main.I.Ui.ShowMessages(shown, () =>
         {
+            // 剧情选项分支：条件不足的选项置灰但仍可见（「限定可错过」需让玩家看得见错过的是什么）
+            if (n.Choices != null && n.Choices.Count > 0)
+            {
+                ShowChoices(st, n.Choices, n.ChoiceTitle, () =>
+                {
+                    if (!pending) return;
+                    ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
+                    var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
+                    msgs.AddRange(Main.I.CheckAchievements());
+                    Main.I.Ui.ShowMessages(msgs, () =>
+                    {
+                        if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
+                    });
+                });
+                return;
+            }
             if (!pending) return;
             ApplyGains(st, n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems, n.SetFlag, n.LeaveIds);
             var msgs = new List<string>(GainMessages(n.JoinIds, n.GiveGold, n.GiveProvisions, n.GiveItems));
@@ -279,6 +408,44 @@ public partial class MapScene : Node2D
                 if (n.DialogAfter != null) Main.I.Ui.ShowMessages(n.DialogAfter);
             });
         });
+    }
+
+    /// <summary>弹出剧情选项并处理选中。
+    /// 条件不足的选项仍列出但标注「已错过」，选中时提示并重新弹出（保留可见性，不静默消失）。</summary>
+    private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, Action then)
+    {
+        var opts = new List<string>();
+        var usable = new List<bool>();
+        foreach (var ch in choices)
+        {
+            bool ok = st.ChoiceAvailable(ch);
+            usable.Add(ok);
+            opts.Add(ok ? ch.Text : ch.Text + "　" + L.T("story.locked"));
+        }
+        Main.I.Ui.ShowMenu(title ?? L.T("story.choice"), opts, i =>
+        {
+            if (!usable[i])
+            {
+                Main.I.Ui.ShowMessages(new List<string> { L.T("story.locked") },
+                    () => ShowChoices(st, choices, title, then));
+                return;
+            }
+            ApplyChoice(st, choices[i], then);
+        },
+        then,   // 取消 = 不选（剧情继续，旗标不写 → 该结局本周目永久错过）
+        pos: new Vector2(520, 250), size: new Vector2(380, 52 + 38 * choices.Count));
+    }
+
+    /// <summary>应用选项结果：写旗标 / 记仁善 / 给奖励 / 显示后续叙述。</summary>
+    private void ApplyChoice(GameState st, ChoiceDef ch, Action then)
+    {
+        if (!string.IsNullOrEmpty(ch.SetFlag)) st.AddFlag(ch.SetFlag);
+        if (ch.Mercy) st.AddMercyFlag();
+        if (ch.GiveGold > 0) st.Gold += ch.GiveGold;
+        if (ch.GiveItems != null && ch.GiveItems.Count > 0)
+            ApplyGains(st, null, 0, 0, ch.GiveItems, null, null);
+        var note = ch.Note ?? new List<string>();
+        Main.I.Ui.ShowMessages(note, then);
     }
 
     /// 训练所 [吞2]：付费练兵，全军升一级；价格随次数递增。
@@ -297,7 +464,7 @@ public partial class MapScene : Node2D
                 st.Ach.Bump("trained");
                 foreach (var g in st.Party.Concat(st.Reserve))
                 {
-                    if (g.Level >= 50) continue;
+                    if (g.Level >= GameState.MaxLevel) continue;
                     g.Level++;
                     g.Hp += g.Def.GrowHp;
                     if (g.Hp > g.MaxHp) g.Hp = g.MaxHp;
@@ -316,7 +483,7 @@ public partial class MapScene : Node2D
         if (joinIds != null)
             foreach (var id in joinIds)
                 if (!st.HasGeneral(id)) { st.AddGeneral(Main.I.Db, id); VoiceService.SpeakBat("bat_join"); }   // M4：入队喊话
-        if (gold > 0) st.Gold += gold;
+        if (gold != 0) st.Gold = Math.Max(0, st.Gold + gold);
         if (provisions > 0) st.Provisions += provisions;
         if (items != null)
             foreach (var s in items)
@@ -335,22 +502,28 @@ public partial class MapScene : Node2D
                 st.Reserve.RemoveAll(x => x.Id == id);
             }
         if (setFlag != null) st.ApplyStoryFlag(setFlag, Main.I.Db);   // 章末旗标→自动解锁下一章（章节推进链）
-            if (setFlag == "ch8_end" && st.PlayThrough >= 0)
-            {
-                // 通关弹多周目选项 [New Game+]
-                Main.I.Ui.ShowMenu(
-                    "多周目？继承全部等级/装备/成就，敌人变强（+" + (st.PlayThrough + 1) * 10 + "级）",
-                    new List<string> { "开始第 " + (st.PlayThrough + 2) + " 周目", "继续探索" },
-                    j2 =>
+        // 通关弹多周目选项 [New Game+]：判据 = 本周目通关旗标 pt{cycle}_flag_ng（主判据）
+        // 或终章 EndFlag（取自 Data 不硬编码；兼容未走选项链的旧档路径）
+        var dbCh = Main.I.Db;
+        string finalEndFlag = dbCh != null && dbCh.Chapters.Count > 0 ? dbCh.Chapters[^1].EndFlag : "";
+        bool cleared = st.HasFlag("pt{cycle}_flag_ng")
+                    || (!string.IsNullOrEmpty(finalEndFlag) && setFlag == finalEndFlag);
+        if (cleared)
+        {
+            // 通关弹多周目选项 [New Game+]
+            Main.I.Ui.ShowMenu(
+                "多周目？等级/装备/道具/金钱清零重来（成就与外观保留），敌人变强（+" + (st.PlayThrough + 1) * 10 + "级）",
+                new List<string> { "开始第 " + (st.Cycle + 1) + " 周目", "继续探索" },
+                j2 =>
+                {
+                    if (j2 == 0)
                     {
-                        if (j2 == 0)
-                        {
-                            st.StartNewPlayThrough();
-                            Main.I.EnterMap(st.Map, st.X, st.Y);
-                        }
-                    },
-                    () => { },
-                    pos: new Vector2(240, 280), size: new Vector2(480, 120));
+                        st.StartNewPlayThrough();
+                        Main.I.EnterMap(st.Map, st.X, st.Y);
+                    }
+                },
+                () => { },
+                pos: new Vector2(240, 280), size: new Vector2(480, 120));
             }
     }
 

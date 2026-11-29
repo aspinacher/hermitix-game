@@ -22,6 +22,9 @@ public static class GameInput
     private static readonly Dictionary<string, bool> Prev = new();
     private static bool _loaded;
 
+    /// <summary>绑定版本号：Load/Rebind/ResetDefaults 时自增——渲染层按需重绘侦测键位提示变化（P0-1）。</summary>
+    public static int BindVersion { get; private set; }
+
     private static readonly Queue<GAct> Injected = new();
     private static readonly Queue<GAct> Held = new();
 
@@ -69,6 +72,7 @@ public static class GameInput
             Map[GAct.Menu].Add(K(Key.Escape));
         EnsureJoyDefaults();
         _loaded = true;
+        BindVersion++;   // P0-1：绑定数据变化（含首次加载）→ 版本自增
     }
 
     public static void SaveBindings()
@@ -84,6 +88,7 @@ public static class GameInput
     {
         Map[act] = new List<GBinding> { binding };
         SaveBindings();
+        BindVersion++;   // P0-1：设置内改键位后地图 HUD 提示即时刷新
     }
 
     public static void ResetDefaults()
@@ -91,6 +96,7 @@ public static class GameInput
         foreach (var kv in Defaults()) Map[kv.Key] = new List<GBinding>(kv.Value);
         EnsureJoyDefaults();
         SaveBindings();
+        BindVersion++;   // P0-1
     }
 
     public static string Describe(GAct act)

@@ -63,6 +63,8 @@ public class NpcDef
     public int GiveProvisions { get; set; }
     public List<string>? GiveItems { get; set; }  // 形如 "itemId:count"
     public List<string>? DialogAfter { get; set; }
+    public List<ChoiceDef>? Choices { get; set; }   // 剧情选项（分支）
+    public string? ChoiceTitle { get; set; }         // 选项面板标题（缺省用 story.choice）
 }
 
 public class ExitDef
@@ -82,6 +84,7 @@ public class TriggerDef
     public List<string> Before { get; set; } = new();
     public List<string>? JoinIds { get; set; }
     public string? SetFlag { get; set; }
+    public List<string>? SetFlags { get; set; }   // 多旗标（终章链：ch9_end → pt{cycle}_flag_clear → pt{cycle}_flag_ng）
     public int GiveGold { get; set; }
     public int GiveProvisions { get; set; }
     public List<string>? GiveItems { get; set; }
@@ -89,7 +92,23 @@ public class TriggerDef
     public string? NeedFlag { get; set; }     // 门控：该旗标存在时才触发
     public List<string>? LeaveIds { get; set; }
     public string? PartyMode { get; set; }   // 双线切换：single:<武将Id> 切单人线；restore 恢复备份队伍
+    public List<ChoiceDef>? Choices { get; set; }   // 剧情选项（分支）
+    public string? ChoiceTitle { get; set; }         // 选项面板标题（缺省用 story.choice）
     public List<string> After { get; set; } = new();
+}
+
+/// <summary>剧情选项（分支）：条件满足才可选；选中后写旗标 / 给奖励 / 记一次仁善。
+/// 旗标字符串支持 <c>{cycle}</c> 占位，运行时替换为当前周目号（旗标网 pt{n}_flag_* 同口径）。</summary>
+public class ChoiceDef
+{
+    public string Text { get; set; } = "";
+    public string? SetFlag { get; set; }          // 选中后写入的旗标（支持 {cycle}）
+    public bool Mercy { get; set; }               // 记一次仁善 → 写 pt{cycle}_mercy_{n}
+    public int GiveGold { get; set; }
+    public List<string>? GiveItems { get; set; }   // 形如 "itemId:count"
+    public List<string>? Note { get; set; }        // 选中后的叙述行
+    public List<string>? RequireFlags { get; set; }// 前置旗标（须全部存在）
+    public int MinMercy { get; set; }             // 需要的累计仁善次数（河北遗民结局口径：≥2）
 }
 
 public class EncounterDef
@@ -149,7 +168,10 @@ public class GeneralState
 
 public class SaveData
 {
-    public int SaveVersion { get; set; } = 1;
+    /// 当前存档结构版本（v2 = 增周目/修仙层字段；v1 为旧结构，读入时按迁移兜底，见 Core/SaveLoad.cs）。
+    public const int CurrentSaveVersion = 2;
+
+    public int SaveVersion { get; set; } = CurrentSaveVersion;
     public string SavedAt { get; set; } = "";
     public int Chapter { get; set; }
     public List<string> Flags { get; set; } = new();
@@ -162,11 +184,16 @@ public class SaveData
     public List<string> LearnedTactics { get; set; } = new();
     public string TownReturnMap { get; set; } = "";
     public List<SaveGeneral>? PartyBackup { get; set; }   // 双线切换时备份的编队
-    public int PlayThrough { get; set; }   // 多周目计数
+    public int PlayThrough { get; set; }   // 多周目计数（0=一周目）
+    public int Cycle { get; set; } = 1;   // 当前所在周目的 cycle 号（1=一周目；= PlayThrough+1）
+    public string Realm { get; set; } = "";   // 境界（修仙层 §4.5；""=凡人/一周目）
+    public int RealmTier { get; set; }   // 境界内序号 1-6（0=无）
+    public List<int> HeavensCleared { get; set; } = new();   // 已通过重天 k 列表（跨周目共享坐标系）
+    public int DaoMarks { get; set; }   // 本周目累计道痕（周目内数值）
     public int TownReturnX { get; set; }
     public int TownReturnY { get; set; }
     public string StrategistId { get; set; } = "";
-        public List<string> AchUnlocked { get; set; } = new();
+    public List<string> AchUnlocked { get; set; } = new();
     public List<string> AchClaimed { get; set; } = new();
     public List<string> AchAccepted { get; set; } = new();
     public List<string> AchCosmetics { get; set; } = new();

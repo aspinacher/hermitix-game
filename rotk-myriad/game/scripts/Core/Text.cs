@@ -12,6 +12,9 @@ public static class L
     private static readonly Dictionary<string, string> Table = new();
     public const string StyleKey = "_styleName";
 
+    /// <summary>文本表版本号：每次 Load 后自增——渲染层按需重绘侦测语言/风格切换（P0-1）。</summary>
+    public static int Version { get; private set; }
+
     public static void Load()
     {
         Table.Clear();
@@ -24,6 +27,7 @@ public static class L
             else
                 LoadFile("res://data/texts/" + Settings.Language + "." + Settings.TextStyle + ".json", true);
         }
+        Version++;   // P0-1：渲染层按需重绘侦测源
     }
 
     private static void LoadFile(string path, bool overrideExisting)

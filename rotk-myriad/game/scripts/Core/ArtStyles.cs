@@ -89,6 +89,47 @@ public static class ArtStyles
             Line = new Color(0.25f, 0.18f, 0.14f), Outline = 3.0f, HeadRatio = 0.42f,
             Cloth = new Color(0.80f, 0.58f, 0.35f), Cloth2 = new Color(0.55f, 0.70f, 0.45f),
             ShadowAlpha = 0.30f
+        },
+        // ===== 修仙弧新增（2026-11-28 · T-ART-01）：以下 id 供 worldthemes.json 周目 2~10 使用 =====
+        new ArtStyleDef
+        {
+            Id = "anime", Name = "赛璐璐动画",
+            Desc = "干净线稿 + 明快赛璐璐上色，仙侠通用画风（周目3 仙道棋局 / 周目4 宗门时代）",
+            Line = new Color(0.14f, 0.13f, 0.18f), Outline = 2.0f, HeadRatio = 0.26f,
+            Cloth = new Color(0.36f, 0.52f, 0.82f), Cloth2 = new Color(0.94f, 0.92f, 0.88f),
+            ShadowAlpha = 0.26f
+        },
+        new ArtStyleDef
+        {
+            Id = "monster", Name = "妖魔妖纹",
+            Desc = "暗底妖纹与赤金瞳，妖异压迫感（周目5 魔道禁区）",
+            Line = new Color(0.24f, 0.06f, 0.08f), Outline = 2.6f, HeadRatio = 0.30f,
+            Cloth = new Color(0.40f, 0.12f, 0.16f), Cloth2 = new Color(0.86f, 0.62f, 0.22f),
+            ShadowAlpha = 0.38f
+        },
+        new ArtStyleDef
+        {
+            Id = "starforged", Name = "星铸金纹",
+            Desc = "金属高光与星纹符刻，域外造物质感（周目6 域外战场）",
+            Line = new Color(0.30f, 0.32f, 0.42f), Outline = 2.4f, HeadRatio = 0.24f,
+            Cloth = new Color(0.52f, 0.58f, 0.76f), Cloth2 = new Color(0.92f, 0.88f, 0.62f),
+            ShadowAlpha = 0.30f
+        },
+        new ArtStyleDef
+        {
+            Id = "mirror", Name = "镜影分光",
+            Desc = "左右分色、边缘错位的镜像错觉画风（周目8 镜像反转）",
+            Line = new Color(0.18f, 0.20f, 0.22f), Outline = 2.2f, HeadRatio = 0.28f,
+            Cloth = new Color(0.72f, 0.74f, 0.78f), Cloth2 = new Color(0.30f, 0.34f, 0.40f),
+            ShadowAlpha = 0.34f
+        },
+        new ArtStyleDef
+        {
+            Id = "dao", Name = "道韵流光",
+            Desc = "素金留白、衣袂生辉的大道终局画风（周目10 大道归一）",
+            Line = new Color(0.26f, 0.22f, 0.12f), Outline = 1.8f, HeadRatio = 0.22f,
+            Cloth = new Color(0.90f, 0.84f, 0.58f), Cloth2 = new Color(0.98f, 0.96f, 0.88f),
+            ShadowAlpha = 0.20f
         }
     };
 

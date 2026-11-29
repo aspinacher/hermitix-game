@@ -134,6 +134,9 @@ public class GenManager
         throw new MapGen.GenException("AddMap 重试耗尽");
     }
 
+    /// 取下一个空闲角色 Id（gen_ch_ 流水·导入用；推进 serial 防与 AddCharacter 相撞）。
+    public string NextFreeCharacterId() => NextId(PfxCharacter);
+
     /// 取下一个空闲地图 Id（gen_mp_ 流水·手绘地图编辑器用；推进 serial 防与 AddMap 相撞）。
     public string NextFreeMapId() => NextId(PfxMap);
 

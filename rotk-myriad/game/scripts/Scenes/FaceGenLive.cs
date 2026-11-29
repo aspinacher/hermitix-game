@@ -10,16 +10,18 @@ namespace Tstd.Scenes;
 public partial class FaceGenLive : Node2D
 {
     private readonly System.Func<FaceParam> _get;
+    private readonly float _cell;
 
-    public FaceGenLive(System.Func<FaceParam> get)
+    public FaceGenLive(System.Func<FaceParam> get, float cell = 420f)
     {
         _get = get;
+        _cell = cell;
     }
 
     public override void _Draw()
     {
         var p = _get().Clamp();
-        float cell = 420f;                       // 预览格边长（屏上像素）
+        float cell = _cell;                       // 预览格边长（屏上像素）
         // 底板（NES 深底+灰框）
         DrawRect(new Rect2(0, 0, cell, cell), NesPal.FaceBg, true);
         DrawRect(new Rect2(0, 0, cell, cell), NesPal.C00, false, 1.5f);

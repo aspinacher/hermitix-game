@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Godot;
 using Tstd.Systems;
@@ -15,7 +16,27 @@ public static class SelfTest
     {
         var ok = new List<string>();
         var bad = new List<string>();
-        void Check(bool cond, string name) { (cond ? ok : bad).Add(name); }
+
+        // 断言记录：PASS 记「[PASS] 描述」；FAIL 记「[FAIL] 描述 | 上下文 | expr=判定式 | src=行号」。
+        // ctx=可选键值上下文（如 id/dir/atk）；expr/src 自动补足——失败项必带可定位信息，stdout 纯文本一行一条。
+        void Check(bool cond, string name, string? ctx = null,
+                   [CallerArgumentExpression(nameof(cond))] string? expr = null,
+                   [CallerLineNumber] int line = 0)
+        {
+            if (cond) { ok.Add("[PASS] " + name); return; }
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(ctx)) parts.Add(ctx);
+            if (!string.IsNullOrEmpty(expr)) parts.Add("expr=" + Flat(expr));
+            parts.Add("src=SelfTest.cs:" + line);
+            bad.Add("[FAIL] " + name + " | " + string.Join(" | ", parts));
+        }
+
+        // 判定式可能跨行 → 压成单行并截断，保证 stdout 每条断言严格一行（便于 grep/CI 解析）。
+        static string Flat(string s)
+        {
+            var t = System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\s+", " ").Trim();
+            return t.Length <= 200 ? t : t.Substring(0, 200) + "...";
+        }
 
         if (m.Db.Errors.Count > 0) { foreach (var e2 in m.Db.Errors) GD.PushError("DATA_ERR: " + e2); }
                 Check(m.Db.Errors.Count == 0, "数据校验通过（0 错误）");
@@ -543,8 +564,8 @@ public static class SelfTest
             Check(genOut.Length > 0, "res://data/gen 缺失且本轮未落盘（TSTD_GEN_OUT 未设）");
         }
 
-        foreach (var l in ok) GD.Print("[PASS] " + l);
-        foreach (var l in bad) GD.PushError("[FAIL] " + l);
+        // 注：PASS/FAIL 逐条打印放在方法末尾（见 Run 末尾）——原先置于方法中段（约 546 行），
+        // 导致其后约四分之三断言结果根本不会被打印，失败项内容完全不可见。
 
     // ===== FC 原版视觉基准断言（2026-11-21 用户要求：验证机制）=====
     Check(NesPal.C20.R8 == 255 && NesPal.C20.G8 == 255 && NesPal.C20.B8 == 255, "NES 调色板：白($20)基准值");
@@ -943,42 +964,379 @@ public static class SelfTest
         dBack2.LoadAll("user://gen_selftest_draft");
         Check(dBack2.Maps.Count == 1 && dBack2.Maps[0].W == srcWorld.W && dBack2.Maps[0].Name == nm, "底稿仿绘：另存落盘读回保持（尺寸/去重名）");
         // ===== 装备词条 重掷/锁定（G6·2026-11-24）=====
+        // 隔离策略：锁表往返用「独立 LockTable 实例 + 本次运行唯一临时目录」，
+        // 不复用固定目录（上次残留会把 ToggleLock 语义翻转成反向断言），且不触碰产品默认表 user://gen_edit。
+        string lockDir = "user://gen_selftest_locks_" + Guid.NewGuid().ToString("N");
+        var lockTbl = new Tstd.Systems.AffixOps.LockTable(lockDir);
         var afI = new Tstd.Core.ItemDef { Id = "gen_wp_9501", Name = "测试刀", Type = "weapon", Tier = 3, Atk = 60, Price = 400 };
-        Check(Tstd.Systems.AffixOps.LockableFields(afI).SequenceEqual(new[] { "Atk" }), "AffixOps：武器可锁字段=Atk");
-        Check(!Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：初始无锁");
-        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") && Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：锁定 Atk");
+        Check(Tstd.Systems.AffixOps.LockableFields(afI).SequenceEqual(new[] { "Atk" }), "AffixOps：武器可锁字段=Atk", "id=" + afI.Id + " type=" + afI.Type);
+        Check(!Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：初始无锁", "id=" + afI.Id + " field=Atk");
+        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") && Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：锁定 Atk", "id=" + afI.Id + " field=Atk");
         var changed1 = Tstd.Systems.AffixOps.Reroll(afI, new Tstd.Systems.GenRng(77));
-        Check(changed1.Count == 0 && afI.Atk == 60 && afI.Price == 380, "AffixOps：锁定字段重掷不动（Atk 60 保持·价随值走 20+60*6=380）");
-        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") == false && !Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：再切=解锁");
+        Check(changed1.Count == 0 && afI.Atk == 60 && afI.Price == 380, "AffixOps：锁定字段重掷不动（Atk 60 保持·价随值走 20+60*6=380）", "id=" + afI.Id + " atk=" + afI.Atk + " price=" + afI.Price);
+        Check(Tstd.Systems.AffixOps.ToggleLock(afI, "Atk") == false && !Tstd.Systems.AffixOps.IsLocked(afI.Id, "Atk"), "AffixOps：再切=解锁", "id=" + afI.Id + " field=Atk");
         var changed2 = Tstd.Systems.AffixOps.Reroll(afI, new Tstd.Systems.GenRng(77));
-        Check(changed2.Contains("Atk") && afI.Atk != 60, "AffixOps：解锁后重掷生效（Atk 变动）");
+        Check(changed2.Contains("Atk") && afI.Atk != 60, "AffixOps：解锁后重掷生效（Atk 变动）", "id=" + afI.Id + " atk=" + afI.Atk);
         int bandMin = Tstd.Core.Formulas.TierAtk(8, 3), bandMax = Tstd.Core.Formulas.TierAtk(30, 3);
-        Check(afI.Atk >= bandMin && afI.Atk <= bandMax && afI.Price == 20 + afI.Atk * 6, "AffixOps：重掷值在品级带内（T3 武器 " + bandMin + "~" + bandMax + "·实测 " + afI.Atk + "·价随值走）");
+        Check(afI.Atk >= bandMin && afI.Atk <= bandMax && afI.Price == 20 + afI.Atk * 6, "AffixOps：重掷值在品级带内（T3 武器 " + bandMin + "~" + bandMax + "·实测 " + afI.Atk + "·价随值走）", "id=" + afI.Id + " atk=" + afI.Atk + " band=" + bandMin + "~" + bandMax);
         // 饰品双字段：锁一个重掷另一个
         var afAc = new Tstd.Core.ItemDef { Id = "gen_ac_9501", Name = "测试玉佩", Type = "accessory", Tier = 3, Atk = 10, Def = 8, Price = 200 };
         Tstd.Systems.AffixOps.ToggleLock(afAc, "Def");
         var changed3 = Tstd.Systems.AffixOps.Reroll(afAc, new Tstd.Systems.GenRng(88));
-        Check(changed3.Contains("Atk") && !changed3.Contains("Def") && afAc.Def == 8, "AffixOps：饰品锁 Def 只重掷 Atk");
-        Check(afAc.Price == 50 + (afAc.Atk + afAc.Def) * 8, "AffixOps：饰品价随值走");
-        // 锁表持久化（独立目录往返）
-        string lockDir = "user://gen_selftest_locks";
-        Tstd.Systems.AffixOps.Load(lockDir);
-        Tstd.Systems.AffixOps.ToggleLock(afI, "Atk");
-        Check(Tstd.Systems.AffixOps.Save(lockDir), "AffixOps：锁表落盘");
+        Check(changed3.Contains("Atk") && !changed3.Contains("Def") && afAc.Def == 8, "AffixOps：饰品锁 Def 只重掷 Atk", "id=" + afAc.Id + " def=" + afAc.Def);
+        Check(afAc.Price == 50 + (afAc.Atk + afAc.Def) * 8, "AffixOps：饰品价随值走", "id=" + afAc.Id + " atk=" + afAc.Atk + " def=" + afAc.Def + " price=" + afAc.Price);
+        // 锁表持久化（独立实例 + 唯一目录往返）：落盘→重读→命中→再切=解锁
+        lockTbl.Load();                          // 唯一目录必为空 → 内存表以盘为准（空表·自建前置条件）
+        lockTbl.ToggleLock(afI, "Atk");
+        Check(lockTbl.Save(), "AffixOps：锁表落盘", "dir=" + lockDir + " id=" + afI.Id);
         var afI2 = new Tstd.Core.ItemDef { Id = "gen_wp_9502", Name = "另一把", Type = "weapon", Tier = 1, Atk = 5, Price = 100 };
         // 关键路径：Load(同目录) 后 IsLocked 命中持久化的 Id
-        Tstd.Systems.AffixOps.ToggleLock(afI2, "Atk");   // 给 9502 上锁
-        Check(Tstd.Systems.AffixOps.Save(lockDir), "AffixOps：锁表落盘（含 9501+9502）");
-        Tstd.Systems.AffixOps.Load(lockDir);               // 重读（内存表以盘为准）
-        Check(Tstd.Systems.AffixOps.IsLocked("gen_wp_9502", "Atk"), "AffixOps：锁表往返读回命中（9502 Atk 已锁）");
-        Check(Tstd.Systems.AffixOps.ToggleLock(afI2, "Atk") == false, "AffixOps：读回后再切=解锁");
+        lockTbl.ToggleLock(afI2, "Atk");   // 给 9502 上锁
+        Check(lockTbl.Save(), "AffixOps：锁表落盘（含 9501+9502）", "dir=" + lockDir + " ids=9501,9502");
+        lockTbl.Load();                     // 重读（内存表以盘为准）
+        Check(lockTbl.IsLocked("gen_wp_9502", "Atk"), "AffixOps：锁表往返读回命中（9502 Atk 已锁）", "dir=" + lockDir + " id=gen_wp_9502 field=Atk");
+        Check(lockTbl.ToggleLock(afI2, "Atk") == false, "AffixOps：读回后再切=解锁", "dir=" + lockDir + " id=gen_wp_9502 field=Atk");
         // 消耗品：Value 重掷+价
         var afCs = new Tstd.Core.ItemDef { Id = "gen_cs_9501", Name = "测试药", Type = "consume", Effect = "heal", Value = 300, Price = 100 };
         var changed4 = Tstd.Systems.AffixOps.Reroll(afCs, new Tstd.Systems.GenRng(99));
-        Check(changed4.Contains("Value") && afCs.Value >= 200 && afCs.Value <= 900 && afCs.Price == 30 + afCs.Value / 4, "AffixOps：消耗品 Value 重掷带内（200~900·价随值走）");
+        Check(changed4.Contains("Value") && afCs.Value >= 200 && afCs.Value <= 900 && afCs.Price == 30 + afCs.Value / 4, "AffixOps：消耗品 Value 重掷带内（200~900·价随值走）", "id=" + afCs.Id + " value=" + afCs.Value + " price=" + afCs.Price);
         // 非装备类型无可锁字段
         var afMt = new Tstd.Core.ItemDef { Id = "gen_mt_9501", Name = "测试马", Type = "mount", Value = 10 };
-        Check(Tstd.Systems.AffixOps.LockableFields(afMt).Length == 0 && !Tstd.Systems.AffixOps.ToggleLock(afMt, "Value"), "AffixOps：坐骑无可锁字段（切换返回 false）");
+        Check(Tstd.Systems.AffixOps.LockableFields(afMt).Length == 0 && !Tstd.Systems.AffixOps.ToggleLock(afMt, "Value"), "AffixOps：坐骑无可锁字段（切换返回 false）", "id=" + afMt.Id + " type=" + afMt.Type);
+        // 跑完删除本次唯一临时目录（不留残留·下次运行零污染）
+        try { System.IO.Directory.Delete(Godot.ProjectSettings.GlobalizePath(lockDir), true); } catch (System.Exception) { /* 清理失败不影响断言结论 */ }
+
+        // ============================================================
+        // 周目层：世界主题 JSON 装载 + 规则引擎（WT-01..WT-10）
+        // ============================================================
+        {
+            var wtAll = Tstd.Core.WorldTheme.All;
+            Check(wtAll.Count == 12, "WT-01 世界主题 JSON 装载 12 条", "count=" + wtAll.Count);
+            Check(Tstd.Core.WorldTheme.Current(1).Name == "凡尘三国"
+               && Tstd.Core.WorldTheme.Current(2).Name == "裂天初临"
+               && Tstd.Core.WorldTheme.Current(10).Name == "大道归一",
+               "WT-02 世界主题 cycle 精确查表（1=凡尘三国/2=裂天初临/10=大道归一）",
+               Tstd.Core.WorldTheme.Current(1).Name + "/" + Tstd.Core.WorldTheme.Current(2).Name + "/" + Tstd.Core.WorldTheme.Current(10).Name);
+            Check(Tstd.Core.WorldTheme.Current(99).Name == "凡尘三国"
+               && Tstd.Core.WorldTheme.Current(0).Name == "凡尘三国",
+               "WT-03 世界主题 cycle 查不到回退 cycle=1（不抛异常）",
+               "99→" + Tstd.Core.WorldTheme.Current(99).Name);
+
+            bool wtThrew = false;
+            try { Tstd.Core.RuleEngine.GetNumber("t", 1, new List<Tstd.Core.RuleModifier> { new Tstd.Core.RuleModifier("m", "t", "mul", 5.0) }); }
+            catch (ArgumentException) { wtThrew = true; }
+            Check(wtThrew, "WT-04 规则引擎：数值 value 越界 [0.25,4] 抛异常");
+
+            var wtF1 = new List<Tstd.Core.RuleModifier> { new Tstd.Core.RuleModifier("a", "t", true), new Tstd.Core.RuleModifier("b", "t", false) };
+            var wtF2 = new List<Tstd.Core.RuleModifier> { new Tstd.Core.RuleModifier("a", "t", false), new Tstd.Core.RuleModifier("b", "t", true) };
+            Check(!Tstd.Core.RuleEngine.GetFlag("t", true, wtF1) && !Tstd.Core.RuleEngine.GetFlag("t", true, wtF2),
+               "WT-05 规则引擎：bool 任一 false 即 false（顺序无关）");
+
+            var wt1 = Tstd.Core.WorldTheme.Current(1).RuleModifiers;
+            Check(Math.Abs(Tstd.Core.RuleEngine.GetNumber("battleDisplayCap", 4, wt1) - 4) < 1e-9,
+               "WT-06 cycle1 battleDisplayCap = 4（周目1 修正器生效）",
+               Tstd.Core.RuleEngine.GetNumber("battleDisplayCap", 4, wt1).ToString());
+
+            bool wtOpThrew = false;
+            try { Tstd.Core.RuleModifier.NormalizeOp("div"); } catch (ArgumentException) { wtOpThrew = true; }
+            Check(wtOpThrew, "WT-07 规则引擎：非法 op 抛 ArgumentException");
+
+            var wtM = new List<Tstd.Core.RuleModifier> { new Tstd.Core.RuleModifier("a", "t", "add", 2.0), new Tstd.Core.RuleModifier("b", "t", "mul", 3.0) };
+            Check(Math.Abs(Tstd.Core.RuleEngine.GetNumber("t", 10, wtM) - 36) < 1e-9,
+               "WT-08 规则引擎：add→mul 叠加顺序 (10+2)*3=36");
+
+            var wtC1 = Tstd.Core.WorldTheme.Current(1);
+            Check(wtC1.RuleModifiers.Count == 8 && wtC1.RuleModifiers.Count(x => x.IsBoolOp) == 3,
+               "WT-09 cycle1 修正器 8 条（其中 bool 型 3 条）",
+               "all=" + wtC1.RuleModifiers.Count + " bool=" + wtC1.RuleModifiers.Count(x => x.IsBoolOp));
+
+            Check(wtC1.EnvStyle == "classic" && wtC1.ArtStyle == "chibi"
+               && wtC1.MobName == "黄巾兵" && wtC1.MobName2 == "黄巾兵" && wtC1.Form == "2d",
+               "WT-10 cycle1 字段映射（classic/chibi/黄巾兵/2d）",
+               wtC1.EnvStyle + "/" + wtC1.ArtStyle + "/" + wtC1.Form);
+
+            // WT-11：worldthemes.json 里每个非空 env/art id 都必须能在注册表命中（否则 EnvStyles/ArtStyles
+            // 的 `?? All[0]` 会静默回退到基准风格，玩家的周目画风全部失效且无报错）。
+            var wtMissEnv = new List<string>();
+            var wtMissArt = new List<string>();
+            var wtSeenEnv = new HashSet<string>();
+            var wtSeenArt = new HashSet<string>();
+            foreach (var th in wtAll)
+            {
+                if (string.IsNullOrEmpty(th.EnvStyle)) continue;
+                if (wtSeenEnv.Add(th.EnvStyle) && Tstd.Core.EnvStyles.Find(th.EnvStyle) == null) wtMissEnv.Add(th.EnvStyle);
+                if (wtSeenArt.Add(th.ArtStyle) && Tstd.Core.ArtStyles.Find(th.ArtStyle) == null) wtMissArt.Add(th.ArtStyle);
+            }
+            Check(wtMissEnv.Count == 0 && wtMissArt.Count == 0,
+               "WT-11 worldthemes 的 env/art id 全部可在注册表命中（杜绝静默回退）",
+               "missEnv=" + string.Join(",", wtMissEnv) + " missArt=" + string.Join(",", wtMissArt));
+
+            // WT-12：三个变体周目（镜像/轮回/大道）的画风必须互不相同——它们同处「36 重天坐标系」
+            // 且层与层相邻，若画风撞车玩家无法分辨身处哪一层。
+            // （注：cycle1 与 cycle2 同为 chibi 是**故意**的——二周目作 Q 版→3D 风格桥，比例常量 0.8 不变；
+            //   cycle3 与 cycle4 同为 anime 亦为相邻周目共享的修仙动画风，靠 envStyle 区分，故不作约束。）
+            var wtVarArt = wtAll.Where(x => x.Cycle >= 8 && x.Cycle <= 10 && !string.IsNullOrEmpty(x.ArtStyle)).Select(x => x.ArtStyle).ToList();
+            Check(wtVarArt.Count == 3 && wtVarArt.Distinct().Count() == 3,
+               "WT-12 变体周目 8/9/10 画风互不相同（镜像/轮回/大道须可分辨）",
+               string.Join(",", wtVarArt));
+        }
+
+        // ============================================================
+        // 周目层：存档结构升级 + 硬重置白名单（ST-SV9..ST-SV17）
+        // ============================================================
+        {
+            // ST-SV9：v1 档读入不崩且新字段取兜底值
+            var v1 = new SaveData { SaveVersion = 1, Gold = 1234, Chapter = 3, PlayThrough = 2,
+                                    Party = new List<SaveGeneral> { new SaveGeneral { Id = "liuBei", Level = 7 } } };
+            const string v1Path = "user://saves/_selftest_v1.json";
+            using (var f = FileAccess.Open(v1Path, FileAccess.ModeFlags.Write))
+                f.StoreString(JsonSerializer.Serialize(v1));
+            var ld = SaveLoad.Load(v1Path);
+            Check(ld != null && ld.SaveVersion == 2 && ld.Cycle == 1 && ld.Realm == ""
+               && ld.RealmTier == 0 && ld.HeavensCleared.Count == 0 && ld.DaoMarks == 0
+               && ld.Gold == 1234 && ld.Party.Count == 1 && ld.Party[0].Level == 7,
+               "ST-SV9 旧 v1 档读入不崩且新字段取兜底值（Cycle=1/Realm=\"\"/DaoMarks=0）",
+               ld == null ? "load=null" : ("v=" + ld.SaveVersion + " cycle=" + ld.Cycle + " realm=" + ld.Realm + " dao=" + ld.DaoMarks));
+
+            // ST-SV17：未来版本宽松读入不崩、不丢已知字段
+            var v3 = new SaveData { SaveVersion = 99, Gold = 777, Chapter = 1 };
+            const string v3Path = "user://saves/_selftest_v3.json";
+            using (var f = FileAccess.Open(v3Path, FileAccess.ModeFlags.Write))
+                f.StoreString(JsonSerializer.Serialize(v3));
+            var ld3 = SaveLoad.Load(v3Path);
+            Check(ld3 != null && ld3.Gold == 777, "ST-SV17 SaveVersion>2 档宽松读入不崩且不丢已知字段",
+               ld3 == null ? "load=null" : ("v=" + ld3.SaveVersion + " gold=" + ld3.Gold));
+
+            // ST-SV11：SaveData 新字段默认值
+            var fresh = new SaveData();
+            Check(fresh.SaveVersion == 2 && fresh.Cycle == 1 && fresh.Realm == ""
+               && fresh.RealmTier == 0 && fresh.HeavensCleared.Count == 0 && fresh.DaoMarks == 0,
+               "ST-SV11 SaveData 新增 5 字段默认值（SaveVersion=2/Cycle=1/Realm=\"\"/RealmTier=0/HeavensCleared 空/DaoMarks=0）");
+
+            // ST-SV12：5 新字段往返逐字段相等
+            var gs12 = new GameState();
+            gs12.NewGame(m.Db);
+            gs12.Cycle = 3; gs12.Realm = "foundation"; gs12.RealmTier = 2;
+            gs12.HeavensCleared.AddRange(new[] { 7, 8, 9 }); gs12.DaoMarks = 5;
+            var sd12 = gs12.ToSaveData();
+            var gs12b = new GameState();
+            gs12b.FromSaveData(m.Db, sd12);
+            var sd12b = gs12b.ToSaveData();
+            Check(sd12.Cycle == sd12b.Cycle && sd12.Realm == sd12b.Realm
+               && sd12.RealmTier == sd12b.RealmTier && sd12.DaoMarks == sd12b.DaoMarks
+               && sd12.HeavensCleared.SequenceEqual(sd12b.HeavensCleared),
+               "ST-SV12 5 新字段存取往返逐字段相等",
+               sd12b.Cycle + "/" + sd12b.Realm + "/" + sd12b.RealmTier + "/" + sd12b.DaoMarks + "/[" + string.Join(",", sd12b.HeavensCleared) + "]");
+
+            // ST-SV15：Cycle == PlayThrough + 1（1 起计）
+            var gs15 = new GameState();
+            gs15.NewGame(m.Db);
+            Check(gs15.Cycle == gs15.PlayThrough + 1, "ST-SV15 Cycle == PlayThrough + 1（cycle 1 起计）",
+               "cycle=" + gs15.Cycle + " pt=" + gs15.PlayThrough);
+
+            // ST-SV10 / ST-SV13 / ST-SV14：硬重置白名单
+            var gsHr = new GameState();
+            gsHr.NewGame(m.Db);
+            gsHr.Gold = 5000;
+            gsHr.AddItem("xinShu", 3);
+            gsHr.GainPartyExp(m.Db, 400);
+            gsHr.EnterSoloLine("liuBei");
+            gsHr.Realm = "qi"; gsHr.RealmTier = 3;
+            gsHr.HeavensCleared.AddRange(new[] { 1, 2, 3 });
+            gsHr.DaoMarks = 7;
+            gsHr.Ach.Unlocked.Add("first_blood");
+            gsHr.Ach.Stats["battlesWon"] = 42;
+            gsHr.StartNewPlayThrough();
+            Check(gsHr.Gold == 0 && gsHr.Bag.Count == 0 && gsHr.Party.Count == 1
+               && gsHr.Party[0].Level == 1 && gsHr.DaoMarks == 0 && gsHr.HeavensCleared.Count == 0
+               && gsHr.PartyBackup.Count == 0 && gsHr.Ach.Unlocked.Contains("first_blood")
+               && gsHr.Ach.Stats.TryGetValue("battlesWon", out int gsBw) && gsBw == 42,
+               "ST-SV10 StartNewPlayThrough 后等级/金钱/队伍/道痕/重天进度已清而成就保留",
+               "gold=" + gsHr.Gold + " bag=" + gsHr.Bag.Count + " party=" + gsHr.Party.Count
+               + " dao=" + gsHr.DaoMarks + " heavens=" + gsHr.HeavensCleared.Count
+               + " ach=" + gsHr.Ach.Unlocked.Count);
+            Check(gsHr.PartyBackup.Count == 0 && gsHr.SpPool == gsHr.SpMax && gsHr.SpMax > 0,
+               "ST-SV13 硬重置后 PartyBackup 已清 + SpPool 归位（SpPool==SpMax 且 SpMax>0）",
+               "backup=" + gsHr.PartyBackup.Count + " sp=" + gsHr.SpPool + "/" + gsHr.SpMax);
+            Check(gsHr.Party.Count == 1 && gsHr.Party[0].Id == "liuBei" && gsHr.Party[0].Level == 1,
+               "ST-SV14 硬重置后重建刘备初始编队（非空队·Lv1）",
+               gsHr.Party.Count > 0 ? (gsHr.Party[0].Id + " Lv" + gsHr.Party[0].Level) : "empty");
+
+            // ST-SV16：终章口径 = 末章 EndFlag，且存在地图事件置位它（通关点可达）
+            string lastEnd = m.Db.Chapters.Count > 0 ? m.Db.Chapters[^1].EndFlag : "";
+            bool endReachable = false;
+            foreach (var mp in m.Db.Maps.Values)
+                foreach (var tr in mp.Triggers)
+                    if (tr.SetFlag == lastEnd) { endReachable = true; break; }
+            Check(lastEnd == "ch9_end" && endReachable,
+               "ST-SV16 终章口径：末章 EndFlag=ch9_end 且有地图事件置位（通关点可达）",
+               "end=" + lastEnd + " reachable=" + endReachable);
+        }
+
+        // ============================================================
+        // 剧情选项 / 结局旗标链（ST-SC1..ST-SC9）
+        // ============================================================
+        {
+            // ST-SC1：{cycle} 占位展开与旗标读写
+            var gsSC = new GameState();
+            gsSC.NewGame(m.Db);
+            gsSC.Cycle = 3;
+            Check(gsSC.ExpandFlag("pt{cycle}_flag_clear") == "pt3_flag_clear"
+               && gsSC.HasFlag("pt{cycle}_flag_xuzhou") == false,
+               "ST-SC1 旗标 {cycle} 占位展开正确（cycle=3 → pt3_flag_clear）",
+               gsSC.ExpandFlag("pt{cycle}_flag_clear"));
+            gsSC.AddFlag("pt{cycle}_flag_clear");
+            Check(gsSC.HasFlag("pt{cycle}_flag_clear"), "ST-SC2 AddFlag/HasFlag 按当前周目落位",
+               "cycle=" + gsSC.Cycle + " has=" + gsSC.HasFlag("pt{cycle}_flag_clear"));
+
+            // ST-SC3：仁善计数（旗标承载，随周目硬重置清零）
+            var gsM = new GameState();
+            gsM.NewGame(m.Db);
+            int mercyBefore = gsM.MercyCount;
+            gsM.AddMercyFlag(); gsM.AddMercyFlag();
+            Check(gsM.MercyCount == mercyBefore + 2
+               && gsM.HasFlag("pt1_mercy_1") && gsM.HasFlag("pt1_mercy_2"),
+               "ST-SC3 仁善计数按旗标累加（pt1_mercy_1/2）",
+               "count=" + gsM.MercyCount);
+
+            // ST-SC4：选项前置判定（RequireFlags + MinMercy）
+            var gsC = new GameState();
+            gsC.NewGame(m.Db);
+            var chNeed = new ChoiceDef { Text = "t", RequireFlags = new List<string> { "pt{cycle}_flag_xuzhou" }, MinMercy = 2 };
+            bool availBefore = gsC.ChoiceAvailable(chNeed);
+            gsC.AddFlag("pt{cycle}_flag_xuzhou");
+            gsC.AddMercyFlag();
+            bool availMid = gsC.ChoiceAvailable(chNeed);
+            gsC.AddMercyFlag();
+            bool availAfter = gsC.ChoiceAvailable(chNeed);
+            Check(!availBefore && !availMid && availAfter,
+               "ST-SC4 选项前置判定：旗标齐备 + 仁善达标才可选",
+               "before=" + availBefore + " mid=" + availMid + " after=" + availAfter);
+
+            // ST-SC5：主戏A（三让徐州）选项写 pt{cycle}_flag_xuzhou
+            var xzMap = m.Db.Maps.TryGetValue("xuzhou", out var xzTmp) ? xzTmp : null;
+            var taoqian = xzMap?.Npcs?.FirstOrDefault(n => n.Name == "陶谦");
+            Check(taoqian != null && taoqian.Choices != null && taoqian.Choices.Count >= 2
+               && taoqian.Choices.Any(c => c.SetFlag == "pt{cycle}_flag_xuzhou"),
+               "ST-SC5 主戏A：徐州城陶谦选项写入 pt{cycle}_flag_xuzhou",
+               taoqian == null ? "no-npc" : ("choices=" + taoqian.Choices?.Count));
+
+            // ST-SC6：主戏B（不纳降）要求 徐州旗标 + 仁善≥2
+            var jzMap = m.Db.Maps.TryGetValue("jizhou", out var jzTmp) ? jzTmp : null;
+            var yuanTrg = jzMap?.Triggers?.FirstOrDefault(t => t.Flag == "t_yuan_surrender");
+            var yuanChoice = yuanTrg?.Choices?.FirstOrDefault(c => c.SetFlag == "pt{cycle}_flag_yuan");
+            Check(yuanChoice != null && yuanChoice.MinMercy == 2
+               && yuanChoice.RequireFlags != null && yuanChoice.RequireFlags.Contains("pt{cycle}_flag_xuzhou"),
+               "ST-SC6 主戏B：不纳降选项要求 pt{cycle}_flag_xuzhou 且仁善≥2",
+               yuanChoice == null ? "no-choice" : ("mercy=" + yuanChoice.MinMercy + " req=" + string.Join(",", yuanChoice.RequireFlags ?? new List<string>())));
+
+            // ST-SC7：三处仁善事件（Mercy=true）
+            int mercyTrg = 0;
+            foreach (var mp in m.Db.Maps.Values)
+                foreach (var t in mp.Triggers)
+                    if (t.Choices != null && t.Choices.Any(c => c.Mercy)) mercyTrg++;
+            Check(mercyTrg >= 3, "ST-SC7 一周目至少 3 处仁善事件（Mercy=true 选项）", "count=" + mercyTrg);
+
+            // ST-SC8：终章触发器写通关旗标链
+            var wzMap = m.Db.Maps.TryGetValue("wuzhangyuan", out var wzTmp) ? wzTmp : null;
+            var endTrg = wzMap?.Triggers?.FirstOrDefault(t => t.Flag == "t_wuzhangyuan");
+            Check(endTrg != null && endTrg.SetFlags != null
+               && endTrg.SetFlags.Contains("pt{cycle}_flag_clear") && endTrg.SetFlags.Contains("pt{cycle}_flag_ng"),
+               "ST-SC8 终章触发器写 pt{cycle}_flag_clear 与 pt{cycle}_flag_ng",
+               endTrg?.SetFlags == null ? "no-setflags" : string.Join(",", endTrg.SetFlags));
+
+            // ST-SC9：选项数据完整性（所有 Choices 必须有非空 Text）
+            int badChoice = 0, totalChoice = 0;
+            foreach (var mp in m.Db.Maps.Values)
+            {
+                foreach (var t in mp.Triggers)
+                    foreach (var c in t.Choices ?? new List<ChoiceDef>())
+                    { totalChoice++; if (string.IsNullOrWhiteSpace(c.Text)) badChoice++; }
+                foreach (var n in mp.Npcs)
+                    foreach (var c in n.Choices ?? new List<ChoiceDef>())
+                    { totalChoice++; if (string.IsNullOrWhiteSpace(c.Text)) badChoice++; }
+            }
+            Check(badChoice == 0 && totalChoice > 0,
+               "ST-SC9 选项数据完整性（全部有非空 Text）", "total=" + totalChoice + " bad=" + badChoice);
+        }
+
+        // ============================================================
+        // 记录码系统（ST-RC1..ST-RC6）
+        // ============================================================
+        {
+            var gsRC = new GameState();
+            gsRC.NewGame(m.Db);
+            gsRC.Gold = 4321;
+            gsRC.Map = "jizhou"; gsRC.X = 5; gsRC.Y = 3;
+
+            string code1 = RecordCode.Encode(gsRC);
+            string code2 = RecordCode.Encode(gsRC);
+            Check(code1 == code2 && RecordCode.IsValidFormat(code1),
+               "ST-RC1 记录码确定性（同状态同码·格式合法）", "code=" + code1);
+
+            // ST-RC2：GameState 与 SaveData 两条路径同码
+            var sdRC = gsRC.ToSaveData();
+            string codeSd = RecordCode.Encode(sdRC);
+            Check(codeSd == code1, "ST-RC2 记录码：GameState 与 SaveData 两条路径同码",
+               "gs=" + code1 + " sd=" + codeSd);
+
+            // ST-RC3：状态变化 → 码变化
+            gsRC.Gold = 4322;
+            string code3 = RecordCode.Encode(gsRC);
+            Check(code3 != code1, "ST-RC3 记录码对状态变化敏感（改 1 金钱即换码）",
+               code1 + "→" + code3);
+
+            // ST-RC4：Encode 产出的码必满足「末位 = 前三位之和 mod 16」
+            // 注意：末位可能是 A-F，必须按十六进制解析，不能用 '0' 相减；
+            // 且只对 Encode 产出的码成立——任意 4 位串本就不必满足校验和。
+            System.Func<char, int> hexv = ch =>
+            {
+                if (ch >= '0' && ch <= '9') return ch - '0';
+                if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+                return ch - 'a' + 10;
+            };
+            int rcBadSelf = 0, rcSample = 0;
+            for (int i = 0; i < 32; i++)
+            {
+                var g = new GameState();
+                g.NewGame(m.Db);
+                g.Gold = 1000 + i * 37;
+                g.Map = i % 2 == 0 ? "jizhou" : "xuzhou";
+                g.X = 1 + i % 17; g.Y = 1 + i % 11;
+                string code = RecordCode.Encode(g);
+                rcSample++;
+                int sum = (hexv(code[0]) + hexv(code[1]) + hexv(code[2])) % 16;
+                if (hexv(code[3]) != sum || !RecordCode.IsChecksumValid(code)) rcBadSelf++;
+            }
+            Check(rcBadSelf == 0 && rcSample == 32,
+               "ST-RC4 Encode 产出的记录码必满足校验和（末位 = 前三位之和 mod 16·32 例）",
+               "sample=" + rcSample + " bad=" + rcBadSelf);
+            // 反向：随机码经 IsChecksumValid 判定与自算一致
+            int rcBad = 0;
+            for (int i = 0; i < 256; i++)
+            {
+                string c = ((i * 137 + 29) % 65536).ToString("X4");
+                bool rcExpect = (hexv(c[0]) + hexv(c[1]) + hexv(c[2])) % 16 == hexv(c[3]);
+                if (RecordCode.IsChecksumValid(c) != rcExpect) rcBad++;
+            }
+            Check(rcBad == 0, "ST-RC4b 记录码 IsChecksumValid 与自算一致（256 例）", "mismatch=" + rcBad);
+
+            // ST-RC5：原版 6 组码可识别（提示「原版存档不可读」）
+            Check(RecordCode.LegacyCodes.Count == 6 && RecordCode.IsLegacyCode("1442460A"),
+               "ST-RC5 原版 6 组合法码可识别（提示重制版不可读原档）",
+               "count=" + RecordCode.LegacyCodes.Count);
+
+            // ST-RC6：槽扫描接口可用（无匹配码时返回 null，不抛异常）
+            string? hitSlot = RecordCode.FindSlotByCode("FFFF");
+            Check(hitSlot == null, "ST-RC6 记录码槽扫描：无匹配返回 null 不崩",
+               "hit=" + (hitSlot ?? "null"));
+        }
+
+        // 逐条打印全部断言结果（392+ 条）：PASS 与 FAIL 都走 stdout（GD.Print）——
+        // 原实现把 FAIL 走 PushError(stderr)，headless 下 stderr 不落 stdout，导致失败内容完全不可见。
+        // 每条一行纯文本，便于 grep 与 CI 解析；FAIL 行含 ctx / expr / src 三段定位信息。
+        foreach (var l in ok) GD.Print(l);
+        foreach (var l in bad) GD.Print(l);
 
         GD.Print(bad.Count == 0 ? "SELFTEST_OK " + ok.Count + " 项全部通过" : "SELFTEST_FAILED 失败 " + bad.Count + " 项");
         m.GetTree().Quit(bad.Count == 0 ? 0 : 1);
