@@ -63,7 +63,7 @@ public partial class FcBattle : Node2D
     public override void _Draw()
     {
         // ===== 决斗擂台（有限小地图：战斗区+围栏边界+观众席；2026-11-21 路线图 P0-3）=====
-        int bgKind = (int)((uint)_spec.Name.GetHashCode() % 3);
+        int bgKind = (int)(FcPortrait.Hash(_spec.Name) % 3);   // 稳定哈希：string.GetHashCode() 按进程随机化 → 同战斗每次启动背景三选一结果不稳（P2-7）
         var ground = bgKind switch
         {
             0 => new Color(0.34f, 0.55f, 0.32f),   // 草地

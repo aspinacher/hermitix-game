@@ -15,7 +15,22 @@ public static class Settings
 
     public static string Language { get => Get("language", "zh-Hans"); set => Set("language", value); }
     public static string FontFamily { get => Get("fontFamily", "fc_bitmap"); set => Set("fontFamily", value); }  // F2 字体三套之一
-    public static float FontScale { get => Get("fontScale", 1.0f); set => Set("fontScale", value); }              // F2 字号缩放（0.8/1.0/1.25/1.5）
+    public static float FontScale
+    {
+        get
+        {
+            // 钳到四档集合（P2-10）：settings.json 损坏写 "0"/"99" 时 FontVariation 缩放到 0/巨号 →
+            // MapScene/BattleScene 自绘 DrawString 全隐或爆框；Control 层 font_size Override 不受影响，故为静默半残——
+            // 读侧统一收敛到 {0.8,1,1.25,1.5}，无法识别一律回落 1.0。
+            float v = Get("fontScale", 1.0f);
+            if (v is >= 0.79f and <= 0.81f) return 0.8f;
+            if (v is >= 0.99f and <= 1.01f) return 1.0f;
+            if (v is >= 1.24f and <= 1.26f) return 1.25f;
+            if (v is >= 1.49f and <= 1.51f) return 1.5f;
+            return 1.0f;
+        }
+        set => Set("fontScale", value);
+    }                                                                                                 // F2 字号缩放（0.8/1.0/1.25/1.5）
     public static string WindowMode { get => Get("windowMode", "windowed"); set => Set("windowMode", value); }    // 显示模式：windowed/borderless/fullscreen
 
     public static void Load()

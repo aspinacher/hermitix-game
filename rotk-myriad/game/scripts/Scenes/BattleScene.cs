@@ -64,7 +64,8 @@ public partial class BattleScene : Control
         for (int i = 0; i < _engine.Players.Count; i++)
         {
             // 玩家状态：右侧竖排（我方小兵在左下横排，FcBattle 绘制）
-            var row = UiKit.Label("", 16, new Vector2(660, 468 + i * 26), UiKit.TextDim);
+            // 满编 7 人行须止于日志窗上缘 640 之前：旧 468+i*26 → 第 7 行 624+字高≈644 压窗（P3）；456+6*25=606，底≈626
+            var row = UiKit.Label("", 16, new Vector2(660, 456 + i * 25), UiKit.TextDim);
             AddChild(row);
             _playerRows.Add(row);
         }
@@ -206,7 +207,7 @@ public partial class BattleScene : Control
             {
                 switch (i)
                 {
-                    case 0: _targetIdx = FirstAlive(_engine.Enemies); if (_targetIdx < 0) return; _sub = "targetEnemy"; break;
+                    case 0: _targetIdx = FirstAlive(_engine.Enemies); if (_targetIdx < 0) { ShowCommandMenu(); return; } _sub = "targetEnemy"; break;   // 无存活敌靶→回指令菜单（与 ShowItemMenu 兜底一致：裸 return 会留空选择态）
                     case 1: ShowTacticMenu(); break;
                     case 2: ShowItemMenu(); break;
                     case 3: ShowFormationMenu(); break;
@@ -215,7 +216,7 @@ public partial class BattleScene : Control
                     case 6: Act(() => _engine.ChooseFlee()); break;
                 }
             },
-            onCancel: null,
+            onCancel: () => ShowCommandMenu(),   // 指令菜单取消=回指令菜单：MenuPanel 取消必出栈，_Process 无回显分支——null 时战斗冻结（P0 软锁，与 ShowTactic/Item/Formation 三菜单的兜底口径一致）
             pos: new Vector2(40, 220), size: new Vector2(200, 52 + 34 * 7));
     }
 
@@ -390,7 +391,13 @@ if (j == 1) AcceptOffer(captured, later);
     private void AcceptOffer(SurrenderOffer offer, System.Action later)
     {
         var st = Main.I.State;
-        if (offer.Mode == "gold" && st.Gold < offer.GoldCost) return;
+        if (offer.Mode == "gold" && st.Gold < offer.GoldCost)
+        {
+            // 付不起≠静默 return：要约菜单已出栈、无消息、_finished 守卫阻断再入 → 画面冻结（P0 软锁）。
+            // 与商店口径一致：提示金不足后经 onDone 继续流程（later 收尾招降链/结算）。
+            Main.I.Ui.ShowMessages(new List<string> { L.T("sys.noGold", offer.GoldCost) }, later);
+            return;
+        }
         if (offer.Mode == "gold") st.Gold -= offer.GoldCost;
         if (offer.Mode == "mount") st.RemoveItem("mingMa", 1);
         st.AddGeneral(Main.I.Db, offer.EnemyId);

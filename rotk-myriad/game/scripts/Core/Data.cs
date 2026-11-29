@@ -155,6 +155,10 @@ public class Data
                 {
                     foreach (var en in t.Battle.Enemies)
                         if (GetGeneral(en) == null) Errors.Add(head + "固定战引用不存在武将: " + en);
+                    // 同屏显示上限 4（FcBattle._displayCap 与 BattleScene 名/HP/▶ 标签同口径）：超限敌人可战斗但
+                    // 无名/无血/无选中指示/无跳字（wuzhangyuan 终章战曾 5 敌，sunLi 完全不可见——P1-5）。加载期拦截数据越界。
+                    if (t.Battle.Enemies.Count > 4)
+                        Errors.Add(head + "固定战[" + t.Flag + "] 敌数 " + t.Battle.Enemies.Count + " 超过同屏显示上限 4（第 5 个起不可见，请精简敌数）");
                     // 固定战自标记约定：Flag 必须由自身 SetFlag/SetFlags/选项写（P1-2：
                     // t_yiling/t_wuzhangyuan 曾缺自身旗标 → 战后 Flag 不落位，可重复触发终章战/重复结算 +9999 金）
                     var writers = new List<string>();
@@ -188,6 +192,8 @@ public class Data
                 if (enc.Rate < 1 || enc.Rate > 100) Errors.Add(head + "遭遇率越界: " + enc.Name);
                 foreach (var en in enc.Enemies)
                     if (GetGeneral(en) == null) Errors.Add(head + "遭遇引用不存在武将: " + en);
+                if (enc.Enemies.Count > 4)
+                    Errors.Add(head + "遭遇[" + enc.Name + "] 敌数 " + enc.Enemies.Count + " 超过同屏显示上限 4（同固定战场口，P1-5）");
             }
         }
 

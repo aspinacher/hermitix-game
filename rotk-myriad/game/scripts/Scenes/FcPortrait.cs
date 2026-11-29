@@ -5,7 +5,9 @@ namespace Tstd.Scenes;
 /// FC 原版复刻敌将大立绘 v2（精修）：64x72 逻辑像素，圆脸弧盔+披风垂坠+甲片明暗+描边
 public static class FcPortrait
 {
-    private static uint Hash(string s)
+    /// 稳定字符串哈希（FNV-1a 变体）：跨进程/跨运行确定——string.GetHashCode() 在 .NET 按进程随机化，
+    /// 同战斗每次启动背景色/立绘配色会变（P2-7）。对外公开供战斗背景选型等同类需求复用。
+    public static uint Hash(string s)
     {
         uint h = 2166136261;
         foreach (var ch in s) { h ^= ch; h *= 16777619; }

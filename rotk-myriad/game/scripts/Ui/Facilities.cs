@@ -52,7 +52,7 @@ public static partial class Overlays
                 main.Ui.ShowMessages(new List<string> { L.T("shop.bought", it.Name, it.Price) }, () => ShopBuy(main));
             },
             () => OpenShop(main),
-            pos: new Vector2(80, 90), size: new Vector2(800, 52 + 30 * System.Math.Min(opts.Count, 14)));
+            pos: new Vector2(80, 90), size: new Vector2(800, 52 + 36 * System.Math.Min(opts.Count, 14)));
     }
 
     private static void ShopSell(Main main)
@@ -247,7 +247,7 @@ public static partial class Overlays
                 main.Ui.ShowMessages(new List<string> { err == null ? L.T("equip.done", g.Def.Name, it?.Name ?? "") : L.T(err) }, () => OpenStatus(main));
             },
             () => OpenStatus(main),
-            pos: new Vector2(300, 110), size: new Vector2(560, 52 + 30 * System.Math.Min(opts.Count, 14)));
+            pos: new Vector2(300, 110), size: new Vector2(560, 52 + 36 * System.Math.Min(opts.Count, 14)));
     }
 
     /// E4 品级色标（T1 凡/T2 良/T3 精/T4 绝/T5 神——纯文本前缀，ShowMenu 无色文字用符号标识）。

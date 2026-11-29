@@ -455,6 +455,116 @@ public static class SelfTest
             while (m.Ui.IsBlocked) m.Ui.Pop();   // 清理模态，避免污染后续断言
         }
 
+        // ============================================================
+        // 战斗内软锁/渲染层缺陷回归（ST-SC14..17，2026-11-29 audit-render-2 修复验收）
+        // ============================================================
+        // ST-SC14：战斗内两处 P0 软锁——指令菜单取消无回显（_Process 无分支重显）+ 付不起金赎静默 return
+        {
+            var bs14 = new Tstd.Scenes.BattleScene();
+            bs14.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-SC14", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => { });
+            var showCmd = typeof(Tstd.Scenes.BattleScene).GetMethod("ShowCommandMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            showCmd.Invoke(bs14, null);
+            var stack14 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(stack14.Count == 1 && stack14[0] is Tstd.Ui.MenuPanel, "ST-SC14 前置：指令菜单已弹出", "stack=" + stack14.Count);
+            var cmdPanel = (Tstd.Ui.MenuPanel)stack14[stack14.Count - 1];
+            var cmdCancel = (System.Action?)typeof(Tstd.Ui.MenuPanel).GetField("_onCancel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(cmdPanel);
+            Check(cmdCancel != null, "ST-SC14a 指令菜单取消回调非 null（旧为 null：取消出栈后 _Process 无回显分支→战斗冻结）");
+            m.Ui.Pop();            // 复刻真实流：MenuPanel._Process 先 Pop 再回调
+            cmdCancel!.Invoke();   // 模拟玩家在指令菜单按取消
+            Check(stack14.Count == 1 && stack14[stack14.Count - 1] is Tstd.Ui.MenuPanel && m.Ui.IsBlocked,
+               "ST-SC14b 指令菜单取消后重新弹出指令菜单（非冻结：栈未空且顶端仍是菜单）", "stack=" + stack14.Count);
+            while (m.Ui.IsBlocked) m.Ui.Pop();   // 清理模态，避免污染后续断言
+        }
+        {
+            var bs14c = new Tstd.Scenes.BattleScene();
+            int endRuns = 0;
+            bs14c.Setup(BattleSpec.FromInfo(m.Db, new BattleInfo { Name = "ST-SC14c", CanFlee = true, Enemies = new List<string> { "caoCao" } }), _ => endRuns++);
+            var eng14c = (BattleEngine)typeof(Tstd.Scenes.BattleScene).GetField("_engine", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bs14c)!;
+            eng14c.Result.SettleMsgs = new List<string>();
+            eng14c.Result.Offers.Add(new SurrenderOffer { Mode = "gold", EnemyId = "caoCao", EnemyName = "曹操", GoldCost = 50 });
+            int goldSave = m.State.Gold;
+            m.State.Gold = 0;   // 付不起：引擎生成 cost=Math.Max(50, Gold*30/100) 时不校验可负担 → 此路径可达
+            var finish14 = typeof(Tstd.Scenes.BattleScene).GetMethod("Finish", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            finish14.Invoke(bs14c, null);
+            var stack14c = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(stack14c.Count == 1 && stack14c[0] is Tstd.Ui.MenuPanel, "ST-SC14c 前置：招降要约菜单弹出", "stack=" + stack14c.Count);
+            var offerPanel = (Tstd.Ui.MenuPanel)stack14c[stack14c.Count - 1];
+            var offerPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(offerPanel)!;
+            m.Ui.Pop();              // 复刻真实流：先 Pop 再 onPick
+            offerPick.Invoke(1);     // 选「接受」→ 金不足
+            Check(stack14c.Count == 1 && stack14c[stack14c.Count - 1] is Tstd.Ui.MsgPanel,
+               "ST-SC14c 付不起金赎 → 弹出金不足消息（旧实现静默 return：菜单已出栈 + _finished 阻断再入=画面冻结）", "stack=" + stack14c.Count);
+            var msg14 = (Tstd.Ui.MsgPanel)stack14c[stack14c.Count - 1];
+            var lines14 = (List<string>)typeof(Tstd.Ui.MsgPanel).GetField("_lines", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(msg14)!;
+            Check(lines14.Count == 1 && lines14[0] == L.T("sys.noGold", 50), "ST-SC14c 消息内容=sys.noGold(50)", "line=" + (lines14.Count > 0 ? lines14[0] : "-"));
+            Check(endRuns == 0, "ST-SC14c 后续结算（later）挂在消息 onDone 尚未执行", "endRuns=" + endRuns);
+            m.State.Gold = goldSave;   // 还原共享状态
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+        }
+
+        // ST-SC15：剧情选项面板右缘钳制（P1-4：jizhou 18 字选项+已错过后缀=24 字 → w=520、pos.X=520 → 右缘 1040 超 960 被裁）
+        {
+            var ms15 = new Tstd.Scenes.MapScene();
+            var sc15 = new GameState();
+            sc15.NewGame(m.Db);
+            var ch15 = new List<ChoiceDef> { new ChoiceDef { Text = "河北遗民安置之地务求万全", MinMercy = 99 } };   // 仁善不足 → 带「已错过」后缀
+            var show15 = typeof(Tstd.Scenes.MapScene).GetMethod("ShowChoices", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            show15.Invoke(ms15, new object[] { sc15, ch15, "st-sc15", (System.Action)(() => { }), (System.Action)(() => { }) });
+            var stack15 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var p15 = stack15.Count == 1 ? stack15[0] as Tstd.Ui.MenuPanel : null;
+            Check(p15 != null, "ST-SC15 前置：选项面板弹出", "stack=" + stack15.Count);
+            Check(p15 != null && p15.Position.X + p15.Size.X <= 960f,
+               "ST-SC15 选项面板右缘不超出 960 视口（宽面板向左让位）",
+               "x=" + (p15?.Position.X ?? -1) + " w=" + (p15?.Size.X ?? -1));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+        }
+
+        // ST-SC16：全库敌数 ≤ 同屏显示上限 4（P1-5：wuzhangyuan 终章战曾 5 敌，第 5 个无名/无血/无选中/无跳字）
+        {
+            int overCap = 0; string? firstOver = null;
+            foreach (var mp in m.Db.Maps.Values)
+            {
+                foreach (var t in mp.Triggers)
+                {
+                    if (t.Battle == null) continue;
+                    if (t.Battle.Enemies.Count > 4) { overCap++; firstOver ??= t.Flag; }
+                }
+                foreach (var e in mp.Encounters)
+                    if (e.Enemies.Count > 4) { overCap++; firstOver ??= "enc:" + e.Name; }
+            }
+            Check(overCap == 0, "ST-SC16 全库战斗/遭遇敌数 ≤ 4（同屏显示上限，FcBattle/BattleScene 同口径）",
+               "over=" + overCap + " first=" + (firstOver ?? "-"));
+        }
+
+        // ST-SC17：长菜单滚动窗口（P2-8）+ 字号四档钳制（P2-10）
+        {
+            var opts17 = new List<string>();
+            for (int i = 0; i < 20; i++) opts17.Add("opt" + i);
+            m.Ui.ShowMenu("st-sc17", opts17, _ => { });
+            var stack17 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var panel17 = stack17.Count == 1 ? stack17[0] as Tstd.Ui.MenuPanel : null;
+            Check(panel17 != null, "ST-SC17 前置：20 项长菜单弹出", "stack=" + stack17.Count);
+            var rows17 = (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(panel17)!;
+            Check(rows17.Count == 20 && rows17[0].Visible && rows17[13].Visible && !rows17[14].Visible && !rows17[19].Visible,
+               "ST-SC17a 长菜单仅 14 行可见（旧实现全画 → 行沉出面板且键盘可选中隐形行）");
+            typeof(Tstd.Ui.MenuPanel).GetField("_index", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(panel17, 19);
+            typeof(Tstd.Ui.MenuPanel).GetMethod("Refresh", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(panel17, null);
+            Check(rows17[19].Visible && rows17[6].Visible && !rows17[5].Visible,
+               "ST-SC17b 选中末行时窗口滚动到底（末行可见、第 6 行滚出）");
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            float scaleSave = Settings.FontScale;
+            Settings.Set("fontScale", "0");
+            Check(Settings.FontScale == 1.0f, "ST-SC17c 损坏字号 0 → 回落 1.0（自绘 DrawString 不全隐）", "v=" + Settings.FontScale);
+            Settings.Set("fontScale", "99");
+            Check(Settings.FontScale == 1.0f, "ST-SC17d 越界字号 99 → 回落 1.0");
+            Settings.Set("fontScale", "0.8");
+            Check(System.Math.Abs(Settings.FontScale - 0.8f) < 0.001f, "ST-SC17e 合法档 0.8 原样通过");
+            Settings.Set("fontScale", "1.5");
+            Check(System.Math.Abs(Settings.FontScale - 1.5f) < 0.001f, "ST-SC17f 合法档 1.5 原样通过");
+            Settings.Set("fontScale", scaleSave.ToString(System.Globalization.CultureInfo.InvariantCulture));   // 还原（Set 即写盘）
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

@@ -40,12 +40,17 @@ public partial class MapScene : Node2D
     private int _lastBindVersion = -1;
     private int _lastTextVersion = -1;
     private Font? _lastFont;
+    private int _lastFaceX, _lastFaceY;   // 朝向 dirty 源：撞墙/NPC 前 _Process 已改 _faceX/_faceY 但早退——漏记则画面面朝旧方向直到下次无关 dirty（P1）
 
     public void Setup(MapDef map, int x, int y)
     {
         _map = map;
         // 落点安全网：越界/被阻挡的进图坐标自动就近校正（神行符旧坐标口径、越界存档、脏 Warp 的落点不再全封锁卡死，P0）
         if (!InBounds(x, y) || Blocked(x, y)) (x, y) = NearestWalkable(x, y);
+        // 校正值回写 State（P2-6）：Origin() 相机读 st.X/Y——旧实现只改局部 _px/_py，
+        // 未校正值仍留在 State 里 → 首帧相机对准错误格，玩家首步移动后相机跳动一格。
+        var stW = Main.I.State;
+        stW.X = x; stW.Y = y;
         _px = x; _py = y;
         _drawPos = TileTopLeft(x, y);
         _npcs.Clear();
@@ -71,6 +76,7 @@ public partial class MapScene : Node2D
         _lastBindVersion = GameInput.BindVersion;
         _lastTextVersion = L.Version;
         _lastFont = Main.I.CnFont;
+        _lastFaceX = _faceX; _lastFaceY = _faceY;
     }
 
     private const float WorldTile = 36f;   // 星露谷比例（16px 源 ×2.25 视觉）
@@ -214,6 +220,7 @@ public partial class MapScene : Node2D
         if (_lastTextVersion != L.Version) { _lastTextVersion = L.Version; dirty = true; }
         var font = Main.I.CnFont;
         if (!ReferenceEquals(_lastFont, font)) { _lastFont = font; dirty = true; }
+        if (_lastFaceX != _faceX || _lastFaceY != _faceY) { _lastFaceX = _faceX; _lastFaceY = _faceY; dirty = true; }   // 朝向变化（含撞墙转身）
 
         if (dirty) QueueRedraw();
     }
@@ -394,6 +401,9 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
     int longest = 0;
     foreach (var o in opts) longest = System.Math.Max(longest, o.Length);
     float w = System.Math.Clamp(64f + longest * 19f, 380f, 920f);
+    // 右缘钳制（P1-4）：jizhou 18 字选项 + 已错过后缀 = 24 字 → w=520，pos.X=520 时右缘 1040 超出 960 视口被裁；
+    // 保持竖向 pos.Y 不变，宽面板向左让位（右缘始终留 8px 边）。
+    float px = System.Math.Min(520f, 960f - w - 8f);
     Main.I.Ui.ShowMenu(title ?? L.T("story.choice"), opts, i =>
     {
         if (!usable[i])
@@ -405,7 +415,7 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         ApplyChoice(st, choices[i], then);
     },
     onCancel,   // null=仅关面板不结算（NPC 不选）；触发器调用点显式传 then（剧情继续）
-    pos: new Vector2(520, 250), size: new Vector2(w, 52 + 38 * choices.Count));
+    pos: new Vector2(px, 250), size: new Vector2(w, 52 + 38 * choices.Count));
 }
 
     /// <summary>应用选项结果：写旗标 / 记仁善 / 给奖励 / 显示后续叙述。</summary>
@@ -606,7 +616,7 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         drawShadow(cell + new Vector2(CurTile() / 2f, CurTile() - 4), 0.35f);
 
         // 精美像素小人：按身份选调色板（主公/武将/军师/百姓/敌兵），行走帧随移动
-        int frame = _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;
+        int frame = isPlayer && _moving ? ((int)(Time.GetTicksMsec() / 130) % 2) : 0;   // 行走帧只随玩家移动：旧实现 NPC 复用 _moving → 玩家走路时全场 NPC 同步踏步（P3）
         int facing = _faceY < 0 ? 1 : _faceX < 0 ? 2 : _faceX > 0 ? 3 : 0;
         if (!isPlayer) facing = 0;   // NPC 面向镜头
         // FC 原版比例：角色≈1.5 格高（16x24 sprite，2026-11-21 ROM 实测校正，撤回星露谷 1.9）

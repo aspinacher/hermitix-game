@@ -50,8 +50,8 @@ public partial class Main : Node
                 var parts = a.Substring(7).Split(',');
                 ShotFlow(parts.Length > 0 ? parts[0] : "user://shot.png",
                          parts.Length > 1 ? parts[1] : null,
-                         parts.Length > 2 ? int.Parse(parts[2]) : 0,
-                         parts.Length > 3 ? int.Parse(parts[3]) : 0);
+                         parts.Length > 2 && int.TryParse(parts[2], out var sx2) ? sx2 : 0,
+                         parts.Length > 3 && int.TryParse(parts[3], out var sy2) ? sy2 : 0);   // TryParse：非数字参数不再 FormatException 崩（调试路径，P3）
                 return;
             }
         }
@@ -91,7 +91,42 @@ public partial class Main : Node
     public void ShowTitle() => SwitchScene(new TitleScene());
 
     /// 自动视觉验收：新游戏→进指定地图→渲染2秒→viewport截图→退出
+    /// 视口截图（null 安全）：headless dummy 渲染器无视口纹理，GetTexture() 返回 null →
+    /// 旧代码直接 GetImage() NRE；异常冒泡出 async void 又吞掉后续 Quit() → 主循环空转「假挂起」。
+    private Godot.Image? CaptureViewport()
+    {
+        // headless（dummy 渲染器）无视口纹理：GetTexture() 返回的 C# 包装非 null 但 native 为空，
+        // GetImage() 会推引擎级 ERROR 且返回 null——统一早退，日志干净且语义明确。
+        if (DisplayServer.GetName() == "headless")
+        {
+            GD.Print("[SHOT] headless 模式：跳过截图（渲染路径冒烟不产图）");
+            return null;
+        }
+        try
+        {
+            var tex = GetViewport().GetTexture();
+            return tex?.GetImage();
+        }
+        catch (System.Exception ex)
+        {
+            GD.PrintErr("[SHOT] capture failed: " + ex.GetType().Name + ": " + ex.Message);
+            return null;
+        }
+    }
+
     private async void ShotFlow(string pngPath, string? mapId, int x, int y)
+    {
+        // async void 异常不会终止进程：内层任何未捕获异常都会跳过收尾 Quit() → headless 进程永久空转
+        // （本轮 --shot 冒烟即因此空转 9 分钟才定位到 headless 取图 NRE）。异常必显式退出。
+        try { await ShotFlowInner(pngPath, mapId, x, y); }
+        catch (System.Exception ex)
+        {
+            GD.PrintErr("SHOTFLOW_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
+            GetTree().Quit(1);
+        }
+    }
+
+    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, int y)
     {
         State.NewGame(Db);
         if (Db.Chapters != null && Db.Chapters.Count > 0) State.Flags.Add(Db.Chapters[0].StartFlag);
@@ -99,15 +134,14 @@ public partial class Main : Node
         foreach (var f2 in new[] { "t_caocao_talk", "t_guanzhang", "t_jiling", "t_yuanyin", "t_yuanshu", "t_chezhou", "t_caocao_battle", "t_map", "ch1_end", "ch2_begin", "t_lingling", "t_guiyang", "t_wuling", "t_changsha", "ch5_end", "t_luofengpo", "t_zhangren1", "t_machao_join", "ch6_end" })
             State.Flags.Add(f2);
         State.Gold = 2000;
-        if (mapId == "title" || string.IsNullOrEmpty(mapId)) { ShowTitle(); await ToSignal(GetTree().CreateTimer(2.0), "timeout"); var imgT = GetViewport().GetTexture().GetImage(); imgT.SavePng(pngPath); GD.Print("[SHOT] title saved " + pngPath); await ToSignal(GetTree().CreateTimer(0.3), "timeout"); GetTree().Quit(); return; }
+        if (mapId == "title" || string.IsNullOrEmpty(mapId)) { ShowTitle(); await ToSignal(GetTree().CreateTimer(2.0), "timeout"); var imgT = CaptureViewport(); if (imgT != null) { imgT.SavePng(pngPath); GD.Print("[SHOT] title saved " + pngPath); } await ToSignal(GetTree().CreateTimer(0.3), "timeout"); GetTree().Quit(); return; }
         if (mapId == "introseq")
         {
             // 序章三卡串联验收：--shot=<png>,introseq,<第几秒>,0（截第 N 秒画面，验证轮播推进）
             SwitchScene(new FcIntroSequence(() => { }));
             await ToSignal(GetTree().CreateTimer(x > 0 ? x : 2), "timeout");
-            var imgS = GetViewport().GetTexture().GetImage();
-            imgS.SavePng(pngPath);
-            GD.Print("[SHOT] introseq saved " + pngPath);
+            var imgS = CaptureViewport();
+            if (imgS != null) { imgS.SavePng(pngPath); GD.Print("[SHOT] introseq saved " + pngPath); }
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;
@@ -118,9 +152,8 @@ public partial class Main : Node
             var fid = mapId.Contains(':') ? mapId.Substring(mapId.IndexOf(':') + 1) : "liuBei";
             SwitchScene(new FcIntroCard(fid, FcIntroCard.LinesFor(fid), FcIntroCard.PortraitLeftFor(fid)));
             await ToSignal(GetTree().CreateTimer(1.0), "timeout");
-            var imgF = GetViewport().GetTexture().GetImage();
-            imgF.SavePng(pngPath);
-            GD.Print("[SHOT] face saved " + pngPath);
+            var imgF = CaptureViewport();
+            if (imgF != null) { imgF.SavePng(pngPath); GD.Print("[SHOT] face saved " + pngPath); }
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;
@@ -141,9 +174,8 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.10), "timeout");
             if (sc is BattleScene bsc2) { bsc2.DemoPlayerDamage(1, 96); GD.Print("[DEMO] player dmg injected"); }
             await ToSignal(GetTree().CreateTimer(0.15), "timeout");
-            var imgB = GetViewport().GetTexture().GetImage();
-            imgB.SavePng(pngPath);
-            GD.Print("[SHOT] battle saved " + pngPath);
+            var imgB = CaptureViewport();
+            if (imgB != null) { imgB.SavePng(pngPath); GD.Print("[SHOT] battle saved " + pngPath); }
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;
@@ -155,9 +187,8 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.5), "timeout");
             OpenFieldMenu();
             await ToSignal(GetTree().CreateTimer(0.8), "timeout");
-            var imgM = GetViewport().GetTexture().GetImage();
-            imgM.SavePng(pngPath);
-            GD.Print("[SHOT] fieldmenu saved " + pngPath);
+            var imgM = CaptureViewport();
+            if (imgM != null) { imgM.SavePng(pngPath); GD.Print("[SHOT] fieldmenu saved " + pngPath); }
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
             return;
@@ -167,16 +198,19 @@ public partial class Main : Node
         await ToSignal(GetTree().CreateTimer(1.0), "timeout");
         GD.Print("[SHOTFLOW] after1s kids=" + GetChildren().Count + " cur=" + (GetTree().CurrentScene?.Name ?? "null"));
         await ToSignal(GetTree().CreateTimer(2.0), "timeout");
-        var img = GetViewport().GetTexture().GetImage();
-        img.SavePng(pngPath);
-        // 像素采样诊断：地板区/可疑深灰区/墙区
-        var pts = new[] { (480, 120), (480, 300), (480, 420), (200, 150), (700, 620) };
-        foreach (var (sx, sy) in pts)
+        var img = CaptureViewport();
+        if (img != null)
         {
-            var c = img.GetPixel(sx, sy);
-            GD.Print($"[PIX] ({sx},{sy}) = R{c.R8} G{c.G8} B{c.B8}");
+            img.SavePng(pngPath);
+            // 像素采样诊断：地板区/可疑深灰区/墙区
+            var pts = new[] { (480, 120), (480, 300), (480, 420), (200, 150), (700, 620) };
+            foreach (var (sx, sy) in pts)
+            {
+                var c = img.GetPixel(sx, sy);
+                GD.Print($"[PIX] ({sx},{sy}) = R{c.R8} G{c.G8} B{c.B8}");
+            }
+            GD.Print("[SHOT] saved " + pngPath);
         }
-        GD.Print("[SHOT] saved " + pngPath);
         await ToSignal(GetTree().CreateTimer(0.3), "timeout");
         GetTree().Quit();
     }

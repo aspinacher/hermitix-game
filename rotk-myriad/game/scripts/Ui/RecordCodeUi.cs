@@ -244,16 +244,8 @@ public partial class RecordCodeUi : Control
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
             if (k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); return; }
-            if (k.Keycode == Keys.Confirm)
-            {
-                if (_awaitConfirm) { CommitLoad(); GetViewport().SetInputAsHandled(); return; }
-                var cell = SpecialCellAction(_row, _col);
-                if (cell == "backspace") Backspace();                       // 退格格：X 同效
-                else if (cell == "submit") Submit();                        // 继续/确认格：提交
-                else PushChar((char)('0' + ((_row * 3 + _col) % 10)));      // 数字格：填入该格数字（文档交互「光标选格按 Z 填入」；此前一律当提交，数字格/退格格均失灵）
-                GetViewport().SetInputAsHandled(); return;
-            }
-            if (k.Keycode == Keys.Cancel) { if (_awaitConfirm) AbortConfirm(); else Backspace(); GetViewport().SetInputAsHandled(); return; }
+            // 确认/取消不走物理常量而走可改键绑定（P2-11）：在 _Process 内经 GameInput.JustPressed 判定——
+            // 旧实现认 Keys.Confirm/Cancel（Z/X 常量）+ 原始方向键，「菜单内可改按键」后仍只认物理键，与承诺不一致。
             // 数字键直输（0-9）；也接受小键盘
             // 注意：Godot 的 Key 枚举是 long 底层，差值必须显式转 int，否则 CS0266。
             int digit = -1;
@@ -293,11 +285,23 @@ public partial class RecordCodeUi : Control
         if (_closed) return;
         if (_layer.Top != this) return;
 
-        // 方向键长按 16 帧重复（复刻原版 $5E 方向重复计时）
-        bool up = Input.IsKeyPressed(Key.Up);
-        bool down = Input.IsKeyPressed(Key.Down);
-        bool left = Input.IsKeyPressed(Key.Left);
-        bool right = Input.IsKeyPressed(Key.Right);
+        // 确认/取消经可改键绑定（P2-11）：与全游戏同一输入通道（GameInput.JustPressed 边缘检测）
+        if (GameInput.JustPressed(GAct.Confirm))
+        {
+            if (_awaitConfirm) { CommitLoad(); GetViewport().SetInputAsHandled(); return; }
+            var cell = SpecialCellAction(_row, _col);
+            if (cell == "backspace") Backspace();                       // 退格格
+            else if (cell == "submit") Submit();                        // 继续/确认格：提交
+            else PushChar((char)('0' + ((_row * 3 + _col) % 10)));      // 数字格：填入该格数字（文档交互「光标选格按确认填入」）
+            GetViewport().SetInputAsHandled(); return;
+        }
+        if (GameInput.JustPressed(GAct.Cancel)) { if (_awaitConfirm) AbortConfirm(); else Backspace(); GetViewport().SetInputAsHandled(); return; }
+
+        // 方向键长按 16 帧重复（复刻原版 $5E 方向重复计时）——经 GameInput.Down 读绑定，改键后同步
+        bool up = GameInput.Down(GAct.Up);
+        bool down = GameInput.Down(GAct.Down);
+        bool left = GameInput.Down(GAct.Left);
+        bool right = GameInput.Down(GAct.Right);
         int dir = up ? 0 : down ? 1 : left ? 2 : right ? 3 : -1;
 
         if (dir < 0)
