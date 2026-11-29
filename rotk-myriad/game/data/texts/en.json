@@ -217,7 +217,7 @@
   "help.rebind": "Rebind keys: Menu > Settings > Key Bindings (keyboard & gamepad, saved instantly)",
   "record.title": "Record Code",
   "record.subtitle": "Enter the 4-digit record code to continue your game",
-  "record.hint": "Arrows: move · Digits: enter · X: backspace · Confirm: submit",
+  "record.hint": "Arrows: move · Digits/Letters: enter · X: backspace · Confirm: submit",
   "record.slot": "Code: {0}",
   "record.enter": "Enter code",
   "record.invalid": "Invalid record code, please re-enter",

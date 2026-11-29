@@ -237,7 +237,7 @@
   "settings.volume": "音量",
   "record.title": "記錄碼",
   "record.subtitle": "輸入四位記錄碼以繼續之前的遊戲",
-  "record.hint": "方向鍵移動 · 數字鍵輸入 · X 退格 · 確認提交",
+  "record.hint": "方向鍵移動 · 數字/字母鍵輸入 · X 退格 · 確認提交",
   "record.slot": "記錄碼：{0}",
   "record.enter": "請輸入記錄碼",
   "record.invalid": "記錄碼無效，請重新輸入",

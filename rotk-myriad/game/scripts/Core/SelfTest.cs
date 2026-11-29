@@ -1588,6 +1588,91 @@ public static class SelfTest
                "hit=" + (hitSlot ?? "null"));
         }
 
+        // ST-RC8：第 19 轮打磨（记录码输入面）——十六进制全集可达 / 待确认态 Esc 中止 / 新游戏入口守卫 / 改键四方向让位
+        // 注：场景顺序按「面板存活」排布——Esc 中止场景（可能关面板）放块尾，防红条态触碰已释放节点。
+        {
+            // ST-RC8a：网格字符表 = 0-9 / A-F 两行 + 装饰空位；特殊格契约保持（ST-MS7 兼容）
+            int cellBad = 0;
+            for (int c = 0; c < 10; c++) if (Tstd.Ui.RecordCodeUi.CellChar(0, c) != (char)('0' + c)) cellBad++;
+            for (int c = 0; c < 6; c++) if (Tstd.Ui.RecordCodeUi.CellChar(1, c) != (char)('A' + c)) cellBad++;
+            if (Tstd.Ui.RecordCodeUi.CellChar(1, 6) != null || Tstd.Ui.RecordCodeUi.CellChar(2, 3) != null
+             || Tstd.Ui.RecordCodeUi.CellChar(2, 9) != null || Tstd.Ui.RecordCodeUi.CellChar(3, 0) != null) cellBad++;
+            Check(cellBad == 0,
+               "ST-RC8a 网格字符表覆盖 0-9/A-F 全集（此前输入面只有 0-9：含字母的合法码约 85% 无法输入，续局链断裂）",
+               "bad=" + cellBad);
+
+            // ST-RC8b：面板端到端——字母键/小键盘直输可达；满 4 位自动提交已执行
+            var rcPanel = new Tstd.Ui.RecordCodeUi(m.Ui, () => { });
+            m.Ui.Push(rcPanel);
+            var fEntered8 = typeof(Tstd.Ui.RecordCodeUi).GetField("_entered", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var fAwait8 = typeof(Tstd.Ui.RecordCodeUi).GetField("_awaitConfirm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var fClosed8 = typeof(Tstd.Ui.RecordCodeUi).GetField("_closed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var entered8 = (List<char>)fEntered8.GetValue(rcPanel)!;
+            var msgLbl8 = (Godot.Label)typeof(Tstd.Ui.RecordCodeUi).GetField("_msg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rcPanel)!;
+            // 键盘直输验收用 B/E/F（避开默认绑定 A=左移/D=右移，见 ST-RC8h）
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.B, Pressed = true });
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.E, Pressed = true });
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.F, Pressed = true });
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Key7, Pressed = true });
+            Check(entered8.Count == 4 && new string(entered8.ToArray()) == "BEF7",
+               "ST-RC8b 字母键 A-F 直输可达（旧实现输入面无字母，85% 合法码无法输入）",
+               "entered=" + new string(entered8.ToArray()));
+            Check(msgLbl8.Text != "",
+               "ST-RC8b2 满 4 位自动提交已执行（第 4 位触发 Submit 扫槽分支）", "msg=" + msgLbl8.Text);
+            entered8.Clear();
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Kp7, Pressed = true });
+            Check(entered8.Count == 1 && entered8[0] == '7', "ST-RC8b3 小键盘数字键直输", "n=" + entered8.Count);
+            entered8.Clear();
+
+            // ST-RC8d：待确认态「直接开始新游戏」入口被守卫（防旁路二次确认直接新开局）。
+            // 红bar 实证：无守卫时该路径 Close()+NewGame() 后 GetViewport() NRE 打崩（第 19 轮红bar at RecordCodeUi._GuiInput）。
+            fAwait8.SetValue(rcPanel, true);
+            foreach (char ch in "5678") entered8.Add(ch);
+            var rcGp = rcPanel.GlobalPosition;
+            rcPanel._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = rcGp + new Vector2(22, 382) });
+            Check(!(bool)fClosed8.GetValue(rcPanel) && (bool)fAwait8.GetValue(rcPanel),
+               "ST-RC8d 待确认态「直接开始新游戏」入口被守卫（防旁路二次确认直接新开局）",
+               "closed=" + fClosed8.GetValue(rcPanel) + " await=" + fAwait8.GetValue(rcPanel));
+            fAwait8.SetValue(rcPanel, false);
+            entered8.Clear();
+
+            // ST-RC8h：默认 WASD 绑定下 A/D 让位方向通道（「改键优先」既定口径）——这两个字母的
+            // 键盘直输被挡属预期行为，网格选格通道（CellChar）仍全字符可达（ST-RC8a/特殊格契约不受影响）
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.A, Pressed = true });
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.D, Pressed = true });
+            Check(entered8.Count == 0,
+               "ST-RC8h 默认键位 A/D（左右移动）让位方向通道：不与移光标双消费；这两个字母经网格选格输入",
+               "n=" + entered8.Count);
+            entered8.Clear();
+
+            // ST-RC8e/f/g：方向键改绑数字键后让位（IsActionBoundKey 扩四方向），恢复默认后直输恢复
+            const string bindPath8 = "user://input_bindings.json";
+            bool hadBind8 = FileAccess.FileExists(bindPath8);
+            string bindBak8 = "";
+            if (hadBind8) { using var fr8 = FileAccess.Open(bindPath8, FileAccess.ModeFlags.Read); bindBak8 = fr8?.GetAsText() ?? ""; }
+            Check(!Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5), "ST-RC8e 前置：数字键 5 默认未绑定任何动作", "");
+            GameInput.Rebind(GAct.Up, new GBinding { Kind = "key", Code = (int)Key.Key5 });
+            Check(Tstd.Ui.RecordCodeUi.IsActionBoundKey((int)Key.Key5),
+               "ST-RC8e Up 改绑数字键 5 后判定已占用（旧实现只查 Confirm/Cancel：填码与移光标双重消费）", "");
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Key5, Pressed = true });
+            Check(entered8.Count == 0, "ST-RC8f Up 绑 5 后按 5 只走方向通道（_GuiInput 直输让位，不填码）", "n=" + entered8.Count);
+            if (hadBind8) SaveLoad.WriteTextAtomic(bindPath8, bindBak8); else DirAccess.RemoveAbsolute(bindPath8);
+            var fLoaded8 = typeof(GameInput).GetField("_loaded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            fLoaded8.SetValue(null, false); GameInput.LoadBindings();
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Key5, Pressed = true });
+            Check(entered8.Count == 1 && entered8[0] == '5', "ST-RC8g 恢复默认键位后 5 恢复直输", "n=" + entered8.Count);
+            entered8.Clear();
+
+            // ST-RC8c（块尾）：命中待确认态按 Esc = 中止确认（与 X 同义），不是退出面板
+            foreach (char ch in "1234") entered8.Add(ch);
+            fAwait8.SetValue(rcPanel, true);
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+            Check(!(bool)fClosed8.GetValue(rcPanel) && !(bool)fAwait8.GetValue(rcPanel) && entered8.Count == 0,
+               "ST-RC8c 待确认态 Esc 中止确认回到码输入（旧实现直接关面板，与 X/取消语义不一致）",
+               "closed=" + fClosed8.GetValue(rcPanel) + " await=" + fAwait8.GetValue(rcPanel) + " n=" + entered8.Count);
+            m.Ui.Pop();   // 收尾：测试面板出栈
+        }
+
         // ST-ST1/TL1/TL2：第 13 轮打磨（状态/装备覆盖层交互面）
         {
             // ST-ST1a：状态界面选将后必须先展示属性详情消息，再进装备菜单——旧实现构建了 lines

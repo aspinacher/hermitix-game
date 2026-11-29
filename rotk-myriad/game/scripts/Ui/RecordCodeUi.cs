@@ -8,13 +8,19 @@ namespace Tstd.Ui;
 
 /// <summary>
 /// 记录码输入面板（一周目 · 复刻原版《吞食天地2》记录码交互形态）：
-///   顶部 4 个码槽格（当前位高亮）→ 中部 4 行 × 10 列数字网格（0-9 循环排布）
-///   → 第 2/3/4 行第 10 列分别是「退格 / 继续 / 确认」三个特殊格。
+///   顶部 4 个码槽格（当前位高亮）→ 中部 4 行 × 10 列字符网格
+///   → 第 1 行 0-9、第 2 行 A-F、第 2/3/4 行第 10 列分别是「退格 / 继续 / 确认」三个特殊格。
+///
+/// 字符集（RC-1）：记录码是 4 位大写十六进制 0-9A-F（RecordCode.cs HexDigits）——输入面
+///   必须覆盖全部 16 个字符，否则含字母的合法码（约 85%）无法从本界面输入，续局链断裂。
+///   两条输入通道：① 键盘直输 0-9 / A-F（含小键盘数字）；② 光标选格 + 确认键填入（网格全字符）。
+///   注意：默认键位下 A=左移、D=右移（WASD）——这两个字母键的直输依「改键优先」原则让位
+///   给方向通道；输入 A/D 可用网格选格按确认填入，或把左右方向改绑到其他键。
 ///
 /// 输入：
-///   · 数字键 0-9 直接输入对应数字；也可用光标在网格中选中后按 Z 填入。
+///   · 十六进制键 0-9 / A-F 直接输入对应字符（含小键盘数字）；也可用光标在网格中选中后按确认键填入。
 ///   · 方向键移动光标，**长按 16 帧重复**（复刻原版 $5E 方向重复计时手感）。
-///   · X 退格（删最后一位）；确认格 / Z 提交；Esc 取消回标题。
+///   · X 退格（删最后一位）；确认格 / 确认键 提交；Esc 取消回标题（命中待确认态则先中止确认）。
 ///   · 满 4 位自动提交；确认格也可强制提交（未满 4 位 → record.invalid）。
 ///
 /// 提交结果：命中槽 → 状态摘要 + 二次确认后 Main.I.LoadFromData(sd)（4 位码空间
@@ -123,7 +129,9 @@ public partial class RecordCodeUi : Control
             {
                 int idx = r * GridCols + c;
                 var l = _cells[idx];
-                if (c == SpecialCol && r >= 1)
+                char? ch = CellChar(r, c);
+                bool special = c == SpecialCol && r >= 1;
+                if (special)
                 {
                     // 第 2/3/4 行第 10 列：退格 / 继续 / 确认
                     l.Text = r switch
@@ -134,14 +142,21 @@ public partial class RecordCodeUi : Control
                     };
                     l.AddThemeFontSizeOverride("font_size", 13);
                 }
+                else if (ch != null)
+                {
+                    // 第 1 行 0-9、第 2 行 A-F（RC-1：输入面 = 完整十六进制字符集）
+                    l.Text = ch.Value.ToString();
+                    l.AddThemeFontSizeOverride("font_size", 20);
+                }
                 else
                 {
-                    // 0-9 循环排布：逐行错位（每行起点递增），原版指针表观感
-                    l.Text = ((r * 3 + c) % 10).ToString();
+                    // 装饰空位：该格无字符，选中后按确认无操作（dim 显示，提示不可输入）
+                    l.Text = "·";
                     l.AddThemeFontSizeOverride("font_size", 20);
                 }
                 bool cur = (r == _row && c == _col);
-                l.AddThemeColorOverride("font_color", cur ? UiKit.Accent : UiKit.TextMain);
+                l.AddThemeColorOverride("font_color",
+                    cur ? UiKit.Accent : (special || ch != null ? UiKit.TextMain : UiKit.TextDim));
             }
         }
 
@@ -244,26 +259,42 @@ public partial class RecordCodeUi : Control
         if (_closed) return;
         if (e is InputEventKey k && k.Pressed && !k.Echo)
         {
-            if (k.Keycode == Key.Escape) { Close(); GetViewport().SetInputAsHandled(); return; }
+            if (k.Keycode == Key.Escape)
+            {
+                // Esc 语义 = 面板级取消：命中待确认态时中止确认（与 X 同义），否则退出面板回标题。
+                // 不做「让位动作通道」处理：Esc 默认即 Cancel 绑定键之一，若按绑定优先让位，
+                // Esc 将永久丧失退出能力（_Process 的 Cancel 只有退格/中止，无退出语义）。
+                if (_awaitConfirm) AbortConfirm(); else Close();
+                GetViewport().SetInputAsHandled(); return;
+            }
             // 确认/取消不走物理常量而走可改键绑定（P2-11）：在 _Process 内经 GameInput.JustPressed 判定——
             // 旧实现认 Keys.Confirm/Cancel（Z/X 常量）+ 原始方向键，「菜单内可改按键」后仍只认物理键，与承诺不一致。
-            // 数字键直输（0-9）；也接受小键盘
+            // 十六进制键直输（0-9 / A-F）；也接受小键盘数字
             // 注意：Godot 的 Key 枚举是 long 底层，差值必须显式转 int，否则 CS0266。
-            int digit = -1;
-            if (k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9) digit = (int)(k.Keycode - Key.Key0);
-            else if (k.Keycode >= Key.Kp0 && k.Keycode <= Key.Kp9) digit = (int)(k.Keycode - Key.Kp0);
-            if (digit >= 0 && !IsActionBoundKey((int)k.Keycode)) { if (!_awaitConfirm) PushChar((char)('0' + digit)); GetViewport().SetInputAsHandled(); return; }   // 待确认态只接受确认/取消：数字键不得改动码槽（与 _pendingLoad 脱节防护）；改键绑到数字的 Confirm/Cancel 让位给动作通道（防一次按键填两位）
+            char? hex = null;
+            if (k.Keycode >= Key.Key0 && k.Keycode <= Key.Key9) hex = (char)('0' + (int)(k.Keycode - Key.Key0));
+            else if (k.Keycode >= Key.Kp0 && k.Keycode <= Key.Kp9) hex = (char)('0' + (int)(k.Keycode - Key.Kp0));
+            else if (k.Keycode >= Key.A && k.Keycode <= Key.F) hex = (char)('A' + (int)(k.Keycode - Key.A));   // RC-1：记录码含 A-F，键盘字母键必须可输
+            if (hex != null)
+            {
+                if (IsActionBoundKey((int)k.Keycode)) return;   // 该键被 Confirm/Cancel/方向 绑定：让位动作通道（防一次按键填两位/填字符同时移光标）
+                if (!_awaitConfirm) PushChar(hex.Value);        // 待确认态只接受确认/取消：数字/字母键不得改动码槽（与 _pendingLoad 脱节防护）
+                GetViewport().SetInputAsHandled(); return;
+            }
         }
         else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-            var local = GetLocalMousePosition();
+            // 局部坐标 = 事件坐标 - 面板全局位置（UiLayer 无画布变换，与 GetLocalMousePosition() 等价，
+            // 且换 locally computable 后 mock 输入可测——RC-3 待确认态守卫的回归依赖此路径）
+            var local = mb.Position - GlobalPosition;
 
             // 「直接开始新游戏」命中区（Label 无 Button，用矩形命中测试；仓库既有 UI 同此范式）
-            if (_newGame.GetRect().HasPoint(local))
+            // 待确认态忽略（RC-3）：命中摘要态只接受确认/取消，不得旁路到新开局
+            if (!_awaitConfirm && _newGame.GetRect().HasPoint(local))
             {
                 Close();
                 Main.I.NewGame();
-                GetViewport().SetInputAsHandled();
+                GetViewport()?.SetInputAsHandled();   // Close 后本帧即出栈：viewport 已可为 null（红bar 态曾在此 NRE）
                 return;
             }
 
@@ -293,7 +324,11 @@ public partial class RecordCodeUi : Control
             var cell = SpecialCellAction(_row, _col);
             if (cell == "backspace") Backspace();                       // 退格格
             else if (cell == "submit") Submit();                        // 继续/确认格：提交
-            else PushChar((char)('0' + ((_row * 3 + _col) % 10)));      // 数字格：填入该格数字（文档交互「光标选格按确认填入」）
+            else                                                       // 字符格：填入该格字符（文档交互「光标选格按确认填入」）；装饰空位无操作
+            {
+                char? ch = CellChar(_row, _col);
+                if (ch != null) PushChar(ch.Value);
+            }
             GetViewport().SetInputAsHandled(); return;
         }
         if (GameInput.JustPressed(GAct.Cancel)) { if (_awaitConfirm) AbortConfirm(); else Backspace(); GetViewport().SetInputAsHandled(); return; }
@@ -339,18 +374,32 @@ public partial class RecordCodeUi : Control
         }
     }
 
-    /// <summary>网格特殊格功能（对齐格上标签）：行 1/2/3 的第 10 列 = 退格 / 继续(提交) / 确认(提交)；其余（数字格）返回 null。</summary>
+    /// <summary>网格特殊格功能（对齐格上标签）：行 1/2/3 的第 10 列 = 退格 / 继续(提交) / 确认(提交)；其余（字符格/装饰空位）返回 null。</summary>
     public static string? SpecialCellAction(int row, int col)
         => (row >= 1 && col == SpecialCol) ? (row == 1 ? "backspace" : "submit") : null;
 
     /// <summary>
-    /// 该键盘键是否已被 Confirm/Cancel 动作绑定（第 10 轮打磨）：本界面数字直输走 _GuiInput、
-    /// Confirm/Cancel 走 _Process 的 GameInput.JustPressed——改键把动作绑到数字键后同一次按键会被
-    /// 两条通道双重消费（一次按键填两位码/退两格），数字直输须对这类键让位。
+    /// 网格字符表（RC-1）：第 1 行 0-9、第 2 行 A-F；装饰空位与其他格返回 null。
+    /// 记录码为 4 位大写十六进制（RecordCode.HexDigits），输入面必须覆盖全部 16 个字符。
+    /// </summary>
+    public static char? CellChar(int row, int col)
+        => row == 0 ? (char)('0' + col)
+         : (row == 1 && col < 6) ? (char)('A' + col)
+         : (char?)null;
+
+    /// <summary>
+    /// 该键盘键是否已被 Confirm/Cancel/方向 动作绑定（第 10 轮打磨，第 19 轮扩四方向）：
+    /// 本界面十六进制直输走 _GuiInput、确认/取消/方向走 _Process 的 GameInput——改键把动作绑到
+    /// 0-9/A-F 键后同一次按键会被两条通道双重消费（一次按键填两位码/退两格/填字符同时移光标），
+    /// 直输须对这类键让位（Esc 被绑 Cancel 时同理）。
     /// </summary>
     public static bool IsActionBoundKey(int keycode) =>
         GameInput.Bindings(GAct.Confirm).Any(b => b.Kind == "key" && b.Code == keycode)
-     || GameInput.Bindings(GAct.Cancel).Any(b => b.Kind == "key" && b.Code == keycode);
+     || GameInput.Bindings(GAct.Cancel).Any(b => b.Kind == "key" && b.Code == keycode)
+     || GameInput.Bindings(GAct.Up).Any(b => b.Kind == "key" && b.Code == keycode)
+     || GameInput.Bindings(GAct.Down).Any(b => b.Kind == "key" && b.Code == keycode)
+     || GameInput.Bindings(GAct.Left).Any(b => b.Kind == "key" && b.Code == keycode)
+     || GameInput.Bindings(GAct.Right).Any(b => b.Kind == "key" && b.Code == keycode);
 
     /// <summary>光标移动：左右在 0-9 列内循环；上下在 4 行内循环（数字格与特殊格同列）。</summary>
     private void MoveCursor(int dir)
