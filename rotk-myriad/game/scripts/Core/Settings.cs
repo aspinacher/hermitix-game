@@ -19,6 +19,7 @@ public static class Settings
     public static string EnvStyle { get => Get("envStyle", "classic"); set => Set("envStyle", value); }
     public static string FontFamily { get => Get("fontFamily", "fc_bitmap"); set => Set("fontFamily", value); }  // F2 字体三套之一
     public static float FontScale { get => Get("fontScale", 1.0f); set => Set("fontScale", value); }              // F2 字号缩放（0.8/1.0/1.25/1.5）
+    public static string WindowMode { get => Get("windowMode", "windowed"); set => Set("windowMode", value); }    // 显示模式：windowed/borderless/fullscreen
 
     public static void Load()
     {

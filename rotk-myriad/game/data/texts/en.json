@@ -212,5 +212,10 @@
   "settings.voiceOff": "Voice: OFF",
   "settings.voiceStyleNote": "Voice style follows text style",
   "settings.rate": "Speech rate",
-  "settings.volume": "Volume"
+  "settings.volume": "Volume",
+  "settings.windowMode": "Display Mode (F11 cycles)",
+  "settings.window.windowed": "Windowed",
+  "settings.window.borderless": "Borderless Windowed",
+  "settings.window.fullscreen": "Fullscreen",
+  "settings.windowChanged": "Display mode changed: {0}"
 }

@@ -232,5 +232,10 @@
   "story.locked": "此项已错过",
   "story.mercy": "仁善",
   "story.end": "本段结束",
-  "story.speaker": "{0}"
+  "story.speaker": "{0}",
+  "settings.windowMode": "显示模式（F11 循环）",
+  "settings.window.windowed": "窗口",
+  "settings.window.borderless": "无边框窗口",
+  "settings.window.fullscreen": "全屏",
+  "settings.windowChanged": "显示模式已切换：{0}"
 }

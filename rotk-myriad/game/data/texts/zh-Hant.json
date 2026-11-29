@@ -197,5 +197,10 @@
   "help.menu": "開啟選單：C（選單內可查看狀態/道具/成就/設定/存檔）",
   "help.quickSave": "快速存檔：F5　快速讀檔：F9",
   "help.battle": "戰鬥：選中指令後按確認執行；防禦可減半傷害；陣形由軍師設定",
-  "help.rebind": "改按鍵：選單→設定→按鍵設定（支援鍵盤與手把，設定即存）"
+  "help.rebind": "改按鍵：選單→設定→按鍵設定（支援鍵盤與手把，設定即存）",
+  "settings.windowMode": "顯示模式（F11 循環）",
+  "settings.window.windowed": "視窗",
+  "settings.window.borderless": "無邊框視窗",
+  "settings.window.fullscreen": "全螢幕",
+  "settings.windowChanged": "顯示模式已切換：{0}"
 }

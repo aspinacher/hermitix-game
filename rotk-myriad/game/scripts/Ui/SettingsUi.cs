@@ -11,7 +11,7 @@ public static class SettingsUi
     public static void OpenSettingsMenu(Main main, System.Action? onBack = null)
     {
         main.Ui.ShowMenu(L.T("settings.title"),
-            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("settings.font"), L.T("settings.voice"), L.T("settings.resetAll"), L.T("menu.close") },
+            new List<string> { L.T("menu.keybind"), L.T("title.language"), L.T("title.textStyle"), L.T("settings.artStyle"), L.T("settings.envStyle"), L.T("settings.windowMode"), L.T("settings.font"), L.T("settings.voice"), L.T("settings.resetAll"), L.T("menu.close") },
             i =>
             {
                 switch (i)
@@ -21,9 +21,10 @@ public static class SettingsUi
                     case 2: OpenTextStyle(main); break;
                     case 3: OpenArtStyle(main); break;
                     case 4: OpenEnvStyle(main); break;
-                    case 5: OpenFont(main); break;
-                    case 6: OpenVoice(main); break;
-                    case 7: ResetAllSettings(main); break;
+                    case 5: OpenWindowMode(main); break;
+                    case 6: OpenFont(main); break;
+                    case 7: OpenVoice(main); break;
+                    case 8: ResetAllSettings(main); break;
                     default: (onBack ?? (() => Overlays.OpenFieldMenu(main)))(); break;
                 }
             },
@@ -101,6 +102,25 @@ public static class SettingsUi
                     FontLibrary.ApplyGlobal();
                     main.Ui.ShowMessages(new List<string> { L.T("settings.scaleChanged", pick.Name) }, () => OpenFont(main));
                 }
+            },
+            () => OpenSettingsMenu(main),
+            pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));
+    }
+
+    // ===== 显示模式（M1-F10）：窗口 / 无边框窗口 / 全屏，即选即生效，F11 亦可循环 =====
+    public static void OpenWindowMode(Main main)
+    {
+        var modes = WindowModeService.Modes;
+        var names = new List<string> { L.T("settings.window.windowed"), L.T("settings.window.borderless"), L.T("settings.window.fullscreen") };
+        var opts = new List<string>();
+        for (int i = 0; i < names.Count; i++)
+            opts.Add((modes[i] == Settings.WindowMode ? "▶ " : "　") + names[i]);
+        main.Ui.ShowMenu(L.T("settings.windowMode"), opts,
+            i =>
+            {
+                Settings.WindowMode = modes[i];
+                WindowModeService.Apply(modes[i]);
+                main.Ui.ShowMessages(new List<string> { L.T("settings.windowChanged", names[i]) }, () => OpenWindowMode(main));
             },
             () => OpenSettingsMenu(main),
             pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));

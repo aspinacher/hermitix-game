@@ -24,6 +24,7 @@ public partial class Main : Node
         var bootArgs = OS.GetCmdlineUserArgs();
         GameLog.Init(bootArgs != null && System.Array.IndexOf(bootArgs, "--debug") >= 0);   // 常态日志（user://game.log）；--debug 追加 verbose
         Settings.Load();
+        WindowModeService.Apply(Settings.WindowMode);   // 显示模式恢复（窗口/无边框/全屏；headless 下 no-op）
         FontLibrary.Load();   // M1-F2：三套 OFL 字体加载 + ThemeDB 全局应用
         VoiceService.Load();  // M3-F6：配音清单加载 + 已装风格目录扫描（配音与文本一起切换）
         L.Load();
@@ -70,6 +71,16 @@ public partial class Main : Node
         DebugServer.Start();   // 本地调试 API（127.0.0.1:7777：按键注入/截屏/状态导出）
         GameLog.Log("进入标题画面");
         ShowTitle();
+    }
+
+    /// F11：窗口 → 无边框窗口 → 全屏 循环切换（即改即存）。
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.F11)
+        {
+            var next = WindowModeService.CycleNext();
+            GameLog.Log("显示模式切换 -> " + next);
+        }
     }
 
 

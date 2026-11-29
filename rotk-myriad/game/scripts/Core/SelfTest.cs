@@ -153,6 +153,24 @@ public static class SelfTest
         Check(Settings.Get("stest.bool", false) && Settings.Get("stest.str", "") == "你好", "F1 设置持久化：bool/string 往返");
         Check(System.Math.Abs(Settings.FontScale - 1.0f) < 1e-6 && Settings.FontFamily == "fc_bitmap", "F1 字体设置默认值（fc_bitmap/1.0x）");
 
+        // F1b 显示模式（窗口/无边框/全屏）：持久化往返 + 三模式枚举 + CycleNext 环形（顺序无关，不依赖干净磁盘）
+        string wmSaved = Settings.WindowMode;
+        Settings.WindowMode = "borderless";
+        Settings.Load();
+        Check(Settings.WindowMode == "borderless", "F1b 显示模式持久化：borderless 写盘往返");
+        Settings.WindowMode = "fullscreen";
+        Settings.Load();
+        Check(Settings.WindowMode == "fullscreen", "F1b 显示模式持久化：fullscreen 写盘往返");
+        Settings.WindowMode = wmSaved;
+        Settings.Load();
+        Check(Settings.WindowMode == wmSaved, "F1b 显示模式：恢复原值往返");
+        var wmSet = new System.Collections.Generic.HashSet<string>(WindowModeService.Modes);
+        Check(wmSet.SetEquals(new[] { "windowed", "borderless", "fullscreen" }), "F1b 显示模式：三模式枚举完整");
+        string wn1 = WindowModeService.CycleNext();
+        string wn2 = WindowModeService.CycleNext();
+        string wn3 = WindowModeService.CycleNext();
+        Check(wn1 != wmSaved && wn2 != wn1 && wn3 == wmSaved, "F1b CycleNext：三步环形回到原值");
+
         // F2 字体全局设置（三套 OFL 字体）
         FontLibrary.Load();
         Check(FontLibrary.FcBitmap != null && FontLibrary.PixelEnhanced != null && FontLibrary.HdSans != null, "F2 字体加载：三套 OFL 字体全部就位");
