@@ -415,8 +415,9 @@ public partial class MapScene : Node2D
         if (items != null)
             foreach (var s in items)
             {
+                if (string.IsNullOrEmpty(s)) continue;
                 var p = s.Split(':');
-                st.AddItem(p[0], p.Length > 1 ? int.Parse(p[1]) : 1);
+                st.AddItem(p[0], p.Length > 1 && int.TryParse(p[1], out int n) ? n : 1);
             }
         if (leaveIds != null)
             foreach (var id in leaveIds)

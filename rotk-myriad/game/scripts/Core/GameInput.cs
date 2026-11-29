@@ -87,6 +87,18 @@ public static class GameInput
     public static void Rebind(GAct act, GBinding binding)
     {
         Map[act] = new List<GBinding> { binding };
+        // 单键独占：把同一按键/手柄按钮从其他动作解绑——否则一处按键会触发多个动作，
+        // 且同一帧内按代码判定顺序后者被永久饿死（例：把「菜单」绑到确认默认键 Z，
+        // 地图上 Menu 先于 Confirm 判定 → 确认交互/NPC 对话永久失效，对话框内却又正常，极难排查）。
+        // 例外：若解绑会使对方动作只剩零绑定则保留共享（设置内仍可改，避免制造无键可用的动作）。
+        foreach (var kv in Map)
+        {
+            if (kv.Key == act) continue;
+            int shared = kv.Value.FindAll(b => b.Kind == binding.Kind && b.Code == binding.Code).Count;
+            if (shared == 0) continue;
+            if (kv.Value.Count - shared >= 1)
+                kv.Value.RemoveAll(b => b.Kind == binding.Kind && b.Code == binding.Code);
+        }
         SaveBindings();
         BindVersion++;   // P0-1：设置内改键位后地图 HUD 提示即时刷新
     }

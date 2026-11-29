@@ -185,7 +185,8 @@ public static partial class Overlays
             string p = SaveLoad.SlotPath(n);
             if (!SaveLoad.Has(p)) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotEmpty")); continue; }
             var sd0 = SaveLoad.Load(p);
-            string code = sd0 != null ? RecordCode.Encode(sd0) : "";
+            if (sd0 == null) { opts.Add(L.T("menu.slot", n) + L.T("menu.slotCorrupt")); continue; }   // 损坏档≠空槽：显式标损坏，不冒充 used
+            string code = RecordCode.Encode(sd0);
             opts.Add(L.T("menu.slot", n) + L.T("menu.slotExists") + (code.Length > 0 ? "　" + L.T("record.slot", code) : ""));
         }
         main.Ui.ShowMenu(L.T("menu.loadTitle"), opts,
@@ -194,7 +195,9 @@ public static partial class Overlays
                 var sd = SaveLoad.Load(SaveLoad.SlotPath(i + 1));
                 if (sd == null)
                 {
-                    main.Ui.ShowMessages(new List<string> { L.T("menu.slotMissing") }, () => OpenLoad(main, backToField));
+                    // 损坏与不存在分流（D-09 口径：解析失败→报「存档损坏」，而非「不存在」）
+                    bool exists = SaveLoad.Has(SaveLoad.SlotPath(i + 1));
+                    main.Ui.ShowMessages(new List<string> { L.T(exists ? "menu.slotCorruptMsg" : "menu.slotMissing") }, () => OpenLoad(main, backToField));
                     return;
                 }
                 main.LoadFromData(sd);

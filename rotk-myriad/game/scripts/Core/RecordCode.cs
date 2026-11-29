@@ -75,7 +75,8 @@ public static class RecordCode
     public static string Encode(GameState st)
     {
         var party = new List<(string Id, int Level)>();
-        foreach (var g in st.Party) party.Add((g.Id ?? "", g.Level));
+        foreach (var g in st.Party ?? Enumerable.Empty<GeneralState>())
+            party.Add((g?.Id ?? "", g?.Level ?? 0));
         return EncodeDigest(BuildDigest(
             st.Chapter, st.Map, st.X, st.Y, party, st.Gold, st.Provisions,
             st.LearnedTactics, st.Flags));
@@ -85,7 +86,8 @@ public static class RecordCode
     public static string Encode(SaveData sd)
     {
         var party = new List<(string Id, int Level)>();
-        foreach (var g in sd.Party) party.Add((g.Id ?? "", g.Level));
+        foreach (var g in sd.Party ?? Enumerable.Empty<SaveGeneral>())
+            party.Add((g?.Id ?? "", g?.Level ?? 0));
         return EncodeDigest(BuildDigest(
             sd.Chapter, sd.Map, sd.X, sd.Y, party, sd.Gold, sd.Provisions,
             sd.LearnedTactics, sd.Flags));

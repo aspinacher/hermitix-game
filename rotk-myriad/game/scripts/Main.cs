@@ -262,7 +262,12 @@ public partial class Main : Node
     public void QuickLoad()
     {
         var sd = SaveLoad.Load(SaveLoad.QuickPath);
-        if (sd == null) { Ui.ShowMessages(new List<string> { L.T("sys.quickEmpty") }); return; }
+        if (sd == null)
+        {
+            bool exists = SaveLoad.Has(SaveLoad.QuickPath);
+            Ui.ShowMessages(new List<string> { L.T(exists ? "sys.quickCorrupt" : "sys.quickEmpty") });
+            return;
+        }
         LoadFromData(sd);
     }
 
