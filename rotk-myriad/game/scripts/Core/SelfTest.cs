@@ -614,6 +614,70 @@ public static class SelfTest
             while (m.Ui.IsBlocked) m.Ui.Pop();
         }
 
+        // ST-SE1：第 14 轮打磨（设置界面域 SettingsUi）——设置菜单面板行高公式 + 字号档位纯函数边界
+        {
+            // 同 ST-MP1 行几何口径：MenuPanel 首行 y=54、行距 36、字号 19（行盒≈23）→ 面板高需 ≥ 42+36n。
+            // 设置域旧公式 OpenSettingsMenu 52+34*6=256 < 258（末行 1px 溢出）、OpenFont 60+32*8=316 < 330（13px）、
+            // OpenKeybinds 60+32*10=380 < 402（21px）——底部行渲染到面板背景之外（≥5 选项即可见）。本轮统一 52+36n。
+            System.Func<Tstd.Ui.MenuPanel, string> containedSe = panel =>
+            {
+                var rows = (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(panel)!;
+                if (rows.Count == 0) return "rows=0";
+                float lastBottom = rows[rows.Count - 1].Position.Y + 23f;   // 23=字号19行盒
+                return "panelH=" + panel.Size.Y.ToString("0") + " lastBottom=" + lastBottom.ToString("0");
+            };
+            // ST-SE1a：设置主菜单（6 选项）——旧 52+34*6=256 < 需要的 42+36*6=258
+            Tstd.Ui.SettingsUi.OpenSettingsMenu(m);
+            var stackSe1 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var setPanel = stackSe1.Count > 0 ? stackSe1[stackSe1.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(setPanel != null && setPanel.Size.Y >= 42 + 36 * 6,
+               "ST-SE1a 设置主菜单面板容纳全部 6 行（旧 52+34*6=256 临界不足，末行 1px 溢出）", containedSe(setPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // ST-SE1b：字体菜单（3 字体 + 字号标题行 + 4 档 = 8 选项）——旧 60+32*8=316 < 需要的 42+36*8=330
+            Tstd.Ui.SettingsUi.OpenFont(m);
+            var stackSe2 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var fontPanel = stackSe2.Count > 0 ? stackSe2[stackSe2.Count - 1] as Tstd.Ui.MenuPanel : null;
+            int fontRows = fontPanel == null ? 0 : ((List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(fontPanel)!).Count;
+            Check(fontPanel != null && fontRows == 8 && fontPanel.Size.Y >= 42 + 36 * 8,
+               "ST-SE1b 字体菜单面板容纳全部 8 行（旧 60+32n 系数致底部行溢出面板背景）", containedSe(fontPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // ST-SE1c：按键菜单（9 动作 + 恢复默认 = 10 选项）——旧 60+32*10=380 < 需要的 42+36*10=402
+            Tstd.Ui.SettingsUi.OpenKeybinds(m);
+            var stackSe3 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var keyPanel = stackSe3.Count > 0 ? stackSe3[stackSe3.Count - 1] as Tstd.Ui.MenuPanel : null;
+            int keyRows = keyPanel == null ? 0 : ((List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(keyPanel)!).Count;
+            Check(keyPanel != null && keyRows == 10 && keyPanel.Size.Y >= 42 + 36 * 10,
+               "ST-SE1c 按键菜单面板容纳全部 10 行（旧 60+32n 系数致底部行溢出面板背景）", containedSe(keyPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // ST-SE1d：窗口模式 / 语言菜单（各 3 选项）——旧系数恰好容纳，统一公式后回归护栏
+            Tstd.Ui.SettingsUi.OpenWindowMode(m);
+            var stackSe4 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var wmPanel = stackSe4.Count > 0 ? stackSe4[stackSe4.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(wmPanel != null && wmPanel.Size.Y >= 42 + 36 * 3,
+               "ST-SE1d 窗口模式菜单面板容纳全部 3 行", containedSe(wmPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            Tstd.Ui.SettingsUi.OpenLanguage(m);
+            var stackSe5 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var langPanel = stackSe5.Count > 0 ? stackSe5[stackSe5.Count - 1] as Tstd.Ui.MenuPanel : null;
+            Check(langPanel != null && langPanel.Size.Y >= 42 + 36 * 3,
+               "ST-SE1d 语言菜单面板容纳全部 3 行（旧 52+34*3=154 恰好）", containedSe(langPanel!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+
+            // ST-SE1e：ScaleIndexFor 纯函数边界（字号标题行/越界索引回落，P1 scales[-1] 崩溃修复的回归护栏）
+            Check(Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) == -1
+               && Tstd.Ui.SettingsUi.ScaleIndexFor(4, 3) == 0
+               && Tstd.Ui.SettingsUi.ScaleIndexFor(7, 3) == 3
+               && Tstd.Ui.SettingsUi.ScaleIndexFor(8, 3) == 4
+               && Tstd.Ui.SettingsUi.ScaleIndexFor(2, 3) == -2,
+               "ST-SE1e ScaleIndexFor：字号标题行→-1、首档→0、末档→3、越界→4（回调侧守卫）、负区→-2",
+               "si(3,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(3, 3) + " si(4,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(4, 3)
+               + " si(7,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(7, 3) + " si(8,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(8, 3)
+               + " si(2,3)=" + Tstd.Ui.SettingsUi.ScaleIndexFor(2, 3));
+        }
+
         // ST-SR1：第 11 轮打磨（招降约生成域）——已在花名册的武将不再出价 + 同战同 id 只出一个要约
         {
             // 构造战胜局：新 GameState → 敌位灌入指定武将 → 敌全倒地后反射调用私有 CheckEnd → WinBattle 生成要约。

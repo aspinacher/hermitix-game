@@ -25,7 +25,7 @@ public static class SettingsUi
                 }
             },
             onBack ?? (() => Overlays.OpenFieldMenu(main)),
-            pos: new Vector2(290, 90), size: new Vector2(360, 52 + 34 * 6));
+            pos: new Vector2(290, 90), size: new Vector2(360, 52 + 36 * 6));
     }
 
     // ===== 字体（M1-F9）：三套字体 + 字号四档，改动即生效（FontLibrary.ApplyGlobal + FontResolver 缩放缓存自愈）=====
@@ -68,7 +68,7 @@ public static class SettingsUi
                 }
             },
             () => OpenSettingsMenu(main),
-            pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));
+            pos: new Vector2(280, 90), size: new Vector2(400, 52 + 36 * opts.Count));
     }
 
     /// <summary>字号档在 scales 中的下标；菜单索引=字体数的那行是「字号缩放」标题行（非可选），返回 -1；
@@ -91,7 +91,7 @@ public static class SettingsUi
                 main.Ui.ShowMessages(new List<string> { L.T("settings.windowChanged", names[i]) }, () => OpenWindowMode(main));
             },
             () => OpenSettingsMenu(main),
-            pos: new Vector2(280, 90), size: new Vector2(400, 60 + 32 * opts.Count));
+            pos: new Vector2(280, 90), size: new Vector2(400, 52 + 36 * opts.Count));
     }
 
     // ===== 恢复默认（M1-F9）：字体/字号回默认（语言保留），即改即生效 =====
@@ -122,7 +122,7 @@ public static class SettingsUi
                 main.Ui.Push(new CapturePanel(main, acts[i]));
             },
             () => OpenSettingsMenu(main),
-            pos: new Vector2(300, 80), size: new Vector2(400, 60 + 32 * opts.Count));
+            pos: new Vector2(300, 80), size: new Vector2(400, 52 + 36 * opts.Count));
     }
 
     // ===== 语言 =====
@@ -139,7 +139,7 @@ public static class SettingsUi
                 main.Ui.ShowMessages(new List<string> { L.T("lang.changed", L.LangName(Settings.Language)) }, () => Main.I.ShowTitle());
             },
             () => OpenSettingsMenu(main),
-            pos: new Vector2(320, 160), size: new Vector2(320, 52 + 34 * 3));
+            pos: new Vector2(320, 160), size: new Vector2(320, 52 + 36 * 3));
     }
 }
 
