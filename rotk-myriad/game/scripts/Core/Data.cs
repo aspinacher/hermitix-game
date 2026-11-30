@@ -159,6 +159,8 @@ public class Data
 
         ValidateChapters(Chapters, Errors);
         ValidateItems(Items.Values, Errors);   // 第 27 轮：道具卡数据契约（旧 Validate 只管地图/章节，道具自身零校验）
+        ValidateGenerals(Generals.Values, Errors, id => Items.TryGetValue(id, out var gv) ? gv : null);   // 第 28 轮：武将卡数据契约（95 将此前零校验）
+        ValidateTactics(Tactics.Values, Errors);   // 第 28 轮：计策卡数据契约（26 计此前零校验）
     }
 
     /// <summary>道具卡数据契约校验（第 27 轮，承接 UseItem/ChooseItem 道具使用域）：
@@ -186,6 +188,77 @@ public class Data
             if (it.Price < 0) errors.Add(head + "价格为负: " + it.Price);
             if (it.Type == "weapon" && it.Atk <= 0) errors.Add(head + "武器攻击非正: " + it.Atk);
             if (it.Type == "armor" && it.Def <= 0) errors.Add(head + "防具防御非正: " + it.Def);
+        }
+    }
+
+    /// <summary>武将卡数据契约校验（第 28 轮，承接 EffSpeed/先攻/会心/撤退/装备消费链）：
+    /// Id 空/重复→GetGeneral 查找失败或歧义；Name 空→战报/菜单渲染空串；Str/Int/Speed/Grow* 负值→公式输入越界；
+    /// Hp 非正→MaxHp=Hp×1.12^(Lv-1) 全程非正（不可战胜/不可战败的战斗壳）；Weapon/Armor 死链或类型不符
+    /// （防具槽别塞武器）→WeaponAtk/ArmorDef silently 0，挂羊头零加成。
+    /// N-04 挂起值（Speed 缺省 0 十八条 / Hp>255 五十五条 / Grow* 缺失七十二条）为复刻假设留痕项，不拦截——按正本导入后回验。
+    /// 口径同 ValidateItems：显式 errors + 注入查表（itemExists）。返回原样错误列表（便于单测）。</summary>
+    public static void ValidateGenerals(IEnumerable<GeneralDef>? gens, List<string> errors, Func<string, ItemDef?> itemLookup)
+    {
+        if (gens == null) return;
+        var seen = new HashSet<string>();
+        foreach (var g in gens)
+        {
+            if (g == null) { errors.Add("武将清单存在 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }
+            if (string.IsNullOrEmpty(g.Id)) { errors.Add("武将存在空 id"); continue; }
+            string head = "武将[" + g.Id + "] ";
+            if (!seen.Add(g.Id)) errors.Add(head + "id 重复（GetGeneral 查找歧义/静默取首条）");
+            if (string.IsNullOrEmpty(g.Name)) errors.Add(head + "缺 Name（战报/目标菜单渲染空串）");
+            if (g.Str < 0) errors.Add(head + "武力为负: " + g.Str);
+            if (g.Int < 0) errors.Add(head + "智力为负: " + g.Int);
+            if (g.Hp < 1) errors.Add(head + "初始兵力非正: " + g.Hp + "（MaxHp=Hp×1.12^(Lv-1) 全程非正：不可战败/不可战胜的战斗壳）");
+            if (g.Speed < 0) errors.Add(head + "速度为负: " + g.Speed + "（先攻/会心/撤退三维全偏）");
+            if (g.GrowHp < 0) errors.Add(head + "GrowHp 为负: " + g.GrowHp);
+            if (g.GrowStr < 0) errors.Add(head + "GrowStr 为负: " + g.GrowStr);
+            if (g.GrowInt < 0) errors.Add(head + "GrowInt 为负: " + g.GrowInt);
+            if (!string.IsNullOrEmpty(g.Weapon))
+            {
+                var w = itemLookup(g.Weapon);
+                if (w == null) errors.Add(head + "Weapon 死链: " + g.Weapon + "（装备加成静默为 0）");
+                else if (w.Type != "weapon") errors.Add(head + "Weapon 类型不符: " + g.Weapon + "(" + w.Type + ")，防具/饰品不得塞进武器槽");
+            }
+            if (!string.IsNullOrEmpty(g.Armor))
+            {
+                var a = itemLookup(g.Armor);
+                if (a == null) errors.Add(head + "Armor 死链: " + g.Armor + "（装备加成静默为 0）");
+                else if (a.Type != "armor") errors.Add(head + "Armor 类型不符: " + g.Armor + "(" + a.Type + ")，武器/饰品不得塞进防具槽");
+            }
+        }
+    }
+
+    /// <summary>计策卡数据契约校验（第 28 轮，承接 ChooseTactic/TacticDamage/BattleScene 菜单消费链）：
+    /// Id 空/重复→LearnedTactics 按 Id 习得/查找失败；School/Target 出 Models 注释枚举→ChooseTactic 分流
+    /// （needAllyTarget/needEnemyTarget）与目标索引校验落空，敌我索引错配；Mp<1→零耗施法；
+    /// heal/fire/water/stone 系 Power 非正→治疗量/伤害公式（Power×军师属性/256×随机）归零，空放一次；
+    /// LearnLevel<1 无习得路径/>MaxLevel(50)→等级封顶后永不可习得的死内容。
+    /// assist/support/special 系 Power 不参与任何公式（疑心/离间/暗杀/完生按 Id 分流，缩地/烟遁战斗外使用），0 为设计值不拦；
+    /// N-01 挂起（兵法表正本未定位，26→60 条导入中）不动数值。</summary>
+    public static void ValidateTactics(IEnumerable<TacticDef>? tacs, List<string> errors)
+    {
+        if (tacs == null) return;
+        var seen = new HashSet<string>();
+        foreach (var t in tacs)
+        {
+            if (t == null) { errors.Add("计策清单存在 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }
+            if (string.IsNullOrEmpty(t.Id)) { errors.Add("计策存在空 id"); continue; }
+            string head = "计策[" + t.Id + "] ";
+            if (!seen.Add(t.Id)) errors.Add(head + "id 重复（LearnedTactics/查找失败）");
+            if (string.IsNullOrEmpty(t.Name)) errors.Add(head + "缺 Name（计策菜单/习得提示渲染空串）");
+            if (t.School != "fire" && t.School != "water" && t.School != "stone"
+                && t.School != "heal" && t.School != "assist" && t.School != "support" && t.School != "special")
+                errors.Add(head + "未知学派: " + t.School + "（fire/water/stone/heal/assist/support/special，注释枚举外→ChooseTactic 分流落空）");
+            if (t.Target != "one" && t.Target != "allEnemies" && t.Target != "oneAlly" && t.Target != "allAllies"
+                && t.Target != "allAlly" && t.Target != "field" && t.Target != "self")
+                errors.Add(head + "未知目标域: " + t.Target + "（one/allEnemies/oneAlly/allAllies/allAlly/field/self）");
+            if (t.Mp < 1) errors.Add(head + "SP 消耗非正: " + t.Mp + "（零耗施法）");
+            if ((t.School == "heal" || t.School == "fire" || t.School == "water" || t.School == "stone") && t.Power <= 0)
+                errors.Add(head + "治疗/攻击系 Power 非正: " + t.Power + "（公式量归零，空放一次）");
+            if (t.LearnLevel < 1 || t.LearnLevel > 50)
+                errors.Add(head + "习得等级越界: " + t.LearnLevel + "（<1 开局即得或缺路径；>50 超过 MaxLevel 永不可习得=死内容）");
         }
     }
 

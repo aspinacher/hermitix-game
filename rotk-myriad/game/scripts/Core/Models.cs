@@ -9,7 +9,7 @@ public class GeneralDef : HasId
     public string Name { get; set; } = "";
     public int Str { get; set; }       // 武力 0-255
     public int Int { get; set; }       // 智力 0-255
-    public int Speed { get; set; }      // 速度 0-255（撤退/先攻/会心，2026-11-21 ffsky 原版表对齐）
+    public int Speed { get; set; }      // 速度 0-255（撤退/先攻/会心，2026-11-21 接入；ffsky 为外部源非工程正本——复刻假设值，N-04 关闭后按正本回验）
     public int Hp { get; set; }        // 初始兵力上限
     public int GrowHp { get; set; }
     public int GrowStr { get; set; }

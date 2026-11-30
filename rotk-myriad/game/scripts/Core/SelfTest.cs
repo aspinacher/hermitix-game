@@ -61,7 +61,7 @@ public static class SelfTest
         Check(m.State.Party[0].Level == 3, "经验曲线：90 经验 → Lv3");
         Check(m.State.LearnedTactics.Contains("huiFu"), "计策习得：Lv2 学会回复计（军师刘备无门槛）");
         var strategist = m.State.Strategist();
-        Check(strategist != null && strategist.Id == "liuBei", "军师资格 = 刘备（智200 > 武130，原版初始值）");
+        Check(strategist != null && strategist.Id == "liuBei", "军师资格 = 刘备（智200 > 武130，当前复刻初始值；正本 NOT_LOCATED，N-04 挂起待回验）");
         Check(m.State.StrategistId == "liuBei", "军师自动任命 = 刘备");
         Check(m.State.SpMax > 0 && m.State.SpPool == m.State.SpMax, "SP 池初始化：" + m.State.SpPool + "/" + m.State.SpMax);
         Check(m.State.Provisions == 0, "吞2 兵粮废除：初始兵粮为 0 且不再扣减");
@@ -2496,6 +2496,161 @@ public static class SelfTest
                "n=" + itBadErrs.Count + " errs=[" + string.Join("|", itBadErrs) + "]");
         }
 
+        // ============================================================
+        // ST-GT：第 28 轮打磨（武将/计策数据契约域深审）——
+        //   ① GeneralDef/TacticDef 契约校验族 ValidateGenerals/ValidateTactics（旧 Validate 只管地图/章节/
+        //      道具：95 将 26 计零校验——装备死链静默零加成、School/Target 出注释枚举→ChooseTactic 分流与目标
+        //      索引落空、习得等级>MaxLevel(50)=永不可习得的死内容）
+        //   ② 速度维消费链语义（EffSpeed 缺省兜底 60/坐骑加成、FleeChance 公式与钳制、CritChance 基础值与鹤翼
+        //      加成、EnemiesActFirst 均速平手判玩家先手——N-04 十八条挂起缺 Speed 武将全依赖 60 兜底，兜底/公式
+        //      漂移即静默改变先攻/撤退/会心平衡，此前只覆盖方向性两条）
+        //   ③ 升级链不消费 GrowStr/GrowInt（死字段钉死，与 ST-DT1/2 的 GrowHp 同族；N-04 挂起待正本导入）
+        // ============================================================
+        {
+            // ---- ① 武将/计策卡数据契约 ----
+            var gtGenErrs = new List<string>();
+            Data.ValidateGenerals(m.Db.Generals.Values, gtGenErrs, id => m.Db.Items.TryGetValue(id, out var gtIv) ? gtIv : null);
+            Check(gtGenErrs.Count == 0,
+               "ST-GT1a 生产武将数据零契约违规（95 将：N-04 挂起值 Speed 缺省/Hp>255/Grow* 缺失均不拦，只拦结构与死链）",
+               "errs=[" + string.Join("|", gtGenErrs) + "]");
+            var gtBadGens = new List<GeneralDef>
+            {
+                new GeneralDef { Id = "", Name = "空 id 将", Str = 10, Hp = 100 },
+                new GeneralDef { Id = "gtDupA", Name = "重复甲", Str = 10, Hp = 100 },
+                new GeneralDef { Id = "gtDupA", Name = "重复乙", Str = 10, Hp = 100 },
+                new GeneralDef { Id = "gtNoName", Name = "", Str = 10, Hp = 100 },
+                new GeneralDef { Id = "gtNegStr", Name = "负武", Str = -5, Int = 10, Hp = 100 },
+                new GeneralDef { Id = "gtHp0", Name = "无兵", Str = 10, Hp = 0 },
+                new GeneralDef { Id = "gtSpdNeg", Name = "负速", Str = 10, Hp = 100, Speed = -1 },
+                new GeneralDef { Id = "gtWDead", Name = "死链", Str = 10, Hp = 100, Weapon = "gtNoSword" },
+                new GeneralDef { Id = "gtWType", Name = "错型", Str = 10, Hp = 100, Armor = "duanJian" },   // 短剑 Type=weapon，别塞防具槽
+                new GeneralDef { Id = "gtGrowNeg", Name = "成长为负", Str = 10, Hp = 100, GrowInt = -2 },
+            };
+            var gtBadGenErrs = new List<string>();
+            Data.ValidateGenerals(gtBadGens, gtBadGenErrs, id => m.Db.Items.TryGetValue(id, out var gtIv2) ? gtIv2 : null);
+            Check(gtBadGenErrs.Count == 9,
+               "ST-GT1b 坏武将数据全拦截（空 id/重复 id/空 Name/负武/兵力非正/负速/Weapon 死链/Armor 类型不符/成长为负 各 1）",
+               "n=" + gtBadGenErrs.Count + " errs=[" + string.Join("|", gtBadGenErrs) + "]");
+
+            var gtTacErrs = new List<string>();
+            Data.ValidateTactics(m.Db.Tactics.Values, gtTacErrs);
+            Check(gtTacErrs.Count == 0,
+               "ST-GT2a 生产计策数据零契约违规（26 计：assist 系 Power=0 为设计值不拦，heal/fire/water/stone 全 >0）",
+               "errs=[" + string.Join("|", gtTacErrs) + "]");
+            var gtBadTacs = new List<TacticDef>
+            {
+                new TacticDef { Id = "", Name = "空 id 计", School = "fire", Mp = 2, Power = 10, Target = "one", LearnLevel = 1 },
+                new TacticDef { Id = "gtTNoName", Name = "", School = "fire", Mp = 2, Power = 10, Target = "one", LearnLevel = 1 },
+                new TacticDef { Id = "gtSch", Name = "学派错", School = "wind", Mp = 2, Power = 10, Target = "one", LearnLevel = 1 },
+                new TacticDef { Id = "gtTgt", Name = "目标域错", School = "fire", Mp = 2, Power = 10, Target = "everyone", LearnLevel = 1 },
+                new TacticDef { Id = "gtHeal0", Name = "治疗零", School = "heal", Mp = 2, Power = 0, Target = "oneAlly", LearnLevel = 1 },
+                new TacticDef { Id = "gtFire0", Name = "攻击零", School = "fire", Mp = 2, Power = 0, Target = "one", LearnLevel = 1 },
+                new TacticDef { Id = "gtMp0", Name = "零耗", School = "fire", Mp = 0, Power = 10, Target = "one", LearnLevel = 1 },
+                new TacticDef { Id = "gtLv51", Name = "永不可习", School = "fire", Mp = 2, Power = 10, Target = "one", LearnLevel = 51 },
+            };
+            var gtBadTacErrs = new List<string>();
+            Data.ValidateTactics(gtBadTacs, gtBadTacErrs);
+            Check(gtBadTacErrs.Count == 8,
+               "ST-GT2b 坏计策数据全拦截（空 id/空 Name/未知学派/未知目标域/heal Power=0/攻击系 Power=0/SP 非正/习得等级>MaxLevel 各 1）",
+               "n=" + gtBadTacErrs.Count + " errs=[" + string.Join("|", gtBadTacErrs) + "]");
+
+            // ---- ② 速度维消费链 ----
+            var savePartyGt = m.State.Party.ToList();
+            var saveStratGt = m.State.StrategistId;
+            var saveSpPoolGt = m.State.SpPool; var saveSpMaxGt = m.State.SpMax;
+            m.State.Party.Clear();
+            var gtPartyUnit = new GeneralState { Id = "gtP60", Def = new GeneralDef { Id = "gtP60", Name = "试员", Str = 50, Int = 100, Hp = 100, Speed = 60 }, Level = 1 };
+            gtPartyUnit.Hp = 5000; gtPartyUnit.Msp = gtPartyUnit.MaxMsp;   // Alive=Hp>0 是 FleeChance/EnemiesActFirst 的前置（Hp 默认 0=全灭口径）；5000 防敌方先攻回合误杀干扰纯读断言
+            m.State.Party.Add(gtPartyUnit);
+            m.State.SetStrategist("gtP60");   // Int100>Str50 可任命（ChooseFormation 门控前置）
+
+            System.Func<BattleSpec> gtSpdSpec = () =>
+            {
+                var sp = new BattleSpec { Name = "速度语义之战", CanFlee = false };
+                var eg = new GeneralState { Id = "gtE60", Def = new GeneralDef { Id = "gtE60", Name = "试敌", Str = 50, Int = 50, Hp = 100, Speed = 60 }, Level = 1 };
+                eg.Hp = eg.MaxHp; eg.Msp = eg.MaxMsp;
+                sp.Enemies.Add(eg);
+                return sp;
+            };
+            var eGt = new BattleEngine(m.Db, m.State, gtSpdSpec());
+            eGt.TakeLog();   // 构造时 battle.start 行（与后续纯读无关，排空）
+
+            var bNoSpd = new Battler { Gen = new GeneralState { Id = "gtB1", Def = new GeneralDef { Id = "gtB1", Name = "疾风兵", Str = 50, Hp = 100 }, Level = 1 } };
+            var bHas60 = new Battler { Gen = new GeneralState { Id = "gtB2", Def = new GeneralDef { Id = "gtB2", Name = "缓行兵", Str = 50, Hp = 100, Speed = 60 }, Level = 1 } };
+            Check(eGt.EffSpeed(bNoSpd) == 60 && eGt.EffSpeed(bHas60) == 60,
+               "ST-GT3a 缺 Speed 武将 EffSpeed 按 60 兜底（与显式 Speed=60 同值——N-04 十八条挂起口的运行时口径）",
+               "noSpd=" + eGt.EffSpeed(bNoSpd) + " has60=" + eGt.EffSpeed(bHas60));
+            m.Db.Items["gtMount"] = new ItemDef { Id = "gtMount", Name = "试骑", Type = "mount", Value = 25 };
+            bNoSpd.Gen.Mount = "gtMount";
+            Check(eGt.EffSpeed(bNoSpd) == 85 && eGt.EffSpeed(bHas60) == 60,
+               "ST-GT3b 坐骑加成叠加于兜底速度（60+25=85；无坐骑方不变）",
+               "mounted=" + eGt.EffSpeed(bNoSpd) + " plain=" + eGt.EffSpeed(bHas60));
+            bNoSpd.Gen.Mount = "duanJian";   // Type=weapon，非坐骑
+            Check(eGt.EffSpeed(bNoSpd) == 60,
+               "ST-GT3c 非坐骑物品不计入速度（Weapon=短剑仍按兜底 60）", "withWeapon=" + eGt.EffSpeed(bNoSpd));
+            bNoSpd.Gen.Mount = "";
+            m.Db.Items.Remove("gtMount");
+
+            // ST-GT4：FleeChance 公式与钳制（0.70 基 + 均速差/10×0.05，钳 40%~95%——撤退成功率此前零断言）
+            Check(System.Math.Abs(eGt.FleeChance() - 0.70) < 1e-9,
+               "ST-GT4a 撤退率基线：双方均速相等=0.70", "chance=" + eGt.FleeChance().ToString("F4"));
+            m.State.Party[0].Def = new GeneralDef { Id = "gtP160", Name = "疾风将", Str = 50, Int = 100, Hp = 100, Speed = 160 };
+            Check(System.Math.Abs(eGt.FleeChance() - 0.95) < 1e-9,
+               "ST-GT4b 撤退率上限钳制：我方均速 +100 → 0.70+0.5 钳至 0.95", "chance=" + eGt.FleeChance().ToString("F4"));
+            m.State.Party[0].Def = new GeneralDef { Id = "gtP20", Name = "龟速将", Str = 50, Int = 100, Hp = 100, Speed = 20 };
+            eGt.Enemies[0].Gen.Def = new GeneralDef { Id = "gtE160", Name = "迅敌", Str = 50, Int = 50, Hp = 100, Speed = 160 };
+            Check(System.Math.Abs(eGt.FleeChance() - 0.40) < 1e-9,
+               "ST-GT4c 撤退率下限钳制：我方 20 vs 敌方 160（差 -140）→ 0.70-0.70 钳至 0.40", "chance=" + eGt.FleeChance().ToString("F4"));
+
+            // ST-GT5：CritChance 基础值/速度修正/鹤翼加成/钳制
+            var bFastGt = new Battler { Gen = new GeneralState { Id = "gtBF", Def = new GeneralDef { Id = "gtBF", Name = "快将", Str = 50, Hp = 100, Speed = 160 }, Level = 1 } };
+            var bSlowGt = new Battler { Gen = new GeneralState { Id = "gtBS", Def = new GeneralDef { Id = "gtBS", Name = "慢将", Str = 50, Hp = 100, Speed = 20 }, Level = 1 } };
+            Check(System.Math.Abs(eGt.CritChance(bHas60, bHas60) - 0.05) < 1e-9,
+               "ST-GT5a 会心率基线：攻守同速=0.05", "chance=" + eGt.CritChance(bHas60, bHas60).ToString("F4"));
+            Check(System.Math.Abs(eGt.CritChance(bFastGt, bSlowGt) - 0.30) < 1e-9
+               && System.Math.Abs(eGt.CritChance(bSlowGt, bFastGt) - 0.02) < 1e-9,
+               "ST-GT5b 会心率速度修正钳制：攻速±140=0.05±0.28 → 钳 30%/2%（速度差/10×0.02，±100 差仅 ±0.20 不达上钳）",
+               "fast=" + eGt.CritChance(bFastGt, bSlowGt).ToString("F4") + " slow=" + eGt.CritChance(bSlowGt, bFastGt).ToString("F4"));
+            eGt.ChooseFormation("heyi");   // 军师设阵（gtP60 已任命，Phase=Command 门控满足）
+            Check(eGt.Formation == "heyi" && System.Math.Abs(eGt.CritChance(bHas60, bHas60) - 0.15) < 1e-9,
+               "ST-GT5c 鹤翼阵会心加成 +10%：同速由 0.05 升至 0.15", "chance=" + eGt.CritChance(bHas60, bHas60).ToString("F4"));
+
+            // ST-GT6：EnemiesActFirst 均速平手判玩家先手（strict >：平手不触发敌方先攻）
+            m.State.Party[0].Def = new GeneralDef { Id = "gtP60B", Name = "试员", Str = 50, Int = 100, Hp = 100, Speed = 60 };
+            var eGt2 = new BattleEngine(m.Db, m.State, gtSpdSpec());
+            Check(eGt2.Phase == "Command" && !eGt2.EnemiesActFirst(),
+               "ST-GT6a 先攻判定：双方均速相等=玩家先手开局（Command，strict> 平手不触发）",
+               "phase=" + eGt2.Phase);
+            System.Func<BattleSpec> gtSpdSpecFast = () =>
+            {
+                var sp = new BattleSpec { Name = "速度语义之战", CanFlee = false };
+                var eg = new GeneralState { Id = "gtE61", Def = new GeneralDef { Id = "gtE61", Name = "快手敌", Str = 50, Int = 50, Hp = 100, Speed = 61 }, Level = 1 };
+                eg.Hp = eg.MaxHp; eg.Msp = eg.MaxMsp;
+                sp.Enemies.Add(eg);
+                return sp;
+            };
+            var eGt3 = new BattleEngine(m.Db, m.State, gtSpdSpecFast());
+            Check(eGt3.EnemiesActFirst() && eGt3.Phase == "EnemyLog",
+               "ST-GT6b 先攻判定：敌方均速 61>60 → 敌方先手开局（EnemyLog）",
+               "phase=" + eGt3.Phase);
+
+            // ---- ③ 死字段钉死 ----
+            var gsGt = new GameState();
+            gsGt.NewGame(m.Db);
+            gsGt.AddGeneral(m.Db, "guanYu");
+            var gtGuan = gsGt.Party.Concat(gsGt.Reserve).First(x => x.Id == "guanYu");
+            int gtStr0 = gtGuan.Def.Str, gtInt0 = gtGuan.Def.Int;
+            gsGt.GainPartyExp(m.Db, Formulas.ExpNeed(gtGuan.Level));   // 恰好升 1 级
+            Check(gtGuan.Level == 2 && gtGuan.Def.Str == gtStr0 && gtGuan.Def.Int == gtInt0,
+               "ST-GT7 升级不改变武力/智力（GrowStr/GrowInt 零消费——死字段钉死，与 ST-DT1/2 的 GrowHp 同族；N-04 挂起不得有隐性消费）",
+               "lv=" + gtGuan.Level + " str=" + gtGuan.Def.Str + "/" + gtStr0 + " int=" + gtGuan.Def.Int + "/" + gtInt0);
+
+            // 还原行军编队/任命/SP 态（selftest 不得污染全局态）
+            m.State.Party.Clear(); m.State.Party.AddRange(savePartyGt);
+            m.State.StrategistId = saveStratGt;
+            m.State.SpPool = saveSpPoolGt; m.State.SpMax = saveSpMaxGt;
+        }
+
         // ST-EC1：第 17 轮打磨（训练所/宿屋/商店经济面深审）——
         {
             // ST-EC1a/b/c：练兵核心 TrainPartyToLevel——SP 池随等级重算（旧实现只改 Level 不 RecomputeSp：
@@ -2676,7 +2831,7 @@ public static class SelfTest
             foreach (var (id, hp, msp) in saveHpEc2) { var g = m.State.Party.FirstOrDefault(x => x.Id == id); if (g != null) { g.Hp = hp; g.Msp = msp; } }
         }
 
-        // 逐条打印全部断言结果（392+ 条）：PASS 与 FAIL 都走 stdout（GD.Print）——
+        // 逐条打印全部断言结果：PASS 与 FAIL 都走 stdout（GD.Print）——
         // 原实现把 FAIL 走 PushError(stderr)，headless 下 stderr 不落 stdout，导致失败内容完全不可见。
         // 每条一行纯文本，便于 grep 与 CI 解析；FAIL 行含 ctx / expr / src 三段定位信息。
         foreach (var l in ok) GD.Print(l);
