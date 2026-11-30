@@ -1040,6 +1040,66 @@ public static class SelfTest
             while (m.Ui.IsBlocked) m.Ui.Pop();
         }
 
+        // ST-MP2：第 20 轮打磨（地图场景渲染面）——Setup 落点占位时序（P2-20）+ 剧情选项面板几何契约（P2-21）
+        {
+            // ST-MP2a：新图 NPC 占位格落点应被挡并就近校正——旧 Setup「先校正后填 _npcs」，新图 NPC 格
+            // 在字典就绪前不挡 → 玩家与 NPC 叠层出生（EnterMap 每次新建场景，此路径生产可达）
+            var mapNpc = new MapDef { Id = "st_mp2_npc", Name = "st-mp2", W = 5, H = 5,
+                Tiles = new List<string> { ".....", ".....", ".....", ".....", "....." },
+                Npcs = new List<NpcDef> { new NpcDef { X = 2, Y = 2, Name = "st-mp2-npc" } } };
+            var msNpc = new Tstd.Scenes.MapScene();
+            int mp2SaveX = m.State.X, mp2SaveY = m.State.Y;
+            msNpc.Setup(mapNpc, 2, 2);   // 落点=NPC 格
+            var fpx = typeof(Tstd.Scenes.MapScene).GetField("_px", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var fpy = typeof(Tstd.Scenes.MapScene).GetField("_py", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            int npcX = (int)fpx.GetValue(msNpc)!, npcY = (int)fpy.GetValue(msNpc)!;
+            Check(npcX == 2 && npcY == 3,
+               "ST-MP2a 新图 NPC 占位格落点被挡并 BFS 就近校正（旧实现字典未填充 → 叠层出生）",
+               "px=" + npcX + " py=" + npcY);
+
+            // ST-MP2b：复用实例 Setup 他图，落点恰为旧图 NPC 格不得误校正——旧 _npcs 残留误判阻挡
+            var mapOld = new MapDef { Id = "st_mp2_old", Name = "st-mp2", W = 5, H = 5,
+                Tiles = new List<string> { ".....", ".....", ".....", ".....", "....." },
+                Npcs = new List<NpcDef> { new NpcDef { X = 0, Y = 0, Name = "st-mp2-old" } } };
+            var mapNew = new MapDef { Id = "st_mp2_new", Name = "st-mp2", W = 5, H = 5,
+                Tiles = new List<string> { ".....", ".....", ".....", ".....", "....." },
+                Npcs = new List<NpcDef> { new NpcDef { X = 4, Y = 4, Name = "st-mp2-new" } } };
+            var msRe = new Tstd.Scenes.MapScene();
+            msRe.Setup(mapOld, 2, 2);
+            msRe.Setup(mapNew, 0, 0);   // (0,0) 在 mapNew 可走、在旧图 mapOld 是 NPC 格
+            int reX = (int)fpx.GetValue(msRe)!, reY = (int)fpy.GetValue(msRe)!;
+            Check(reX == 0 && reY == 0,
+               "ST-MP2b 旧图 NPC 残留不误判新图落点（旧实现误校正至 (0,1)）",
+               "px=" + reX + " py=" + reY);
+            m.State.X = mp2SaveX; m.State.Y = mp2SaveY;   // 还原落点（selftest 不得污染全局态）
+
+            // ST-MP2c/d：剧情选项面板几何契约——旧 52+38n 与 MenuPanel 36 行距不符且无 14 行封顶
+            var ms21 = new Tstd.Scenes.MapScene();
+            var sc21 = new GameState();
+            sc21.NewGame(m.Db);
+            var ch21 = new List<ChoiceDef>();
+            for (int i = 0; i < 20; i++) ch21.Add(new ChoiceDef { Text = "st-mp2-" + i });
+            var show21 = typeof(Tstd.Scenes.MapScene).GetMethod("ShowChoices", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            show21.Invoke(ms21, new object[] { sc21, ch21, "st-mp2", (System.Action)(() => { }), null });
+            var stack21 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var p21 = stack21.Count == 1 ? stack21[0] as Tstd.Ui.MenuPanel : null;
+            Check(p21 != null, "ST-MP2d 前置：20 选项剧情菜单弹出", "stack=" + stack21.Count);
+            Check(p21 != null && p21.Size.Y == 52 + 36 * 14 && p21.Position.Y + p21.Size.Y <= 720f,
+               "ST-MP2d >14 选项按 Min(n,14) 封顶且不出 720 视口（旧 52+38n=812 → 底缘 1062 冲出）",
+               "h=" + (p21?.Size.Y ?? -1) + " bottom=" + ((p21?.Position.Y ?? -1) + (p21?.Size.Y ?? -1)));
+            System.Func<Tstd.Ui.MenuPanel, string> contained21 = panel =>
+            {
+                var rows = (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(panel)!;
+                if (rows.Count < 14) return "rows=" + rows.Count;
+                float lastBottom = rows[13].Position.Y + 23f;   // 23=字号19行盒；第 15 行起随滚动窗口隐藏
+                return "panelH=" + panel.Size.Y.ToString("0") + " lastBottom=" + lastBottom.ToString("0");
+            };
+            var rows21 = p21 == null ? null : (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(p21)!;
+            Check(rows21 != null && rows21.Count == 20 && rows21[13].Visible && !rows21[14].Visible && p21!.Size.Y >= 42 + 36 * 14,
+               "ST-MP2c 选项面板 14 行滚动窗口且底部行不沉出面板背景（旧 52+38n 无封顶 → 第 15+ 行画在背景外）", contained21(p21!));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+        }
+
         // ST-SC16：全库敌数 ≤ 同屏显示上限 4（P1-5：wuzhangyuan 终章战曾 5 敌，第 5 个无名/无血/无选中/无跳字）
         {
             int overCap = 0; string? firstOver = null;

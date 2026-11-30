@@ -45,6 +45,11 @@ public partial class MapScene : Node2D
     public void Setup(MapDef map, int x, int y)
     {
         _map = map;
+        // NPC 占位表先行填充（P2-20）：Blocked/NearestWalkable 都要读 _npcs——旧顺序「先校正后填表」有两方向缺陷：
+        // ① 新图 NPC 格落点进字典前不挡 → 玩家与 NPC 叠层出生（EnterMap 每次新建场景，此路径生产可达）；
+        // ② 同一实例再次 Setup 他图时旧图 NPC 字典残留 → 落点恰为旧图 NPC 格被误判阻挡 → 静默挪到别的格。
+        _npcs.Clear();
+        foreach (var n in map.Npcs) _npcs[n.X + "," + n.Y] = n;
         // 落点安全网：越界/被阻挡的进图坐标自动就近校正（神行符旧坐标口径、越界存档、脏 Warp 的落点不再全封锁卡死，P0）
         if (!InBounds(x, y) || Blocked(x, y)) (x, y) = NearestWalkable(x, y);
         // 校正值回写 State（P2-6）：Origin() 相机读 st.X/Y——旧实现只改局部 _px/_py，
@@ -53,8 +58,6 @@ public partial class MapScene : Node2D
         stW.X = x; stW.Y = y;
         _px = x; _py = y;
         _drawPos = TileTopLeft(x, y);
-        _npcs.Clear();
-        foreach (var n in map.Npcs) _npcs[n.X + "," + n.Y] = n;
         _exitLock = IsExitTile(x, y);
         // P0-1 按需重绘：水格扫描（决定是否轮询水波帧）+ dirty 基线快照
         _hasWater = false;
@@ -278,11 +281,11 @@ public partial class MapScene : Node2D
                         foreach (var f in t.SetFlags) st.AddFlag(f);
                     ApplyGains(st, t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems, t.SetFlag, t.LeaveIds);
                     _pendingWarp = t.Warp;   // 结算完成后传送（Warp 支持激活）
-            if (!string.IsNullOrEmpty(t.PartyMode))
-            {
-                if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
-                else if (t.PartyMode == "restore") st.ExitSoloLine();
-            }
+                    if (!string.IsNullOrEmpty(t.PartyMode))
+                    {
+                        if (t.PartyMode.StartsWith("single:")) st.EnterSoloLine(t.PartyMode.Substring(7));
+                        else if (t.PartyMode == "restore") st.ExitSoloLine();
+                    }
                     Main.I.Ui.ShowMessages(GainMessages(t.JoinIds, t.GiveGold, t.GiveProvisions, t.GiveItems),
                         () => Main.I.Ui.ShowMessages(t.After));
                 }
@@ -412,6 +415,13 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
     // 右缘钳制（P1-4）：jizhou 18 字选项 + 已错过后缀 = 24 字 → w=520，pos.X=520 时右缘 1040 超出 960 视口被裁；
     // 保持竖向 pos.Y 不变，宽面板向左让位（右缘始终留 8px 边）。
     float px = System.Math.Min(520f, 960f - w - 8f);
+    // 面板高 = MenuPanel 行几何（行距 36）且 14 行封顶（UiLayer MaxRows 同口径）——旧 52+38n：
+    // ① 行距系数 38 ≠ MenuPanel 实际 36，每行多 2px 背景冗余；
+    // ② 无 14 行封顶：n>14 时滚动窗口只显示 14 行而面板仍按 n 行分配高度（底部死区），
+    //    n≥12 时面板底缘 250+52+38n 冲出 720 视口（n=20 → 250+812=1062，红条实证）。
+    float ph = 52 + 36 * System.Math.Min(choices.Count, 14);
+    // 竖向钳制（与右缘钳制同一思路）：高面板向视口内让位、底缘留 8px（现有数据 n≤3 → ph=160 → py 仍为 250，零回归）
+    float py = System.Math.Min(250f, 720f - ph - 8f);
     Main.I.Ui.ShowMenu(title ?? L.T("story.choice"), opts, i =>
     {
         if (!usable[i])
@@ -423,7 +433,7 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         ApplyChoice(st, choices[i], then);
     },
     onCancel,   // null=仅关面板不结算（NPC 不选）；触发器调用点显式传 then（剧情继续）
-    pos: new Vector2(px, 250), size: new Vector2(w, 52 + 38 * choices.Count));
+    pos: new Vector2(px, py), size: new Vector2(w, ph));
 }
 
     /// <summary>应用选项结果：写旗标 / 记仁善 / 给奖励 / 显示后续叙述。</summary>
