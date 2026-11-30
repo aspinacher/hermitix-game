@@ -1648,6 +1648,38 @@ public static class SelfTest
                "n=" + tpys + " at=" + string.Join(",", tpysAt));
         }
 
+        // ST-DL2：第 26 轮章链修复回归（ch2_end/ch3_end 与其余 7 章同构走标准模式——旧实现两章末旗标走 SetFlags→AddFlag 不展开章链，ch3_begin/ch4_begin 无置位源→world1 t_gate_xinye、jiangxia 图级门、xinye 隐藏武器线、longzhong t_gu1 全锁死，主线第二章末软锁）
+        {
+            // ST-DL2a/b：古城/卧龙两处章末触发器按标准模式接盘（SetFlag=章末旗标走 ApplyStoryFlag 章链展开+SyncChapter 推进章号；自标记移入 SetFlags 走 AddFlag，一次性语义不变）
+            var gcTrg = m.Db.GetMap("guanyu_road")?.Triggers.FirstOrDefault(t => t.Flag == "t_gucheng");
+            var guTrg = m.Db.GetMap("longzhong")?.Triggers.FirstOrDefault(t => t.Flag == "t_gu3");
+            Check(gcTrg != null && gcTrg.SetFlag == "ch2_end" && gcTrg.SetFlags != null && gcTrg.SetFlags.Contains("t_gucheng"),
+               "ST-DL2a 古城 t_gucheng 按标准模式置 ch2_end（章链展开解锁 ch3_begin；旧 ch2_end 走 SetFlags 不展开→第三章入口全锁）",
+               gcTrg == null ? "trg=null" : "SetFlag=" + gcTrg.SetFlag + " SetFlags=[" + string.Join(",", gcTrg.SetFlags ?? new List<string>()) + "]");
+            Check(guTrg != null && guTrg.SetFlag == "ch3_end" && guTrg.SetFlags != null && guTrg.SetFlags.Contains("t_gu3"),
+               "ST-DL2b 卧龙 t_gu3 按标准模式置 ch3_end（章链展开解锁 ch4_begin→world1 t_gate_jiangxia；旧 ch3_end 不展开→江夏图级门锁死）",
+               guTrg == null ? "trg=null" : "SetFlag=" + guTrg.SetFlag + " SetFlags=[" + string.Join(",", guTrg.SetFlags ?? new List<string>()) + "]");
+
+            // ST-DL2c（不变量）：全库每一章 EndFlag 均有「SetFlag=章末旗标」标准模式置位源（章链展开不依赖人工维护）
+            var dl2Miss = new List<string>();
+            var dl2Seen = new List<string>();
+            foreach (var ch2def in m.Db.Chapters)
+            {
+                bool found = false; string? setter = null;
+                foreach (var mp in m.Db.Maps.Values)
+                {
+                    if (found) break;
+                    foreach (var t2 in mp.Triggers)
+                        if (t2.SetFlag == ch2def.EndFlag) { found = true; setter = mp.Id + "/" + t2.Flag; break; }
+                }
+                dl2Seen.Add(ch2def.Id + "=" + (found ? setter : "MISSING"));
+                if (!found) dl2Miss.Add(ch2def.Id + ":" + ch2def.EndFlag);
+            }
+            Check(dl2Miss.Count == 0,
+               "ST-DL2c 9/9 章末旗标均有 SetFlag 标准置位源（章链→下一章 begin 自动解锁）",
+               "missing=" + string.Join(",", dl2Miss) + " | seen=" + string.Join(",", dl2Seen));
+        }
+
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）
         m.State.ApplyStoryFlag("ch1_end", m.Db);
         Check(m.State.Flags.Contains("ch2_begin"), "章节推进：ch1_end 自动解锁 ch2_begin");

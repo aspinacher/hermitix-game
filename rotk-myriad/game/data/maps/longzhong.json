@@ -67,9 +67,9 @@
       "JoinIds": [
         "zhuGeLiang"
       ],
-      "SetFlag": "t_gu3",
+      "SetFlag": "ch3_end",
       "SetFlags": [
-        "ch3_end"
+        "t_gu3"
       ],
       "After": [
         "卧龙出山！军师诸葛亮加入队伍。",

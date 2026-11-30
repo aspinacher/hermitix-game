@@ -211,9 +211,9 @@
         ],
         "CanFlee": false
       },
-      "SetFlag": "t_gucheng",
+      "SetFlag": "ch2_end",
       "SetFlags": [
-        "ch2_end"
+        "t_gucheng"
       ],
       "PartyMode": "restore",
       "JoinIds": [
