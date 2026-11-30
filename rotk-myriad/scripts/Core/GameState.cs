@@ -199,7 +199,7 @@ public sealed class GameState
         // 原作实证开局：宫殿内仅刘备；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次加入
         AddGeneral(db, "liuBei");
         Bag["huiYao"] = 3;
-        LearnTactic("huoLian");   // 刘备初始兵法：火炼（数值原创）
+        LearnTactic("lianHuo");    // 刘备初始兵法：练火计（M6 练火，SP2；威力 N-01 占位）
     }
 
     // ===== 存档（民居设施）：user://save.json，原子写 =====

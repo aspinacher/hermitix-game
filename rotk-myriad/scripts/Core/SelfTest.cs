@@ -216,6 +216,116 @@ public static class SelfTest
             st.DismissStrategist();
             return !st.CanUseTactics && !st.IsStrategist("liuBei");
         });
+        // ===== CL-07 策略 40 计（M6 全清单）=====
+        // M6 取证三元组（id → 日文原词, SP）：说明书证据级，改动任一项即红 bar FAIL
+        var m6 = new Dictionary<string, (string jp, int sp)>
+        {
+            ["lianHuo"] = ("練火", 2), ["yeHuo"] = ("業火", 4), ["yanRe"] = ("炎熱", 6), ["daRe"] = ("大熱", 6), ["huoShen"] = ("火神", 8),
+            ["shuiTu"] = ("水途", 3), ["shuiXing"] = ("水星", 5), ["shuiLei"] = ("水雷", 6), ["hongShui"] = ("洪水", 8), ["shuiLong"] = ("水龍", 10),
+            ["luoMu"] = ("落木", 4), ["liuMu"] = ("流木", 4), ["luoShi"] = ("落石", 6), ["touShi"] = ("投石", 8), ["jiShi"] = ("激石", 10),
+            ["chiXin"] = ("赤心", 2), ["tongXian"] = ("銅仙", 4), ["yinXian"] = ("銀仙", 6), ["wanFu"] = ("完復", 8), ["jinXian"] = ("金仙", 4),
+            ["ceJian"] = ("策減", 8), ["ceMian"] = ("策免", 16), ["jiMian"] = ("撃免", 12), ["jieCe"] = ("解策", 8), ["anSha"] = ("暗殺", 16),
+            ["yiXin"] = ("疑心", 6), ["fuSha"] = ("縛殺", 12), ["liJian"] = ("離間", 8), ["liFan"] = ("離反", 16), ["chaoMa"] = ("嘲馬", 4),
+            ["weiTui"] = ("偽退", 8), ["xueLu"] = ("血路", 8), ["xinLuan"] = ("心乱", 4), ["ceFan"] = ("策返し", 8), ["jieZhen"] = ("解陣", 16),
+            ["xianJing"] = ("陥穽", 12), ["yanDun"] = ("煙遁", 8), ["zhaoHun"] = ("招魂", 32), ["shaDu"] = ("殺毒", 4), ["suoDi"] = ("縮地", 8),
+        };
+        Check("CL-07 策略清单对齐 M6：40 计（id/日文原词/SP 逐条取证值）+ 五族 5/5/5/5/20", () =>
+        {
+            var ts = main.Db.Tactics;
+            if (ts.Count != 40) return false;
+            if (ts.Select(t => t.Id).Distinct().Count() != 40) return false;
+            foreach (var t in ts)
+            {
+                if (!m6.TryGetValue(t.Id, out var exp)) return false;      // 出现清单外 id
+                if (t.NameJp != exp.jp || t.Sp != exp.sp) return false;    // 日文原词/SP 与 M6 不符
+            }
+            return m6.Count == 40                                                        // 清单 40 无遗漏
+                && ts.Count(t => t.School == "fire") == 5 && ts.Count(t => t.School == "water") == 5
+                && ts.Count(t => t.School == "stone") == 5 && ts.Count(t => t.School == "heal") == 5
+                && ts.Count(t => t.School == "special") == 20
+                // target 族口径：火/水/石=one、回復=all（M6「全軍」家族级标注读法）
+                && ts.Where(t => t.School is "fire" or "water" or "stone").All(t => t.Target == "one")
+                && ts.Where(t => t.School == "heal").All(t => t.Target == "all");
+        });
+        Check("CL-07 白名单与占位口径：school 五族/target one|all/sp>0/N-01 占位非负 + 刘备初始兵法迁移", () =>
+        {
+            foreach (var t in main.Db.Tactics)
+            {
+                if (t.School is not ("fire" or "water" or "stone" or "heal" or "special")) return false;
+                if (t.Target is not ("one" or "all")) return false;
+                if (t.Sp <= 0 || t.Power < 0 || t.LearnLevel < 1) return false;
+                if (t.Name.Length == 0 || t.NameJp.Length == 0) return false;
+            }
+            var st = new GameState();
+            st.NewGame(main.Db);
+            if (!st.LearnedTactics.SequenceEqual(new[] { "lianHuo" })) return false;   // 火炼→练火计迁移
+            var lian = main.Db.GetTactic("lianHuo");
+            return lian != null && lian.School == "fire" && lian.Sp == 2 && lian.NameJp == "練火";
+        });
+        Check("CL-07 ValidateTactics 数据门：heal/special 族 CL-21 前不得被习得 + 死链拦截", () =>
+        {
+            var blocked = new Data();
+            blocked.Tactics.Add(new TacticDef { Id = "t1", Name = "测", NameJp = "測", School = "heal", Sp = 2, Target = "all", LearnLevel = 1 });
+            blocked.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "t1" } });
+            blocked.Validate();
+            if (!blocked.Errors.Any(e => e.Contains("CL-21 前不可被"))) return false;
+            var dead = new Data();
+            dead.Tactics.Add(new TacticDef { Id = "f1", Name = "测", NameJp = "測", School = "fire", Sp = 2, Target = "one", Power = 1, LearnLevel = 1 });
+            dead.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "nope" } });
+            dead.Validate();
+            if (!dead.Errors.Any(e => e.Contains("习得死链"))) return false;
+            var clean = new Data();
+            clean.Tactics.Add(new TacticDef { Id = "f1", Name = "测", NameJp = "測", School = "fire", Sp = 2, Target = "one", Power = 1, LearnLevel = 1 });
+            clean.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "f1" } });
+            clean.Validate();
+            return clean.Errors.Count == 0;                                            // 合法习得零误报
+        });
+        Check("CL-07 兵法消耗走 SP 口径（M6）：练火计扣 2（非旧 mp=8）+ 不足拒用 + 单体伤害生效", () =>
+        {
+            GD.Seed(4242);
+            var spec = new BattleSpec { Name = "自检兵法" };
+            var liu = new Battler
+            {
+                Id = "liuBei", Name = "刘　备", IsPlayer = true,
+                Hp = 500, MaxHp = 500, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40, Int = 1000,
+            };
+            spec.Players.Add(liu);
+            spec.Enemies.Add(new Battler { Id = "m1", Name = "自检黄巾", Hp = 8, MaxHp = 8, Str = 1, Def = 0, Spd = 60, Exp = 12, Gold = 7 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int guard = 0;
+            var lines = new List<string>();
+            bool used = false;
+            while (!eng.Ended && guard++ < 100)
+            {
+                lines.AddRange(eng.TakeLog());
+                eng.Continue();
+                lines.AddRange(eng.TakeLog());
+                if (eng.Phase == "Command" && eng.Current() == liu)
+                {
+                    if (!used) { eng.ChooseTactic("lianHuo", 0); used = true; }   // SP=2：Int1000 必破防 8
+                    else eng.ChooseAttack(0);
+                }
+            }
+            if (!used || !eng.Result.Win) return false;
+            if (liu.Mp != 90 - 2) return false;                                  // 扣 SP=2（旧 mp 口径 8 即 FAIL）
+            if (spec.Enemies[0].Hp != 0) return false;                           // 伤害生效且击倒
+            // 策略不足拒绝：Mp=1 时拒用且不扣费
+            var poor = new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 50, MaxHp = 50, Mp = 1, MaxMp = 1, Str = 10, Def = 10, Spd = 40, Int = 10 };
+            var spec2 = new BattleSpec { Name = "自检兵法2" };
+            spec2.Players.Add(poor);
+            spec2.Enemies.Add(new Battler { Id = "m2", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            int g2 = 0;
+            var lines2 = new List<string>();
+            while (!eng2.Ended && g2++ < 20)
+            {
+                lines2.AddRange(eng2.TakeLog());
+                eng2.Continue();
+                lines2.AddRange(eng2.TakeLog());
+                if (eng2.Phase == "Command" && eng2.Current() == poor) eng2.ChooseTactic("lianHuo", 0);
+            }
+            return poor.Mp == 1 && lines2.Count(x => x.Contains("策略不足")) >= 1 && lines2.All(x => !x.Contains("施展"));  // 拒用：不扣费、无兵法伤害行
+        });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {
             var x = main.Db.GetMap("xuzhou");

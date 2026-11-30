@@ -187,9 +187,13 @@ public sealed class BattleEngine
     {
         var tac = Main.I.Db.GetTactic(tacticId);
         if (_current == null || tac == null) return;
-        if (_current.Mp < tac.Mp) { _log.Add(T2.T("battle.mpLack")); AfterAct(); return; }
-        _current.Mp -= tac.Mp;
-        if (tac.Target == "allEnemy")
+        // CL-07：消耗口径由 per-tactic mp 改为 M6 SP（CL-20 军师 SP 池即此值；
+        // interim 桥接：SP 值暂由武将个人 Mp 垫付，CL-20 落地 SP 池后切换扣费源，届时本方法仅改扣费对象）
+        if (_current.Mp < tac.Sp) { _log.Add(T2.T("battle.mpLack")); AfterAct(); return; }
+        _current.Mp -= tac.Sp;
+        // CL-07 target 口径 one|all（M6）：all=全体敌将；one=单体敌将。
+        // 回復族 target=all 但其效果属 CL-21（Validate 已拦习得，当前数据流不可达 heal/special）。
+        if (tac.Target == "all")
         {
             foreach (var e in Spec.Enemies.Where(e => e.Alive))
             {
@@ -201,9 +205,7 @@ public sealed class BattleEngine
         }
         else
         {
-            var t = tac.Target == "ally"
-                ? Spec.Players.ElementAtOrDefault(targetIdx)
-                : Spec.Enemies.ElementAtOrDefault(targetIdx);
+            var t = Spec.Enemies.ElementAtOrDefault(targetIdx);
             if (t == null || !t.Alive) { AfterAct(); return; }
             int dmg = RollDamage(tac.Power + _current.Int, t.Def).Damage;
             t.Hp = Math.Max(0, t.Hp - dmg);

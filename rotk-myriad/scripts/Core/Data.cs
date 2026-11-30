@@ -37,10 +37,13 @@ public sealed class ItemDef
 public sealed class TacticDef
 {
     public string Id { get; set; } = "";
-    public string Name { get; set; } = "";
-    public int Mp { get; set; }
-    public string Target { get; set; } = "enemy";   // enemy | ally | allEnemy | allAlly
-    public int Power { get; set; }
+    public string Name { get; set; } = "";              // 描述性译名（中文正式名待 ROM 文本域，Q）
+    public string NameJp { get; set; } = "";            // 说明书/ROM 日文原词（M6 取证值）
+    public string School { get; set; } = "special";     // fire | water | stone | heal | special（M6 五族）
+    public int Sp { get; set; }                         // M6 SP 消耗（CL-20 军师 SP 池即此口径；当前 interim 由个人 Mp 垫付）
+    public string Target { get; set; } = "one";         // one | all（CL-07 M6 口径；ally/heal 族目标语义待 CL-21）
+    public int Power { get; set; }                      // E:N-01 威力占位，正本导入后回验
+    public int LearnLevel { get; set; } = 1;            // E:N-01 习得等级占位，正本导入后回验
     public string Desc { get; set; } = "";
 }
 
@@ -222,5 +225,38 @@ public sealed class Data
             if (string.IsNullOrEmpty(c.Id) || string.IsNullOrEmpty(c.Title)) Errors.Add($"章节空 id/title: {c.Id}");
             if (GetMap(c.StartMap) == null) Errors.Add($"章节起始图死链: {c.Id}→{c.StartMap}");
         }
+        ValidateTactics();
+    }
+
+    /// <summary>
+    /// 兵法表白名单校验（CL-07，M6）：school 五族 / target one|all / sp>0 / 占位非负。
+    /// 附加两道数据门：① 武将习得死链；② 回復/特殊族效果未实现（CL-21）前不得被习得——
+    /// 防未实现效果族经数据侧提前流入战斗引擎。CL-21 落地后拆除门②。
+    /// </summary>
+    private void ValidateTactics()
+    {
+        var ids = new HashSet<string>();
+        foreach (var t in Tactics)
+        {
+            if (string.IsNullOrEmpty(t.Id) || string.IsNullOrEmpty(t.Name)) Errors.Add($"兵法空 id/name: {t.Id}");
+            if (!ids.Add(t.Id)) Errors.Add($"兵法 id 重复: {t.Id}");
+            if (string.IsNullOrEmpty(t.NameJp)) Errors.Add($"兵法缺日文原词 nameJp: {t.Id}");
+            if (t.School is not ("fire" or "water" or "stone" or "heal" or "special"))
+                Errors.Add($"兵法 school 非法: {t.Id}({t.School})");
+            if (t.Target is not ("one" or "all"))
+                Errors.Add($"兵法 target 非法: {t.Id}({t.Target})");
+            if (t.Sp <= 0) Errors.Add($"兵法 SP≤0: {t.Id}");
+            if (t.Power < 0) Errors.Add($"兵法 power 负值: {t.Id}");
+            if (t.LearnLevel < 1) Errors.Add($"兵法 learnLevel<1: {t.Id}");
+        }
+        foreach (var g in Generals)
+            foreach (var tid in g.Tactics)
+            {
+                // 表内查找而非 _tactics 字典：Data.Load 外手工构造的实例同样可校验（selftest 红 bar 用）
+                var t = Tactics.FirstOrDefault(x => x.Id == tid);
+                if (t == null) { Errors.Add($"武将 {g.Id} 习得死链兵法: {tid}"); continue; }
+                if (t.School is "heal" or "special")
+                    Errors.Add($"兵法 {tid}({t.School}) 效果 CL-21 前不可被 {g.Id} 习得");
+            }
     }
 }

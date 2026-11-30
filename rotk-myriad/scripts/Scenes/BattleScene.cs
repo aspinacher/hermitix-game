@@ -84,13 +84,7 @@ public partial class BattleScene : Node2D
                         Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
                         break;
                     }
-                    Main.I.Ui.ShowMenu(T2.T("battle.tactic"), tacs.ConvertAll(t => T2.T("battle.tacticCost", t.Name, t.Mp)), i =>
-                    {
-                        var tac = tacs[i];
-                        if (cur.Mp < tac.Mp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
-                        if (tac.Target == "allEnemy") { _eng.ChooseTactic(tac.Id, 0); Pump(); }
-                        else BeginTarget(false, tac.Id);
-                    }, ShowCommand, cmdPos, cmdSize);
+                    ShowTacticMenu(cur, tacs);
                     break;
                 case 2:
                     var goods = BagGoods();
@@ -115,6 +109,51 @@ public partial class BattleScene : Node2D
             .Select(t => t!)
             .ToList();
     }
+
+    /// <summary>
+    /// CL-07：兵法菜单按 school 分组显示 SP（M6 口径）。组序固定 火→水→落石→回復→特殊（与 M6 清单序一致）；
+    /// 组头行为标题行（MenuWindow 导航跳过、确认不执行）。消耗口径=sp（M6），当前 interim 由个人 Mp 垫付。
+    /// </summary>
+    private void ShowTacticMenu(Battler cur, List<TacticDef> tacs)
+    {
+        var cmdPos = new Vector2(790f, 380f);
+        var cmdSize = new Vector2(560f, 376f);
+        var order = new[] { "fire", "water", "stone", "heal", "special" };
+        var options = new List<string>();
+        var shown = new List<TacticDef>();     // 与 options 行并列的可选兵法（组头位占 null）
+        var skip = new HashSet<int>();
+        foreach (var school in order)
+        {
+            var group = tacs.Where(t => t.School == school).ToList();
+            if (group.Count == 0) continue;
+            options.Add(SchoolLabel(school));
+            shown.Add(null!);
+            skip.Add(options.Count - 1);
+            foreach (var t in group)
+            {
+                options.Add(T2.T("battle.tacticCost", t.Name, t.Sp));
+                shown.Add(t);
+            }
+        }
+        Main.I.Ui.ShowMenu(T2.T("battle.tactic"), options, i =>
+        {
+            var tac = shown[i];
+            if (tac == null) return;
+            if (cur.Mp < tac.Sp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
+            if (tac.Target == "all") { _eng.ChooseTactic(tac.Id, 0); Pump(); }
+            else BeginTarget(false, tac.Id);
+        }, ShowCommand, cmdPos, cmdSize, skip);
+    }
+
+    /// <summary>school → 组头文案（字面量键，走 doc gate D4；顺序即 M6 清单序）。</summary>
+    private static string SchoolLabel(string school) => school switch
+    {
+        "fire" => T2.T("battle.school.fire"),
+        "water" => T2.T("battle.school.water"),
+        "stone" => T2.T("battle.school.stone"),
+        "heal" => T2.T("battle.school.heal"),
+        _ => T2.T("battle.school.special"),
+    };
 
     private List<(string id, ItemDef def, int count)> BagGoods()
     {

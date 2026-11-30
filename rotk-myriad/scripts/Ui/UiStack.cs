@@ -33,12 +33,13 @@ public partial class UiStack : CanvasLayer
         Push(new MsgBox(this, lines, onDone));
     }
 
+    /// <param name="skipRows">组头行索引（不可选，导航跳过）——CL-07 兵法菜单按 school 分组用。</param>
     public void ShowMenu(string title, List<string> options, Action<int> onPick, Action? onCancel = null,
-                         Vector2? pos = null, Vector2? size = null)
+                         Vector2? pos = null, Vector2? size = null, HashSet<int>? skipRows = null)
     {
         var p = pos ?? new Vector2(440, 220);
         var s = size ?? new Vector2(560, 120 + 64 * options.Count);
-        Push(new MenuWindow(this, title, options, onPick, onCancel, p, s));
+        Push(new MenuWindow(this, title, options, onPick, onCancel, p, s, skipRows));
     }
 }
 
@@ -122,13 +123,15 @@ public partial class MenuWindow : Control
     private readonly Action<int> _onPick;
     private readonly Action? _onCancel;
     private readonly string _title;
+    private readonly HashSet<int> _skip;   // 组头行：不可选、导航跳过、置灰渲染
     private int _index;
     private int _scroll;
 
     public MenuWindow(UiStack layer, string title, List<string> options, Action<int> onPick,
-                      Action? onCancel, Vector2 pos, Vector2 size)
+                      Action? onCancel, Vector2 pos, Vector2 size, HashSet<int>? skipRows = null)
     {
         _layer = layer; _title = title; _options = options; _onPick = onPick; _onCancel = onCancel;
+        _skip = skipRows ?? new HashSet<int>();
         Position = pos; Size = size;
     }
 
@@ -140,7 +143,8 @@ public partial class MenuWindow : Control
         _scroll = _options.Count <= maxRows ? 0 : Math.Clamp(_index - (maxRows - 1), 0, _options.Count - maxRows);
         for (int i = _scroll; i < Math.Min(_scroll + maxRows, _options.Count); i++)
         {
-            bool sel = i == _index;
+            bool head = _skip.Contains(i);
+            bool sel = i == _index && !head;
             var y = 74 + (i - _scroll) * 56;
             DrawString(font, new Vector2(28, y), sel ? "▶" : "　", HorizontalAlignment.Left, -1, 30, sel ? Pal.Accent : Pal.TextDim);
             DrawString(font, new Vector2(76, y), _options[i], HorizontalAlignment.Left, Size.X - 120, 30, sel ? Pal.TextMain : Pal.TextDim);
@@ -156,9 +160,24 @@ public partial class MenuWindow : Control
             { _layer.Pop(); _onCancel?.Invoke(); }
             return;
         }
-        if (Input.JustPressed(Wanxiang.Core.GAct.Down)) { _index = (_index + 1) % _options.Count; QueueRedraw(); }
-        else if (Input.JustPressed(Wanxiang.Core.GAct.Up)) { _index = (_index - 1 + _options.Count) % _options.Count; QueueRedraw(); }
-        else if (Input.JustPressed(Wanxiang.Core.GAct.Confirm)) { _layer.Pop(); _onPick(_index); }
+        if (Input.JustPressed(Wanxiang.Core.GAct.Down)) { _index = NextSelectable(_index, 1); QueueRedraw(); }
+        else if (Input.JustPressed(Wanxiang.Core.GAct.Up)) { _index = NextSelectable(_index, -1); QueueRedraw(); }
+        else if (Input.JustPressed(Wanxiang.Core.GAct.Confirm))
+        {
+            if (_skip.Contains(_index)) return;                      // 组头行不可执行
+            _layer.Pop(); _onPick(_index);
+        }
         else if (Input.JustPressed(Wanxiang.Core.GAct.Cancel)) { _layer.Pop(); _onCancel?.Invoke(); }
+    }
+
+    /// <summary>从当前行向 dir 方向寻找下一条可选行（跳过组头；无可选则原地不动）。</summary>
+    private int NextSelectable(int from, int dir)
+    {
+        for (int step = 1; step <= _options.Count; step++)
+        {
+            int i = ((from + dir * step) % _options.Count + _options.Count) % _options.Count;
+            if (!_skip.Contains(i)) return i;
+        }
+        return from;
     }
 }
