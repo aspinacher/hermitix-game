@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Wanxiang.Core;
+using Wanxiang.Scenes;
 
 namespace Wanxiang;
 
@@ -570,6 +571,82 @@ public static class SelfTest
             eng.ChooseAttack(0);                                                       // 情报调用不影响后续指令
             var log2 = eng.TakeLog();
             return spec.Enemies[0].Hp < hpBefore && log2.Count > 0;                    // 战斗照常推进
+        });
+        Check("CL-11 M3 命令键齐备：はなす/しらべる/たいれつ/どうぐ(つかう/わたす)/さくりゃく + 全局无缺失", () =>
+        {
+            foreach (var k in new[]
+            {
+                "field.speak", "field.search", "field.tairetsu", "field.sakuryaku",
+                "field.itemAct", "field.use", "field.give", "field.noGiveTarget",
+                "field.giveRefused", "field.noFieldTactic", "field.tactic", "field.tacticHealed",
+                "field.nobody", "field.nothingFound",
+            })
+            {
+                var v = T2.T(k);
+                if (v.Length == 0 || v.Contains("【")) return false;
+            }
+            // 占位符元数：giveRefused=2、tacticHealed=2、nothingFound/nobody/noGiveTarget/noFieldTactic=0
+            if (T2.T("field.giveRefused", "甲", "乙").Length == 0) return false;
+            return T2.T("field.tacticHealed", "甲", 5).Length > 0;
+        });
+        Check("CL-11 はなす 面向交互（M3）：面向格 NPC 解析四向精确；异向不得命中（走查徐州役所）", () =>
+        {
+            var x = main.Db.GetMap("xuzhou");
+            if (x == null) return false;
+            var n = x.Npcs.FirstOrDefault(v => v.Name == "史書官");
+            if (n == null) return false;
+            int nx = n.X, ny = n.Y;
+            // 四向站位均可命中（面向=同轴邻格）
+            if (MapScene.NpcFacing(x, nx, ny - 1, 0, 1)?.Name != "史書官") return false;   // 站其上方面下
+            if (MapScene.NpcFacing(x, nx, ny + 1, 0, -1)?.Name != "史書官") return false;  // 站其下面朝上
+            if (MapScene.NpcFacing(x, nx - 1, ny, 1, 0)?.Name != "史書官") return false;   // 站其左面朝右
+            if (MapScene.NpcFacing(x, nx + 1, ny, -1, 0)?.Name != "史書官") return false;  // 站其右面朝左
+            // 异向不命中（面向语义核心，旧四邻扫描的判别性用例）：站 NPC 左侧但面朝他向 → 空
+            if (MapScene.NpcFacing(x, nx - 1, ny, 0, 1) != null) return false;    // 面下
+            if (MapScene.NpcFacing(x, nx - 1, ny, 0, -1) != null) return false;   // 面上
+            if (MapScene.NpcFacing(x, nx - 1, ny, -1, 0) != null) return false;   // 面左（背对 NPC）
+            if (MapScene.NpcFacing(x, nx, ny - 1, 1, 0) != null) return false;    // 站其上方面右
+            if (MapScene.NpcFacing(x, nx, ny - 1, -1, 0) != null) return false;   // 站其上方面左
+            // 隔一格/越界不命中
+            if (MapScene.NpcFacing(x, nx - 2, ny, 1, 0) != null) return false;
+            return MapScene.NpcFacing(x, 0, 0, -1, 0) == null && MapScene.NpcFacing(x, x.W - 1, x.H - 1, 1, 0) == null;
+        });
+        Check("CL-11 さくりゃく 野外回復計（M3）：軍師门控+回复族限 1 人+SP 垫付扣费", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            // 开局仅刘备、未任命军师：野外兵法不可用、回复不可用
+            if (st.FieldTactics(main.Db).Count != 0) return false;
+            if (st.UseFieldHeal(main.Db, "chiXin", "liuBei")) return false;
+            // 刘备挂彩（不入队关羽在 Reserve 兜底不自动提升——CL-06 口径，取刘备自身验证回复）
+            var liu = st.Party[0];
+            st.AppointStrategist("liuBei");
+            st.LearnTactic("lianHuo");    // 火计=战斗限定，野外不得出现在可用表
+            st.LearnTactic("chiXin");     // 回復族=野外可用
+            var tacs = st.FieldTactics(main.Db);
+            if (tacs.Count != 1 || tacs[0].Id != "chiXin") return false;
+            liu.Hp = Math.Max(1, liu.Hp - 5);
+            int hp0 = liu.Hp, mp0 = liu.Mp;
+            int sp = main.Db.GetTactic("chiXin")!.Sp, power = main.Db.GetTactic("chiXin")!.Power;
+            if (!st.UseFieldHeal(main.Db, "chiXin", "liuBei")) return false;
+            if (liu.Hp != Math.Min(liu.MaxHp, hp0 + power) || liu.Mp != mp0 - sp) return false;   // 回复量+SP 垫付扣费
+            // 满血拒用
+            liu.Hp = liu.MaxHp;
+            if (st.UseFieldHeal(main.Db, "chiXin", "liuBei")) return false;
+            // 挂彩目标下测 school/习得门（避免满血门掩蔽）：火计=战斗限定、未习得=不可用
+            liu.Hp = Math.Max(1, liu.Hp - 5);
+            if (st.UseFieldHeal(main.Db, "lianHuo", "liuBei")) return false;
+            if (st.UseFieldHeal(main.Db, "tongXian", "liuBei")) return false;
+            // 兵力归零目标拒用
+            liu.Hp = 0;
+            if (st.UseFieldHeal(main.Db, "chiXin", "liuBei")) return false;
+            // SP 不足拒用（军师 Mp 清零、目标再挂彩）
+            liu.Hp = Math.Max(1, liu.MaxHp - 5);
+            liu.Mp = 0;
+            if (st.UseFieldHeal(main.Db, "chiXin", "liuBei")) return false;
+            // 解除军师任命后不可用（M11 门控）
+            st.DismissStrategist();
+            return st.FieldTactics(main.Db).Count == 0 && !st.UseFieldHeal(main.Db, "chiXin", "liuBei");
         });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {

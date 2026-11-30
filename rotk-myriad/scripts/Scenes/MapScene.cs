@@ -23,12 +23,14 @@ public partial class MapScene : Node2D
     private float _mt;            // 插值进度 0..1
     private bool _moving;
     private float _anim;
+    private int _fx, _fy;         // CL-11 M3 面向（最近一次移动方向；默认面朝下）
 
     public override void _Ready()
     {
         var st = Main.I.State;
         _map = Main.I.Db.GetMap(st.Map) ?? throw new InvalidOperationException("地图缺失: " + st.Map);
         _fromPx = new Vector2(st.X, st.Y);
+        _fx = 0; _fy = 1;   // CL-11：默认面朝下（M3 はなす 面向人说话）
     }
 
     // ===== 坐标工具 =====
@@ -93,6 +95,8 @@ public partial class MapScene : Node2D
 
     private void TryStep(int dx, int dy)
     {
+        if (dx != 0 && dy != 0) { dy = 0; }   // 斜向归一为横向（面向只认四向）
+        _fx = dx; _fy = dy;                   // CL-11：面向=最近一次移动方向
         var st = Main.I.State;
         int nx = st.X + dx, ny = st.Y + dy;
         if (Blocked(nx, ny)) return;
@@ -126,14 +130,26 @@ public partial class MapScene : Node2D
 
     // ===== 交互：NPC 设施 =====
 
+    /// <summary>CL-11 面向格 NPC 解析（M3 はなす/わたす 共用；纯函数供 selftest 走查面向链）。</summary>
+    public static NpcDef? NpcFacing(MapDef map, int x, int y, int fx, int fy) =>
+        map.Npcs.FirstOrDefault(n => n.X == x + fx && n.Y == y + fy);
+
+    /// <summary>CL-11 M3 はなす（面向人说话）：确认键=与面向格 NPC 交互（旧实现四邻扫描——面向语义废止，
+    /// 差异登记见变更日志；踩格触发器语义另行保留，见 FinishStep）。菜单「对话」口令同走本方法。</summary>
     private void Interact()
     {
         var st = Main.I.State;
-        foreach (var (dx, dy) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
-        {
-            var npc = _map.Npcs.FirstOrDefault(n => n.X == st.X + dx && n.Y == st.Y + dy);
-            if (npc != null) { TalkTo(npc); return; }
-        }
+        var npc = NpcFacing(_map, st.X, st.Y, _fx, _fy);
+        if (npc != null) TalkTo(npc);
+        else Main.I.Ui.ShowMessages(new List<string> { T2.T("field.nobody") });   // 面前无人（E 提示语）
+    }
+
+    /// <summary>CL-11 M3 しらべる（调查）：调查面向格。宝箱数据=CL-12（取证前不上数据），
+    /// 当前无内容即「什么也没有」；调查不吃回合、不改战斗/地图态。</summary>
+    private void Investigate()
+    {
+        // CL-12 落 chests:[{x,y,item,count}] 后在此接面向格开箱链（一次性旗标）；当前机制层仅为提示
+        Main.I.Ui.ShowMessages(new List<string> { T2.T("field.nothingFound") });
     }
 
     private void TalkTo(NpcDef npc)
@@ -189,6 +205,24 @@ private void Formation()
         }, () => { });
     }
 
+    /// <summary>CL-11 M3 たいれつ（队列·军师）：排序/任命军师/武将数据三项复用编成所实现，
+    /// 仅返回目标不同（回たいれつ菜单而非编成所设施菜单）。</summary>
+    private void TeamMenu()
+    {
+        Main.I.Ui.ShowMenu(T2.T("field.tairetsu"), new List<string>
+        {
+            T2.T("formation.sort"), T2.T("formation.strategist"), T2.T("formation.ability"), T2.T("common.leave"),
+        }, pick =>
+        {
+            switch (pick)
+            {
+                case 0: FormationSort(TeamMenu); break;
+                case 1: FormationStrategist(TeamMenu); break;
+                case 2: FormationAbility(TeamMenu); break;
+            }
+        }, () => { });
+    }
+
     private void FormationAdd()
     {
         var st = Main.I.State;
@@ -230,30 +264,32 @@ private void Formation()
         }, () => Formation());
     }
 
-    private void FormationSort()
+    private void FormationSort(Action? back = null)
     {
+        Action ret = back ?? Formation;
         var st = Main.I.State;
-        if (st.Party.Count < 2) { Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.tooFew") }, Formation); return; }
+        if (st.Party.Count < 2) { Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.tooFew") }, ret); return; }
         var opts = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
         opts.Add(T2.T("common.leave"));
         Main.I.Ui.ShowMenu(T2.T("formation.sort"), opts, i =>
         {
-            if (i >= st.Party.Count) { Formation(); return; }
+            if (i >= st.Party.Count) { ret(); return; }
             string a = st.Party[i].Id;
             var opts2 = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
             opts2.Add(T2.T("common.leave"));
             Main.I.Ui.ShowMenu(T2.T("formation.sortWith"), opts2, j =>
             {
-                if (j >= st.Party.Count) { Formation(); return; }
+                if (j >= st.Party.Count) { ret(); return; }
                 string b = st.Party[j].Id;
-                if (st.SwapOrder(a, b)) Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.swapped") }, Formation);
-                else Formation();
-            }, () => Formation());
-        }, () => Formation());
+                if (st.SwapOrder(a, b)) Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.swapped") }, ret);
+                else ret();
+            }, () => ret());
+        }, () => ret());
     }
 
-    private void FormationStrategist()
+    private void FormationStrategist(Action? back = null)
     {
+        Action ret = back ?? Formation;
         var st = Main.I.State;
         var lines = new List<string>();
         if (st.StrategistId.Length > 0)
@@ -265,31 +301,32 @@ private void Formation()
         Main.I.Ui.ShowMessages(lines, () =>
             Main.I.Ui.ShowMenu(T2.T("formation.strategist"), opts, i =>
             {
-                if (i >= pool.Count) { Formation(); return; }
+                if (i >= pool.Count) { ret(); return; }
                 var g = pool[i];
-                if (st.IsStrategist(g.Id)) { st.DismissStrategist(); Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistCleared", g.Name) }, Formation); return; }
+                if (st.IsStrategist(g.Id)) { st.DismissStrategist(); Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistCleared", g.Name) }, ret); return; }
                 st.AppointStrategist(g.Id);
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistSet", g.Name) }, Formation);
-            }, () => Formation()));
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistSet", g.Name) }, ret);
+            }, () => ret()));
     }
 
-    private void FormationAbility()
+    private void FormationAbility(Action? back = null)
     {
+        Action ret = back ?? Formation;
         var st = Main.I.State;
         var pool = st.Party.Concat(st.Reserve).ToList();
         var opts = pool.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
         opts.Add(T2.T("common.leave"));
         Main.I.Ui.ShowMenu(T2.T("formation.ability"), opts, i =>
         {
-            if (i >= pool.Count) { Formation(); return; }
+            if (i >= pool.Count) { ret(); return; }
             var g = pool[i];
             var lines = new List<string>
             {
                 T2.T("formation.abilityLine", g.Name, g.Level, g.Hp, g.MaxHp, g.Def.Str, g.Def.Def, g.Def.Spd, g.Def.Int),
             };
             if (st.IsStrategist(g.Id)) lines.Add(T2.T("formation.isStrategist"));
-            Main.I.Ui.ShowMessages(lines, FormationAbility);
-        }, () => Formation());
+            Main.I.Ui.ShowMessages(lines, () => FormationAbility(back));
+        }, () => ret());
     }
 
     private void Inn()
@@ -430,17 +467,25 @@ private void Formation()
         }
     }
 
-    // ===== 野外交互菜单（C 键）=====
+    // ===== 野外交互菜单（C 键）——CL-11 M3：はなす/しらべる/たいれつ/どうぐ/さくりゃく =====
 
     private void OpenFieldMenu()
     {
-        Main.I.Ui.ShowMenu(T2.T("field.menu"), new List<string> { T2.T("field.item"), T2.T("field.status"), T2.T("field.backTitle") }, pick =>
+        Main.I.Ui.ShowMenu(T2.T("field.menu"), new List<string>
+        {
+            T2.T("field.speak"), T2.T("field.search"), T2.T("field.tairetsu"),
+            T2.T("field.item"), T2.T("field.sakuryaku"), T2.T("field.status"), T2.T("field.backTitle"),
+        }, pick =>
         {
             switch (pick)
             {
-                case 0: FieldItems(); break;
-                case 1: FieldStatus(); break;
-                case 2:
+                case 0: Interact(); break;               // はなす=与面向格 NPC 说话（同确认键）
+                case 1: Investigate(); break;           // しらべる=调查面向格
+                case 2: TeamMenu(); break;              // たいれつ=排序/军师/武将数据
+                case 3: FieldItems(); break;            // どうぐ（つかう/わたす）
+                case 4: FieldStrategem(); break;        // さくりゃく=野外策略/阵形
+                case 5: FieldStatus(); break;
+                case 6:
                     Main.I.Ui.ShowMenu(T2.T("field.backTitleQ"), new List<string> { T2.T("common.yes"), T2.T("common.no") }, i => { if (i == 0) Main.I.ShowTitle(); });
                     break;
             }
@@ -462,19 +507,140 @@ private void Formation()
         {
             if (pick >= goods.Count) return;
             var (id, def) = goods[pick];
+            // CL-11 M3 どうぐ：つかう/わたす（そうび/すてる=P2，CL-15 装备词条落地时补）
+            Main.I.Ui.ShowMenu(T2.T("field.itemAct"), new List<string> { T2.T("field.use"), T2.T("field.give"), T2.T("common.leave") }, act =>
+            {
+                if (act == 0) UseItemOnParty(id, def);
+                else if (act == 1) GiveItemToNpc(id, def);
+            });
+        });
+    }
+
+    /// <summary>つかう：对队员使用消耗品（旧 FieldItems 直通路，原样保留）。</summary>
+    private void UseItemOnParty(string id, ItemDef def)
+    {
+        var st = Main.I.State;
+        var names = st.Party.ConvertAll(g => $"{g.Name}　{g.Hp}/{g.MaxHp}");
+        names.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("field.chooseUser"), names, i =>
+        {
+            if (i >= st.Party.Count) return;
+            var g = st.Party[i];
+            if (!g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }); return; }
+            if (g.Hp >= g.MaxHp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }); return; }
+            if (!st.RemoveItem(id, 1)) return;
+            g.Hp = Math.Min(g.MaxHp, g.Hp + def.Value);
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUsed", g.Name, def.Value) });
+        });
+    }
+
+    /// <summary>CL-11 M3 わたす（移交道具）：目标=面向格 NPC（E：M3 未载队伍内互移交；
+    /// 正确道具-事件对应表待 CL-17 剧情链取证，当前一律拒受、道具不离手）。</summary>
+    private void GiveItemToNpc(string id, ItemDef def)
+    {
+        var st = Main.I.State;
+        var npc = NpcFacing(_map, st.X, st.Y, _fx, _fy);
+        if (npc == null) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noGiveTarget") }); return; }
+        Main.I.Ui.ShowMessages(new List<string> { T2.T("field.giveRefused", npc.Name, def.Name) });   // E 拒受（正本导入后逐事件回填）
+    }
+
+    /// <summary>CL-11 M3 さくりゃく（野外策略/阵形）：兵法=回復族限 1 人（GameState.UseFieldHeal，
+    /// 火/水/落石=战斗限定、特殊族=CL-21）；阵形=摆阵（SP 由大将个人 Mp 垫付，背水水源门=邻格 '~' 判定 interim）。</summary>
+    private void FieldStrategem()
+    {
+        Main.I.Ui.ShowMenu(T2.T("field.sakuryaku"), new List<string> { T2.T("field.tactic"), T2.T("battle.formation"), T2.T("common.leave") }, pick =>
+        {
+            if (pick == 0) FieldTacticMenu();
+            else if (pick == 1) FieldFormation();
+        });
+    }
+
+    private void FieldTacticMenu()
+    {
+        var st = Main.I.State;
+        if (!st.CanUseTactics)   // M11：不任命军师无法用策略（同战斗门控）
+        {
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noStrategist") }, FieldStrategem);
+            return;
+        }
+        var tacs = st.FieldTactics(Main.I.Db);
+        if (tacs.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noFieldTactic") }, FieldStrategem); return; }
+        var opts = tacs.ConvertAll(t => T2.T("battle.tacticCost", t.Name, t.Sp));
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("field.tactic"), opts, pick =>
+        {
+            if (pick >= tacs.Count) { FieldStrategem(); return; }
+            var tac = tacs[pick];
             var names = st.Party.ConvertAll(g => $"{g.Name}　{g.Hp}/{g.MaxHp}");
             names.Add(T2.T("common.leave"));
             Main.I.Ui.ShowMenu(T2.T("field.chooseUser"), names, i =>
             {
-                if (i >= st.Party.Count) return;
+                if (i >= st.Party.Count) { FieldStrategem(); return; }
                 var g = st.Party[i];
-                if (!g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }); return; }
-                if (g.Hp >= g.MaxHp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }); return; }
-                if (!st.RemoveItem(id, 1)) return;
-                g.Hp = Math.Min(g.MaxHp, g.Hp + def.Value);
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUsed", g.Name, def.Value) });
-            });
-        });
+                if (!st.UseFieldHeal(Main.I.Db, tac.Id, g.Id))
+                {
+                    // 失败分流：满血/兵力归零；SP 不足在 UseFieldHeal 前判（军师个人 Mp）
+                    if (!g.Alive) Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }, FieldStrategem);
+                    else if (g.Hp >= g.MaxHp) Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }, FieldStrategem);
+                    else Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, FieldStrategem);
+                    return;
+                }
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("field.tacticHealed", g.Name, tac.Power) }, FieldStrategem);
+            }, () => FieldStrategem());
+        }, () => FieldStrategem());
+    }
+
+    /// <summary>野外摆阵（M8 十阵；SP 由大将个人 Mp 垫付=CL-20 SP 池前 interim 口径；
+    /// 背水水源门=玩家四邻格含 '~'，CL-08 落完整地形表后与战斗侧统一）。</summary>
+    private void FieldFormation()
+    {
+        var st = Main.I.State;
+        var leader = st.Party.Count > 0 ? st.Party[0] : null;
+        var formations = Main.I.Db.Formations;
+        var opts = new List<string>();
+        foreach (var f in formations)
+        {
+            string mark = st.FormationId == f.Id ? "◆" : "　";
+            opts.Add($"{mark}{T2.T("battle.formationCost", f.Name, f.Sp)}");
+        }
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("battle.formation"), opts, i =>
+        {
+            if (i >= formations.Count) { FieldStrategem(); return; }
+            var f = formations[i];
+            if (leader == null) return;
+            if (f.Id == "sanKai")
+            {
+                st.FormationId = "";
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationClear") }, FieldStrategem);
+                return;
+            }
+            if (!st.CanUseFormation(f, WaterNearby()))
+            {
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noWater") }, FieldStrategem);
+                return;
+            }
+            if (leader.Mp < f.Sp)
+            {
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, FieldStrategem);
+                return;
+            }
+            leader.Mp -= f.Sp;
+            st.FormationId = f.Id;
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationSet", f.Name) }, FieldStrategem);
+        }, () => FieldStrategem());
+    }
+
+    /// <summary>邻近水源判定（interim：玩家格四邻含 '~'；与战斗侧 Terrain 判定在 CL-08 统一）。</summary>
+    private bool WaterNearby()
+    {
+        var st = Main.I.State;
+        foreach (var (dx, dy) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
+        {
+            int x = st.X + dx, y = st.Y + dy;
+            if (x >= 0 && y >= 0 && x < _map.W && y < _map.H && _map.Tiles[y][x] == '~') return true;
+        }
+        return false;
     }
 
     private void FieldStatus()

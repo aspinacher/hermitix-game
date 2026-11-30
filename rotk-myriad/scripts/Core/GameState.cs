@@ -198,6 +198,41 @@ public sealed class GameState
     /// </summary>
     public bool CanUseFormation(FormationDef f, bool waterNearby) => !(f.NeedsWater && !waterNearby);
 
+    /// <summary>
+    /// CL-11 さくりゃく（M3 野外策略）：可用法术=军师已任命 + 已习得 + school=="heal"（回復計野外限 1 人）。
+    /// 火/水/落石=战斗限定（E：M3 仅载回復計野外可用）；特殊族效果=CL-21 未落地。
+    /// 陣形口令另走 FormationId（M3 さくりゃく 含陣形；场景层落菜单）。
+    /// </summary>
+    public List<TacticDef> FieldTactics(Data db)
+    {
+        var strg = StrategistId.Length == 0 ? null : FindGeneral(StrategistId);
+        if (strg == null) return new List<TacticDef>();
+        return LearnedTactics
+            .Select(db.GetTactic)
+            .Where(t => t != null && t.School == "heal")
+            .Select(t => t!)
+            .ToList();
+    }
+
+    /// <summary>
+    /// CL-11 野外回復計（M3 限 1 人）：SP 由军师个人 Mp 垫付（interim，CL-20 切 SP 池后仅切换扣费源）；
+    /// 回复量=tac.Power（N-01 占位 E，正本导入后回验）。
+    /// false=军师未任命/未习得/非回復族/目标无效或满血/军师 SP 不足（场景层分别播文案）。
+    /// </summary>
+    public bool UseFieldHeal(Data db, string tacticId, string targetId)
+    {
+        var strg = StrategistId.Length == 0 ? null : FindGeneral(StrategistId);
+        var tac = db.GetTactic(tacticId);
+        var target = FindGeneral(targetId);
+        if (strg == null || tac == null || target == null) return false;
+        if (tac.School != "heal" || !LearnedTactics.Contains(tacticId)) return false;
+        if (!target.Alive || target.Hp >= target.MaxHp) return false;
+        if (strg.Mp < tac.Sp) return false;
+        strg.Mp -= tac.Sp;
+        target.Hp = Math.Min(target.MaxHp, target.Hp + tac.Power);
+        return true;
+    }
+
     public void NewGame(Data db)
     {
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); LearnedTactics.Clear();
