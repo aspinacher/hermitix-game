@@ -9,8 +9,10 @@
   D4  文本键闭合：scripts/ 下 T("字面量") 与 T($"前缀{...}") 引用均在 data/text/*.json 有定义
       - 剥离 C# 注释与字符串外干扰；JSON 中以 "//" 开头的键为注释键，不参与
       - 插值键取首个 "{" 前的静态前缀做族校验（族内至少 1 个已定义键）
-      - 孤儿键（已定义无引用）仅 WARN 不计失败
+      - 孤儿键（已定义无引用）仅 WARN 不计失败（CL-19 目标态=零孤儿）
   D5  i18n 对称：存在多语言 json 时键集必须一致（当前仅 zh_cn，Q-15 裁决后启用）
+  D6  占位符元数一致（CL-19）：T("k", 实参...) 实参个数与键值 {n} 占位符个数相同，
+      且占位符索引从 0 连续；不一致即 FAIL（string.Format 错参/花括号泄漏防线）
 
 退出码 0 = 全绿。用法：python tools/doc_consistency_check.py（cwd=rotk-myriad）
 """
@@ -65,6 +67,49 @@ def strip_comments(src):
 
 KEY_LIT = re.compile(r'\bT\("((?:[^"\\]|\\.)*)"')
 KEY_INT = re.compile(r'\bT\(\$"([^"{]*)\{')
+CALL_ARGS = re.compile(r'\bT\("((?:[^"\\]|\\.)*)"\s*(,)?')
+PH_IDX = re.compile(r'\{(\d+)[^{}]*\}')
+
+
+def collect_calls():
+    """C# 调用点 [(key, 实参个数)]：T("k") 与 T("k", a, b)（T2.T 前缀由 \\bT\\( 匹配）。
+    支持一层嵌套调用实参（如 T2.T("battle.crit")）；插值键 T($"...") 不在此列（无实参）。"""
+    calls = []
+    for dirpath, _, files in os.walk(SCRIPTS):
+        for f in files:
+            if not f.endswith('.cs'):
+                continue
+            src = strip_comments(open(os.path.join(dirpath, f), encoding='utf-8').read())
+            for m in CALL_ARGS.finditer(src):
+                key = m.group(1)
+                if not m.group(2):
+                    calls.append((key, 0))
+                    continue
+                i, commas, depth = m.end(), 0, 1
+                while i < len(src) and depth > 0:
+                    c = src[i]
+                    if c == '(':                      # 跳过嵌套括号（实参内的调用/元组）
+                        d, i = 1, i + 1
+                        while i < len(src) and d > 0:
+                            if src[i] == '(':
+                                d += 1
+                            elif src[i] == ')':
+                                d -= 1
+                            i += 1
+                        continue
+                    if c == ')':
+                        depth -= 1
+                    elif c == ',':
+                        commas += 1
+                    i += 1
+                calls.append((key, commas + 1))
+    return calls
+
+
+def placeholders(v):
+    """占位符索引集合 + 是否从 0 连续。"""
+    idx = sorted({int(m.group(1)) for m in PH_IDX.finditer(v)})
+    return idx, (idx == list(range(len(idx))))
 
 
 def collect_refs():
@@ -148,6 +193,23 @@ def main():
                     fail('D5 i18n 键集不对称：%s vs %s（缺 %s / 多 %s）' % (
                         lf, base_name,
                         sorted(base_keys - keys)[:5], sorted(keys - base_keys)[:5]))
+
+        # D6 占位符元数一致（CL-19：模板占位符同参格式化后比对）
+        base_name, base_table = next(iter(langs.items()))
+        for key, n in collect_calls():
+            v = base_table.get(key)
+            if v is None:
+                continue                          # 未定义由 D4 拦
+            idx, contiguous = placeholders(v)
+            if not contiguous:
+                fail('D6 占位符索引不连续：%s -> %s' % (key, v))
+                continue
+            if n != len(idx):
+                fail('D6 占位符元数不符：%s 需 %d 实参 %d（值=%s）' % (key, len(idx), n, v))
+        # 键数登记（CL-19：随批次在变更日志登记增量）
+        for lf, table in langs.items():
+            n_keys = len({k for k in table if not k.startswith('//')})
+            print('[INFO] %s 键数 = %d' % (lf, n_keys))
 
     print('=== doc gate：%s ===' % date.today().isoformat())
     for w in warns:
