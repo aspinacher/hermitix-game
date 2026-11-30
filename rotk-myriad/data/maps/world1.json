@@ -79,6 +79,24 @@
    "giveItems": [],
    "battle": null,
    "warp": null
+  },
+  {
+   "x": 19,
+   "y": 18,
+   "flag": "battleJiLing",
+   "before": [],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 0,
+   "giveItems": [],
+   "battle": {
+    "name": "紀靈",
+    "canFlee": false,
+    "enemies": [
+     "jiLing"
+    ]
+   },
+   "warp": null
   }
  ],
  "encounters": [

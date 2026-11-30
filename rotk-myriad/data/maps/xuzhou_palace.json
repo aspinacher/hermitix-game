@@ -23,8 +23,8 @@
  ],
  "npcs": [
   {
-   "x": 7,
-   "y": 5,
+   "x": 12,
+   "y": 7,
    "name": "献帝",
    "role": "plain",
    "face": "xianDi",
@@ -33,8 +33,8 @@
    ]
   },
   {
-   "x": 17,
-   "y": 3,
+   "x": 13,
+   "y": 7,
    "name": "曹操",
    "role": "plain",
    "face": "caoCao",
@@ -61,10 +61,13 @@
  ],
  "triggers": [
   {
-   "x": 17,
-   "y": 4,
+   "x": 14,
+   "y": 7,
    "flag": "joinZhuLu",
-   "before": [],
+   "before": [
+    "（刘备趋前觐见，曹操低声吩咐。）",
+    "曹操：宫外有二壮士，朱灵、路昭，可召为前驱。"
+   ],
    "after": [],
    "joinIds": [
     "zhuLing",

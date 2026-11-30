@@ -70,6 +70,98 @@ public static class SelfTest
             return main.Db.GetGeneral("zhuLing") != null && main.Db.GetGeneral("luZhao") != null
                 && main.Db.GetGeneral("guanYu") != null && main.Db.GetGeneral("zhangFei") != null;
         });
+        Check("CL-03 加入链顺序：刘备→朱灵→路昭→关羽→张飞（追加且重复入队幂等）", () =>
+        {
+            // 注：Party 显示上限=4 为现 WIP 口径（Q-08 7/5 队列未决），张飞按现口径溢出 Reserve；
+            // 本断言校验加入顺序与幂等（无重入），非 Party 容量。
+            var st = new GameState();
+            st.NewGame(main.Db);
+            foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" })
+            {
+                st.AddGeneral(main.Db, id);
+                st.AddGeneral(main.Db, id);          // 重复入队须幂等（防重入）
+            }
+            var ids = st.Party.Select(g => g.Id).Concat(st.Reserve.Select(g => g.Id)).ToList();
+            return st.Party.Count == 4
+                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "zhuLing" && st.Party[2].Id == "luZhao"
+                && st.Party[3].Id == "guanYu"
+                && ids.Count(x => x == "zhangFei") == 1                    // 溢出后备且只入一次
+                && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
+        });
+        Check("CL-03 宫殿站位：献帝御前中轴 (12,7) + 曹操御侧 (13,7) + 对话触发格 (14,7) 带 before 文案", () =>
+        {
+            var p = main.Db.GetMap("xuzhou_palace");
+            if (p == null) return false;
+            var xianDi = p.Npcs.FirstOrDefault(n => n.Name == "献帝");
+            var caoCao = p.Npcs.FirstOrDefault(n => n.Name == "曹操");
+            var tg = p.Triggers.FirstOrDefault(t => t.Flag == "joinZhuLu");
+            if (xianDi == null || caoCao == null || tg == null) return false;
+            if (xianDi.X != 12 || xianDi.Y != 7) return false;               // 御座（H 块 cols11-14 rows5-6）正前方一阁
+            if (caoCao.X != 13 || caoCao.Y != 7) return false;               // 御侧
+            if (tg.X != 14 || tg.Y != 7) return false;                       // 曹操再侧一阁：靠近触发近似「与曹操对话」
+            if (tg.Before.Count < 1) return false;                          // CL-03 ② before 文案必填
+            foreach (var (px, py) in new[] { (12, 7), (13, 7), (14, 7) })
+                if (p.Tiles[py][px] is '#' or 'H') return false;            // 站位/触发格可走
+            return tg.JoinIds.Contains("zhuLing") && tg.JoinIds.Contains("luZhao");
+        });
+        Check("CL-03 宫门关羽：宫殿门 (9,7) 近旁站位 + 触发格可走（出宫即入链）", () =>
+        {
+            var x = main.Db.GetMap("xuzhou");
+            if (x == null) return false;
+            var gy = x.Npcs.FirstOrDefault(n => n.Name == "关羽");
+            var tg = x.Triggers.FirstOrDefault(t => t.Flag == "joinGuanYu");
+            if (gy == null || tg == null) return false;
+            if (gy.X != 9 || gy.Y != 8 || tg.X != 10 || tg.Y != 8) return false;   // 门 (9,7) 正下一阁 / 东侧一阁
+            return x.Tiles[8][9] is not ('#' or 'H') && x.Tiles[8][10] is not ('#' or 'H')
+                && tg.JoinIds.Contains("guanYu");
+        });
+        Check("CL-02 首战脚本战=紀靈：桥南必经格 (19,18) 一次性旗标，先于随机遇敌", () =>
+        {
+            var w = main.Db.GetMap("world1");
+            if (w == null) return false;
+            var tg = w.Triggers.FirstOrDefault(t => t.Flag == "battleJiLing");
+            if (tg == null || tg.Battle == null) return false;
+            if (tg.Battle.Enemies.Count != 1 || tg.Battle.Enemies[0] != "jiLing") return false;  // Q-04 前先用单体
+            if (main.Db.GetMonster("jiLing") == null) return false;
+            if (tg.X != 19 || tg.Y != 18) return false;                       // 桥南岸：全图唯一渡口后必经格
+            if (w.Tiles[18][19] is '~' or 'T' or '^' or '#' or 'H') return false;   // 触发格可走
+            // 完成顺序保证：FinishStep 出口→触发器→遇敌，同格脚本战先于随机遇敌；旗标一次性由 HasFlag 门控
+            return tg.JoinIds.Count == 0;
+        });
+        Check("CL-02 紀靈脚本战接线 + 引擎胜负链（胜负红 bar）", () =>
+        {
+            // ① 数据接线：触发器 BattleInfo → BattleSpec，敵将=紀靈单体、脚本战不可逃（Q-04 前口径）
+            var w = main.Db.GetMap("world1");
+            var tg = w?.Triggers.FirstOrDefault(t => t.Flag == "battleJiLing");
+            if (tg?.Battle == null) return false;
+            var spec = BattleSpec.FromInfo(main.Db, tg.Battle);
+            if (spec.Enemies.Count != 1 || spec.Enemies[0].Id != "jiLing") return false;
+            if (spec.Enemies[0].Name != "紀靈" || spec.CanFlee) return false;
+            // ② 胜负链：fixture 强度刘备打通至胜利（夹具属性，非数值原创；Q-04 回填后以正本数值复跑）
+            GD.Seed(4242);
+            var fx = new BattleSpec { Name = "紀靈", CanFlee = false };
+            fx.Players.Add(new Battler
+            {
+                Id = "liuBei", Name = "刘　备", IsPlayer = true,
+                Hp = 500, MaxHp = 500, Mp = 90, MaxMp = 90, Str = 300, Def = 10, Spd = 40,
+            });
+            fx.Enemies.Add(spec.Enemies[0]);
+            var eng = new BattleEngine(main.Db, main.State, fx);
+            var lines = new List<string>();
+            int guard = 0;
+            while (!eng.Ended && guard++ < 200)
+            {
+                lines.AddRange(eng.TakeLog());
+                eng.Continue();
+                lines.AddRange(eng.TakeLog());
+                if (eng.Phase == "Command" && eng.Current() != null)
+                {
+                    eng.ChooseAttack(0);
+                    lines.AddRange(eng.TakeLog());
+                }
+            }
+            return eng.Result.Win && !lines.Any(x => x.Contains("【"));
+        });
         Check("武将/道具/兵法/敌将/章节/地图非空", () => main.Db.Generals.Count >= 3 && main.Db.Items.Count >= 3
             && main.Db.Tactics.Count >= 1 && main.Db.Monsters.Count >= 3 && main.Db.Chapters.Count >= 1 && main.Db.Maps.Count >= 2);
         Check("地图网格矩形完整", () =>
