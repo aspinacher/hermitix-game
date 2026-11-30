@@ -76,3 +76,9 @@ tools/make_portable.py
 # ===== 暂存/任务档案（本地工作区）=====
 _trash_20261129/
 .task-memory/
+
+# 旧实现归档中的导出模板等大二进制（本地保留，不入库）
+_backup/**/tools/vendor/
+
+# ROM 渲染裁剪（原版提取物，同跑测规则不入库）
+research/tunshi-fc/工具链/临时/crops/
