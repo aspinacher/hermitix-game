@@ -255,6 +255,14 @@ public partial class Main : Node
 
     public void LoadFromData(SaveData sd)
     {
+        // 未知地图 id 存档先拒载（P2-22）：旧实现 FromSaveData 整体改写 State 之后才在 EnterMap 发现地图缺失
+        // → 当前图场景与外来状态全 desync（相机跳到别图坐标/玩家出屏/HUD 显别图名/走动把别图坐标写进 State），
+        // 手改档/旧档地图改名删除即可达，且无自动恢复路径。在此边界拦截：State 不被污染，仅提示。
+        if (Db.GetMap(sd.Map) == null)
+        {
+            Ui.ShowMessages(new List<string> { L.T("sys.mapMissing", sd.Map) });
+            return;
+        }
         State.FromSaveData(Db, sd);
         // 空编队降级态提示（P3-17：全部 Party 元素损坏/被跳过时静默空队进图，战斗层才暴露）
         if (State.Party.Count == 0)

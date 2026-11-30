@@ -1100,7 +1100,100 @@ public static class SelfTest
             while (m.Ui.IsBlocked) m.Ui.Pop();
         }
 
-        // ST-SC16：全库敌数 ≤ 同屏显示上限 4（P1-5：wuzhangyuan 终章战曾 5 敌，第 5 个无名/无血/无选中/无跳字）
+        // ST-SV21：第 21 轮打磨（存档读档界面域）——槽位行标签三语宽度实测不溢出面板/视口
+        {
+            // 组成三类槽位行（与 Overlays.OpenSave/OpenLoad 同口径：空/已有+记录码/损坏）+ 光标前缀「▶ 」，
+            // 用真实字体按 MenuPanel 行字号 19 实测，锁 24+w ≤ 面板宽（save/load 菜单显式几何 430 宽）
+            string svLangSaved = Settings.Language;
+            var svCtx = new List<string>();
+            bool svFit = true;
+            float svWorst = 0f;
+            foreach (var lang in new[] { "zh-Hans", "zh-Hant", "en" })
+            {
+                Settings.SetLanguage(lang); L.Load();
+                for (int n = 1; n <= 3; n++)
+                {
+                    foreach (var row in new[]
+                    {
+                        "▶ " + L.T("menu.slot", n) + L.T("menu.slotEmpty"),
+                        "▶ " + L.T("menu.slot", n) + L.T("menu.slotExists") + L.T("menu.slotCode", "BEF7"),
+                        "▶ " + L.T("menu.slot", n) + L.T("menu.slotCorrupt"),
+                    })
+                    {
+                        float w = Main.I.CnFont.GetStringSize(row, HorizontalAlignment.Left, -1f, 19).X;
+                        svWorst = System.Math.Max(svWorst, w);
+                        if (24f + w > 430f) svFit = false;   // 430=save/load 菜单显式面板宽；旧默认 360 时最坏行 357 → 381 冲出且右缘 981>960 被裁
+                        svCtx.Add(lang.Substring(0, 2) + n + "=" + w.ToString("0"));
+                    }
+                }
+            }
+            Settings.SetLanguage(svLangSaved); L.Load();   // 还原全局语言态（selftest 不得污染）
+            Check(svFit, "ST-SV21a 槽位行标签三语均不溢出 430 面板宽（24+w ≤ 430，最坏行含「已有存档+记录码」后缀）",
+               "worst=" + svWorst.ToString("0") + " fit=" + svFit + " | " + string.Join(" ", svCtx));
+
+            // ST-SV21b：真 panel 接线实测——slot1 落临时档 → 开真读档菜单，行文本与面板几何实测
+            const string svSlot1 = "user://saves/slot1.json";
+            bool svHad = FileAccess.FileExists(svSlot1);
+            string svBak = "";
+            if (svHad) { using var svFr = FileAccess.Open(svSlot1, FileAccess.ModeFlags.Read); svBak = svFr?.GetAsText() ?? ""; }
+            var gsSv21 = new GameState();
+            gsSv21.NewGame(m.Db);
+            SaveLoad.Save(gsSv21.ToSaveData(), svSlot1);   // slot1 有档 → 菜单行带记录码后缀（最坏行形态）
+            Tstd.Ui.Overlays.OpenLoad(m);
+            var stackSv21 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var svPanel = stackSv21.Count == 1 ? stackSv21[0] as Tstd.Ui.MenuPanel : null;
+            var svRows = svPanel == null ? null : (List<Godot.Label>)typeof(Tstd.Ui.MenuPanel).GetField("_rows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(svPanel)!;
+            float svRowW = 0f;
+            if (svRows != null)
+                foreach (var r in svRows) svRowW = System.Math.Max(svRowW, Main.I.CnFont.GetStringSize(r.Text, HorizontalAlignment.Left, -1f, 19).X);
+            Check(svPanel != null && svRowW + 24f <= svPanel!.Size.X && svPanel.Position.X + svPanel.Size.X <= 960f,
+               "ST-SV21b 读档菜单真面板：最坏行（含记录码后缀）不溢出面板且面板不出 960 视口",
+               "rowW=" + svRowW.ToString("0") + " panelW=" + (svPanel?.Size.X.ToString("0") ?? "-") + " right=" + ((svPanel?.Position.X ?? -1) + (svPanel?.Size.X ?? -1)).ToString("0"));
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            if (svHad) SaveLoad.WriteTextAtomic(svSlot1, svBak); else DirAccess.RemoveAbsolute(svSlot1);   // 还原 slot1 原状（selftest 不得污染玩家存档）
+        }
+
+        // ST-SV22：第 21 轮打磨（存档读档界面域）——未知地图 id 存档拒载不污染当前局（P2-22）
+        {
+            string svMapSaved = m.State.Map;
+            int svXSaved = m.State.X, svYSaved = m.State.Y;
+            var gsSv22 = new GameState();
+            gsSv22.NewGame(m.Db);
+            var sdBad = gsSv22.ToSaveData();
+            sdBad.Map = "no_such_map";   // 手改档/旧档地图被删的形态：JSON 合法 → SaveLoad.Load 不拒，直达读档链
+            m.LoadFromData(sdBad);
+            Check(m.State.Map == svMapSaved && m.State.X == svXSaved && m.State.Y == svYSaved,
+               "ST-SV22a 未知地图 id 存档拒载：当前局地图/坐标不被污染（旧实现 FromSaveData 先整体改写 → 场景与状态 desync）",
+               "map=" + m.State.Map + "(" + m.State.X + "," + m.State.Y + ")");
+            var stackSv22 = (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            Check(stackSv22.Count == 1 && stackSv22[0] is Tstd.Ui.MsgPanel,
+               "ST-SV22b 拒载时给出地图不存在提示且不切场景（当前局可继续）", "stack=" + stackSv22.Count);
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+        }
+
+        // ST-SV23：第 21 轮打磨（存档读档界面域）——状态菜单最长行三语实测不溢出默认 360 面板（同类槽位溢出不变量）
+        {
+            // OpenStatus 未传 size → 默认 360 宽；行=「▶ 名字 Lv级 兵力 HP/Max」取全库最长武将名+极值
+            string svLangSaved2 = Settings.Language;
+            string longestName = "";
+            foreach (var gd in m.Db.Generals.Values)
+                if (gd.Name.Length > longestName.Length) longestName = gd.Name;
+            var svCtx23 = new List<string>();
+            bool svFit23 = true;
+            float svWorst23 = 0f;
+            foreach (var lang in new[] { "zh-Hans", "zh-Hant", "en" })
+            {
+                Settings.SetLanguage(lang); L.Load();
+                string row = "▶ " + L.T("status.partyLine", longestName, GameState.MaxLevel, L.T("status.hpShort", 9999, 9999));
+                float w = Main.I.CnFont.GetStringSize(row, HorizontalAlignment.Left, -1f, 19).X;
+                svWorst23 = System.Math.Max(svWorst23, w);
+                if (24f + w > 360f) svFit23 = false;
+                svCtx23.Add(lang.Substring(0, 2) + "=" + w.ToString("0"));
+            }
+            Settings.SetLanguage(svLangSaved2); L.Load();   // 还原全局语言态
+            Check(svFit23, "ST-SV23a 状态菜单最长行（全库最长武将名+满级+兵力极值）三语不溢出 360 面板宽",
+               "name=" + longestName + " worst=" + svWorst23.ToString("0") + " | " + string.Join(" ", svCtx23));
+        }
         {
             int overCap = 0; string? firstOver = null;
             foreach (var mp in m.Db.Maps.Values)

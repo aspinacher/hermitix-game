@@ -32,6 +32,6 @@ public partial class TitleScene : Control
                     else Main.I.GetTree().Quit();
                 },
                 null,   // 取消=收起（回提示态）·再按确认键重进
-                pos: new Vector2(356, 196), size: new Vector2(248, 52 + 38 * 6));   // 居中 960×720：x=(960-248)/2 -26 视觉配平；行距 38
+                pos: new Vector2(356, 196), size: new Vector2(248, 52 + 38 * 6));   // 居中 960×720：x=(960-248)/2 -26 视觉配平；MenuPanel 实际行距 36、此处高 52+38n 含约 20px 底余量（第 21 轮注释勘误：旧注释「行距 38」与实际 36 不符，面板几何沿用且无溢出，故不动尺寸）
     }
 }

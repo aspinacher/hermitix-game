@@ -184,7 +184,7 @@ public static partial class Overlays
                 main.Ui.ShowMessages(new List<string> { L.T(ok ? "menu.saved" : "menu.saveFail", i + 1) }, () => OpenFieldMenu(main));
             },
             () => OpenFieldMenu(main),
-            pos: new Vector2(600, 90));
+            pos: new Vector2(522, 90), size: new Vector2(430, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 第 21 轮打磨：显式几何——不传 size 回落默认 360×(52+38n) 时，「已有存档+记录码」行实测最坏 357px（三语），24+357=381 冲出面板且右缘 981>960 视口被裁（记录码后缀不可见）；430 宽+左移 522（右缘 952）+ 行距 36 封顶公式
     }
 
     public static void OpenLoad(Main main, bool backToField = true)
@@ -213,6 +213,6 @@ public static partial class Overlays
                 main.LoadFromData(sd);
             },
             backToField ? () => OpenFieldMenu(main) : (System.Action?)null,
-            pos: new Vector2(600, 90));
+            pos: new Vector2(522, 90), size: new Vector2(430, 52 + 36 * System.Math.Min(opts.Count, 14)));   // 第 21 轮打磨：同 OpenSave 显式几何（记录码行 357px 实测溢出默认 360 面板/960 视口）；430×(522,90) 右缘 952、24+357=381 ≤ 430
     }
 }
