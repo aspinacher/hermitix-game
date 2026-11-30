@@ -59,7 +59,8 @@
       "RequiresFlag": "t_caocao_battle",
       "SetFlag": "t_map",
       "GiveItems": [
-        "xuMap:1"
+        "xuMap:1",
+        "xinShu:1"
       ],
       "Dialog": [
         "郑玄：玄德公受屈了。曹操忌惮公之名望，早晚必加害。",

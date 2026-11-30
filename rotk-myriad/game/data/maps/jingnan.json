@@ -61,11 +61,13 @@
         "魏延拔刀而起，杀韩玄，献长沙城！"
       ],
       "Battle": { "Name": "长沙·黄忠战", "Enemies": [ "huangZhong" ], "CanFlee": false, "StoryBattle": true },
-      "SetFlag": "t_changsha",
+      "SetFlag": "ch5_end",
+      "SetFlags": [ "t_changsha" ],
       "JoinIds": [ "huangZhong", "weiYan" ],
       "After": [
         "黄忠、魏延归顺！荆南四郡平定！",
-        "（大军休整，入川在即。）"
+        "—— 第五章 平定荆南 完 ——",
+        "（第六章 入主西川，启。）"
       ]
     }
   ],

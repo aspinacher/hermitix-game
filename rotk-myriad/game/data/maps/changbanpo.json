@@ -101,14 +101,9 @@
       "Flag": "t_jiangxia_go",
       "NeedFlag": "t_changban2",
       "Before": [
-        "渡口舟船已备，一行人往江夏而去……",
-        "—— 第五章 平定荆南 完 ——",
-        "（第六章 入主西川，启。）"
+        "渡口舟船已备，一行人往江夏而去……"
       ],
       "SetFlag": "t_jiangxia_go",
-      "SetFlags": [
-        "ch5_end"
-      ],
       "After": [
         "江夏，刘琦已备船相迎。"
       ]

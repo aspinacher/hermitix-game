@@ -430,7 +430,7 @@ public class GameState
             foreach (var b in sd.Bag)
             {
                 if (b == null || string.IsNullOrEmpty(b.Id)) continue;
-                Bag[b.Id] = b.Count;
+                if (b.Count > 0) Bag[b.Id] = b.Count;   // 第 25 轮：损坏档负/零库存不进运行时背包（AddItem/RemoveItem 的非正计数防线只管运行时写入，直写绕过它——与第 4 轮 Gold/Provisions/Level/Hp 夹紧同族，元素级跳过与 #71 存档域口径同款）
             }
         if (sd.Party != null)
             foreach (var s in sd.Party)

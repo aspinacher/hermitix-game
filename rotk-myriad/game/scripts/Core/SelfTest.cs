@@ -462,8 +462,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=303" && dtKeys[1] == "zh-Hant=303" && dtKeys[2] == "en=303",
-               "ST-DT3 三语文本各 303 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键 - 第 24 轮 record.enter 死键后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=277" && dtKeys[1] == "zh-Hant=277" && dtKeys[2] == "en=277",
+               "ST-DT3 三语文本各 277 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键 - 第 24 轮 record.enter - 第 25 轮 B1 拆壳死键 26 个后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -1582,6 +1582,70 @@ public static class SelfTest
             st19.Party.Clear(); st19.Reserve.Clear(); st19.PartyBackup.Clear();
             foreach (var g in snapP19) st19.Party.Add(g);
             foreach (var g in snapR19) st19.Reserve.Add(g);
+        }
+
+        // ST-DL1：第 25 轮数据层深审修复批回归（读档 Bag 夹紧 / 加载链 null 元素防护 / 发放与章旗标数据契约）
+        {
+            // ST-DL1a（D25-4）：损坏档 Bag 负/零计数直写绕过 AddItem/RemoveItem 的非正计数防线
+            var gsDl = new GameState();
+            gsDl.NewGame(m.Db);
+            var sdDl = gsDl.ToSaveData();
+            sdDl.Bag.Add(new BagEntry { Id = "gunZi", Count = -5 });
+            sdDl.Bag.Add(new BagEntry { Id = "shangYao", Count = 0 });
+            gsDl.FromSaveData(m.Db, sdDl);
+            Check(gsDl.CountItem("gunZi") == 0 && gsDl.CountItem("shangYao") == 0
+               && !gsDl.Bag.ContainsKey("gunZi") && !gsDl.Bag.ContainsKey("shangYao"),
+               "ST-DL1a 读档 Bag 负/零计数不进运行时背包（CountItem=0 且无幽灵键）",
+               "gunZi=" + gsDl.CountItem("gunZi") + " shangYao=" + gsDl.CountItem("shangYao") + " bag=" + gsDl.Bag.Count);
+
+            // ST-DL1b（D25-5）：ValidateChapters 对含 null 元素列表报错不抛（修复前 ch.Id NRE 逃出 Data.Load → 黑屏）
+            var dlNull = new List<ChapterDef>
+            {
+                new ChapterDef { Id = "ch1", Title = "t", StartFlag = "a", EndFlag = "b" },
+            };
+            dlNull.Insert(0, null!);   // 模拟 JSON [null,...] 静默产出的 null 元素（null! 仅抑制编译期可空性提示，运行时即真 null）
+            var dlErrs = new List<string>();
+            Data.ValidateChapters(dlNull, dlErrs);
+            Check(dlErrs.Count >= 1 && dlErrs.Any(e => e.Contains("null")),
+               "ST-DL1b ValidateChapters null 元素报错不抛异常（加载链 NRE 防护）", string.Join(" / ", dlErrs));
+
+            // ST-DL1c（D25-2 数据契约）：郑玄对白「修书一封」与发放对齐——xinShu 不再零发放
+            var zxs = m.Db.GetMap("world1")?.Npcs.FirstOrDefault(n => n.Name == "郑玄");
+            Check(zxs != null && zxs.GiveItems != null && zxs.GiveItems.Any(s => (s ?? "").Split(':')[0] == "xinShu"),
+               "ST-DL1c world1 郑玄 GiveItems 含 xinShu（剧情书信零发放修复）",
+               zxs == null ? "npc=null" : "items=" + string.Join(",", zxs.GiveItems ?? new List<string>()));
+
+            // ST-DL1d（D25-3 数据契约）：ch5_end 只在荆南平定终局 t_changsha 置位；长坂坡过场 t_jiangxia_go 不再置任何章旗标
+            var goTrg = m.Db.GetMap("changbanpo")?.Triggers.FirstOrDefault(t => t.Flag == "t_jiangxia_go");
+            var csTrg = m.Db.GetMap("jingnan")?.Triggers.FirstOrDefault(t => t.Flag == "t_changsha");
+            bool goHasCh5 = goTrg != null && (goTrg.SetFlag == "ch5_end" || (goTrg.SetFlags != null && goTrg.SetFlags.Contains("ch5_end")));
+            bool csHasCh5 = csTrg != null && (csTrg.SetFlag == "ch5_end" || (csTrg.SetFlags != null && csTrg.SetFlags.Contains("ch5_end")));
+            Check(!goHasCh5 && csHasCh5,
+               "ST-DL1d ch5_end 迁至荆南终局 t_changsha（t_jiangxia_go 过场时序错位修复）",
+               "go=" + goHasCh5 + " changsha=" + csHasCh5);
+
+            // ST-DL1e（D25-6 数据契约）：taiPingYaoShu 全库发放恰 1 处（仙人居 t_xr2 授书；徐州 t_nanhua 只留预告）
+            int tpys = 0; var tpysAt = new List<string>();
+            foreach (var mp in m.Db.Maps.Values)
+            {
+                foreach (var n2 in mp.Npcs)
+                {
+                    if (n2.GiveItems != null && n2.GiveItems.Any(s => (s ?? "").Split(':')[0] == "taiPingYaoShu")) { tpys++; tpysAt.Add(mp.Id + "/npc:" + n2.Name); }
+                    if (n2.Choices != null)
+                        foreach (var ch2 in n2.Choices)
+                            if (ch2 != null && ch2.GiveItems != null && ch2.GiveItems.Any(s => (s ?? "").Split(':')[0] == "taiPingYaoShu")) { tpys++; tpysAt.Add(mp.Id + "/npcChoice:" + n2.Name); }
+                }
+                foreach (var t2 in mp.Triggers)
+                {
+                    if (t2.GiveItems != null && t2.GiveItems.Any(s => (s ?? "").Split(':')[0] == "taiPingYaoShu")) { tpys++; tpysAt.Add(mp.Id + "/trg:" + t2.Flag); }
+                    if (t2.Choices != null)
+                        foreach (var ch2 in t2.Choices)
+                            if (ch2 != null && ch2.GiveItems != null && ch2.GiveItems.Any(s => (s ?? "").Split(':')[0] == "taiPingYaoShu")) { tpys++; tpysAt.Add(mp.Id + "/choice:" + t2.Flag); }
+                }
+            }
+            Check(tpys == 1 && tpysAt.All(w => w.StartsWith("xianren")),
+               "ST-DL1e taiPingYaoShu 全库 GiveItems 恰 1 处（t_xr2 授书，t_nanhua 预告处已撤）",
+               "n=" + tpys + " at=" + string.Join(",", tpysAt));
         }
 
         // 章节推进链（2026-11-21 全量审计发现 ch3_begin 无置位来源→引擎级修复）

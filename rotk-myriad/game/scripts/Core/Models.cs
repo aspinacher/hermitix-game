@@ -119,8 +119,8 @@ public class EncounterDef
     public List<string> Chars { get; set; } = new();  // 触发的 tile 字符
     public List<string> Enemies { get; set; } = new();
     public int Rate { get; set; }                     // 1-100 每步触发概率 %
-    public int Exp { get; set; }
-    public int Gold { get; set; }
+    // 第 25 轮：删除死字段 Exp/Gold——建模但全工程零消费（BattleInfo 无对应字段，奖励结算按敌方总 HP
+    // 在 BattleEngine 实算 Result.Exp/Gold），数据 JSON 从未写这两键；反序列化面多余键本就被忽略，删除零影响。
 }
 
 public class MapDef

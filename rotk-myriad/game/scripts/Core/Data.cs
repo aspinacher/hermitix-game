@@ -60,7 +60,14 @@ public class Data
         }
 
         var chapters = d.ParseList<ChapterDef>("res://data/story/chapters.json");
-        if (chapters != null) d.Chapters.AddRange(chapters);
+        if (chapters != null)
+        {
+            foreach (var ch in chapters)   // 第 25 轮：[null,...] 静默产出 null 元素不得进运行时 Chapters（SyncChapter/章链遍历的 NRE 源），消费处过滤+报错
+            {
+                if (ch == null) { d.Errors.Add("res://data/story/chapters.json 存在 null 元素（System.Text.Json 对 [null,...] 不抛错）"); continue; }
+                d.Chapters.Add(ch);
+            }
+        }
         else d.Errors.Add("加载 res://data/story/chapters.json 失败");
 
         d.Validate();
@@ -73,6 +80,7 @@ public class Data
         if (list == null) { Errors.Add("加载 " + path + " 失败"); return; }
         foreach (var item in list)
         {
+            if (item == null) { Errors.Add(path + " 存在 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }   // 第 25 轮：null 条目取 item.Id 即 NRE 逃出 Data.Load → Main._Ready 黑屏
             if (string.IsNullOrEmpty(item.Id)) { Errors.Add(label + " 存在空 id"); continue; }
             if (!target.TryAdd(item.Id, item)) Errors.Add(label + " id 重复: " + item.Id);
         }
@@ -130,6 +138,7 @@ public class Data
 
             foreach (var e in map.Exits)
             {
+                if (e == null) { Errors.Add(head + "Exits 含 null 元素（System.Text.Json 对 [null,...] 不抛错）"); continue; }   // 第 25 轮：null 出口取 e.X 即 NRE
                 if (!InBounds(map, e.X, e.Y)) { Errors.Add(head + "出口越界 " + e.X + "," + e.Y); continue; }
                 if (!Maps.ContainsKey(e.ToMap)) { Errors.Add(head + "出口指向不存在的地图: " + e.ToMap); continue; }
                 var to = Maps[e.ToMap];
@@ -164,6 +173,7 @@ public class Data
         for (int i = 0; i < chapters.Count; i++)
         {
             var ch = chapters[i];
+            if (ch == null) { errors.Add("章节[" + i + "] 为 null（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }   // 第 25 轮：null 条目取 ch.Id 即 NRE（纯函数防护，与 Load 消费处过滤双保险）
             string head = "章节[" + (string.IsNullOrEmpty(ch.Id) ? i.ToString() : ch.Id) + "] ";
             if (string.IsNullOrEmpty(ch.Id)) errors.Add(head + "缺 Id");
             if (string.IsNullOrEmpty(ch.Title)) errors.Add(head + "缺 Title（章节头渲染为空）");
@@ -189,6 +199,7 @@ public class Data
         foreach (var n in map.Npcs)
         {
             string head = "地图[" + map.Id + "] ";
+            if (n == null) { errors.Add(head + "Npcs 含 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }   // 第 25 轮：null 条目取 n.X 即 NRE 逃出 Data.Load
             if (!InBounds(map, n.X, n.Y)) { errors.Add(head + "NPC 越界: " + n.Name); continue; }
             if (BlockedTile(map, map.Tiles[n.Y][n.X])) errors.Add(head + "NPC 站在阻挡格: " + n.Name);
             if (!npcCells.Add(n.X + "," + n.Y)) errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
@@ -221,13 +232,16 @@ public class Data
         Func<string, GeneralDef?> generalLookup, Func<string, bool> itemExists)
     {
         var npcCells = new HashSet<string>();
-        foreach (var n in map.Npcs) npcCells.Add(n.X + "," + n.Y);
+        foreach (var n in map.Npcs)
+            if (n != null) npcCells.Add(n.X + "," + n.Y);   // 第 25 轮：Npcs null 元素跳过（与 ValidateMapNpcs 同源防护）
         var exitCells = new HashSet<string>();
-        foreach (var e in map.Exits) exitCells.Add(e.X + "," + e.Y);
+        foreach (var e in map.Exits)
+            if (e != null) exitCells.Add(e.X + "," + e.Y);
         var seenFlags = new HashSet<string>();
         foreach (var t in map.Triggers)
         {
             string head = "地图[" + map.Id + "] ";
+            if (t == null) { errors.Add(head + "Triggers 含 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }   // 第 25 轮：null 条目取 t.X 即 NRE 逃出 Data.Load
             if (!InBounds(map, t.X, t.Y)) { errors.Add(head + "触发器越界"); continue; }
             if (string.IsNullOrEmpty(t.Flag)) errors.Add(head + "触发器缺 Flag");
             else if (!seenFlags.Add(t.Flag)) errors.Add(head + "触发器 Flag 同图重复: " + t.Flag + "（后一个永不执行）");
@@ -328,6 +342,7 @@ public class Data
         foreach (var enc in map.Encounters)
         {
             string head = "地图[" + map.Id + "] ";
+            if (enc == null) { errors.Add(head + "Encounters 含 null 元素（System.Text.Json 对 [null,...] 不抛错，静默产出 null 条目）"); continue; }   // 第 25 轮：null 条目取 enc.Rate 即 NRE 逃出 Data.Load
             if (enc.Rate < 1 || enc.Rate > 100) errors.Add(head + "遭遇率越界: " + enc.Name);
             if (enc.Enemies == null) { errors.Add(head + "遭遇[" + enc.Name + "] Enemies 为 null"); }
             else
