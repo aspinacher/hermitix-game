@@ -383,6 +383,7 @@ private void Formation()
     {
         if (t.Battle != null && t.Battle.Enemies.Count > 0)
         {
+            t.Battle.Terrain = _map.Tiles[t.Y][t.X].ToString();   // CL-09：脚本战地形=触发格字符
             Main.I.StartBattle(t.Battle, _ => TriggerReward(t));
             return;
         }
@@ -423,6 +424,7 @@ private void Formation()
                 Name = enc.Name,
                 CanFlee = true,
                 Enemies = enc.Enemies,
+                Terrain = tile.ToString(),   // CL-09：战斗地形=遭遇格字符（水源='~'；CL-08 落完整地形表）
             });
             return;
         }

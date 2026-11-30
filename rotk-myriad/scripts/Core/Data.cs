@@ -47,6 +47,25 @@ public sealed class TacticDef
     public string Desc { get; set; } = "";
 }
 
+public sealed class FormationDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";              // 描述性译名（正式名待 ROM 文本域，Q）
+    public string NameJp { get; set; } = "";            // 说明书/ROM 日文原词（M8 取证值）
+    public int Sp { get; set; }                         // M8 摆阵 SP 消耗（CL-20 SP 池即此口径；interim 由个人 Mp 垫付）
+    public double Atk { get; set; } = 1.0;              // 攻修正倍率（M8 明文实证或 E:Q-09 占位）
+    public double Def { get; set; } = 1.0;              // 防修正倍率
+    public double Spd { get; set; } = 1.0;              // 速修正倍率（先序排序用）
+    public double Crit { get; set; }                    // 会心率加成（0~1 百分点；背水实证「会心易出」、增量 E:Q-09）
+    public double Wings { get; set; }                   // 两翼攻修正（魚鱗/鋒矢 M8 实证「两侧翼攻击力变化」；倍率方向 E:Q-09）
+    public bool Silence { get; set; }                   // 静寂特性（E:Q-09：封锁策略；互失由对阵逻辑实现）
+    public bool NeedsWater { get; set; }                // 背水实证：需邻近水源
+    public bool CannotFlee { get; set; }                // 背水实证：不可退却
+    public string StrongVs { get; set; } = "";          // 对阵大有利对象阵型 id（白馬→衝方，M8 实证）
+    public double StrongMul { get; set; } = 1.0;        // 大有利倍率（E:Q-09 暫 2.0「大」档）
+    public string Desc { get; set; } = "";
+}
+
 public sealed class MonsterDef
 {
     public string Id { get; set; } = "";
@@ -123,6 +142,8 @@ public sealed class BattleInfo
     public string Name { get; set; } = "";
     public bool CanFlee { get; set; } = true;
     public List<string> Enemies { get; set; } = new();
+    public string Terrain { get; set; } = "";           // CL-09：战斗地形（遭遇/触发格字符；水源='~'）
+    public string EnemyFormation { get; set; } = "";    // CL-09：敌阵型 id（空=散開；敌军分配待取证）
 }
 
 public sealed class Data
@@ -130,6 +151,7 @@ public sealed class Data
     public List<GeneralDef> Generals { get; } = new();
     public List<ItemDef> Items { get; } = new();
     public List<TacticDef> Tactics { get; } = new();
+    public List<FormationDef> Formations { get; } = new();
     public List<MonsterDef> Monsters { get; } = new();
     public List<MapDef> Maps { get; } = new();
     public List<ChapterDef> Chapters { get; } = new();
@@ -139,12 +161,14 @@ public sealed class Data
     private readonly Dictionary<string, GeneralDef> _generals = new();
     private readonly Dictionary<string, ItemDef> _items = new();
     private readonly Dictionary<string, TacticDef> _tactics = new();
+    private readonly Dictionary<string, FormationDef> _formations = new();
     private readonly Dictionary<string, MonsterDef> _monsters = new();
 
     public MapDef? GetMap(string id) => _maps.GetValueOrDefault(id);
     public GeneralDef? GetGeneral(string id) => _generals.GetValueOrDefault(id);
     public ItemDef? GetItem(string id) => _items.GetValueOrDefault(id);
     public TacticDef? GetTactic(string id) => _tactics.GetValueOrDefault(id);
+    public FormationDef? GetFormation(string id) => _formations.GetValueOrDefault(id);
     public MonsterDef? GetMonster(string id) => _monsters.GetValueOrDefault(id);
 
     private static readonly JsonSerializerOptions Opt = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
@@ -156,6 +180,7 @@ public sealed class Data
         d.Generals.AddRange(LoadList<GeneralDef>(Path.Combine(root, "generals.json"), d, "武将"));
         d.Items.AddRange(LoadList<ItemDef>(Path.Combine(root, "items.json"), d, "道具"));
         d.Tactics.AddRange(LoadList<TacticDef>(Path.Combine(root, "tactics.json"), d, "兵法"));
+        d.Formations.AddRange(LoadList<FormationDef>(Path.Combine(root, "formations.json"), d, "阵型"));
         d.Monsters.AddRange(LoadList<MonsterDef>(Path.Combine(root, "monsters.json"), d, "敌将"));
         d.Chapters.AddRange(LoadList<ChapterDef>(Path.Combine(root, "chapters.json"), d, "章节"));
         string mapDir = Path.Combine(root, "maps");
@@ -173,6 +198,7 @@ public sealed class Data
         foreach (var g in d.Generals) d._generals[g.Id] = g;
         foreach (var it in d.Items) d._items[it.Id] = it;
         foreach (var t in d.Tactics) d._tactics[t.Id] = t;
+        foreach (var f in d.Formations) d._formations[f.Id] = f;
         foreach (var mn in d.Monsters) d._monsters[mn.Id] = mn;
         d.Validate();
         return d;
@@ -226,6 +252,29 @@ public sealed class Data
             if (GetMap(c.StartMap) == null) Errors.Add($"章节起始图死链: {c.Id}→{c.StartMap}");
         }
         ValidateTactics();
+        ValidateFormations();
+    }
+
+    /// <summary>
+    /// 阵型表白名单校验（CL-09，M8）：id/日文原词必填、sp≥0、倍率非负、strongVs 须为已存在阵型（死链拦）。
+    /// E:Q-09 占位参数（无 M8 记载族的中性倍率、两翼/大有利/会心增量、静寂特性本体）仅校验合法域，不回验取值。
+    /// </summary>
+    private void ValidateFormations()
+    {
+        var ids = new HashSet<string>();
+        foreach (var f in Formations)
+        {
+            if (string.IsNullOrEmpty(f.Id) || string.IsNullOrEmpty(f.Name)) Errors.Add($"阵型空 id/name: {f.Id}");
+            if (!ids.Add(f.Id)) Errors.Add($"阵型 id 重复: {f.Id}");
+            if (string.IsNullOrEmpty(f.NameJp)) Errors.Add($"阵型缺日文原词 nameJp: {f.Id}");
+            if (f.Sp < 0) Errors.Add($"阵型 SP<0: {f.Id}");
+            if (f.Atk <= 0 || f.Def <= 0 || f.Spd <= 0) Errors.Add($"阵型倍率非正: {f.Id}");
+            if (f.Crit < 0 || f.Crit >= 1) Errors.Add($"阵型会心增量越界: {f.Id}");
+            if (f.Wings < 0) Errors.Add($"阵型两翼倍率负值: {f.Id}");
+            if (f.StrongMul <= 0) Errors.Add($"阵型大有利倍率非正: {f.Id}");
+            if (f.StrongVs.Length > 0 && !Formations.Any(x => x.Id == f.StrongVs))
+                Errors.Add($"阵型大有利对象死链: {f.Id}→{f.StrongVs}");
+        }
     }
 
     /// <summary>

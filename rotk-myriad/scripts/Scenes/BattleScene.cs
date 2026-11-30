@@ -67,7 +67,7 @@ public partial class BattleScene : Node2D
         // 指令窗：FC 原作战场右下（消息窗正上方），双线窗样式
         var cmdPos = new Vector2(790f, 380f);
         var cmdSize = new Vector2(560f, 376f);
-        Main.I.Ui.ShowMenu(T2.T("battle.cmd"), new List<string> { T2.T("battle.attack"), T2.T("battle.tactic"), T2.T("battle.item"), T2.T("battle.flee") }, pick =>
+        Main.I.Ui.ShowMenu(T2.T("battle.cmd"), new List<string> { T2.T("battle.attack"), T2.T("battle.tactic"), T2.T("battle.item"), T2.T("battle.flee"), T2.T("battle.formation") }, pick =>
         {
             switch (pick)
             {
@@ -95,8 +95,58 @@ public partial class BattleScene : Node2D
                     }, ShowCommand, cmdPos, cmdSize);
                     break;
                 case 3: _eng.ChooseFlee(); Pump(); break;
+                case 4: ShowFormationMenu(); break;
             }
         });
+    }
+
+    /// <summary>
+    /// CL-09：阵形指令菜单（M8 十阵）。首项=散開（可撤，SP0）；摆阵 SP 消耗走 M8 口径，
+    /// interim 由执行武将个人 Mp 垫付（CL-20 SP 池落地后仅切换扣费源）；背水需水源（M8）——
+    /// 地形水源判定=战斗地形串含 '~'（CL-08 落完整地形表与判定半径）。当前阵以 ◆ 标记。
+    /// </summary>
+    private void ShowFormationMenu()
+    {
+        var cur = _eng.Current();
+        var st = Main.I.State;
+        var formations = Main.I.Db.Formations;
+        if (cur == null || st == null) return;
+        var opts = new List<string>();
+        var ids = new List<string>();
+        foreach (var f in formations)
+        {
+            string mark = st.FormationId == f.Id ? "◆" : "　";
+            opts.Add($"{mark}{T2.T("battle.formationCost", f.Name, f.Sp)}");
+            ids.Add(f.Id);
+        }
+        var cmdPos = new Vector2(790f, 380f);
+        var cmdSize = new Vector2(560f, 376f);
+        Main.I.Ui.ShowMenu(T2.T("battle.formation"), opts, i =>
+        {
+            var f = Main.I.Db.GetFormation(ids[i]);
+            if (f == null || cur == null) return;
+            if (f.Id == "sanKai")                      // 散開=撤回（SP0，不受水源限制）
+            {
+                st.FormationId = "";
+                _eng.Spec.PlayerFormation = "";
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationClear") }, ShowCommand);
+                return;
+            }
+            if (!st.CanUseFormation(f, _eng.Spec.Terrain.IndexOf('~') >= 0))
+            {
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noWater") }, ShowCommand);
+                return;
+            }
+            if (cur.Mp < f.Sp)
+            {
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand);
+                return;
+            }
+            cur.Mp -= f.Sp;
+            st.FormationId = f.Id;
+            _eng.Spec.PlayerFormation = f.Id;
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationSet", f.Name) }, ShowCommand);
+        }, ShowCommand, cmdPos, cmdSize);
     }
 
     private List<TacticDef> TacticsOf(Battler cur)

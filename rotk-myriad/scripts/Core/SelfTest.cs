@@ -326,6 +326,114 @@ public static class SelfTest
             }
             return poor.Mp == 1 && lines2.Count(x => x.Contains("策略不足")) >= 1 && lines2.All(x => !x.Contains("施展"));  // 拒用：不扣费、无兵法伤害行
         });
+        // ===== CL-09 阵型 10 + 对阵（M8）=====
+        // M8 取证三元组（id → 日文原词, SP）：「散開0/鶴翼8/衝方12/白馬8/魚鱗8/鋒矢16/一文字16/背水24/静寂32/八卦48」
+        var m8f = new Dictionary<string, (string jp, int sp)>
+        {
+            ["sanKai"] = ("散開", 0), ["heYi"] = ("鶴翼", 8), ["chongFang"] = ("衝方", 12), ["baiMa"] = ("白馬", 8),
+            ["yuLin"] = ("魚鱗", 8), ["fengShi"] = ("鋒矢", 16), ["yiWenZi"] = ("一文字", 16), ["beiShui"] = ("背水", 24),
+            ["jiJing"] = ("静寂", 32), ["baGua"] = ("八卦", 48),
+        };
+        Check("CL-09 阵型清单对齐 M8：10 阵（id/日文原词/SP 逐条取证值）+ 背水全参数实证", () =>
+        {
+            var fs = main.Db.Formations;
+            if (fs.Count != 10) return false;
+            if (fs.Select(f => f.Id).Distinct().Count() != 10) return false;
+            foreach (var f in fs)
+            {
+                if (!m8f.TryGetValue(f.Id, out var exp)) return false;      // 清单外 id
+                if (f.NameJp != exp.jp || f.Sp != exp.sp) return false;     // 日文原词/SP 与 M8 不符
+            }
+            var bei = main.Db.GetFormation("beiShui");
+            var bai = main.Db.GetFormation("baiMa");
+            var yl = main.Db.GetFormation("yuLin");
+            var fsS = main.Db.GetFormation("fengShi");
+            var jj = main.Db.GetFormation("jiJing");
+            var sk = main.Db.GetFormation("sanKai");
+            return m8f.Count == 10
+                && bei != null && bei.Atk == 2.0 && bei.Def == 0.5 && bei.NeedsWater && bei.CannotFlee && bei.Crit > 0  // M8 实证（会心增量数值 E）
+                && bai != null && bai.StrongVs == "chongFang"                                                                  // M8 对阵实证
+                && yl != null && yl.Wings > 0 && fsS != null && fsS.Wings > 0                                                  // M8 两翼实证
+                && jj != null && jj.Silence                                                                                    // 静寂互失由引擎对阵逻辑承载
+                && sk != null && sk.Sp == 0                                                                                    // 散開=无阵可撤
+                && main.Db.Formations.Count(f => f.Wings > 0) == 2;                                                            // 两翼族仅魚鱗/鋒矢
+        });
+        Check("CL-09 对阵矩阵与效果解析：白馬>衝方大有利/静寂互失/背水攻2防半/两翼翼位", () =>
+        {
+            var mk = new BattleSpec { Name = "对阵" };
+            var p1 = new Battler { Id = "a", Name = "甲", IsPlayer = true, Hp = 10, MaxHp = 10, Str = 10, Def = 10, Spd = 10 };
+            var p2 = new Battler { Id = "b", Name = "乙", IsPlayer = true, Hp = 10, MaxHp = 10, Str = 10, Def = 10, Spd = 10 };
+            var p3 = new Battler { Id = "c", Name = "丙", IsPlayer = true, Hp = 10, MaxHp = 10, Str = 10, Def = 10, Spd = 10 };
+            mk.Players.Add(p1); mk.Players.Add(p2); mk.Players.Add(p3);
+            var e1 = new Battler { Id = "x", Name = "敌一", Hp = 10, MaxHp = 10, Str = 10, Def = 10, Spd = 10 };
+            mk.Enemies.Add(e1);
+            var eng = new BattleEngine(main.Db, main.State, mk);
+            // 无阵基线
+            if (eng.AtkMul(p1) != 1.0 || eng.DefMul(e1) != 1.0) return false;
+            // 白馬 vs 衝方：大有利（攻 ×2，E 倍率）；反向（衝方 vs 白馬）不得优
+            mk.PlayerFormation = "baiMa"; mk.EnemyFormation = "chongFang";
+            if (eng.AtkMul(p1) != 2.0) return false;
+            mk.EnemyFormation = "";
+            if (eng.AtkMul(p1) != 1.0) return false;
+            mk.PlayerFormation = "";
+            mk.EnemyFormation = "baiMa"; mk.PlayerFormation = "chongFang";
+            if (eng.AtkMul(p1) != 1.0) return false;
+            // 静寂 vs 静寂 = 特性互失（不被封锁）；仅敌静寂 → 封锁玩家策略
+            mk.PlayerFormation = "jiJing"; mk.EnemyFormation = "";
+            if (eng.TacticsBlocked) return false;
+            mk.PlayerFormation = "";
+            mk.EnemyFormation = "jiJing";
+            if (!eng.TacticsBlocked) return false;
+            mk.PlayerFormation = "jiJing";
+            if (eng.TacticsBlocked) return false;                          // 互失
+            mk.EnemyFormation = "";
+            // 背水：攻 2 倍 + 防半减 + 不可退卻
+            mk.PlayerFormation = "beiShui";
+            if (eng.AtkMul(p1) != 2.0 || eng.DefMul(p1) != 0.5 || !eng.FleeBlocked) return false;
+            mk.PlayerFormation = "";
+            if (eng.FleeBlocked) return false;
+            // 两翼：魚鱗下翼位（首/末）攻 ×1.5，中央不变
+            mk.PlayerFormation = "yuLin";
+            if (eng.AtkMul(p1) != 1.5 || eng.AtkMul(p3) != 1.5 || eng.AtkMul(p2) != 1.0) return false;
+            mk.PlayerFormation = "";
+            return true;
+        });
+        Check("CL-09 背水约束与可撤：需水源门 + 散開撤回 + NewGame 复位 + 退逃/策略被阵型拦截", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            if (st.FormationId.Length != 0) return false;                  // 开局散開
+            var bei = main.Db.GetFormation("beiShui")!;
+            if (st.CanUseFormation(bei, waterNearby: false)) return false; // 无水源拒摆
+            if (!st.CanUseFormation(bei, waterNearby: true)) return false; // 有水源可摆
+            st.FormationId = "beiShui";
+            st.FormationId = "";                                          // 散開=撤回（场景层落法定清空）
+            if (st.CurrentFormation(main.Db) != null) return false;
+            var st2 = new GameState();
+            st2.NewGame(main.Db);
+            st2.FormationId = "jiJing";
+            st2.NewGame(main.Db);                                          // 复位
+            if (st2.FormationId.Length != 0) return false;
+            // 引擎层拦截：背水退逃被拦 + 仅敌静寂策略被拦（日志文案）
+            var spec = new BattleSpec { Name = "背水退逃", PlayerFormation = "beiShui" };
+            var liu = new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 };
+            spec.Players.Add(liu);
+            spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            eng.ChooseFlee();
+            if (!liu.Alive || !eng.TakeLog().Any(x => x.Contains("不可退却"))) return false;
+            var spec2 = new BattleSpec { Name = "静寂", EnemyFormation = "jiJing" };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40, GenDef = main.Db.GetGeneral("liuBei") });
+            spec2.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            int g2 = 0;
+            // 注意：Phase 默认即 "Command"（构造时未推进行动序），须以 Current()==null 判推进，
+            // 否则 _current 为 null 时 ChooseTactic 静默 return（CL-07 相位教训同型）
+            while (eng2.Current() == null && !eng2.Ended && g2++ < 10) eng2.Continue();   // 推进至玩家行动
+            eng2.ChooseTactic("lianHuo", 0);
+            var log2 = eng2.TakeLog();
+            return log2.Any(x => x.Contains("封锁")) && spec2.Players[0].Mp == 90;   // 被拦且不扣 SP
+        });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {
             var x = main.Db.GetMap("xuzhou");

@@ -185,10 +185,24 @@ public sealed class GameState
 
     public int PartyMaxLevel => Party.Count == 0 ? 1 : Party.Max(g => g.Level);
 
+    // ===== 阵型（CL-09，M8）：FormationId 为当前摆阵（空=散開）；E 模型=账面向默认阵，
+    // 入战沿用、每战可重选；不入存档（陣形为战斗期选择，跨会话默认散開始）=====
+    public string FormationId { get; set; } = "";
+
+    /// <summary>当前阵型定义（空=散開）。</summary>
+    public FormationDef? CurrentFormation(Data db) => FormationId.Length == 0 ? null : db.GetFormation(FormationId);
+
+    /// <summary>
+    /// 摆阵可行性（不含 SP 扣费——扣费在战斗场景层按 interim 口径由个人 Mp 垫付）：
+    /// 背水阵需邻近水源（M8 实证；判定半径=全战斗地形含水源，CL-08/Q-10 落细化判定）。
+    /// </summary>
+    public bool CanUseFormation(FormationDef f, bool waterNearby) => !(f.NeedsWater && !waterNearby);
+
     public void NewGame(Data db)
     {
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); LearnedTactics.Clear();
         VisitedTowns.Clear(); ShownTownNames.Clear();
+        FormationId = "";   // CL-09：新开局默认散開
         Gold = 100;
         Chapter = "ch1";
         var ch = db.Chapters.Find(c => c.Id == "ch1");

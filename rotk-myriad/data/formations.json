@@ -1,0 +1,173 @@
+// formations.json — 阵型 10 种（CL-09，说明书证据级 M8 全清单 + SP）
+// 口径：§1-M8「散開0/鶴翼8/衝方12/白馬8/魚鱗8/鋒矢16/一文字16/背水24/静寂32/八卦48；
+// 対阵：白馬 vs 衝方大有利；静寂 vs 静寂特性互失；背水=攻 2 倍+会心易出+防半减+需水源+不可退却；魚鱗/鋒矢两侧翼攻击力变化」。
+// — nameJp 与 sp = M8 取证值（改任一即红 bar FAIL）。
+// — 效果参数分级：M8 明文实证的参数直落；无记载的族（散開/鶴翼/衝方/一文字/八卦的效果、両翼倍率方向、
+//   白馬大有利倍率、背水会心增量、静寂特性本体）一律 E 占位并标 Q-09——正本导入后回验。
+// — 中文正式名待 ROM 文本域导入（Q），现用描述性译名（简体）。
+[
+  {
+    "id": "sanKai",
+    "name": "散开阵",
+    "nameJp": "散開",
+    "sp": 0,
+    // E:Q-09 攻/防/速修正无 M8 记载——中性占位（散開=无阵状态）
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "散开无阵：不受阵型效果影响，可随时摆出或撤回。"
+  },
+  {
+    "id": "heYi",
+    "name": "鹤翼阵",
+    "nameJp": "鶴翼",
+    "sp": 8,
+    // E:Q-09 效果无 M8 记载——中性占位待正本
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "鹤翼张开之势（效果待正本，现为中性占位）。"
+  },
+  {
+    "id": "chongFang",
+    "name": "冲方阵",
+    "nameJp": "衝方",
+    "sp": 12,
+    // E:Q-09 本体效果无 M8 记载；已实证的是「白馬 vs 衝方大有利」即本阵为受克方（见 baiMa.strongVs）
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "冲方直进之势（效果待正本；对白马阵大不利）。"
+  },
+  {
+    "id": "baiMa",
+    "name": "白马阵",
+    "nameJp": "白馬",
+    "sp": 8,
+    // E:Q-09 本体效果无 M8 记载——中性占位
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    // M8 实证对阵关系：白馬 vs 衝方大有利（倍率 E:Q-09 暂取 2.0「大」档）
+    "strongVs": "chongFang",
+    "strongMul": 2.0,
+    "desc": "白马冲锋之势：对冲方阵大有利（M8）。"
+  },
+  {
+    "id": "yuLin",
+    "name": "鱼鳞阵",
+    "nameJp": "魚鱗",
+    "sp": 8,
+    // M8 实证：两侧翼攻击力变化（倍率与升降方向 E:Q-09 暂取两翼攻 ×1.5）
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 1.5,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "鱼鳞密接之势：两侧翼攻击变化（M8；倍率 E）。"
+  },
+  {
+    "id": "fengShi",
+    "name": "锋矢阵",
+    "nameJp": "鋒矢",
+    "sp": 16,
+    // M8 实证：两侧翼攻击力变化（倍率与升降方向 E:Q-09 暂取两翼攻 ×1.5）
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 1.5,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "锋矢突击之势：两侧翼攻击变化（M8；倍率 E）。"
+  },
+  {
+    "id": "yiWenZi",
+    "name": "一文字阵",
+    "nameJp": "一文字",
+    "sp": 16,
+    // E:Q-09 效果无 M8 记载——中性占位待正本
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "一文字横列之势（效果待正本，现为中性占位）。"
+  },
+  {
+    "id": "beiShui",
+    "name": "背水阵",
+    "nameJp": "背水",
+    "sp": 24,
+    // M8 实证：攻 2 倍 + 防半减 + 需水源 + 不可退却
+    "atk": 2.0,
+    "def": 0.5,
+    "spd": 1.0,
+    // E:Q-09 「会心易出」的增量为 M8 未载数值，暂取 +10 个百分点
+    "crit": 0.10,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": true,
+    "cannotFlee": true,
+    "desc": "背水一战：攻击 2 倍、防御半减、会心易出、需邻近水源、不可退却（M8）。"
+  },
+  {
+    "id": "jiJing",
+    "name": "静寂阵",
+    "nameJp": "静寂",
+    "sp": 32,
+    // E:Q-09 「特性」本体 M8 未载文，暂按名目落「封锁双方策略」；静寂 vs 静寂 = 特性互失（M8 实证）
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": true,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "静寂无声之势：封锁策略；对静寂阵则特性互失（M8）。"
+  },
+  {
+    "id": "baGua",
+    "name": "八卦阵",
+    "nameJp": "八卦",
+    "sp": 48,
+    // E:Q-09 效果无 M8 记载——中性占位待正本
+    "atk": 1.0,
+    "def": 1.0,
+    "spd": 1.0,
+    "crit": 0.0,
+    "wings": 0.0,
+    "silence": false,
+    "needsWater": false,
+    "cannotFlee": false,
+    "desc": "八卦变化之势（效果待正本，现为中性占位）。"
+  }
+]

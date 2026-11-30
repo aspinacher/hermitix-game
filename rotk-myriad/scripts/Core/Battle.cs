@@ -34,10 +34,19 @@ public sealed class BattleSpec
     public List<Battler> Enemies { get; } = new();
     public string Name { get; set; } = "";
     public bool CanFlee { get; set; } = true;
+    // CL-09 阵型语境：地形字符串（遇敌/触发起点地图格，水源='~'；CL-08 落完整地形表）
+    public string Terrain { get; set; } = "";
+    public string PlayerFormation { get; set; } = "";   // 阵型 id（空=散開）
+    public string EnemyFormation { get; set; } = "";    // 敌阵型 id（空=散開；敌军分配待取证，字段预留）
 
     public static BattleSpec FromInfo(Data db, BattleInfo info)
     {
-        var s = new BattleSpec { Name = info.Name, CanFlee = info.CanFlee };
+        var s = new BattleSpec
+        {
+            Name = info.Name, CanFlee = info.CanFlee, Terrain = info.Terrain ?? "",
+            PlayerFormation = Main.I.State.FormationId,   // CL-09：入战沿用账面向当前阵
+            EnemyFormation = info.EnemyFormation ?? "",
+        };
         foreach (var g in Main.I.State.BattleRoster())
         {
             // 装备加成（数值原创）：武器 +武力、护甲 +防御
@@ -145,7 +154,8 @@ public sealed class BattleEngine
     private void NewRound()
     {
         _cursor = 0;
-        _order.Sort((a, b) => b.Spd.CompareTo(a.Spd));   // 每轮重排（ Buff 类效果不存在，速度恒定；保留以支持未来状态）
+        // CL-09：行动序按阵型速修正后的速度排（Buff 类效果不存在；保留重排以支持未来状态）
+        _order.Sort((a, b) => (b.Spd * SpdMul(b)).CompareTo(a.Spd * SpdMul(a)));
     }
 
     private bool CheckEnd()
@@ -170,13 +180,58 @@ public sealed class BattleEngine
         return false;
     }
 
+    // ===== 阵型效果解析（CL-09，M8）=====
+    // 实证落项：白馬>衝方大有利；静寂 vs 静寂 特性互失；背水=攻2倍+防半减+会心易出+需水源+不可退却；
+    // 魚鱗/鋒矢两侧翼攻击力变化（翼位=同侧名册首/末）。无 M8 记载的参数为 E:Q-09 占位（倍率/方向/静寂特性本体）。
+
+    private FormationDef? Form(string id) => id.Length == 0 ? null : Main.I.Db.GetFormation(id);
+
+    /// <summary>翼位判定：同侧战斗名册的首/末位（E:Q-09——名册列两翼，中间为中央）。</summary>
+    private bool IsWing(Battler b)
+    {
+        var side = b.IsPlayer ? Spec.Players : Spec.Enemies;
+        int i = side.IndexOf(b);
+        return i == 0 || i == side.Count - 1;
+    }
+
+    /// <summary>攻修正（攻方视角）：本阵 atk × 两翼倍率(翼位) × 对阵大有利(本阵 StrongVs=敌阵)。</summary>
+    public double AtkMul(Battler b)
+    {
+        var f = b.IsPlayer ? Form(Spec.PlayerFormation) : Form(Spec.EnemyFormation);
+        if (f == null) return 1.0;
+        double m = f.Atk;
+        if (f.Wings > 0 && IsWing(b)) m *= f.Wings;
+        var foe = b.IsPlayer ? Form(Spec.EnemyFormation) : Form(Spec.PlayerFormation);
+        if (foe != null && f.StrongVs.Length > 0 && f.StrongVs == foe.Id) m *= f.StrongMul;
+        return m;
+    }
+
+    /// <summary>防修正（守方视角）。</summary>
+    public double DefMul(Battler b) => (b.IsPlayer ? Form(Spec.PlayerFormation) : Form(Spec.EnemyFormation))?.Def ?? 1.0;
+
+    /// <summary>速修正（行动序）。</summary>
+    public double SpdMul(Battler b) => (b.IsPlayer ? Form(Spec.PlayerFormation) : Form(Spec.EnemyFormation))?.Spd ?? 1.0;
+
+    /// <summary>会心增量（攻方视角；背水实证「会心易出」、增量值 E:Q-09）。</summary>
+    public double CritBonus(Battler b) => (b.IsPlayer ? Form(Spec.PlayerFormation) : Form(Spec.EnemyFormation))?.Crit ?? 0.0;
+
+    /// <summary>静寂封锁玩家策略（M8 互失：仅敌静寂且我非静寂时生效；敌静寂特性本体=E:Q-09）。</summary>
+    public bool TacticsBlocked =>
+        (Form(Spec.EnemyFormation)?.Silence ?? false) && !(Form(Spec.PlayerFormation)?.Silence ?? false);
+
+    /// <summary>背水实证：不可退却。</summary>
+    public bool FleeBlocked => Form(Spec.PlayerFormation)?.CannotFlee ?? false;
+
+    private int AtkPower(Battler attacker, int raw) => (int)Math.Round(raw * AtkMul(attacker));
+    private int DefValue(Battler defender) => (int)Math.Round(defender.Def * DefMul(defender));
+
     // ===== 玩家指令 =====
 
     public void ChooseAttack(int targetIdx)
     {
         var t = Spec.Enemies.ElementAtOrDefault(targetIdx);
         if (_current == null || t == null || !t.Alive) return;
-        var (dmg, crit) = RollDamage(_current.Str * 2, t.Def);
+        var (dmg, crit) = RollDamage(AtkPower(_current, _current.Str * 2), DefValue(t), CritBonus(_current));
         t.Hp = Math.Max(0, t.Hp - dmg);
         string critSfx = crit ? T2.T("battle.crit") : "";
         _log.Add(T2.T("battle.hit", _current.Name, t.Name, dmg, critSfx) + (t.Alive ? "" : T2.T("battle.down", t.Name)));
@@ -187,6 +242,8 @@ public sealed class BattleEngine
     {
         var tac = Main.I.Db.GetTactic(tacticId);
         if (_current == null || tac == null) return;
+        // CL-09：静寂阵封锁策略（M8 互失规则见 TacticsBlocked；静寂特性本体=E:Q-09）
+        if (TacticsBlocked) { _log.Add(T2.T("battle.silenced")); AfterAct(); return; }
         // CL-07：消耗口径由 per-tactic mp 改为 M6 SP（CL-20 军师 SP 池即此值；
         // interim 桥接：SP 值暂由武将个人 Mp 垫付，CL-20 落地 SP 池后切换扣费源，届时本方法仅改扣费对象）
         if (_current.Mp < tac.Sp) { _log.Add(T2.T("battle.mpLack")); AfterAct(); return; }
@@ -197,7 +254,7 @@ public sealed class BattleEngine
         {
             foreach (var e in Spec.Enemies.Where(e => e.Alive))
             {
-                int dmg = RollDamage(tac.Power + _current.Int, e.Def).Damage;
+                int dmg = RollDamage(AtkPower(_current, tac.Power + _current.Int), DefValue(e), CritBonus(_current)).Damage;
                 e.Hp = Math.Max(0, e.Hp - dmg);
                 _log.Add(T2.T("battle.tacticAll", _current.Name, tac.Name, e.Name, dmg));
                 if (!e.Alive) _log.Add(T2.T("battle.down", e.Name));
@@ -207,7 +264,7 @@ public sealed class BattleEngine
         {
             var t = Spec.Enemies.ElementAtOrDefault(targetIdx);
             if (t == null || !t.Alive) { AfterAct(); return; }
-            int dmg = RollDamage(tac.Power + _current.Int, t.Def).Damage;
+            int dmg = RollDamage(AtkPower(_current, tac.Power + _current.Int), DefValue(t), CritBonus(_current)).Damage;
             t.Hp = Math.Max(0, t.Hp - dmg);
             _log.Add(T2.T("battle.tacticHit", _current.Name, t.Name, tac.Name, dmg));
             if (!t.Alive) _log.Add(T2.T("battle.down", t.Name));
@@ -229,6 +286,12 @@ public sealed class BattleEngine
     public void ChooseFlee()
     {
         if (Ended) return;
+        if (FleeBlocked)   // CL-09 背水实证：不可退却
+        {
+            _log.Add(T2.T("battle.fleeBlocked"));
+            AfterAct();
+            return;
+        }
         if (!CanFlee)
         {
             _log.Add(T2.T("battle.noFlee"));
@@ -258,18 +321,18 @@ public sealed class BattleEngine
         var targets = Spec.Players.Where(p => p.Alive).ToList();
         if (targets.Count == 0) { CheckEnd(); return; }
         var t = targets.OrderBy(x => (double)x.Hp / x.MaxHp).First();
-        int dmg = RollDamage(b.Str * 2, t.Def).Damage;
+        int dmg = RollDamage(AtkPower(b, b.Str * 2), DefValue(t), CritBonus(b)).Damage;
         t.Hp = Math.Max(0, t.Hp - dmg);
         _log.Add(T2.T("battle.hit", b.Name, t.Name, dmg, "") + (t.Alive ? "" : T2.T("battle.downFoe", t.Name)));
         CheckEnd();
     }
 
-    /// <summary>伤害公式（数值原创）：基础 = 攻方 Str×2 − 守方 Def，下限 1；±15% 浮动；会心率 8% 时 ×1.75。</summary>
-    public static (int Damage, bool Crit) RollDamage(int atkPower, int def)
+    /// <summary>伤害公式（数值原创）：基础 = 攻方 Str×2 − 守方 Def，下限 1；±15% 浮动；会心率 8%（+阵型增量，CL-09）时 ×1.75。</summary>
+    public static (int Damage, bool Crit) RollDamage(int atkPower, int def, double critBonus = 0)
     {
         double baseDmg = Math.Max(1, atkPower - def);
         double v = baseDmg * GD.RandRange(0.85, 1.15);
-        bool crit = GD.RandRange(0.0, 1.0) < 0.08;
+        bool crit = GD.RandRange(0.0, 1.0) < 0.08 + critBonus;
         if (crit) v *= 1.75;
         return (Math.Max(1, (int)Math.Round(v)), crit);
     }
