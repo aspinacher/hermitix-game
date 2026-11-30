@@ -118,13 +118,23 @@ public static partial class Overlays
         {
             if (it.Effect == "heal")
             {
-                if (st.Party.Count == 0) { OpenBag(main); return; }   // 空队无可选目标：不开 0 选项菜单（UiLayer 已有保底，此处更利落）
+                // 第 27 轮打磨：目标菜单只列「存活且未满血」武将——旧实现列全队（含倒地/满血）：
+                // ①倒地目标选中后 Hp=Min(MaxHp,0+Value)，一瓶伤药把倒地武将直接拉到 300（免费半复活，
+                //   绕开 revive 半血语义与战斗内 targetDown2 口径）；②满血目标 Min 夹紧 healed=0「恢复了 0」且照扣一瓶。
+                // 与战斗内选靶（NextAlive 只走存活位）及第 13 轮神行符「排除当前城」同族：不提供无效果选项。
                 var names = new List<string>();
-                foreach (var g in st.Party) names.Add(L.T("menu.healTarget", g.Def.Name, g.Hp, g.MaxHp));
+                var targets = new List<GeneralState>();
+                foreach (var g in st.Party)
+                    if (g.Hp > 0 && g.Hp < g.MaxHp) { names.Add(L.T("menu.healTarget", g.Def.Name, g.Hp, g.MaxHp)); targets.Add(g); }
+                if (names.Count == 0)   // 含空队/全满/全倒地：不开 0 选项菜单（UiLayer 已有保底，此处更利落）
+                {
+                    main.Ui.ShowMessages(new List<string> { L.T("menu.noHealTarget") }, () => OpenBag(main));
+                    return;
+                }
                 main.Ui.ShowMenu(L.T("menu.useWho", it.Name), names,
                     j =>
                     {
-                        var g = st.Party[j];
+                        var g = targets[j];
                         if (st.RemoveItem(itemId, 1))
                         {
                             int before = g.Hp;

@@ -303,7 +303,18 @@ public class BattleEngine
         if (playerIdx < 0 || playerIdx >= Players.Count) return false;
         var it = _db.GetItem(itemId);
         var target = Players[playerIdx];
-        if (it == null || it.Type != "consume" || !_st.RemoveItem(itemId, 1)) return false;
+        if (it == null || it.Type != "consume") return false;
+        // 第 27 轮打磨：效果白名单独立于 RemoveItem 之前——旧实现先扣后分发，未知 Effect（未来数据新增未接线效果）
+        // 命中时道具已扣、无任何分支、无消息，静默蒸发（第 4 轮「先扣道具后取下标」同族：校验必须前于消耗）。
+        if (it.Effect != "heal" && it.Effect != "revive" && it.Effect != "crit") return false;
+        // 第 27 轮打磨：满血=零效果，必须拒之于扣费前（第 13 轮神行符「排除当前城」同族：无效果消耗不扣）——
+        // 旧实现先扣后 Min 夹紧，healed=0「恢复了 0」且照扣一瓶。倒地/用错类型才走「扣了=用了」口径（P2a/第 23 轮）。
+        if (it.Effect == "heal" && target.Gen.Hp >= target.Gen.MaxHp)
+        {
+            Say(L.T("battle.itemFull", target.Name));
+            return false;   // 不 AdvanceCommand：消息排空后 Phase 仍为 Command → OnLogDrained 重开指令菜单，玩家可改选其他动作
+        }
+        if (!_st.RemoveItem(itemId, 1)) return false;
         if (it.Effect == "heal")
         {
             if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }   // 倒地武将不可用治疗类道具（P2a，与计策 heal 同口径）
@@ -326,6 +337,9 @@ public class BattleEngine
         }
         else if (it.Effect == "crit")
         {
+            // 第 27 轮打磨：倒地武将不可用会心丹——CritNext 只在存活单位行动时被消费（ChooseAuto/ChooseAttack 均跳过倒地），
+            // 旧实现对倒地目标照扣且效果永不生效（与 heal 的 targetDown2 分支同口径：道具已扣=已用，提示后收尾）。
+            if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
             target.CritNext = true;
             Say(L.T("battle.itemCrit", target.Name, it.Name));
         }

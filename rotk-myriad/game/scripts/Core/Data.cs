@@ -158,6 +158,35 @@ public class Data
         }
 
         ValidateChapters(Chapters, Errors);
+        ValidateItems(Items.Values, Errors);   // 第 27 轮：道具卡数据契约（旧 Validate 只管地图/章节，道具自身零校验）
+    }
+
+    /// <summary>道具卡数据契约校验（第 27 轮，承接 UseItem/ChooseItem 道具使用域）：
+    /// Type 未知→两处使用链的 Type 分支全不命中（装备 UI 无入口、consume 分支不进）；consume 缺 Effect
+    /// →静默走兜底 desc 展示；Effect 未接线（新增效果只改了数据没改引擎）→战斗内白名单拒用但玩家拿到
+    /// 「无反应」道具；heal/revive Value≤0→扣道具零回复；weapon/armor 攻防非正→装备后属性反降。返回原样错误列表（便于单测）。</summary>
+    public static void ValidateItems(IEnumerable<ItemDef>? items, List<string> errors)
+    {
+        if (items == null) return;
+        foreach (var it in items)
+        {
+            if (it == null) { errors.Add("道具清单存在 null 元素（System.Text.Json 对 [null,...] 不抛错）"); continue; }
+            if (string.IsNullOrEmpty(it.Id)) { errors.Add("道具存在空 id"); continue; }
+            string head = "道具[" + it.Id + "] ";
+            if (it.Type != "weapon" && it.Type != "armor" && it.Type != "mount" && it.Type != "accessory" && it.Type != "consume" && it.Type != "key")
+                errors.Add(head + "未知类型: " + it.Type + "（weapon/armor/mount/accessory/consume/key）");
+            if (it.Type == "consume")
+            {
+                if (string.IsNullOrEmpty(it.Effect)) errors.Add(head + "消耗品缺 Effect（使用链无分支可命中）");
+                else if (it.Effect != "heal" && it.Effect != "revive" && it.Effect != "crit" && it.Effect != "teleport" && it.Effect != "provision")
+                    errors.Add(head + "未接线效果: " + it.Effect + "（已接线=heal/revive/crit/teleport/provision，新增效果须同步引擎白名单）");
+                if ((it.Effect == "heal" || it.Effect == "revive") && it.Value <= 0)
+                    errors.Add(head + "治疗/救醒量非正: " + it.Value + "（扣道具零回复/半血下限失效）");
+            }
+            if (it.Price < 0) errors.Add(head + "价格为负: " + it.Price);
+            if (it.Type == "weapon" && it.Atk <= 0) errors.Add(head + "武器攻击非正: " + it.Atk);
+            if (it.Type == "armor" && it.Def <= 0) errors.Add(head + "防具防御非正: " + it.Def);
+        }
     }
 
     /// <summary>章节数据边界校验（第 16 轮，承接 ShowChapterIntro/NewGame/SyncChapter 的数据面）：

@@ -462,8 +462,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=277" && dtKeys[1] == "zh-Hant=277" && dtKeys[2] == "en=277",
-               "ST-DT3 三语文本各 277 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键 - 第 24 轮 record.enter - 第 25 轮 B1 拆壳死键 26 个后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=279" && dtKeys[1] == "zh-Hant=279" && dtKeys[2] == "en=279",
+               "ST-DT3 三语文本各 279 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键 - 第 24 轮 record.enter - 第 25 轮 B1 拆壳死键 26 个 + 第 27 轮 itemFull/noHealTarget 2 键后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -2361,6 +2361,139 @@ public static class SelfTest
             stTL.TownReturnMap = saveTRM; stTL.TownReturnX = saveTRX; stTL.TownReturnY = saveTRY;
             stTL.VisitedTowns.Clear(); foreach (var tid in saveTowns) stTL.VisitedTowns.Add(tid);
             stTL.Bag.Clear(); foreach (var kv in saveBag) stTL.Bag[kv.Key] = kv.Value;
+        }
+
+        // ST-IT：第 27 轮打磨（道具使用域深审）——战斗内满血拒用/会心丹倒地守卫/未接线效果不扣 +
+        //         田野治疗目标菜单只列存活且未满血（旧实现列全队：倒地→一瓶伤药免费半复活绕开 revive 语义；
+        //         满血→Min 夹紧「恢复了 0」照扣一瓶）+ 道具卡数据契约 ValidateItems
+        {
+            var itEnemyDef = m.Db.GetGeneral("huangJinBing")!;
+            System.Func<BattleSpec> itSpec = () =>
+            {
+                var sp = new BattleSpec { Name = "道具回归之战", CanFlee = false };
+                var eg = new GeneralState { Id = "huangJinBing", Def = itEnemyDef, Level = 1 };
+                eg.Hp = eg.MaxHp; eg.Msp = eg.MaxMsp;
+                sp.Enemies.Add(eg);
+                return sp;
+            };
+            // ST-IT1a/b：战斗内满血目标拒用且不扣不耗回合（白耗=第 13 轮神行符自传送同族：无效果消耗必须拒之于扣费前）
+            var eIt = new BattleEngine(m.Db, m.State, itSpec());
+            var itTarget = eIt.Players[1];
+            int itMax = itTarget.Gen.MaxHp;
+            itTarget.Gen.Hp = itMax;                       // 满血
+            int itHasYao = m.State.CountItem("shangYao");
+            m.State.AddItem("shangYao", 1);
+            int itBag = m.State.CountItem("shangYao");
+            bool itFullOk = eIt.ChooseItem("shangYao", 1);
+            var itFullLog = eIt.TakeLog();
+            Check(!itFullOk && m.State.CountItem("shangYao") == itBag && eIt.Phase == "Command" && eIt.CommandIndex == 0,
+               "ST-IT1a 战斗内满血目标拒用：不扣道具、不推进指令（旧实现 healed=0 照扣一瓶）",
+               "ok=" + itFullOk + " bag=" + m.State.CountItem("shangYao") + "/" + itBag + " phase=" + eIt.Phase + " idx=" + eIt.CommandIndex);
+            Check(itFullLog.Exists(s => s.Contains(L.T("battle.itemFull", itTarget.Name))),
+               "ST-IT1a 提示 itemFull（兵力已满）", "log=[" + string.Join("|", itFullLog) + "]");
+            // ST-IT1b：负伤目标仍正常治疗并照扣（回归护栏：守卫不误伤有效路径）
+            itTarget.Gen.Hp = System.Math.Max(1, itMax / 2);
+            int itBagB = m.State.CountItem("shangYao");
+            bool itHurtOk = eIt.ChooseItem("shangYao", 1);
+            Check(itHurtOk && itTarget.Gen.Hp == System.Math.Min(itMax, System.Math.Max(1, itMax / 2) + 300)
+               && m.State.CountItem("shangYao") == itBagB - 1 && eIt.CommandIndex == 1,
+               "ST-IT1b 负伤目标治疗生效恰好扣 1 且指令推进（守卫只拦满血/倒地）",
+               "hp=" + itTarget.Gen.Hp + " bag=" + m.State.CountItem("shangYao") + "/" + itBagB + " idx=" + eIt.CommandIndex);
+            eIt.TakeLog();
+            itTarget.Gen.Hp = itMax;
+            // ST-IT2：会心丹对倒地目标——照扣+提示 targetDown2、CritNext 不置位（只在存活单位行动时消费，落地即永不生效）
+            var eIt2 = new BattleEngine(m.Db, m.State, itSpec());
+            var down2 = eIt2.Players[0];
+            int itHasDan = m.State.CountItem("huiXinDan");
+            m.State.AddItem("huiXinDan", 1);
+            int cBag = m.State.CountItem("huiXinDan");
+            down2.Gen.Hp = 0;
+            bool critDown = eIt2.ChooseItem("huiXinDan", 0);
+            var critLog = eIt2.TakeLog();
+            Check(critDown && m.State.CountItem("huiXinDan") == cBag - 1 && !down2.CritNext
+               && critLog.Exists(s => s.Contains(L.T("battle.targetDown2"))) && eIt2.Phase == "Command" && eIt2.CommandIndex == 1,
+               "ST-IT2 会心丹对倒地目标：照扣+targetDown2+CritNext 不置位（旧实现照扣且效果永不生效）",
+               "ok=" + critDown + " bag=" + m.State.CountItem("huiXinDan") + " crit=" + down2.CritNext + " idx=" + eIt2.CommandIndex);
+            down2.Gen.Hp = down2.Gen.MaxHp;
+            // ST-IT3：未接线效果（rice provision 战斗内无分支）不扣道具（白名单前置于 RemoveItem；旧实现先扣后分发=静默蒸发）
+            var eIt3 = new BattleEngine(m.Db, m.State, itSpec());
+            int itHasRice = m.State.CountItem("rice");
+            m.State.AddItem("rice", 1);
+            int rBag = m.State.CountItem("rice");
+            bool riceOk = eIt3.ChooseItem("rice", 0);
+            var riceStart = eIt3.TakeLog();               // 构造时的 battle.start 行（与断言无关）
+            var riceTail = eIt3.TakeLog();                // ChooseItem 之后新增（零=无任何播报）
+            Check(!riceOk && m.State.CountItem("rice") == rBag && riceTail.Count == 0 && eIt3.Phase == "Command",
+               "ST-IT3 未接线效果拒用且不扣道具零播报（校验前置于消耗，第 4 轮同族）",
+               "ok=" + riceOk + " bag=" + m.State.CountItem("rice") + "/" + rBag + " tail=" + riceTail.Count);
+            // 还原背包基线（selftest 不得污染全局态：后续面板用例的菜单内容依赖 Bag）
+            m.State.Bag["shangYao"] = itHasYao; if (itHasYao <= 0) m.State.Bag.Remove("shangYao");
+            m.State.Bag["huiXinDan"] = itHasDan; if (itHasDan <= 0) m.State.Bag.Remove("huiXinDan");
+            m.State.Bag["rice"] = itHasRice; if (itHasRice <= 0) m.State.Bag.Remove("rice");
+
+            // ST-IT4：田野治疗目标菜单只列存活且未满血（UseItem 反射驱动，同 ST-TL1 技法）
+            var useItemIt = typeof(Tstd.Ui.Overlays).GetMethod("UseItem", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            Func<List<Godot.Control>> itStack = () => (List<Godot.Control>)typeof(Tstd.Ui.UiLayer).GetField("_stack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(m.Ui)!;
+            var itParty = m.State.Party.ToList();
+            var itHps = itParty.Select(g => g.Hp).ToList();
+            m.State.AddItem("shangYao", 2);
+            int itFieldBag = m.State.CountItem("shangYao");
+            itParty[0].Hp = itParty[0].MaxHp;                          // 刘备满血
+            itParty[1].Hp = System.Math.Max(1, itParty[1].MaxHp / 2);  // 关羽负伤
+            itParty[2].Hp = 0;                                         // 张飞倒地
+            useItemIt.Invoke(null, new object[] { m, "shangYao" });
+            var stkIt = itStack();
+            Check(stkIt.Count == 1 && stkIt[0] is Tstd.Ui.MenuPanel, "ST-IT4a 前置：治疗目标菜单已弹出", "stack=" + stkIt.Count);
+            var itPanel = (Tstd.Ui.MenuPanel)stkIt[0];
+            var itOpts = (List<string>)typeof(Tstd.Ui.MenuPanel).GetField("_options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(itPanel)!;
+            Check(itOpts.Count == 1 && itOpts[0].Contains(itParty[1].Def.Name),
+               "ST-IT4a 目标菜单只列负伤存活武将（倒地/满血不列——旧实现全列）",
+               "opts=[" + string.Join("|", itOpts) + "]");
+            var itPick = (System.Action<int>)typeof(Tstd.Ui.MenuPanel).GetField("_onPick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(itPanel)!;
+            m.Ui.Pop(); itPick.Invoke(0);                 // 选关羽 → 扣 1 + 治疗 + healed 消息
+            Check(m.State.CountItem("shangYao") == itFieldBag - 1
+               && itParty[1].Hp == System.Math.Min(itParty[1].MaxHp, System.Math.Max(1, itParty[1].MaxHp / 2) + 300)
+               && itParty[2].Hp == 0,
+               "ST-IT4b 选负伤目标恰好扣 1 且倒地目标不被旁路复活（Hp 仍 0）",
+               "bag=" + m.State.CountItem("shangYao") + " guanHp=" + itParty[1].Hp + " feiHp=" + itParty[2].Hp);
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            // 全员满血 → 不开目标菜单、直接消息提示且不扣
+            foreach (var g in itParty) g.Hp = g.MaxHp;
+            int itFullBag = m.State.CountItem("shangYao");
+            useItemIt.Invoke(null, new object[] { m, "shangYao" });
+            var stkIt2 = itStack();
+            Check(stkIt2.Count == 1 && stkIt2[0] is Tstd.Ui.MsgPanel,
+               "ST-IT4c 全员满血：不开目标菜单直接消息提示（不落 0 选项菜单）", "stack=" + stkIt2.Count);
+            if (stkIt2.Count == 1 && stkIt2[0] is Tstd.Ui.MsgPanel)
+            {
+                var noLines = (List<string>)typeof(Tstd.Ui.MsgPanel).GetField("_lines", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue((Tstd.Ui.MsgPanel)stkIt2[0])!;
+                Check(noLines.Exists(s => s.Contains(L.T("menu.noHealTarget"))),
+                   "ST-IT4c 提示 noHealTarget 且不扣道具", "lines=[" + string.Join("|", noLines) + "]");
+            }
+            Check(m.State.CountItem("shangYao") == itFullBag, "ST-IT4c 无可用目标不扣道具", "bag=" + m.State.CountItem("shangYao") + "/" + itFullBag);
+            while (m.Ui.IsBlocked) m.Ui.Pop();
+            // 还原编队 HP 与背包
+            for (int qi = 0; qi < itParty.Count; qi++) itParty[qi].Hp = itHps[qi];
+            m.State.Bag["shangYao"] = itHasYao; if (itHasYao <= 0) m.State.Bag.Remove("shangYao");
+
+            // ST-IT5：道具卡数据契约 ValidateItems（第 27 轮）——生产数据零违规+合成坏数据全拦截
+            var itProdErrs = new List<string>();
+            Data.ValidateItems(m.Db.Items.Values, itProdErrs);
+            Check(itProdErrs.Count == 0, "ST-IT5a 生产道具数据零契约违规", "errs=[" + string.Join("|", itProdErrs) + "]");
+            var itBad = new List<ItemDef>
+            {
+                new ItemDef { Id = "b1", Type = "potion" },
+                new ItemDef { Id = "b2", Type = "consume", Effect = "fly" },
+                new ItemDef { Id = "b3", Type = "consume", Effect = "heal", Value = 0 },
+                new ItemDef { Id = "b4", Type = "weapon", Atk = 0 },
+                new ItemDef { Id = "b5", Type = "armor", Def = -3 },
+                new ItemDef { Id = "b6", Type = "key", Price = -1 },
+            };
+            var itBadErrs = new List<string>();
+            Data.ValidateItems(itBad, itBadErrs);
+            Check(itBadErrs.Count == 6,
+               "ST-IT5b 坏数据全拦截（未知类型/未接线效果/治疗量非正/攻非正/防非正/负价 各 1）",
+               "n=" + itBadErrs.Count + " errs=[" + string.Join("|", itBadErrs) + "]");
         }
 
         // ST-EC1：第 17 轮打磨（训练所/宿屋/商店经济面深审）——
