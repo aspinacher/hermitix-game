@@ -488,6 +488,17 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
             pos: new Vector2(240, 300), size: new Vector2(480, 150));
     }
 
+    /// <summary>物品条目解析（"itemId:count"）：ApplyGains 与 GainMessages 同源——
+    /// 旧两处各解析一遍且口径不一：非正计数/不可解析时 ApplyGains 回落 1 入包，
+    /// GainMessages 却显示原串（"x:0" 消息说 0 个、实际入包 1；"x:-5" 说 -5、实际 1），
+    /// 显示与实际分裂（第 22 轮修）。</summary>
+    private static (string Id, int Count) ParseItemEntry(string s)
+    {
+        var p = (s ?? "").Split(':');
+        int n = p.Length > 1 && int.TryParse(p[1], out var v) && v > 0 ? v : 1;   // 非正/不可解析计数回落 1（AddItem 侧另有防御）
+        return (p.Length > 0 ? p[0] : "", n);
+    }
+
     private static void ApplyGains(GameState st, List<string>? joinIds, int gold, int provisions, List<string>? items, string? setFlag, List<string>? leaveIds = null)
     {
         if (joinIds != null)
@@ -499,15 +510,15 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
             foreach (var s in items)
             {
                 if (string.IsNullOrEmpty(s)) continue;
-                var p = s.Split(':');
-                st.AddItem(p[0], p.Length > 1 && int.TryParse(p[1], out int n) && n > 0 ? n : 1);   // 第 5 轮打磨：解析出的非正计数回落 1（AddItem 侧另有防御，此处保持 GainMessages 与实际入包一致）
+                var (id, n) = ParseItemEntry(s);
+                if (!string.IsNullOrEmpty(id)) st.AddItem(id, n);
             }
         if (leaveIds != null)
             foreach (var id in leaveIds)
             {
                 var g = st.Party.FirstOrDefault(x => x.Id == id) ?? st.Reserve.FirstOrDefault(x => x.Id == id);
                 if (g == null) continue;
-                if (st.Party.Any(x => x.Id == id) && st.Party.Count <= 1) break;   // 行军编队保底留 1 人：裁掉多余 leaveIds（P1b，否则战斗层空 party 越界）
+                if (st.Party.Any(x => x.Id == id) && st.Party.Count <= 1) continue;   // 行军编队保底留 1 人：跳过该 id 继续处理其余 leaveIds（P1b，否则战斗层空 party 越界；第 22 轮 break→continue——旧 break 会放弃后续 id 的离队结算）
                 if (g.Weapon.Length > 0) st.AddItem(g.Weapon, 1);   // 装备自动转交 [吞2]
                 if (g.Armor.Length > 0) st.AddItem(g.Armor, 1);
                 if (g.Mount.Length > 0) st.AddItem(g.Mount, 1);   // 坐骑同回包（防稀有坐骑蒸发，#63）
@@ -535,10 +546,10 @@ private void ShowChoices(GameState st, List<ChoiceDef> choices, string? title, A
         if (items != null)
             foreach (var s in items)
             {
-                var p = s.Split(':');
-                var it = Main.I.Db.GetItem(p[0]);
-                string tail = p.Length > 1 && p[1] != "1" ? L.T("gain.itemCount", p[1]) : "";
-                msgs.Add(L.T("gain.item", it?.Name ?? p[0], tail));
+                var (id, n) = ParseItemEntry(s);
+                var it = Main.I.Db.GetItem(id);
+                string tail = n != 1 ? L.T("gain.itemCount", n.ToString()) : "";   // 计数按实际入包数显示（第 22 轮修：旧按原始串，"x:0" 显示 0 实际入包 1）
+                msgs.Add(L.T("gain.item", it?.Name ?? id, tail));
             }
         return msgs;
     }

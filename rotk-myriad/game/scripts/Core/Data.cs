@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Godot;
 
@@ -135,78 +137,15 @@ public class Data
                     Errors.Add(head + "出口落点不可走: " + e.ToMap + " " + e.ToX + "," + e.ToY);
             }
 
-            var npcCells = new HashSet<string>();
-            foreach (var n in map.Npcs)
-            {
-                if (!InBounds(map, n.X, n.Y)) { Errors.Add(head + "NPC 越界: " + n.Name); continue; }
-                if (BlockedTile(map, map.Tiles[n.Y][n.X])) Errors.Add(head + "NPC 站在阻挡格: " + n.Name);
-                if (!npcCells.Add(n.X + "," + n.Y)) Errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
-                // NPC Warp 目标校验（#71 数据域审计补：与触发器 Warp 同口径——NpcDef.Warp 曾未建模，
-                // cave1/jingzhou 两处副本入口的 Warp 被 JSON 静默丢弃，幽冥洞/英灵殿永久锁死）
-                if (n.Warp != null)
-                {
-                    if (!Maps.ContainsKey(n.Warp.ToMap)) Errors.Add(head + "NPC[" + n.Name + "] Warp 指向不存在的地图: " + n.Warp.ToMap);
-                    else
-                    {
-                        var to = Maps[n.Warp.ToMap];
-                        if (!InBounds(to, n.Warp.ToX, n.Warp.ToY) || !Walkable(to, to.Tiles[n.Warp.ToY][n.Warp.ToX]))
-                            Errors.Add(head + "NPC[" + n.Name + "] Warp 落点不可走: " + n.Warp.ToMap + " " + n.Warp.ToX + "," + n.Warp.ToY);
-                    }
-                }
-                // 对白集合边界（P2-8）：默认非空的 List（C# = new()）被 JSON 显式 null 覆盖 → 裸 foreach/拷贝构造 NRE。
-                // 可空字段（DialogAfter/Note，List<string>?）的 null=设计上的缺表态，不校验。
-                CheckLines(head + "NPC[" + n.Name + "] ", n.Dialog, "Dialog");
-                CheckJoinIds(head + "NPC[" + n.Name + "] ", n.JoinIds);
-            }
-
-            foreach (var t in map.Triggers)
-            {
-                if (!InBounds(map, t.X, t.Y)) { Errors.Add(head + "触发器越界"); continue; }
-                if (string.IsNullOrEmpty(t.Flag)) Errors.Add(head + "触发器缺 Flag");
-                if (t.Battle != null)
-                {
-                    foreach (var en in t.Battle.Enemies)
-                        if (GetGeneral(en) == null) Errors.Add(head + "固定战引用不存在武将: " + en);
-                    // 同屏显示上限 4（FcBattle._displayCap 与 BattleScene 名/HP/▶ 标签同口径）：超限敌人可战斗但
-                    // 无名/无血/无选中指示/无跳字（wuzhangyuan 终章战曾 5 敌，sunLi 完全不可见——P1-5）。加载期拦截数据越界。
-                    if (t.Battle.Enemies.Count > 4)
-                        Errors.Add(head + "固定战[" + t.Flag + "] 敌数 " + t.Battle.Enemies.Count + " 超过同屏显示上限 4（第 5 个起不可见，请精简敌数）");
-                    // 固定战自标记约定：Flag 必须由自身 SetFlag/SetFlags/选项写（P1-2：
-                    // t_yiling/t_wuzhangyuan 曾缺自身旗标 → 战后 Flag 不落位，可重复触发终章战/重复结算 +9999 金）
-                    var writers = new List<string>();
-                    if (!string.IsNullOrEmpty(t.SetFlag)) writers.Add(t.SetFlag);
-                    if (t.SetFlags != null) writers.AddRange(t.SetFlags);
-                    if (t.Choices != null)
-                        foreach (var ch in t.Choices)
-                            if (!string.IsNullOrEmpty(ch.SetFlag)) writers.Add(ch.SetFlag);
-                    if (!writers.Contains(t.Flag))
-                        Errors.Add(head + "固定战[" + t.Flag + "] 无自身旗标置位来源（战后可重复触发，请在 SetFlag/SetFlags/选项补自身 Flag）");
-                }
-                // 触发器 Warp 目标校验（P3-14：与 Exits 同口径——旧校验只管 Exits，战后 Warp 指向不存在图=静默丢失）
-                if (t.Warp != null)
-                {
-                    if (!Maps.ContainsKey(t.Warp.ToMap)) Errors.Add(head + "触发器[" + t.Flag + "] Warp 指向不存在的地图: " + t.Warp.ToMap);
-                    else
-                    {
-                        var to = Maps[t.Warp.ToMap];
-                        if (!InBounds(to, t.Warp.ToX, t.Warp.ToY) || !Walkable(to, to.Tiles[t.Warp.ToY][t.Warp.ToX]))
-                            Errors.Add(head + "触发器[" + t.Flag + "] Warp 落点不可走: " + t.Warp.ToMap + " " + t.Warp.ToX + "," + t.Warp.ToY);
-                    }
-                }
-                // 对白集合边界（P2-8：JSON 显式 null 覆盖 C# 默认值 → ShowMessages foreach NRE；空元素打爆单行渲染）
-                CheckLines(head + "触发器[" + t.Flag + "] ", t.Before, "Before");
-                CheckLines(head + "触发器[" + t.Flag + "] ", t.After, "After");
-                CheckJoinIds(head + "触发器[" + t.Flag + "] ", t.JoinIds);
-            }
-
-            foreach (var enc in map.Encounters)
-            {
-                if (enc.Rate < 1 || enc.Rate > 100) Errors.Add(head + "遭遇率越界: " + enc.Name);
-                foreach (var en in enc.Enemies)
-                    if (GetGeneral(en) == null) Errors.Add(head + "遭遇引用不存在武将: " + en);
-                if (enc.Enemies.Count > 4)
-                    Errors.Add(head + "遭遇[" + enc.Name + "] 敌数 " + enc.Enemies.Count + " 超过同屏显示上限 4（同固定战场口，P1-5）");
-            }
+            ValidateMapNpcs(map, Errors,
+                id => Maps.TryGetValue(id, out var mv) ? mv : null,
+                id => Generals.TryGetValue(id, out var gv) ? gv : null,
+                id => Items.ContainsKey(id));
+            ValidateMapTriggers(map, Errors,
+                id => Maps.TryGetValue(id, out var mv) ? mv : null,
+                id => Generals.TryGetValue(id, out var gv) ? gv : null,
+                id => Items.ContainsKey(id));
+            ValidateMapEncounters(map, Errors, id => Generals.TryGetValue(id, out var gv) ? gv : null);
         }
 
         ValidateChapters(Chapters, Errors);
@@ -238,24 +177,225 @@ public class Data
         }
     }
 
-    private void CheckJoinIds(string head, List<string>? joinIds)
+    // ===== 第 22 轮：地图数据契约纯函数校验族（同 ValidateChapters 模式——显式 errors + 注入查表，可单测）=====
+
+    /// <summary>NPC 契约：越界/站阻挡格/同格重叠/Warp 目标/Dialog 对白集合/JoinIds 引用与敌将禁入（既有），
+    /// 补 LeaveIds 引用存在（拼错静默不离队）、Choices 契约（null 元素/Text/Note）、GiveItems 引用、
+    /// RequiresFlag 空串（门控永假→notNow 永不消退，NPC 永久不可用）。</summary>
+    public static void ValidateMapNpcs(MapDef map, List<string> errors, Func<string, MapDef?> mapLookup,
+        Func<string, GeneralDef?> generalLookup, Func<string, bool> itemExists)
+    {
+        var npcCells = new HashSet<string>();
+        foreach (var n in map.Npcs)
+        {
+            string head = "地图[" + map.Id + "] ";
+            if (!InBounds(map, n.X, n.Y)) { errors.Add(head + "NPC 越界: " + n.Name); continue; }
+            if (BlockedTile(map, map.Tiles[n.Y][n.X])) errors.Add(head + "NPC 站在阻挡格: " + n.Name);
+            if (!npcCells.Add(n.X + "," + n.Y)) errors.Add(head + "NPC 重叠于 " + n.X + "," + n.Y);
+            // NPC Warp 目标校验（#71 数据域审计补：与触发器 Warp 同口径——NpcDef.Warp 曾未建模，
+            // cave1/jingzhou 两处副本入口的 Warp 被 JSON 静默丢弃，幽冥洞/英灵殿永久锁死）
+            if (n.Warp != null) CheckWarp(head + "NPC[" + n.Name + "] ", n.Warp, "Warp", errors, mapLookup);
+            if (n.RequiresFlag != null && n.RequiresFlag.Length == 0)
+                errors.Add(head + "NPC[" + n.Name + "] RequiresFlag 为空串（门控永假，NPC 永久不可用）");
+            // 对白集合边界（P2-8）：默认非空的 List（C# = new()）被 JSON 显式 null 覆盖 → 裸 foreach/拷贝构造 NRE。
+            // 可空字段（DialogAfter/Note，List<string>?）的 null=设计上的缺表态，不校验。
+            CheckLines(head + "NPC[" + n.Name + "] ", n.Dialog, "Dialog", errors);
+            CheckJoinIds(head + "NPC[" + n.Name + "] ", n.JoinIds, errors, generalLookup);
+            CheckLeaveIds(head + "NPC[" + n.Name + "] ", n.LeaveIds, errors, generalLookup);
+            ValidateChoices(n.Choices, head + "NPC[" + n.Name + "] ", errors, itemExists);
+            CheckItems(head + "NPC[" + n.Name + "] ", n.GiveItems, "GiveItems", errors, itemExists);
+        }
+    }
+
+    /// <summary>触发器契约（第 22 轮核心）：OnArrive 按「出口→触发器」顺序执行、Flag 未置位才触发，
+    /// 于是旧校验（越界/Flag/固定战自标记/Warp/对白/JoinIds）之外的以下数据形态全是静默失败——
+    /// 无崩溃无提示，内容永久失效：
+    /// ① 站阻挡格/与 NPC 同格/与出口同格 → 玩家永不可达或被出口抢先（NPC 早有阻挡格/重叠校验，触发器没有同口径）；
+    /// ② Flag 同图重复 → 第二个永不执行；
+    /// ③ NeedFlag 空串 → 门控永假；
+    /// ④ 有奖励但无旗标写入口 → 每踩一次重复结算（Battle 分支 P1-2 已查，普通触发器漏查；
+    ///    无奖励无写入口的 world1 t_gate_* 四例是可重复传送门设计，不拦）；
+    /// ⑤ LeaveIds/PartyMode single:/GiveItems/Choices 引用与契约零校验（AddItem 不校验 id→幽灵入包；
+    ///    EnterSoloLine 未知 id 静默空转→主线「走单骑」不发生的隐形锁）。</summary>
+    public static void ValidateMapTriggers(MapDef map, List<string> errors, Func<string, MapDef?> mapLookup,
+        Func<string, GeneralDef?> generalLookup, Func<string, bool> itemExists)
+    {
+        var npcCells = new HashSet<string>();
+        foreach (var n in map.Npcs) npcCells.Add(n.X + "," + n.Y);
+        var exitCells = new HashSet<string>();
+        foreach (var e in map.Exits) exitCells.Add(e.X + "," + e.Y);
+        var seenFlags = new HashSet<string>();
+        foreach (var t in map.Triggers)
+        {
+            string head = "地图[" + map.Id + "] ";
+            if (!InBounds(map, t.X, t.Y)) { errors.Add(head + "触发器越界"); continue; }
+            if (string.IsNullOrEmpty(t.Flag)) errors.Add(head + "触发器缺 Flag");
+            else if (!seenFlags.Add(t.Flag)) errors.Add(head + "触发器 Flag 同图重复: " + t.Flag + "（后一个永不执行）");
+            // 可达性（P2-22）：阻挡格/NPC 同格玩家不可踏入；与出口同格被 OnArrive 出口分支抢先——均静默死内容
+            if (BlockedTile(map, map.Tiles[t.Y][t.X]))
+                errors.Add(head + "触发器[" + t.Flag + "] 站在阻挡格，玩家永不可达（静默死内容）");
+            if (npcCells.Contains(t.X + "," + t.Y))
+                errors.Add(head + "触发器[" + t.Flag + "] 与 NPC 同格（NPC 占位=阻挡，永不可达）");
+            if (exitCells.Contains(t.X + "," + t.Y))
+                errors.Add(head + "触发器[" + t.Flag + "] 与出口同格（OnArrive 先判出口→EnterMap，触发器永不执行）");
+            if (t.NeedFlag != null && t.NeedFlag.Length == 0)
+                errors.Add(head + "触发器[" + t.Flag + "] NeedFlag 为空串（门控永假，永不触发）");
+            if (t.Battle != null)
+            {
+                if (t.Battle.Enemies == null) errors.Add(head + "触发器[" + t.Flag + "] Battle.Enemies 为 null（校验器自身 NRE 防护+报错）");
+                else
+                {
+                    foreach (var en in t.Battle.Enemies)
+                        if (generalLookup(en) == null) errors.Add(head + "固定战引用不存在武将: " + en);
+                    // 同屏显示上限 4（FcBattle._displayCap 与 BattleScene 名/HP/▶ 标签同口径）：超限敌人可战斗但
+                    // 无名/无血/无选中指示/无跳字（wuzhangyuan 终章战曾 5 敌，sunLi 完全不可见——P1-5）。加载期拦截数据越界。
+                    if (t.Battle.Enemies.Count > 4)
+                        errors.Add(head + "固定战[" + t.Flag + "] 敌数 " + t.Battle.Enemies.Count + " 超过同屏显示上限 4（第 5 个起不可见，请精简敌数）");
+                    if (t.Battle.Enemies.Count == 0)
+                        errors.Add(head + "固定战[" + t.Flag + "] 敌数为 0（无敌人战斗）");
+                }
+                // 固定战自标记约定：Flag 必须由自身 SetFlag/SetFlags/选项写（P1-2：
+                // t_yiling/t_wuzhangyuan 曾缺自身旗标 → 战后 Flag 不落位，可重复触发终章战/重复结算 +9999 金）
+                var writers = new List<string>();
+                if (!string.IsNullOrEmpty(t.SetFlag)) writers.Add(t.SetFlag);
+                if (t.SetFlags != null) writers.AddRange(t.SetFlags);
+                if (t.Choices != null)
+                    foreach (var ch in t.Choices)
+                        if (ch != null && !string.IsNullOrEmpty(ch.SetFlag)) writers.Add(ch.SetFlag);
+                if (!writers.Contains(t.Flag))
+                    errors.Add(head + "固定战[" + t.Flag + "] 无自身旗标置位来源（战后可重复触发，请在 SetFlag/SetFlags/选项补自身 Flag）");
+            }
+            // 普通触发器「有奖励无写入口」同款重复结算（只拦带奖励的：无奖励的路标/Warp 传送门是可重复传送设计）
+            if (t.Battle == null && (t.GiveGold != 0 || t.GiveProvisions != 0 || (t.JoinIds != null && t.JoinIds.Count > 0)
+                || (t.GiveItems != null && t.GiveItems.Count > 0)
+                || (t.Choices != null && t.Choices.Any(ch => ch != null && (ch.GiveGold != 0 || (ch.GiveItems != null && ch.GiveItems.Count > 0))))))
+            {
+                var w2 = new List<string>();
+                if (!string.IsNullOrEmpty(t.SetFlag)) w2.Add(t.SetFlag);
+                if (t.SetFlags != null) w2.AddRange(t.SetFlags);
+                if (t.Choices != null)
+                    foreach (var ch in t.Choices)
+                        if (ch != null && !string.IsNullOrEmpty(ch.SetFlag)) w2.Add(ch.SetFlag);
+                if (!w2.Contains(t.Flag))
+                    errors.Add(head + "触发器[" + t.Flag + "] 有奖励但无自身旗标置位来源（Flag 永不写→每踩一次重复结算，请在 SetFlag/SetFlags/选项补自身 Flag）");
+            }
+            // 触发器 Warp 目标校验（P3-14：与 Exits 同口径——战后 Warp 指向不存在图=静默丢失）
+            if (t.Warp != null) CheckWarp(head + "触发器[" + t.Flag + "] ", t.Warp, "Warp", errors, mapLookup);
+            // 对白集合边界（P2-8：JSON 显式 null 覆盖 C# 默认值 → ShowMessages foreach NRE；空元素打爆单行渲染）
+            CheckLines(head + "触发器[" + t.Flag + "] ", t.Before, "Before", errors);
+            CheckLines(head + "触发器[" + t.Flag + "] ", t.After, "After", errors);
+            CheckJoinIds(head + "触发器[" + t.Flag + "] ", t.JoinIds, errors, generalLookup);
+            CheckLeaveIds(head + "触发器[" + t.Flag + "] ", t.LeaveIds, errors, generalLookup);
+            if (!string.IsNullOrEmpty(t.PartyMode))
+            {
+                if (t.PartyMode.StartsWith("single:"))
+                {
+                    string sid = t.PartyMode.Substring(7);
+                    if (sid.Length == 0 || generalLookup(sid) == null)
+                        errors.Add(head + "触发器[" + t.Flag + "] PartyMode single:" + sid + " 引用不存在武将（EnterSoloLine 静默空转，单人线剧情不发生）");
+                }
+                else if (t.PartyMode != "restore")
+                    errors.Add(head + "触发器[" + t.Flag + "] PartyMode 非法值: " + t.PartyMode + "（既非 single:<id> 也非 restore，静默无动作）");
+            }
+            CheckItems(head + "触发器[" + t.Flag + "] ", t.GiveItems, "GiveItems", errors, itemExists);
+            ValidateChoices(t.Choices, head + "触发器[" + t.Flag + "] ", errors, itemExists);
+        }
+    }
+
+    /// <summary>剧情选项契约（触发器/NPC 共用，第 22 轮补）：null 元素（ShowChoices 取 ch.Text NRE）、
+    /// Text 缺失/空串（Label.Text=null 未定义）、Note null 元素（MsgPanel 单行渲染未定义）、
+    /// GiveItems 引用存在（幽灵入包）。</summary>
+    public static void ValidateChoices(List<ChoiceDef>? choices, string head, List<string> errors, Func<string, bool> itemExists)
+    {
+        if (choices == null) return;
+        for (int i = 0; i < choices.Count; i++)
+        {
+            var ch = choices[i];
+            if (ch == null) { errors.Add(head + "Choices[" + i + "] 为 null（ShowChoices 取 ch.Text NRE）"); continue; }
+            if (string.IsNullOrEmpty(ch.Text)) errors.Add(head + "Choices[" + i + "] 缺 Text（选项行渲染未定义）");
+            if (ch.Note != null)
+                foreach (var l in ch.Note)
+                    if (l == null) { errors.Add(head + "Choices[" + i + "].Note 含 null 元素（MsgPanel 单行渲染未定义）"); break; }
+            CheckItems(head + "Choices[" + i + "]", ch.GiveItems, "GiveItems", errors, itemExists);
+        }
+    }
+
+    /// <summary>遭遇契约（第 22 轮抽取+补）：Rate 越界/敌数上限/敌将引用（既有），
+    /// 补 Chars 非单字符或 null 元素（`enc.Chars.Contains(c.ToString())` 永不匹配→死遭遇配置）、
+    /// Chars/Enemies 显式 null（OnArrive/Validate 自身 NRE）。</summary>
+    public static void ValidateMapEncounters(MapDef map, List<string> errors, Func<string, GeneralDef?> generalLookup)
+    {
+        foreach (var enc in map.Encounters)
+        {
+            string head = "地图[" + map.Id + "] ";
+            if (enc.Rate < 1 || enc.Rate > 100) errors.Add(head + "遭遇率越界: " + enc.Name);
+            if (enc.Enemies == null) { errors.Add(head + "遭遇[" + enc.Name + "] Enemies 为 null"); }
+            else
+            {
+                foreach (var en in enc.Enemies)
+                    if (generalLookup(en) == null) errors.Add(head + "遭遇引用不存在武将: " + en);
+                if (enc.Enemies.Count > 4)
+                    errors.Add(head + "遭遇[" + enc.Name + "] 敌数 " + enc.Enemies.Count + " 超过同屏显示上限 4（同固定战场口，P1-5）");
+            }
+            if (enc.Chars == null) { errors.Add(head + "遭遇[" + enc.Name + "] Chars 为 null"); }
+            else
+                foreach (var c in enc.Chars)
+                    if (string.IsNullOrEmpty(c) || c.Length != 1)
+                        errors.Add(head + "遭遇[" + enc.Name + "] Chars 元素非单字符: " + (c ?? "null") + "（Contains(c.ToString()) 永不匹配，死配置）");
+        }
+    }
+
+    /// <summary>Warp 目标校验（NPC/触发器共用）：ToMap 存在 + 落点界内可走。</summary>
+    private static void CheckWarp(string head, ExitDef warp, string field, List<string> errors, Func<string, MapDef?> mapLookup)
+    {
+        if (string.IsNullOrEmpty(warp.ToMap)) { errors.Add(head + field + " 缺 ToMap"); return; }
+        var to = mapLookup(warp.ToMap);
+        if (to == null) { errors.Add(head + field + " 指向不存在的地图: " + warp.ToMap); return; }
+        if (!InBounds(to, warp.ToX, warp.ToY) || !Walkable(to, to.Tiles[warp.ToY][warp.ToX]))
+            errors.Add(head + field + " 落点不可走: " + warp.ToMap + " " + warp.ToX + "," + warp.ToY);
+    }
+
+    /// <summary>加入武将引用校验：不存在直接报错；敌将不可直接加入（招降链之外）。</summary>
+    private static void CheckJoinIds(string head, List<string>? joinIds, List<string> errors, Func<string, GeneralDef?> generalLookup)
     {
         if (joinIds == null) return;
         foreach (var id in joinIds)
         {
-            var g = GetGeneral(id);
-            if (g == null) Errors.Add(head + "加入不存在的武将: " + id);
-            else if (g.Enemy) Errors.Add(head + "敌将不可直接加入: " + id);
+            var g = generalLookup(id);
+            if (g == null) errors.Add(head + "加入不存在的武将: " + id);
+            else if (g.Enemy) errors.Add(head + "敌将不可直接加入: " + id);
+        }
+    }
+
+    /// <summary>离队武将引用存在性校验（第 22 轮补，与 CheckJoinIds 对称）：
+    /// ApplyGains 对不在编的 leaveId 静默 continue——拼错/改名的 id 让「离队结算」从不发生且无提示。</summary>
+    private static void CheckLeaveIds(string head, List<string>? leaveIds, List<string> errors, Func<string, GeneralDef?> generalLookup)
+    {
+        if (leaveIds == null) return;
+        foreach (var id in leaveIds)
+            if (generalLookup(id) == null) errors.Add(head + "离队不存在的武将: " + id);
+    }
+
+    /// <summary>奖励物品条目校验（第 22 轮补）："id:count" 的 id 必须存在——AddItem 不校验 id，
+    /// 未知道具照样入包成幽灵条目（背包/装备界面显示裸 id）；空 id 条目（":1"）入包即蒸发。</summary>
+    private static void CheckItems(string head, List<string>? items, string field, List<string> errors, Func<string, bool> itemExists)
+    {
+        if (items == null) return;
+        foreach (var s in items)
+        {
+            var id = (s ?? "").Split(':')[0];
+            if (string.IsNullOrEmpty(id)) errors.Add(head + field + " 条目缺道具 id: " + (s ?? "null"));
+            else if (!itemExists(id)) errors.Add(head + field + " 引用不存在道具: " + s);
         }
     }
 
     /// <summary>对白集合边界校验（P2-8）：null 集合/ null 元素一律报错——
     /// JSON 显式 null 会覆盖 C# 默认值，裸 foreach 直接 NRE；Data 加载期拦截代替运行时崩溃。</summary>
-    private void CheckLines(string head, List<string>? lines, string field)
+    private static void CheckLines(string head, List<string>? lines, string field, List<string> errors)
     {
-        if (lines == null) { Errors.Add(head + field + " 为 null"); return; }
+        if (lines == null) { errors.Add(head + field + " 为 null"); return; }
         foreach (var l in lines)
-            if (l == null) { Errors.Add(head + field + " 含 null 元素"); break; }
+            if (l == null) { errors.Add(head + field + " 含 null 元素"); break; }
     }
 
     private static bool InBounds(MapDef m, int x, int y) =>

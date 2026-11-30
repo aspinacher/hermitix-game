@@ -1210,6 +1210,130 @@ public static class SelfTest
                "over=" + overCap + " first=" + (firstOver ?? "-"));
         }
 
+        // ST-TC1/2/3：第 22 轮打磨（事件/触发器数据契约域）——ValidateMapTriggers/Npcs/Encounters/Choices 坏数据逐项报错
+        // + ParseItemEntry 显示/入包一致 + LeaveIds 保底 continue 语义 + 真实数据契约事实断言
+        {
+            // 合成坏图：10x10，第 0 行 '#.........' 供阻挡格用例；(5,5) NPC，(6,6) 出口
+            var badTiles = new List<string>();
+            for (int i = 0; i < 10; i++) badTiles.Add(i == 0 ? "#........." : "..........");
+            var badMap = new MapDef { Id = "tcBad", Name = "tc", IsWorld = false, W = 10, H = 10, Tiles = badTiles };
+            badMap.Npcs.Add(new NpcDef { X = 5, Y = 5, Name = "守门", Dialog = new List<string> { "hi" } });
+            badMap.Npcs.Add(new NpcDef { X = 1, Y = 3, Name = "空门控", Dialog = new List<string> { "hi" }, RequiresFlag = "" });
+            badMap.Npcs.Add(new NpcDef { X = 2, Y = 4, Name = "幽灵离队", Dialog = new List<string> { "hi" }, LeaveIds = new List<string> { "ghost" } });
+            badMap.Npcs.Add(new NpcDef { X = 3, Y = 5, Name = "坏选项", Dialog = new List<string> { "hi" }, Choices = new List<ChoiceDef> { null! } });
+            badMap.Exits.Add(new ExitDef { X = 6, Y = 6, ToMap = "tcGood", ToX = 1, ToY = 1 });
+            badMap.Triggers.Add(new TriggerDef { X = 0, Y = 0, Flag = "a" });                                        // ① 站阻挡格
+            badMap.Triggers.Add(new TriggerDef { X = 5, Y = 5, Flag = "b" });                                        // ① 与 NPC 同格
+            badMap.Triggers.Add(new TriggerDef { X = 6, Y = 6, Flag = "c" });                                        // ① 与出口同格
+            badMap.Triggers.Add(new TriggerDef { X = 1, Y = 1, Flag = "dup" });                                      // ② Flag 同图重复
+            badMap.Triggers.Add(new TriggerDef { X = 2, Y = 2, Flag = "dup" });
+            badMap.Triggers.Add(new TriggerDef { X = 3, Y = 3, Flag = "f", NeedFlag = "" });                          // ③ 门控空串
+            badMap.Triggers.Add(new TriggerDef { X = 4, Y = 4, Flag = "g", GiveGold = 100 });                         // ④ 有奖励无写入口
+            badMap.Triggers.Add(new TriggerDef { X = 7, Y = 7, Flag = "h", LeaveIds = new List<string> { "ghost" } }); // ⑤ 离队引用不存在
+            badMap.Triggers.Add(new TriggerDef { X = 8, Y = 8, Flag = "i", PartyMode = "single:ghost" });             // ⑤ single 引用不存在
+            badMap.Triggers.Add(new TriggerDef { X = 9, Y = 9, Flag = "j", PartyMode = "weird" });                    // ⑤ PartyMode 非法值
+            badMap.Triggers.Add(new TriggerDef { X = 1, Y = 2, Flag = "k", GiveItems = new List<string> { "ghostItem:1" } }); // ⑤ 道具引用不存在
+            badMap.Triggers.Add(new TriggerDef { X = 2, Y = 3, Flag = "l", Choices = new List<ChoiceDef> { null! } });      // ⑤ 选项 null 元素
+            badMap.Triggers.Add(new TriggerDef { X = 3, Y = 4, Flag = "mm", Choices = new List<ChoiceDef> { new ChoiceDef() } }); // ⑤ 缺 Text
+            var noteNull = new List<string?> { null };
+            badMap.Triggers.Add(new TriggerDef { X = 4, Y = 5, Flag = "n", Choices = new List<ChoiceDef> { new ChoiceDef { Text = "x", Note = noteNull } } }); // ⑤ Note null 元素
+            badMap.Triggers.Add(new TriggerDef { X = 5, Y = 6, Flag = "o", Battle = new BattleInfo { Name = "b0", Enemies = new List<string>() } });          // 敌数为 0
+            badMap.Triggers.Add(new TriggerDef { X = 6, Y = 7, Flag = "p", Battle = new BattleInfo { Name = "bn", Enemies = null! } });                        // Enemies 显式 null
+            badMap.Triggers.Add(new TriggerDef { X = 7, Y = 8, Flag = "q", Battle = new BattleInfo { Name = "be", Enemies = new List<string> { "ghost" } } });  // 敌不存在
+            badMap.Triggers.Add(new TriggerDef { X = 8, Y = 9, Flag = "r", Battle = new BattleInfo { Name = "b5", Enemies = new List<string> { "x1", "x2", "x3", "x4", "x5" } } }); // 超 4 上限
+            badMap.Triggers.Add(new TriggerDef { X = 9, Y = 8, Flag = "s", Battle = new BattleInfo { Name = "bw", Enemies = new List<string> { "liuBei" } }, SetFlag = "s" });   // 负控制：合规不报
+            badMap.Encounters.Add(new EncounterDef { Name = "e1", Chars = new List<string> { "ww" }, Enemies = new List<string> { "liuBei" }, Rate = 10 });   // Chars 非单字符
+            var encCharsNull = new List<string?> { null };
+            badMap.Encounters.Add(new EncounterDef { Name = "e2", Chars = encCharsNull, Enemies = new List<string> { "liuBei" }, Rate = 10 });               // Chars null 元素
+            badMap.Encounters.Add(new EncounterDef { Name = "e3", Chars = null!, Enemies = new List<string> { "liuBei" }, Rate = 10 });                      // Chars 显式 null
+            badMap.Encounters.Add(new EncounterDef { Name = "e4", Chars = new List<string> { "." }, Enemies = null!, Rate = 10 });                           // Enemies 显式 null
+            badMap.Encounters.Add(new EncounterDef { Name = "e5", Chars = new List<string> { "." }, Enemies = new List<string> { "ghost" }, Rate = 0 });      // Rate 0 + 敌不存在
+            badMap.Encounters.Add(new EncounterDef { Name = "e6", Chars = new List<string> { "." }, Enemies = new List<string> { "x1", "x2", "x3", "x4", "x5" }, Rate = 101 }); // 超上限 + Rate 101
+
+            var goodTiles = new List<string>();
+            for (int i = 0; i < 10; i++) goodTiles.Add("..........");
+            var goodMap = new MapDef { Id = "tcGood", Name = "tc", IsWorld = false, W = 10, H = 10, Tiles = goodTiles };
+            goodMap.Npcs.Add(new NpcDef { X = 1, Y = 1, Name = "良民", Dialog = new List<string> { "hi" } });
+            goodMap.Triggers.Add(new TriggerDef { X = 1, Y = 2, Flag = "ok1", Before = new List<string> { "B" }, GiveGold = 5, SetFlag = "ok1" });
+            goodMap.Triggers.Add(new TriggerDef { X = 2, Y = 2, Flag = "ok2", Battle = new BattleInfo { Name = "bw", Enemies = new List<string> { "liuBei" } }, SetFlag = "ok2" });
+            goodMap.Triggers.Add(new TriggerDef { X = 3, Y = 2, Flag = "ok3", Warp = new ExitDef { ToMap = "tcGood", ToX = 1, ToY = 1 } });   // 无奖励传送门：合规
+
+            System.Func<string, MapDef?> tcMapLookup = id => id == "tcGood" ? goodMap : null;
+            System.Func<string, GeneralDef?> tcGenLookup = id => m.Db.GetGeneral(id);
+            System.Func<string, bool> tcItemOk = id => m.Db.GetItem(id) != null;
+            var errsT = new List<string>();
+            Data.ValidateMapTriggers(badMap, errsT, tcMapLookup, tcGenLookup, tcItemOk);
+            Data.ValidateMapNpcs(badMap, errsT, tcMapLookup, tcGenLookup, tcItemOk);
+            Data.ValidateMapEncounters(badMap, errsT, tcGenLookup);
+            Check(errsT.Count >= 15
+                && errsT.Any(e => e.Contains("阻挡格")) && errsT.Any(e => e.Contains("与 NPC 同格")) && errsT.Any(e => e.Contains("与出口同格"))
+                && errsT.Any(e => e.Contains("同图重复")) && errsT.Any(e => e.Contains("NeedFlag 为空串")) && errsT.Any(e => e.Contains("RequiresFlag 为空串"))
+                && errsT.Any(e => e.Contains("有奖励但无自身旗标")) && errsT.Any(e => e.Contains("离队不存在的武将"))
+                && errsT.Any(e => e.Contains("PartyMode")) && errsT.Any(e => e.Contains("引用不存在道具"))
+                && errsT.Any(e => e.Contains("为 null")) && errsT.Any(e => e.Contains("敌数为 0")) && errsT.Any(e => e.Contains("缺 Text"))
+                && errsT.Any(e => e.Contains("超过同屏显示上限")) && errsT.Any(e => e.Contains("孤儿")) == false,
+                "ST-TC1a 坏图逐项报错（不可达三态/Flag重复/空串门控/重复结算/离队/PartyMode/道具/选项契约/敌数/Chars 契约共 15+ 项）",
+                "n=" + errsT.Count + " | " + string.Join(" / ", errsT));
+            var errsG = new List<string>();
+            Data.ValidateMapTriggers(goodMap, errsG, tcMapLookup, tcGenLookup, tcItemOk);
+            Data.ValidateMapNpcs(goodMap, errsG, tcMapLookup, tcGenLookup, tcItemOk);
+            Data.ValidateMapEncounters(goodMap, errsG, tcGenLookup);
+            Check(errsG.Count == 0, "ST-TC1b 干净图零报错（新校验不误伤合规数据：有写入口的奖励/合规固定战/无奖励传送门）",
+                "n=" + errsG.Count + (errsG.Count > 0 ? " | " + string.Join(" / ", errsG) : ""));
+
+            // ST-TC2：ParseItemEntry 与实际入包/显示消息同源（畸形计数回落 1，消息不再显示原始串）
+            var tcParse = typeof(Tstd.Scenes.MapScene).GetMethod("ParseItemEntry", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            var tcR1 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "gunZi:2" })!;
+            var tcR2 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "gunZi:0" })!;
+            var tcR3 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "gunZi:abc" })!;
+            var tcR4 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "gunZi:-5" })!;
+            var tcR5 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "gunZi" })!;
+            var tcR6 = ((string Id, int Count))tcParse.Invoke(null, new object[] { "" })!;
+            Check(tcR1.Id == "gunZi" && tcR1.Count == 2 && tcR2.Count == 1 && tcR3.Count == 1 && tcR4.Count == 1
+                && tcR5.Count == 1 && tcR6.Id == "" && tcR6.Count == 1,
+                "ST-TC2a ParseItemEntry 畸形计数统一回落 1（0/abc/-5/缺省）",
+                "2=" + tcR1.Count + " 0=" + tcR2.Count + " abc=" + tcR3.Count + " -5=" + tcR4.Count + " 缺=" + tcR5.Count + " 空串=" + tcR6.Id);
+            var tcBagBak = m.State.Bag.ToList();
+            m.State.Bag.Clear();
+            var tcItems = new List<string> { "gunZi:2", "gunZi:0", "gunZi:abc", "gunZi:-5", "gunZi" };
+            var tcGains = typeof(Tstd.Scenes.MapScene).GetMethod("ApplyGains", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+            tcGains.Invoke(null, new object[] { m.State, null!, 0, 0, (List<string>?)tcItems, null!, null! });
+            int tcGunN = m.State.Bag.TryGetValue("gunZi", out var tcGunV) ? tcGunV : -1;
+            var tcMsgs = (List<string>)typeof(Tstd.Scenes.MapScene).GetMethod("GainMessages", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .Invoke(null, new object[] { null!, 0, 0, (List<string>?)tcItems })!;
+            Check(tcGunN == 6 && tcMsgs.Count == 5 && !tcMsgs.Any(x => x.Contains("0") || x.Contains("abc") || x.Contains("-5")),
+                "ST-TC2b 入包 6 件与显示消息同源（旧 GainMessages 显示原始串「0 个/abc 个/-5 个」但实际入包 1，显示/实际分裂）",
+                "bag=" + tcGunN + " msgs=" + string.Join(" | ", tcMsgs));
+            m.State.Bag.Clear();
+            foreach (var b in tcBagBak) m.State.Bag[b.Key] = b.Value;
+
+            // ST-TC3：LeaveIds 保底留 1 人时跳过在编 id 但继续处理其余离队（旧 break 放弃后续）
+            var tcPartyBak = m.State.Party.ToList();
+            var tcReserveBak = m.State.Reserve.ToList();
+            m.State.Party.Clear(); m.State.Reserve.Clear();
+            m.State.Party.Add(new GeneralState { Id = "liuBei", Def = m.Db.GetGeneral("liuBei")! });
+            m.State.Reserve.Add(new GeneralState { Id = "guanYu", Def = m.Db.GetGeneral("guanYu")! });
+            tcGains.Invoke(null, new object[] { m.State, null!, 0, 0, (List<string>?)null!, null!, (List<string>?)new List<string> { "liuBei", "guanYu" } });
+            Check(m.State.Party.Count == 1 && m.State.Party[0].Id == "liuBei" && !m.State.HasGeneral("guanYu"),
+                "ST-TC3 行军保底跳过在编 id 但仍处理后续离队（旧 break：预备队 guanYu 离队结算被放弃）",
+                "party=" + m.State.Party.Count + " hasGuanYu=" + m.State.HasGeneral("guanYu"));
+            m.State.Party.Clear(); m.State.Reserve.Clear();
+            foreach (var g in tcPartyBak) m.State.Party.Add(g);
+            foreach (var g in tcReserveBak) m.State.Reserve.Add(g);
+
+            // ST-TC4：真实数据契约事实断言（88 触发器全量过新契约 + world1 四处路标传送门设计留痕）
+            int tcTrigN = 0, tcSignpost = 0;
+            foreach (var mp in m.Db.Maps.Values)
+            {
+                tcTrigN += mp.Triggers.Count;
+                foreach (var t in mp.Triggers)
+                    if (t.Warp != null && string.IsNullOrEmpty(t.SetFlag) && (t.SetFlags == null || t.SetFlags.Count == 0)) tcSignpost++;
+            }
+            Check(tcTrigN == 88 && tcSignpost == 4,
+                "ST-TC4 全库 88 触发器契约合规（Db.Errors==0 另证）+ world1 四处路标为无写入口 Warp 传送门（可重复传送设计，新校验特意放行）",
+                "trig=" + tcTrigN + " signpost=" + tcSignpost);
+        }
+
         // ST-SC17：长菜单滚动窗口（P2-8）+ 字号四档钳制（P2-10）
         {
             var opts17 = new List<string>();
