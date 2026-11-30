@@ -26,6 +26,38 @@ public static class SelfTest
         Check("开局按原作实证：徐州宫殿下 + 仅刘备", () => main.State.Party.Count == 1
             && main.State.Party[0].Id == "liuBei"
             && main.State.Map == "xuzhou_palace");
+        Check("全部地图 NPC/触发器坐标界内（CL-01：越界即加载期拦死）", () =>
+        {
+            foreach (var m in main.Db.Maps)
+            {
+                if (m.W <= 0 || m.H <= 0) return false;
+                foreach (var n in m.Npcs)
+                    if (n.X < 0 || n.Y < 0 || n.X >= m.W || n.Y >= m.H) return false;
+                foreach (var t in m.Triggers)
+                    if (t.X < 0 || t.Y < 0 || t.X >= m.W || t.Y >= m.H) return false;
+            }
+            return true;
+        });
+        Check("CL-01 张飞桥头链路：出城沿路至桥北 (19,15)，触发格 (20,15) 可踩且旗标一次性", () =>
+        {
+            var world = main.Db.GetMap("world1");
+            var city = main.Db.GetMap("xuzhou");
+            if (world == null || city == null) return false;
+            // 徐州城 → world1 出口落点 (7,8) 存在
+            if (!city.Exits.Any(e => e.ToMap == "world1" && e.ToX == 7 && e.ToY == 8)) return false;
+            // 沿路 (7,14)→(19,14)→(19,15) 及触发格 (20,15) 均在界内且可走（非 ~T^#H）
+            foreach (var (px, py) in new[] { (7, 14), (19, 14), (19, 15), (20, 15) })
+            {
+                if (px < 0 || py < 0 || px >= world.W || py >= world.H) return false;
+                if (world.Tiles[py][px] is '~' or 'T' or '^' or '#' or 'H') return false;
+            }
+            // 张飞立桥北端路尽头 (19,15)；加入触发格 (20,15) 桥东侧并肩位（CL-01 口径）
+            var npc = world.Npcs.FirstOrDefault(n => n.Name == "张飞");
+            var tg = world.Triggers.FirstOrDefault(t => t.Flag == "joinZhangFei");
+            if (npc == null || npc.X != 19 || npc.Y != 15) return false;
+            if (tg == null || tg.X != 20 || tg.Y != 15) return false;
+            return tg.JoinIds.Contains("zhangFei");
+        });
         Check("徐州城链入队要素齐备（朱灵/路昭/关羽/张飞 + 宫殿/城/桥数据）", () =>
         {
             var palace = main.Db.GetMap("xuzhou_palace");

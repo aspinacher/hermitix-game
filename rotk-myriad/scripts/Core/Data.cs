@@ -205,7 +205,16 @@ public sealed class Data
                 if (row.Length != m.W) { Errors.Add($"地图行宽不符: {m.Id}"); break; }
             foreach (var e in m.Exits)
                 if (GetMap(e.ToMap) == null) Errors.Add($"地图 {m.Id} 出口死链: {e.ToMap}");
-            foreach (var n in m.Npcs) if (string.IsNullOrEmpty(n.Name)) Errors.Add($"地图 {m.Id} NPC 空名");
+            foreach (var n in m.Npcs)
+            {
+                if (string.IsNullOrEmpty(n.Name)) Errors.Add($"地图 {m.Id} NPC 空名");
+                if (m.W > 0 && m.H > 0 && (n.X < 0 || n.Y < 0 || n.X >= m.W || n.Y >= m.H))
+                    Errors.Add($"地图 {m.Id} NPC 坐标越界: {n.Name}({n.X},{n.Y}) 越出 {m.W}x{m.H}");
+            }
+            if (m.W > 0 && m.H > 0)
+                foreach (var t in m.Triggers)
+                    if (t.X < 0 || t.Y < 0 || t.X >= m.W || t.Y >= m.H)
+                        Errors.Add($"地图 {m.Id} 触发器坐标越界: {t.Flag}({t.X},{t.Y}) 越出 {m.W}x{m.H}");
         }
         foreach (var c in Chapters)
         {

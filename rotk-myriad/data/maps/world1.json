@@ -47,7 +47,7 @@
   },
   {
    "x": 19,
-   "y": 25,
+   "y": 15,
    "name": "张飞",
    "role": "plain",
    "face": "zhangFei",
@@ -68,7 +68,7 @@
  "triggers": [
   {
    "x": 20,
-   "y": 25,
+   "y": 15,
    "flag": "joinZhangFei",
    "before": [],
    "after": [],
