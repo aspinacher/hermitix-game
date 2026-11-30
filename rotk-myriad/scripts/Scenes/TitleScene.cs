@@ -73,7 +73,7 @@ public partial class TitleScene : Node2D
         _t += (float)delta;
         QueueRedraw();
         if (Main.I.Ui.IsBlocked) return;
-        // 原作：标题画面按 START 即进入记录码环节（无主菜单）
-        if (Input.JustPressed(GAct.Confirm)) Main.I.ShowRecordCode();
+        // 原作：标题画面按 START 即进入记录码环节（无主菜单）；本作 START 角色映射 GAct.Menu，A 键兼容
+        if (Input.JustPressed(GAct.Confirm) || Input.JustPressed(GAct.Menu)) Main.I.ShowRecordCode();
     }
 }

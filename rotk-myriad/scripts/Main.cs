@@ -191,7 +191,11 @@ public partial class Main : Node
         if (mapId == "record")
         {
             ShowRecordCode();
-            await ToSignal(GetTree().CreateTimer(2.0), "timeout");   // 登记记录 → 记录码录入界面
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 「▶登记记录」→「登记哪个记录」
+            await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 记录码录入界面
+            await ToSignal(GetTree().CreateTimer(1.2), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();

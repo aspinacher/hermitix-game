@@ -91,6 +91,48 @@ public static class SelfTest
             && T2.T("record.back") == "返回" && T2.T("record.cont") == "继续" && T2.T("record.end") == "终止"
             && T2.T("record.askStart") == "从哪个记录开始"
             && T2.T("record.speed").Split('|').Length == 3);
+        Check("启动链路各屏文本与取证 §3 一致（登记哪个记录/管理菜单 4 项）", () =>
+            T2.T("record.slotAsk") == "登记哪个记录"
+            && T2.T("menu.start") == "开始游戏"
+            && T2.T("menu.register") == "登记记录"
+            && T2.T("menu.delete") == "删除记录"
+            && T2.T("menu.copy") == "复制记录");
+        Check("启动链路全链走查无断点/无重入（实证 §2：登记框→槽位→码录入→管理菜单→从哪开始→速度）", () =>
+        {
+            var f = new RecordFlow();
+            if (f.Cur != RecordFlow.Phase.RegisterBox) return false;
+            if (!f.Press(GAct.Confirm) || f.Cur != RecordFlow.Phase.SlotSelect) return false;        // ▶登记记录 →A→ 登记哪个记录
+            f.Press(GAct.Down); if (f.Slot != 2) return false;                                       // ▶1/2 可切（U-04 键位假设）
+            f.Press(GAct.Up); if (f.Slot != 1) return false;
+            if (!f.Press(GAct.Confirm) || f.Cur != RecordFlow.Phase.CodeEntry) return false;         // →A→ 记录码录入
+            foreach (var k in new[] { 0, 1, 4, 6 })                                                  // 实录码 0146：码位=格位数字 k
+            {
+                while (f.CurCol != k) f.Press(GAct.Right);
+                f.Press(GAct.Confirm);
+            }
+            if (f.CodeText() != "0146") return false;
+            if (!f.Press(GAct.Menu) || f.Cur != RecordFlow.Phase.Menu || f.MenuIndex != 0) return false;  // START→管理菜单（▶默认开始游戏）
+            f.Press(GAct.Down); f.Press(GAct.Down); f.Press(GAct.Confirm);                            // 删除记录 → U-07 未实装，不得前进
+            if (f.Cur != RecordFlow.Phase.Menu || !f.TodoU07) return false;
+            f.Press(GAct.Up); f.Press(GAct.Up);
+            if (!f.Press(GAct.Confirm) || f.Cur != RecordFlow.Phase.WhichStart) return false;         // 开始游戏 → 从哪个记录开始
+            if (T2.T("record.slot", f.Slot, f.CodeText(), 0) != T2.T("record.slot", 1, "0146", 0)) return false;
+            if (!f.Press(GAct.Confirm) || f.Cur != RecordFlow.Phase.Speed || f.SpeedIndex != 1) return false;  // →A→ 速度（默认中）
+            f.Press(GAct.Up); if (f.SpeedIndex != 0) return false;                                    // 快档可选
+            if (!f.Press(GAct.Confirm) || f.Cur != RecordFlow.Phase.Done || !f.WantsNewGame) return false;
+            f.Press(GAct.Confirm); f.Press(GAct.Menu); f.Press(GAct.Cancel);
+            return f.Cur == RecordFlow.Phase.Done;                                                     // Done 终态：任何键不得改阶段（无重入）
+        });
+        Check("码未满四位时 START 不得推进管理菜单（防断点前置）", () =>
+        {
+            var g = new RecordFlow();
+            g.Press(GAct.Confirm); g.Press(GAct.Confirm);
+            g.Press(GAct.Right); g.Press(GAct.Confirm);      // 第 1 位
+            g.Press(GAct.Right); g.Press(GAct.Confirm);      // 第 2 位
+            if (g.Press(GAct.Menu) || g.Cur != RecordFlow.Phase.CodeEntry) return false;
+            g.Press(GAct.Cancel);                            // B=退格（E 假设）
+            return g.Code.Count == 1;
+        });
         Check("序章 21 页原文齐备且 p15=借機進入都城洛陽（实证 story4+game1）", () =>
         {
             for (int i = 1; i <= 21; i++)
