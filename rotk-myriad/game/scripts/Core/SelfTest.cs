@@ -273,6 +273,10 @@ public static class SelfTest
                 stBR5.Party.Add(gsLb); stBR5.Party.Add(gsZgl);
                 stBR5.StrategistId = "liuBei"; stBR5.RecomputeSp();   // 任命口径=已任命（同 SetStrategist/RecomputeSp；AutoAppoint「有任命则保持」约定不动）
                 var eA = new BattleEngine(m.Db, stBR5, btSpec());
+                // 第 24 轮：抬敌 HP 去随机化——lianHuo 军师口径伤害 100×200/256×(0.6~1.4)≈47~109，敌 HP=90 时
+                // 高滚（r≥1.146，31.8%）×命中 95% ≈ 每跑 30% 击杀唯一敌 → CheckEnd 转 Won 假红（RNG 非确定性，
+                // 实测 4 跑 1 红，第 23 轮遗留测试设计缺陷）。本断言验证门控放行而非击杀：抬 HP 后 phase 恒 Command。
+                eA.Enemies[0].Gen.Hp = 500;
                 int poolA0 = stBR5.SpPool;
                 bool okA = eA.ChooseTactic("lianHuo", 0);
                 var logA = eA.TakeLog();
@@ -458,8 +462,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=304" && dtKeys[1] == "zh-Hant=304" && dtKeys[2] == "en=304",
-               "ST-DT3 三语文本各 304 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=303" && dtKeys[1] == "zh-Hant=303" && dtKeys[2] == "en=303",
+               "ST-DT3 三语文本各 303 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键 - 第 24 轮 record.enter 死键后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -2022,13 +2026,15 @@ public static class SelfTest
             var entered8 = (List<char>)fEntered8.GetValue(rcPanel)!;
             var msgLbl8 = (Godot.Label)typeof(Tstd.Ui.RecordCodeUi).GetField("_msg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rcPanel)!;
             // 键盘直输验收用 B/E/F（避开默认绑定 A=左移/D=右移，见 ST-RC8h）
+            // 第 24 轮口径修正：满 4 位自动提交未命中后输入域即清（ST-RC9b 契约），故字母直输
+            // 以 3 位断言（B/E/F 达格即证「字母键可达」本意）；第 4 位触发提交由 ST-RC8b2 验证。
             rcPanel._GuiInput(new InputEventKey { Keycode = Key.B, Pressed = true });
             rcPanel._GuiInput(new InputEventKey { Keycode = Key.E, Pressed = true });
             rcPanel._GuiInput(new InputEventKey { Keycode = Key.F, Pressed = true });
-            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Key7, Pressed = true });
-            Check(entered8.Count == 4 && new string(entered8.ToArray()) == "BEF7",
+            Check(entered8.Count == 3 && new string(entered8.ToArray()) == "BEF",
                "ST-RC8b 字母键 A-F 直输可达（旧实现输入面无字母，85% 合法码无法输入）",
                "entered=" + new string(entered8.ToArray()));
+            rcPanel._GuiInput(new InputEventKey { Keycode = Key.Key7, Pressed = true });   // 满 4 位触发自动提交
             Check(msgLbl8.Text != "",
                "ST-RC8b2 满 4 位自动提交已执行（第 4 位触发 Submit 扫槽分支）", "msg=" + msgLbl8.Text);
             entered8.Clear();
@@ -2082,6 +2088,107 @@ public static class SelfTest
             Check(!(bool)fClosed8.GetValue(rcPanel) && !(bool)fAwait8.GetValue(rcPanel) && entered8.Count == 0,
                "ST-RC8c 待确认态 Esc 中止确认回到码输入（旧实现直接关面板，与 X/取消语义不一致）",
                "closed=" + fClosed8.GetValue(rcPanel) + " await=" + fAwait8.GetValue(rcPanel) + " n=" + entered8.Count);
+            m.Ui.Pop();   // 收尾：测试面板出栈
+        }
+
+        // ST-RC9：第 24 轮打磨（记录码/存档域跨场景一致性）——码槽占位符宽 / 终态失败输入域即清 /
+        //         4 槽扫描正闭环（写盘往返双路径同码，D-07 §7 断言 3/4、D-09 §7 断言 4）
+        {
+            // ST-RC9a：码槽占位符必须 1 字符宽——旧实现放 L.T("record.enter")（"请输入记录码" 6 个全角字
+            // @26pt ≈156px），单个码槽（槽距 56px）里直接压住后两格，槽位视觉整体糊掉；
+            // 且违背 D-07 §6.1「空槽 $0A 默认位显示为空格不计位」。reflection 取 _slots 实测四格文本。
+            var rc9 = new Tstd.Ui.RecordCodeUi(m.Ui, () => { });
+            m.Ui.Push(rc9);
+            var slots9 = (Godot.Label[])typeof(Tstd.Ui.RecordCodeUi).GetField("_slots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rc9)!;
+            var entered9 = (List<char>)typeof(Tstd.Ui.RecordCodeUi).GetField("_entered", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rc9)!;
+            int slotBad = 0; float slotWorst = 0f;
+            for (int i = 0; i < slots9.Length; i++)
+            {
+                string t = slots9[i].Text;
+                if (t != (i == 0 ? "_" : "")) slotBad++;   // 首格=当前位 1 字符光标；其余格空（不计位）
+                float w = Main.I.CnFont.GetStringSize(t, HorizontalAlignment.Left, -1f, 26).X;
+                slotWorst = System.Math.Max(slotWorst, w);
+                if (w > 56f) slotBad++;                    // 槽距 56px：任何一格文本不得宽过一格
+            }
+            rc9._GuiInput(new InputEventKey { Keycode = Key.B, Pressed = true });
+            rc9._GuiInput(new InputEventKey { Keycode = Key.E, Pressed = true });
+            if (slots9[0].Text != "B" || slots9[1].Text != "E" || slots9[2].Text != "_" || slots9[3].Text != "") slotBad++;
+            Check(slotBad == 0,
+               "ST-RC9a 码槽占位符 1 字符宽且不侵占邻格（旧：record.enter 六全角字 26pt≈156px 压住后两格 + 违背 D-07 §6.1 空槽不计位）",
+               "bad=" + slotBad + " worst=" + slotWorst.ToString("0"));
+            entered9.Clear();
+
+            // 4 槽（slot1..3 + quick）备份后清空：保证「未命中」分支确定性，且 selftest 不得污染玩家存档（口径同 ST-SV21b）
+            var rc9Paths = new[] { SaveLoad.SlotPath(1), SaveLoad.SlotPath(2), SaveLoad.SlotPath(3), SaveLoad.QuickPath };
+            var rc9Had = new List<bool>();
+            var rc9Bak = new List<string>();
+            for (int i = 0; i < rc9Paths.Length; i++)
+            {
+                bool had = FileAccess.FileExists(rc9Paths[i]);
+                rc9Had.Add(had); rc9Bak.Add("");
+                if (had)
+                {
+                    using var fr = FileAccess.Open(rc9Paths[i], FileAccess.ModeFlags.Read);
+                    rc9Bak[i] = fr?.GetAsText() ?? "";
+                    DirAccess.RemoveAbsolute(rc9Paths[i]);
+                }
+            }
+
+            // ST-RC9b：终态失败（未命中）后输入域即清——旧：_entered 保留 4 位，PushChar 满 4 位即静默
+            // return，玩家改完码再输下一位毫无反应（无消息无变化），必须连按 4 次退格才能重新输入。
+            var msgLbl9 = (Godot.Label)typeof(Tstd.Ui.RecordCodeUi).GetField("_msg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rc9)!;
+            rc9._GuiInput(new InputEventKey { Keycode = Key.B, Pressed = true });
+            rc9._GuiInput(new InputEventKey { Keycode = Key.E, Pressed = true });
+            rc9._GuiInput(new InputEventKey { Keycode = Key.F, Pressed = true });
+            rc9._GuiInput(new InputEventKey { Keycode = Key.Key7, Pressed = true });   // 满 4 位自动提交 → 4 槽皆空 → 未命中
+            Check(entered9.Count == 0 && msgLbl9.Text == L.T("record.notFound"),
+               "ST-RC9b 终态失败（未命中）后输入域即清：下一位即刻可输（旧：保留 4 位+满位静默 return，玩家零反馈须连按退格）",
+               "n=" + entered9.Count + " msg=" + msgLbl9.Text);
+            rc9._GuiInput(new InputEventKey { Keycode = Key.Key3, Pressed = true });
+            Check(entered9.Count == 1 && entered9[0] == '3',
+               "ST-RC9b2 失败后直输恢复（旧：第二次输入被 PushChar 满位静默吞掉）", "n=" + entered9.Count);
+            entered9.Clear();
+
+            // ST-RC9c：4 槽扫描正闭环——写 4 盘互异态 → RecordCode.Encode 取码 → FindSlotByCode 命中各自槽
+            //（含 quick 槽，D-07 §6 用例 7 顺序契约内）+ 写盘往返后 Encode(SaveData) 与 Encode(GameState) 同码。
+            var rc9States = new List<GameState>();
+            for (int i = 0; i < 4; i++)
+            {
+                var g = new GameState();
+                g.NewGame(m.Db);
+                g.Gold = 100 + i * 7;
+                g.Provisions = 50 + i;
+                if (i > 0) g.AddFlag("st_rc9_f" + i);
+                if (i > 1) g.LearnedTactics.Add("st_rc9_t" + i);
+                g.Party[0].Level = 1 + i;
+                rc9States.Add(g);
+            }
+            var rc9Codes = new List<string>();
+            foreach (var g in rc9States) rc9Codes.Add(RecordCode.Encode(g));
+            bool rc9Distinct = rc9Codes.Distinct(StringComparer.Ordinal).Count() == 4;
+            for (int i = 0; i < 4; i++) SaveLoad.Save(rc9States[i].ToSaveData(), rc9Paths[i]);
+            int rc9Hit = 0;
+            var rc9Ctx = new List<string>();
+            for (int i = 0; i < 4; i++)
+            {
+                string? hit = RecordCode.FindSlotByCode(rc9Codes[i]);
+                var sdBack = SaveLoad.Load(rc9Paths[i]);
+                bool rc9Ok = hit == rc9Paths[i] && sdBack != null
+                    && RecordCode.Encode(sdBack) == rc9Codes[i]      // 写盘往返后 SaveData 路径同码
+                    && RecordCode.Encode(rc9States[i]) == rc9Codes[i]; // GameState 路径同码（双路径契约）
+                if (rc9Ok) rc9Hit++;
+                else rc9Ctx.Add("s" + (i + 1) + "=" + (hit ?? "null") + "/" + rc9Codes[i]);
+            }
+            Check(rc9Distinct && rc9Hit == 4,
+               "ST-RC9c 4 槽记录码扫描正闭环：取码→FindSlotByCode 100% 命中对应槽（含 quick），写盘往返双路径同码",
+               "distinct=" + rc9Distinct + " hit=" + rc9Hit + " | " + string.Join(" ", rc9Ctx));
+
+            // 还原 4 槽原状
+            for (int i = 0; i < rc9Paths.Length; i++)
+            {
+                if (rc9Had[i]) SaveLoad.WriteTextAtomic(rc9Paths[i], rc9Bak[i]);
+                else DirAccess.RemoveAbsolute(rc9Paths[i]);
+            }
             m.Ui.Pop();   // 收尾：测试面板出栈
         }
 

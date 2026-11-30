@@ -235,7 +235,6 @@
   "record.subtitle": "输入四位记录码以继续之前的游戏",
   "record.hint": "方向键移动 · 数字/字母键输入 · X 退格 · 确认提交",
   "record.slot": "记录码：{0}",
-  "record.enter": "请输入记录码",
   "record.invalid": "记录码无效，请重新输入",
   "record.notFound": "未找到该记录码对应的存档",
   "record.ok": "记录码已确认",

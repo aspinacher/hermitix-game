@@ -165,7 +165,11 @@ public partial class RecordCodeUi : Control
             if (i < _entered.Count)
                 _slots[i].Text = _entered[i].ToString();
             else
-                _slots[i].Text = i == _entered.Count ? L.T("record.enter") : "";
+                // 第 24 轮打磨（P1）：占位符必须 1 字符宽——旧实现放 L.T("record.enter")
+                // （"请输入记录码" 6 个全角字 @26pt ≈156px），单个码槽（槽距 56px）里直接压住
+                // 后两格，槽位视觉整体糊掉；且违背 D-07 §6.1「空槽 $0A 默认位显示为空格不计位」。
+                // 现改为 1 字符光标记号（与装饰格硬码 "·" 同属字形而非文案，不走 L.T）。
+                _slots[i].Text = i == _entered.Count ? "_" : "";
             _slots[i].AddThemeColorOverride("font_color",
                 i == _entered.Count ? UiKit.Accent : (i < _entered.Count ? UiKit.TextMain : UiKit.TextDim));
         }
@@ -203,19 +207,21 @@ public partial class RecordCodeUi : Control
         {
             // D-07 §5.1：新局码（第 1 组，正本标注「新局」）→ 新开局；其余 5 组目标态未载明 → 暂不可读取
             if (RecordCode.IsNewGameCode(code)) { Close(); Main.I.NewGame(); }
-            else SetMessage(L.T("record.legacy"));
+            else { SetMessage(L.T("record.legacy")); ResetEntry(); }
             return;
         }
         string? path = RecordCode.FindSlotByCode(code);
         if (path == null)
         {
             SetMessage(L.T("record.notFound"));
+            ResetEntry();
             return;
         }
         var sd = SaveLoad.Load(path);
         if (sd == null)
         {
             SetMessage(L.T("record.notFound"));
+            ResetEntry();
             return;
         }
         // 码空间碰撞缓解（D-07 §9 风险2 / D-09 §4）：展示状态摘要，玩家确认后再读档
@@ -243,6 +249,20 @@ public partial class RecordCodeUi : Control
         _awaitConfirm = false;
         _entered.Clear();
         SetMessage("");
+        Refresh();
+    }
+
+    /// <summary>
+    /// 终端失败分支统一入口：清空已输入码并刷新（第 24 轮打磨，P2）——不动消息区
+    /// （各分支先 SetMessage 再调本方法，消息须保留）。
+    /// 旧实现终态失败（未命中/原版码）后 _entered 保留 4 位，而 PushChar 满 4 位即静默 return——
+    /// 玩家改完码再输入下一位毫无反应（无消息无变化），必须连按 4 次退格才能重新输入；
+    /// D-07 §5.3「查无此码 → 提示，光标保留可改」要求输入域即刻可改。
+    /// 注意：短码确认（record.invalid）不走此路——未满 4 位的部分输入须保留续填。
+    /// </summary>
+    private void ResetEntry()
+    {
+        _entered.Clear();
         Refresh();
     }
 

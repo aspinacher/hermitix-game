@@ -220,7 +220,6 @@
   "record.subtitle": "Enter the 4-digit record code to continue your game",
   "record.hint": "Arrows: move · Digits/Letters: enter · X: backspace · Confirm: submit",
   "record.slot": "Code: {0}",
-  "record.enter": "Enter code",
   "record.invalid": "Invalid record code, please re-enter",
   "record.notFound": "No save found for this record code",
   "record.ok": "Record code confirmed",

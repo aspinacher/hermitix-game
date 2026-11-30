@@ -31,13 +31,15 @@ public static class SaveLoad
         string dir = slash > 0 ? path.Substring(0, slash) : "user://";
         DirAccess.MakeDirRecursiveAbsolute(dir);
         string tmp = path + ".tmp";
+        Error wErr = Error.Ok;
         using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
         {
             if (f == null) return false;
             f.StoreString(content);
             f.Flush();                                 // StoreString 仅入缓冲：必须强制落盘后 GetError 才反映真实结果
-            if (f.GetError() != Error.Ok) return false;
+            if (f.GetError() != Error.Ok) wErr = Error.Failed;   // 第 24 轮打磨：标记失败，句柄释放后清半截 .tmp（旧：直接 return false，user://saves 累积 .tmp 残骸）
         }
+        if (wErr != Error.Ok) { DirAccess.RemoveAbsolute(tmp); return false; }
         // 原子替换：先试直接覆盖改名（POSIX rename / Win32 MOVEFILE_REPLACE_EXISTING 均覆盖已存在目标）；
         // 仅当平台不支持覆盖时才移除旧档补刀——旧档在任何写失败路径下都未被触碰。
         var err = DirAccess.RenameAbsolute(tmp, path);
