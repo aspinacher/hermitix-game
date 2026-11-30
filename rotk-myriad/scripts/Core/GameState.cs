@@ -35,6 +35,11 @@ public enum BattleOutcome { Fight, Fled, Lost }
 /// <summary>全局玩家状态：编队/行囊/金钱/旗标/章节/地图坐标。</summary>
 public sealed class GameState
 {
+    // ===== 队伍规模口径（CL-06，说明书 M4）：移动上限 7 / 战斗先头 5 =====
+    // 注：旧工程 4 显示上限/40 招募上限为工程假设，与 M4 冲突时以说明书为准；Q-08（ROM party 域 dump）复核后回填。
+    public const int PartyMoveMax = 7;
+    public const int PartyBattleMax = 5;
+
     public List<GeneralInst> Party { get; } = new();
     public List<GeneralInst> Reserve { get; } = new();
     public Dictionary<string, int> Bag { get; } = new();
@@ -64,19 +69,97 @@ public sealed class GameState
         if (def == null || HasGeneral(id)) return;
         var inst = new GeneralInst { Def = def, Level = def.Lv, Hp = 0, Mp = 0 };
         inst.FullRestore();
-        if (Party.Count < 4) Party.Add(inst); else Reserve.Add(inst);
+        if (Party.Count < PartyMoveMax) Party.Add(inst); else Reserve.Add(inst);
+    }
+
+    // ===== 军师任命（CL-06，说明书 M4/M7/M11：StrategistId 为任命权威，沿用旧工程第 23 轮口径）=====
+    // M11：不任命军师无法用策略；M4：★军师 ≥6 人队不参战、≤5 人队参战。
+    public string StrategistId { get; set; } = "";
+
+    public bool IsStrategist(string id) => id.Length > 0 && StrategistId == id;
+
+    /// <summary>任命军师：仅可在队者（Party/Reserve）任命；返回 false 为拒绝。</summary>
+    public bool AppointStrategist(string id)
+    {
+        if (!HasGeneral(id)) return false;
+        StrategistId = id;
+        return true;
+    }
+
+    public void DismissStrategist() => StrategistId = "";
+
+    /// <summary>军师规则三态之「是否参战」（M4）：已任命 且 移动队 ≤5 → 参战；≥6 → 不参战；未任命=普通战斗员。</summary>
+    public bool StrategistJoinsBattle => StrategistId.Length > 0 && Party.Count <= PartyBattleMax;
+
+    /// <summary>M11：未任命军师不得使用策略。</summary>
+    public bool CanUseTactics => StrategistId.Length > 0;
+
+    /// <summary>
+    /// 战斗名册（CL-06）：移动队先头 5；≥6 人队时任命军师按 M4 剔除。
+    /// E 假设：军师剔除后不补位（后备不顶入其位），待 Q-08 运行时 dump 复核。
+    /// </summary>
+    public List<GeneralInst> BattleRoster()
+    {
+        var roster = Party.Where(g => g.Alive).Take(PartyBattleMax).ToList();
+        if (StrategistId.Length > 0 && !StrategistJoinsBattle)
+            roster.RemoveAll(g => g.Id == StrategistId);
+        return roster;
+    }
+
+    // ===== 编成所队列操作（CL-06，M4 くわえる/はずす/ならび）=====
+
+    /// <summary>くわえる：后备提升入移动队（上限 7）；满员/不在后备返回 false。</summary>
+    public bool PromoteFromReserve(string id)
+    {
+        if (Party.Count >= PartyMoveMax) return false;
+        var g = Reserve.FirstOrDefault(x => x.Id == id);
+        if (g == null) return false;
+        Reserve.Remove(g); Party.Add(g);
+        return true;
+    }
+
+    /// <summary>はずす：移动队移出入后备；大将（队首）不可离队，返回 false。</summary>
+    public bool DemoteToReserve(string id)
+    {
+        if (Party.Count == 0 || id == Party[0].Id) return false;   // 大将=队首（FC 大将口径），不可はずす
+        var g = Party.FirstOrDefault(x => x.Id == id);
+        if (g == null) return false;
+        Party.Remove(g); Reserve.Add(g);
+        return true;
+    }
+
+    /// <summary>ならび：移动队列内换位（E 假设：限定列内，跨列/后备不换，待 Q-17 走查复核）。</summary>
+    public bool SwapOrder(string a, string b)
+    {
+        int ia = Party.FindIndex(g => g.Id == a);
+        int ib = Party.FindIndex(g => g.Id == b);
+        if (ia < 0 || ib < 0 || ia == ib) return false;
+        (Party[ia], Party[ib]) = (Party[ib], Party[ia]);
+        return true;
     }
 
     /// <summary>
     /// 离队（CL-04，与 AddGeneral 对偶）：Party 优先移除，Reserve 兜底；不在队为幂等 no-op 返回 false。
     /// Q-05（离队点与行李处置）未取证前只清队不动装备——CL-13 役所預かり所落地时补齐寄存。
+    /// CL-06 不变量：任命者完全离队 → 任命即刻失效（M11：策略门控不得悬挂指向已离队者）；
+    /// 注：はずす（DemoteToReserve，人仍在名册）不动任命——军师编入后备的参战语义属 Q-08 未取证领域。
     /// </summary>
     public bool RemoveGeneral(string id)
     {
         var g = Party.FirstOrDefault(x => x.Id == id);
-        if (g != null) { Party.Remove(g); return true; }
+        if (g != null)
+        {
+            Party.Remove(g);
+            if (IsStrategist(id)) StrategistId = "";
+            return true;
+        }
         g = Reserve.FirstOrDefault(x => x.Id == id);
-        if (g != null) { Reserve.Remove(g); return true; }
+        if (g != null)
+        {
+            Reserve.Remove(g);
+            if (IsStrategist(id)) StrategistId = "";
+            return true;
+        }
         return false;
     }
 
@@ -127,6 +210,7 @@ public sealed class GameState
     {
         public int Version { get; set; } = 1;
         public string Chapter { get; set; } = "";
+        public string StrategistId { get; set; } = "";   // CL-06 军师任命（跨会话保持）
         public string Map { get; set; } = "";
         public int X { get; set; } public int Y { get; set; }
         public int Gold { get; set; }
@@ -146,6 +230,7 @@ public sealed class GameState
         var dto = new SaveDto
         {
             Chapter = Chapter, Map = Map, X = X, Y = Y, Gold = Gold,
+            StrategistId = StrategistId,
             Party = Party.ConvertAll(g => g.Id), Reserve = Reserve.ConvertAll(g => g.Id),
             Generals = Party.Concat(Reserve).ToList().ConvertAll(g => new GenSave { Id = g.Id, Lv = g.Level, Hp = g.Hp, Mp = g.Mp, Exp = g.Exp }),
             Bag = new Dictionary<string, int>(Bag),
@@ -166,6 +251,7 @@ public sealed class GameState
         {
             Chapter = dto.Chapter.Length > 0 ? dto.Chapter : "ch1",
             Map = dto.Map, X = dto.X, Y = dto.Y, Gold = dto.Gold,
+            StrategistId = "",   // 成员重建后再校验恢复（防悬挂引用不在队者）
         };
         foreach (var gs in dto.Generals)
         {
@@ -174,7 +260,7 @@ public sealed class GameState
             var inst = new GeneralInst { Def = def, Level = Math.Max(1, gs.Lv), Exp = gs.Exp };
             inst.Hp = Math.Clamp(gs.Hp, 1, inst.MaxHp);
             inst.Mp = Math.Clamp(gs.Mp, 0, inst.MaxMp);
-            if (dto.Party.Contains(gs.Id) && st.Party.Count < 4) st.Party.Add(inst);
+            if (dto.Party.Contains(gs.Id) && st.Party.Count < PartyMoveMax) st.Party.Add(inst);
             else st.Reserve.Add(inst);
         }
         // 缺员兜底：编队为空则回标题名单三人
@@ -191,6 +277,8 @@ public sealed class GameState
                 }
             }
         }
+        // 军师恢复（置于缺员兜底后）：存档任命者须仍在队，防悬挂
+        if (dto.StrategistId.Length > 0 && st.HasGeneral(dto.StrategistId)) st.StrategistId = dto.StrategistId;
         foreach (var kv in dto.Bag) st.Bag[kv.Key] = kv.Value;
         foreach (var f in dto.Flags) st.Flags.Add(f);
         foreach (var t in dto.LearnedTactics) st.LearnedTactics.Add(t);

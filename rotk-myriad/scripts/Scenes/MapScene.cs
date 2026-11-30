@@ -144,6 +144,7 @@ public partial class MapScene : Node2D
             case "weapon": Shop(T2.T("shop.weapon"), Main.I.Db.Items.Where(it => it.Type == "weapon").ToList()); break;
             case "item": Shop(T2.T("shop.item"), Main.I.Db.Items.Where(it => it.Type == "consume").ToList()); break;
             case "training": Training(); break;
+            case "formation": Formation(); break;
             case "depot": Archive(); break;
             default:
                 if (npc.Dialog.Count > 0) Main.I.Ui.ShowMessages(npc.Dialog);
@@ -164,6 +165,131 @@ public partial class MapScene : Node2D
                     if (i == 1) Main.I.ShowTitle();   // やめる=回标题（E 假设，随 Q-13 取证复核）
                 }));
         });
+    }
+
+    // ===== 编成所（CL-06，说明书 M4：加/减/排序/任命军师/能力浏览）=====
+// 数据落点（编成所 NPC 坐标/哪些城有此设施）待 Q-17（game1 走查）取证，取证前不落世界坐标。
+
+private void Formation()
+    {
+        Main.I.Ui.ShowMenu(T2.T("formation.title"), new List<string>
+        {
+            T2.T("formation.add"), T2.T("formation.remove"), T2.T("formation.sort"),
+            T2.T("formation.strategist"), T2.T("formation.ability"), T2.T("common.leave"),
+        }, pick =>
+        {
+            switch (pick)
+            {
+                case 0: FormationAdd(); break;
+                case 1: FormationRemove(); break;
+                case 2: FormationSort(); break;
+                case 3: FormationStrategist(); break;
+                case 4: FormationAbility(); break;
+            }
+        }, () => { });
+    }
+
+    private void FormationAdd()
+    {
+        var st = Main.I.State;
+        if (st.Party.Count >= GameState.PartyMoveMax)
+        {
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.full", GameState.PartyMoveMax) }, Formation);
+            return;
+        }
+        var pool = st.Reserve.ToList();
+        if (pool.Count == 0)
+        {
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.noReserve") }, Formation);
+            return;
+        }
+        var opts = pool.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("formation.add"), opts, i =>
+        {
+            if (i >= pool.Count) { Formation(); return; }
+            var g = pool[i];
+            st.PromoteFromReserve(g.Id);
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.added", g.Name) }, Formation);
+        }, () => Formation());
+    }
+
+    private void FormationRemove()
+    {
+        var st = Main.I.State;
+        var opts = st.Party.ConvertAll(g => g.Id == st.Party[0].Id ? $"{g.Name}（{T2.T("formation.leader")}）" : $"{g.Name}　Lv{g.Level}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("formation.remove"), opts, i =>
+        {
+            if (i >= st.Party.Count) { Formation(); return; }
+            var g = st.Party[i];
+            if (st.DemoteToReserve(g.Id))
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.removed", g.Name) }, Formation);
+            else
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.leaderLock", g.Name) }, Formation);
+        }, () => Formation());
+    }
+
+    private void FormationSort()
+    {
+        var st = Main.I.State;
+        if (st.Party.Count < 2) { Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.tooFew") }, Formation); return; }
+        var opts = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("formation.sort"), opts, i =>
+        {
+            if (i >= st.Party.Count) { Formation(); return; }
+            string a = st.Party[i].Id;
+            var opts2 = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
+            opts2.Add(T2.T("common.leave"));
+            Main.I.Ui.ShowMenu(T2.T("formation.sortWith"), opts2, j =>
+            {
+                if (j >= st.Party.Count) { Formation(); return; }
+                string b = st.Party[j].Id;
+                if (st.SwapOrder(a, b)) Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.swapped") }, Formation);
+                else Formation();
+            }, () => Formation());
+        }, () => Formation());
+    }
+
+    private void FormationStrategist()
+    {
+        var st = Main.I.State;
+        var lines = new List<string>();
+        if (st.StrategistId.Length > 0)
+            lines.Add(T2.T("formation.curStrategist", st.FindGeneral(st.StrategistId)?.Name ?? st.StrategistId));
+        lines.Add(T2.T("formation.chooseStrategist"));
+        var pool = st.Party.Concat(st.Reserve).ToList();
+        var opts = pool.ConvertAll(g => $"{(st.IsStrategist(g.Id) ? "★" : "　")}{g.Name}　Lv{g.Level}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMessages(lines, () =>
+            Main.I.Ui.ShowMenu(T2.T("formation.strategist"), opts, i =>
+            {
+                if (i >= pool.Count) { Formation(); return; }
+                var g = pool[i];
+                if (st.IsStrategist(g.Id)) { st.DismissStrategist(); Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistCleared", g.Name) }, Formation); return; }
+                st.AppointStrategist(g.Id);
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("formation.strategistSet", g.Name) }, Formation);
+            }, () => Formation()));
+    }
+
+    private void FormationAbility()
+    {
+        var st = Main.I.State;
+        var pool = st.Party.Concat(st.Reserve).ToList();
+        var opts = pool.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("formation.ability"), opts, i =>
+        {
+            if (i >= pool.Count) { Formation(); return; }
+            var g = pool[i];
+            var lines = new List<string>
+            {
+                T2.T("formation.abilityLine", g.Name, g.Level, g.Hp, g.MaxHp, g.Def.Str, g.Def.Def, g.Def.Spd, g.Def.Int),
+            };
+            if (st.IsStrategist(g.Id)) lines.Add(T2.T("formation.isStrategist"));
+            Main.I.Ui.ShowMessages(lines, FormationAbility);
+        }, () => Formation());
     }
 
     private void Inn()
@@ -400,13 +526,13 @@ public partial class MapScene : Node2D
     private static Color RoleColor(string role) => role switch
     {
         "inn" => Pal.Nes(0x16), "weapon" => Pal.Nes(0x10), "item" => Pal.Nes(0x29),
-        "training" => Pal.Nes(0x27), "depot" => Pal.Nes(0x12), _ => Pal.Nes(0x2D),
+        "training" => Pal.Nes(0x27), "depot" => Pal.Nes(0x12), "formation" => Pal.Nes(0x21), _ => Pal.Nes(0x2D),
     };
 
     private static string RoleTag(string role) => role switch
     {
         "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店",
-        "training" => "训练所", "depot" => "役所", _ => "",
+        "training" => "训练所", "depot" => "役所", "formation" => "编成所", _ => "",
     };
 
     /// <summary>居中标签（黑描边保可读）。</summary>

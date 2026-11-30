@@ -72,8 +72,8 @@ public static class SelfTest
         });
         Check("CL-03 加入链顺序：刘备→朱灵→路昭→关羽→张飞（追加且重复入队幂等）", () =>
         {
-            // 注：Party 显示上限=4 为现 WIP 口径（Q-08 7/5 队列未决），张飞按现口径溢出 Reserve；
-            // 本断言校验加入顺序与幂等（无重入），非 Party 容量。
+            // 注：CL-06 后移动上限=7（M4），五人全入 Party；Reserve 溢出需 8 员才会发生
+            // （generals.json 现仅 5 员，Q-08/CL-15 扩员前不触发）。Party≤4 旧 WIP 口径已废止。
             var st = new GameState();
             st.NewGame(main.Db);
             foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" })
@@ -82,10 +82,10 @@ public static class SelfTest
                 st.AddGeneral(main.Db, id);          // 重复入队须幂等（防重入）
             }
             var ids = st.Party.Select(g => g.Id).Concat(st.Reserve.Select(g => g.Id)).ToList();
-            return st.Party.Count == 4
+            return st.Party.Count == 5
                 && st.Party[0].Id == "liuBei" && st.Party[1].Id == "zhuLing" && st.Party[2].Id == "luZhao"
-                && st.Party[3].Id == "guanYu"
-                && ids.Count(x => x == "zhangFei") == 1                    // 溢出后备且只入一次
+                && st.Party[3].Id == "guanYu" && st.Party[4].Id == "zhangFei"
+                && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
         Check("CL-03 宫殿站位：献帝御前中轴 (12,7) + 曹操御侧 (13,7) + 对话触发格 (14,7) 带 before 文案", () =>
@@ -120,18 +120,25 @@ public static class SelfTest
             var st = new GameState();
             st.NewGame(main.Db);
             foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" }) st.AddGeneral(main.Db, id);
-            // Party=刘备/朱灵/路昭/关羽（现 WIP 上限 4），张飞溢出 Reserve（Q-08 悬挂，同 CL-03 口径）
+            // Party=刘备/朱灵/路昭/关羽/张飞（CL-06 上限 7 后五人全在队）；
+            // 手工置一员入 Reserve 以覆盖兜底路径（generals.json 现仅 5 员，无第 6 个 id 可溢出）
+            st.Reserve.Add(new GeneralInst { Def = main.Db.GetGeneral("guanYu")!, Level = 1, Hp = 10, Mp = 0 });
             st.Equip["zhuLing"] = main.Db.Items[0].Id;      // 预置装备：离队只清队不删装备（Q-05/CL-13 前口径）
-            if (!st.RemoveGeneral("zhangFei")) return false;          // Reserve 兜底移除
+            if (!st.RemoveGeneral("zhangFei")) return false;          // Party 优先移除
             if (st.HasGeneral("zhangFei")) return false;
             if (!st.RemoveGeneral("luZhao") || !st.RemoveGeneral("zhuLing")) return false;   // Party 优先移除
             if (st.RemoveGeneral("zhangFei")) return false;           // 已离队：幂等 no-op 返回 false
             if (st.RemoveGeneral("caoCao")) return false;             // 从未在队：幂等 no-op 返回 false
             if (!st.Equip.ContainsKey("zhuLing")) return false;       // 装备行李不动（CL-13 預かり所落地前）
-            return st.Party.Count == 2 && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu"
+            // 兜底路径：关羽双实例（Party 一份 + Reserve 一份），先party后reserve
+            if (!st.RemoveGeneral("guanYu")) return false;            // Party 实例先移除
+            if (!st.HasGeneral("guanYu")) return false;               // Reserve 实例仍在（HasGeneral 跨列）
+            if (!st.RemoveGeneral("guanYu")) return false;             // Reserve 兜底移除
+            if (st.HasGeneral("guanYu")) return false;
+            return st.Party.Count == 1 && st.Party[0].Id == "liuBei"
                 && st.Reserve.Count == 0;
         });
-        Check("CL-04 回城离队链收尾态：朱灵路昭离队后队中=刘备+关羽，张飞 Reserve 兜底（Q-08 前不自动提升）", () =>
+        Check("CL-04 回城离队链收尾态：朱灵路昭离队后队中=刘备+关羽+张飞（CL-06 上限 7 后无溢出）", () =>
         {
             // 模拟「袁术军战后回城」数据语义（CL-17 转录后落 leaveIds 触发器；Q-05 离队点未定前先锁机制）
             var st = new GameState();
@@ -143,8 +150,71 @@ public static class SelfTest
             if (!left1 || !left2 || leftAgain) return false;
             if (st.HasGeneral("zhuLing") || st.HasGeneral("luZhao")) return false;
             var ids = st.Party.Select(g => g.Id).Concat(st.Reserve.Select(g => g.Id)).ToList();
-            return ids.Count == 3 && ids.Count(x => x == "zhangFei") == 1     // 张飞 Reserve 兜底仍在
-                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu";
+            return ids.Count == 3 && ids.Count(x => x == "zhangFei") == 1     // 张飞随先头队在 Party
+                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu" && st.Party[2].Id == "zhangFei";
+        });
+        Check("CL-06 规模口径（M4）：移动上限 7 / 战斗先头 5 + 编成所加/减/排序 API", () =>
+        {
+            // 经局部变量间接比较（const 直接比较会被编译器折叠成不可达代码 CS0162，
+            // 且会掏空本断言的红 bar 语义；改常量值时本断言仍须 FAIL）
+            int moveMax = GameState.PartyMoveMax, battleMax = GameState.PartyBattleMax;
+            if (moveMax != 7 || battleMax != 5) return false;
+            var st = new GameState();
+            st.NewGame(main.Db);
+            foreach (var id in new[] { "guanYu", "zhangFei", "zhuLing", "luZhao" }) st.AddGeneral(main.Db, id);
+            if (st.Party.Count != 5 || st.Reserve.Count != 0) return false;     // 五人全入移动队（旧上限 4 已废止）
+            if (!st.DemoteToReserve("zhangFei")) return false;                  // はずす：移出到后备
+            if (st.Party.Count != 4 || st.Reserve.Count != 1) return false;
+            if (st.DemoteToReserve("liuBei")) return false;                     // 大将（队首）不可离队
+            if (!st.PromoteFromReserve("zhangFei")) return false;               // くわえる：后备提升
+            if (st.Party.Count != 5 || st.Reserve.Count != 0) return false;
+            if (!st.SwapOrder("guanYu", "zhangFei")) return false;              // ならび：列内换位
+            if (st.Party[1].Id != "zhangFei" || st.Party[4].Id != "guanYu") return false;
+            if (st.SwapOrder("liuBei", "caoCao")) return false;                 // 不在列 → 拒绝
+            if (st.PromoteFromReserve("liuBei")) return false;                  // 不在后备 → 拒绝
+            return true;
+        });
+        Check("CL-06 战斗名册：先头 5 截取 + ≥6 人队军师剔除且不补位（M4/M11；FromInfo 已接线）", () =>
+        {
+            var st = main.State;
+            st.NewGame(main.Db);
+            foreach (var id in new[] { "guanYu", "zhangFei", "zhuLing", "luZhao" }) st.AddGeneral(main.Db, id);
+            st.AppointStrategist("guanYu");                                      // 关羽=军师（任命权威=StrategistId）
+            // 态1：5 人队 → 军师参战，名册=先头 5 含军师
+            if (!st.StrategistJoinsBattle) return false;
+            var r1 = st.BattleRoster();
+            if (r1.Count != 5 || !r1.Any(g => g.Id == "guanYu")) return false;
+            // 态2：扩到 6 人（手工 inst）→ 军师不参战，剔除后不补位（E 假设，Q-08 复核）
+            st.Party.Add(new GeneralInst { Def = main.Db.GetGeneral("liuBei")!, Level = 1, Hp = 50, Mp = 0 });
+            if (st.StrategistJoinsBattle) return false;
+            var r2 = st.BattleRoster();
+            if (r2.Count != 4 || r2.Any(g => g.Id == "guanYu")) return false;    // 5 − 军师 = 4，后备不顶入
+            // FromInfo 接线：玩家名册同样走 BattleRoster（旧 Take(4) 已废止）
+            var spec = BattleSpec.FromInfo(main.Db, new BattleInfo { Name = "自检", CanFlee = true, Enemies = new List<string> { "shanZhai" } });
+            if (spec.Players.Count != 4 || spec.Players.Any(b => b.Id == "guanYu")) return false;
+            // 态3：解除任命 → 普通战斗员，名册恢复含其位
+            st.DismissStrategist();
+            var r3 = st.BattleRoster();
+            if (!r3.Any(g => g.Id == "guanYu") || r3.Count != 5) return false;
+            main.State.NewGame(main.Db);                                         // 复位，避免污染后续断言
+            return true;
+        });
+        Check("CL-06 军师规则三态之「未任命不可用策略」+ 任命 API + 存档 round-trip", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            if (st.CanUseTactics) return false;                                  // M11：未任命不得用策略
+            if (st.AppointStrategist("caoCao")) return false;                    // 不在队 → 拒绝任命
+            if (!st.AppointStrategist("liuBei")) return false;                   // 在队 → 任命成功
+            if (!st.CanUseTactics || !st.IsStrategist("liuBei")) return false;
+            var st2 = GameState.Deserialize(main.Db, st.Serialize());
+            if (st2 == null || st2.StrategistId != "liuBei") return false;       // 任命跨存档保持
+            st.RemoveGeneral("liuBei");                                          // 任命者离队
+            if (st.CanUseTactics || st.IsStrategist("liuBei")) return false;     // 内存侧即刻失效（M11 不变量）
+            var st3 = GameState.Deserialize(main.Db, st.Serialize());
+            if (st3 == null || st3.StrategistId.Length != 0) return false;       // 存档恢复清空防悬挂
+            st.DismissStrategist();
+            return !st.CanUseTactics && !st.IsStrategist("liuBei");
         });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {

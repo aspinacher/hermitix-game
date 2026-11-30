@@ -73,6 +73,11 @@ public partial class BattleScene : Node2D
             {
                 case 0: BeginTarget(false, "attack"); break;
                 case 1:
+                    if (!Main.I.State.CanUseTactics)   // M11：不任命军师无法用策略
+                    {
+                        Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noStrategist") }, ShowCommand);
+                        break;
+                    }
                     var tacs = TacticsOf(cur);
                     if (tacs.Count == 0)
                     {
@@ -177,8 +182,11 @@ public partial class BattleScene : Node2D
         var msgs = new List<string>();
         if (res.Win)
         {
-            foreach (var g in st.Party)
+            // 仅参战名册（先头 5 + 军师规则）得经验；后备/未参战军师不得（CL-06）
+            foreach (var b in _eng.Spec.Players)
             {
+                var g = b.Inst;
+                if (g == null) continue;
                 g.Exp += res.ExpGained;
                 int lv = g.Level;
                 while (g.Exp >= BattleEngine.ExpNeed(g.Level))

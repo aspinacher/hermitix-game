@@ -38,7 +38,7 @@ public sealed class BattleSpec
     public static BattleSpec FromInfo(Data db, BattleInfo info)
     {
         var s = new BattleSpec { Name = info.Name, CanFlee = info.CanFlee };
-        foreach (var g in Main.I.State.Party.Where(g => g.Alive).Take(4))
+        foreach (var g in Main.I.State.BattleRoster())
         {
             // 装备加成（数值原创）：武器 +武力、护甲 +防御
             int eqStr = 0, eqDef = 0;
