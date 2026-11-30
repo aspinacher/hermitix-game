@@ -25,6 +25,8 @@ public sealed class Battler
     public int Exp { get; init; }
     public int Gold { get; init; }
     public bool Alive => Hp > 0;
+    /// <summary>CL-10 ぼうぎょ（防御，M5）：本回合防御姿态，受击伤害减半；下次行动时清除（E 半减值）。</summary>
+    public bool Defending { get; set; }
 }
 
 /// <summary>战斗规格：双方阵容。</summary>
@@ -107,6 +109,7 @@ public sealed class BattleEngine
     private readonly List<Battler> _order = new();
     private int _cursor;
     private Battler? _current;
+    private bool _allOut;   // CL-10 そうこうげき：总攻连击态（大将开启，B 可中断）
 
     public BattleEngine(Data db, GameState st, BattleSpec spec)
     {
@@ -142,7 +145,14 @@ public sealed class BattleEngine
             if (!b.Alive) continue;
             if (b.IsPlayer)
             {
+                b.Defending = false;                    // CL-10：防御姿态持续至下次行动为止
                 _current = b;
+                if (_allOut)                            // CL-10 そうこうげき：连击态下自动攻击，不给人指令窗
+                {
+                    AllOutHit();
+                    if (_log.Count > 0 || CheckEnd()) return;
+                    continue;
+                }
                 Phase = "Command";
                 return;
             }
@@ -227,14 +237,24 @@ public sealed class BattleEngine
 
     // ===== 玩家指令 =====
 
+    /// <summary>大将判定（CL-10，M5 そうこうげき/たいきゃく 限定）：大将=战斗名册首位
+    /// （与 CL-06 队首=大将 同口径；首位阵亡不替补=E，不发明）。</summary>
+    public bool IsLeader(Battler b) => b.IsPlayer && Spec.Players.Count > 0 && ReferenceEquals(Spec.Players[0], b);
+
+    /// <summary>普通攻击（たたかう，指定敌 1 人）。单体伤害应用点，总攻连击复用。</summary>
+    private void DoAttack(Battler a, Battler t)
+    {
+        var (dmg, crit) = RollDamage(AtkPower(a, a.Str * 2), DefValue(t), CritBonus(a));
+        t.Hp = Math.Max(0, t.Hp - dmg);
+        string critSfx = crit ? T2.T("battle.crit") : "";
+        _log.Add(T2.T("battle.hit", a.Name, t.Name, dmg, critSfx) + (t.Alive ? "" : T2.T("battle.down", t.Name)));
+    }
+
     public void ChooseAttack(int targetIdx)
     {
         var t = Spec.Enemies.ElementAtOrDefault(targetIdx);
         if (_current == null || t == null || !t.Alive) return;
-        var (dmg, crit) = RollDamage(AtkPower(_current, _current.Str * 2), DefValue(t), CritBonus(_current));
-        t.Hp = Math.Max(0, t.Hp - dmg);
-        string critSfx = crit ? T2.T("battle.crit") : "";
-        _log.Add(T2.T("battle.hit", _current.Name, t.Name, dmg, critSfx) + (t.Alive ? "" : T2.T("battle.down", t.Name)));
+        DoAttack(_current, t);
         AfterAct();
     }
 
@@ -283,9 +303,68 @@ public sealed class BattleEngine
         AfterAct();
     }
 
+    /// <summary>CL-10 ぼうぎょ（防御，M5，非大将限定=全员可用）：本回合防御姿态，受击伤害减半；
+    /// 姿态持续至本人下次行动（Continue 玩家分支清除）。无 M5 数值记载，减半=E:CL-10。</summary>
+    public void ChooseDefend()
+    {
+        if (Ended || _current == null) return;
+        _current.Defending = true;
+        _log.Add(T2.T("battle.defendSet", _current.Name));
+        AfterAct();
+    }
+
+    /// <summary>CL-10 そうこうげき（总攻，M5）：大将限定；全体连击直到一方全灭；B 键可中断重选。
+    /// 实现=引擎连击态 _allOut：Continue 中玩家分支自动攻击（不给人指令窗），CheckEnd 收束；
+    /// InterruptAllOut 清态后下一位按指令窗重选（中断不消耗回合）。</summary>
+    public bool AllOut => _allOut;
+
+    public void ChooseAllOut()
+    {
+        if (Ended) return;
+        if (_current == null || !_current.IsPlayer) return;
+        if (!IsLeader(_current)) { _log.Add(T2.T("battle.leaderOnly")); AfterAct(); return; }   // 大将限定
+        _allOut = true;
+        _log.Add(T2.T("battle.allOutStart"));
+        AllOutHit();
+    }
+
+    /// <summary>连击一步：当前行动者对首个存活敌自动攻击。总攻开启与 Continue 驱动两路径共用。</summary>
+    private void AllOutHit()
+    {
+        var a = _current;
+        var t = Spec.Enemies.FirstOrDefault(e => e.Alive);
+        if (a == null || t == null) { AfterAct(); return; }
+        DoAttack(a, t);
+        AfterAct();
+    }
+
+    /// <summary>中断总攻（M5：B 键中断重选）。仅清连击态+播报——下一位行动者照常进指令窗，回合不消耗。</summary>
+    public void InterruptAllOut()
+    {
+        if (!_allOut) return;
+        _allOut = false;
+        _log.Add(T2.T("battle.allOutStop"));
+    }
+
+    /// <summary>CL-10 ぶしょう（敌情报，M5）：只读快照——不推进相位、不产日志、不改变战斗态（UI 情报窗数据源）。</summary>
+    public (string Name, int Hp, int MaxHp, int Str, int Def, int Spd)? EnemyInfoAt(int idx)
+    {
+        var e = Spec.Enemies.ElementAtOrDefault(idx);
+        if (e == null || !e.Alive) return null;
+        return (e.Name, e.Hp, e.MaxHp, e.Str, e.Def, e.Spd);
+    }
+
     public void ChooseFlee()
     {
         if (Ended) return;
+        // CL-10：たいきゃく（退逃）大将限定（M5）。UI 主防=非大将不显示该项；此处为引擎安全网，
+        // 拒绝播报并消耗回合（与 noFlee 等既有拒答路径同型；E：是否改为不消耗回合待 U 取证）。
+        if (_current != null && !IsLeader(_current))
+        {
+            _log.Add(T2.T("battle.leaderOnly"));
+            AfterAct();
+            return;
+        }
         if (FleeBlocked)   // CL-09 背水实证：不可退却
         {
             _log.Add(T2.T("battle.fleeBlocked"));
@@ -322,6 +401,7 @@ public sealed class BattleEngine
         if (targets.Count == 0) { CheckEnd(); return; }
         var t = targets.OrderBy(x => (double)x.Hp / x.MaxHp).First();
         int dmg = RollDamage(AtkPower(b, b.Str * 2), DefValue(t), CritBonus(b)).Damage;
+        if (t.Defending) dmg = Math.Max(1, dmg / 2);   // CL-10 ぼうぎょ：防御姿态受击减半（E:CL-10）
         t.Hp = Math.Max(0, t.Hp - dmg);
         _log.Add(T2.T("battle.hit", b.Name, t.Name, dmg, "") + (t.Alive ? "" : T2.T("battle.downFoe", t.Name)));
         CheckEnd();

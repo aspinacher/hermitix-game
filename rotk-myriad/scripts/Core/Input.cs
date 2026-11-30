@@ -18,7 +18,8 @@ public static class Input
     public static void InjectPress(GAct act) { lock (Injected) Injected.Enqueue(act); }
     public static void InjectSteps(GAct act, int n) { lock (Held) for (int i = 0; i < n; i++) Held.Enqueue(act); }
 
-    private static bool Down(GAct act)
+    /// <summary>原始按下态轮询（无沿检测；供需要自有边沿跟踪的调用方用，如 CL-10 总攻中断）。</summary>
+    public static bool Down(GAct act)
     {
         lock (Held)
         {

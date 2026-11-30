@@ -19,6 +19,7 @@ public partial class BattleScene : Node2D
     private bool _settled;
     private float _anim;
     private int _pumpGuard;
+    private bool _bWasDown;   // CL-10 总攻中断：场景自有 B 键边沿跟踪
 
     private enum TargetMode { None, Enemy, Ally }
     private TargetMode _tmode = TargetMode.None;
@@ -40,6 +41,12 @@ public partial class BattleScene : Node2D
     {
         _anim += (float)delta;
         QueueRedraw();
+        // CL-10 そうこうげき（M5）：总攻连击态中按 B 中断重选。注意 Input.JustPressed 为共享沿状态，
+        // 与消息窗同帧轮询存在读取顺序竞争——此处用场景自有边沿跟踪（Down 原始轮询）确保中断必达，
+        // 消息窗是否同时推进不影响中断语义（中断后 Pump 自然会话指令窗）。
+        bool cancelDown = Input.Down(GAct.Cancel);
+        if (!_settled && _eng.AllOut && cancelDown && !_bWasDown) { _eng.InterruptAllOut(); Pump(); }
+        _bWasDown = cancelDown;
         if (Main.I.Ui.IsBlocked) return;
         if (_settled) return;
         if (_tmode != TargetMode.None) TargetInput();
@@ -67,37 +74,62 @@ public partial class BattleScene : Node2D
         // 指令窗：FC 原作战场右下（消息窗正上方），双线窗样式
         var cmdPos = new Vector2(790f, 380f);
         var cmdSize = new Vector2(560f, 376f);
-        Main.I.Ui.ShowMenu(T2.T("battle.cmd"), new List<string> { T2.T("battle.attack"), T2.T("battle.tactic"), T2.T("battle.item"), T2.T("battle.flee"), T2.T("battle.formation") }, pick =>
+        // CL-10 M5：そうこうげき/たいきゃく 大将限定——非大将在菜单层不显示（引擎层另有安全网）；
+        // 顺序=攻击/总攻/防御/敌情报/策略/阵形/道具/退逃（功能分组；UI 精确序无取证=E，待 U 回填）。
+        bool leader = _eng.IsLeader(cur);
+        var opts = new List<string>();
+        var acts = new List<Action>();
+        void Add(string label, Action act) { opts.Add(label); acts.Add(act); }
+        Add(T2.T("battle.attack"), () => BeginTarget(false, "attack"));
+        if (leader) Add(T2.T("battle.cmdAllOut"), () => { _eng.ChooseAllOut(); Pump(); });
+        Add(T2.T("battle.cmdDefend"), () => { _eng.ChooseDefend(); Pump(); });
+        Add(T2.T("battle.cmdInfo"), ShowEnemyInfo);
+        Add(T2.T("battle.tactic"), () =>
         {
-            switch (pick)
+            if (!Main.I.State.CanUseTactics)   // M11：不任命军师无法用策略
             {
-                case 0: BeginTarget(false, "attack"); break;
-                case 1:
-                    if (!Main.I.State.CanUseTactics)   // M11：不任命军师无法用策略
-                    {
-                        Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noStrategist") }, ShowCommand);
-                        break;
-                    }
-                    var tacs = TacticsOf(cur);
-                    if (tacs.Count == 0)
-                    {
-                        Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
-                        break;
-                    }
-                    ShowTacticMenu(cur, tacs);
-                    break;
-                case 2:
-                    var goods = BagGoods();
-                    if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bagEmpty") }, ShowCommand); break; }
-                    Main.I.Ui.ShowMenu(T2.T("battle.item"), goods.ConvertAll(kv => $"{kv.def.Name}×{kv.count}"), i =>
-                    {
-                        BeginTarget(true, goods[i].id);
-                    }, ShowCommand, cmdPos, cmdSize);
-                    break;
-                case 3: _eng.ChooseFlee(); Pump(); break;
-                case 4: ShowFormationMenu(); break;
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noStrategist") }, ShowCommand);
+                return;
             }
+            var tacs = TacticsOf(cur);
+            if (tacs.Count == 0)
+            {
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
+                return;
+            }
+            ShowTacticMenu(cur, tacs);
         });
+        Add(T2.T("battle.formation"), ShowFormationMenu);
+        Add(T2.T("battle.item"), () =>
+        {
+            var goods = BagGoods();
+            if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bagEmpty") }, ShowCommand); return; }
+            Main.I.Ui.ShowMenu(T2.T("battle.item"), goods.ConvertAll(kv => $"{kv.def.Name}×{kv.count}"), i =>
+            {
+                BeginTarget(true, goods[i].id);
+            }, ShowCommand, cmdPos, cmdSize);
+        });
+        if (leader) Add(T2.T("battle.flee"), () => { _eng.ChooseFlee(); Pump(); });
+        Main.I.Ui.ShowMenu(T2.T("battle.cmd"), opts, pick => acts[pick](), null, cmdPos, cmdSize);
+    }
+
+    /// <summary>
+    /// CL-10 ぶしょう（敌情报，M5）：敌情报窗=复用消息窗逐行渲染存活敌将状态（Name/HP/攻/防/速）；
+    /// 只读——确认后回指令窗，不推进相位不消耗回合（数据源=引擎 EnemyInfoAt 只读快照）。
+    /// UI 精细版式（原作用法窗样式）待界面取证回填，当前为 interim 消息窗实现。
+    /// </summary>
+    private void ShowEnemyInfo()
+    {
+        var lines = new List<string> { T2.T("battle.infoTitle") };
+        for (int i = 0; i < _eng.Spec.Enemies.Count; i++)
+        {
+            var info = _eng.EnemyInfoAt(i);
+            if (info == null) continue;
+            var v = info.Value;
+            lines.Add(T2.T("battle.infoRow", v.Name, v.Hp, v.MaxHp, v.Str, v.Def, v.Spd));
+        }
+        if (lines.Count == 1) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noEnemyInfo") }, ShowCommand); return; }
+        Main.I.Ui.ShowMessages(lines, ShowCommand);
     }
 
     /// <summary>

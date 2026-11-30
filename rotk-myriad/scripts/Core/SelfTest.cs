@@ -434,6 +434,143 @@ public static class SelfTest
             var log2 = eng2.TakeLog();
             return log2.Any(x => x.Contains("封锁")) && spec2.Players[0].Mp == 90;   // 被拦且不扣 SP
         });
+        Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
+        {
+            var spec = new BattleSpec { Name = "总攻全灭" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 300, MaxHp = 300, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Players.Add(new Battler { Id = "guanYu", Name = "关　羽", IsPlayer = true, Hp = 300, MaxHp = 300, Mp = 90, MaxMp = 90, Str = 12, Def = 10, Spd = 35 });
+            for (int i = 0; i < 3; i++)
+                spec.Enemies.Add(new Battler { Id = "m" + i, Name = "木桩" + i, Hp = 45, MaxHp = 45, Str = 1, Def = 0, Spd = 1, Exp = 5, Gold = 5 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();   // 推进至大将行动
+            if (eng.Current()?.Id != "liuBei" || !eng.IsLeader(eng.Current()!)) return false;
+            eng.ChooseAllOut();
+            var log = eng.TakeLog();
+            if (!eng.AllOut || !log.Any(x => x.Contains("全军总攻"))) return false;
+            int hp0 = spec.Enemies[0].Hp;                       // 开局第一击已落在木桩0上
+            if (hp0 >= 45) return false;
+            int steps = 0;
+            while (!eng.Ended && steps++ < 300) eng.Continue();  // 连击态由 Continue 驱动，直到一方全灭
+            if (!eng.Ended || !eng.Result.Win) return false;
+            if (spec.Enemies.Any(e => e.Hp > 0) || spec.Players.Any(p => !p.Alive)) return false;
+            // 中断分支：中途 B 中断 → 连击态清、下一位进指令窗、其回合未消耗
+            var spec2 = new BattleSpec { Name = "总攻中断" };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 300, MaxHp = 300, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec2.Players.Add(new Battler { Id = "guanYu", Name = "关　羽", IsPlayer = true, Hp = 300, MaxHp = 300, Mp = 90, MaxMp = 90, Str = 12, Def = 10, Spd = 35 });
+            spec2.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            int g2 = 0;
+            while (eng2.Current() == null && !eng2.Ended && g2++ < 10) eng2.Continue();
+            eng2.ChooseAllOut();
+            eng2.InterruptAllOut();
+            var log2 = eng2.TakeLog();
+            if (eng2.AllOut || !log2.Any(x => x.Contains("中断总攻"))) return false;
+            eng2.Continue();
+            return eng2.Phase == "Command" && eng2.Current()?.Id == "guanYu"   // 下一位照常重选，回合未消耗
+                && log2.Count(x => x.Contains("点伤害")) >= 1;                   // 中断前已发生连击
+        });
+        Check("CL-10 大将限定（M5）：总攻/退逃非大将拒答；IsLeader=名册首位；大将退逃正常走链", () =>
+        {
+            var spec = new BattleSpec { Name = "大将限定" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Players.Add(new Battler { Id = "guanYu", Name = "关　羽", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 12, Def = 10, Spd = 50 });
+            spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            if (spec.Enemies[0].IsPlayer || !eng.IsLeader(spec.Players[0])) return false;
+            if (eng.IsLeader(spec.Players[1])) return false;
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();   // 关羽速高先动=非大将
+            if (eng.Current()?.Id != "guanYu") return false;
+            eng.ChooseAllOut();
+            var log = eng.TakeLog();
+            if (eng.AllOut || !log.Any(x => x.Contains("大将才能"))) return false;      // 非大将总攻拒答
+            eng.ChooseFlee();
+            var log2 = eng.TakeLog();
+            if (!log2.Any(x => x.Contains("大将才能")) || eng.Ended) return false;      // 非大将退逃拒答
+            // 大将退逃：改让刘备先动，走正常链（成败均可，但不得是大将拒答）
+            var spec2 = new BattleSpec { Name = "大将退逃", CanFlee = true };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 60 });
+            spec2.Players.Add(new Battler { Id = "guanYu", Name = "关　羽", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 12, Def = 10, Spd = 50 });
+            spec2.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            GD.Seed(90210);
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            int g2 = 0;
+            while (eng2.Current() == null && !eng2.Ended && g2++ < 10) eng2.Continue();
+            if (eng2.Current()?.Id != "liuBei") return false;
+            eng2.ChooseFlee();
+            var log3 = eng2.TakeLog();
+            return !log3.Any(x => x.Contains("大将才能"))
+                && (log3.Any(x => x.Contains("撤退")) || eng2.Result.Fled);   // 走了退逃链（成败/脚本禁逃由既有断言覆盖）
+        });
+        Check("CL-10 ぼうぎょ 防御减伤（M5）：受击伤害减半且持续至下次行动（同 seed 对照实证）", () =>
+        {
+            // 同 seed 双实例对照：唯一差别=守方 Defending；随机序列（攻击 rolls）完全一致。
+            // 时序：Continue①敌第1击 → Continue②玩家指令相位（防御标志在此被清，此时本就 false）
+            //       → 置/不置 Defending → Continue③敌第2击（才受姿态影响）。
+            (int hp1, int hp2, bool defending) Run(bool defend)
+            {
+                var spec = new BattleSpec { Name = defend ? "防御" : "基线" };
+                var p = new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 200, MaxHp = 200, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 10 };
+                spec.Players.Add(p);
+                spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 500, MaxHp = 500, Str = 20, Def = 0, Spd = 20 });
+                GD.Seed(20261201);
+                var eng = new BattleEngine(main.Db, main.State, spec);
+                eng.Continue();                    // 敌先动：第 1 击
+                int hp1 = p.Hp;
+                eng.Continue();                    // 玩家指令相位
+                p.Defending = defend;              // 指令落点（等价 ChooseDefend 置位口径）
+                eng.Continue();                    // 新一轮：第 2 击才受姿态影响
+                return (hp1, p.Hp, p.Defending);
+            }
+            var a = Run(true);
+            var b = Run(false);
+            if (a.hp1 != b.hp1) return false;                       // 第 1 击随机序列一致
+            if (a.defending != true || b.defending != false) return false;
+            int d2Base = b.hp1 - b.hp2;                             // 基线第 2 击伤害
+            int d2Def = a.hp1 - a.hp2;                              // 防御第 2 击伤害
+            if (d2Base < 2) return false;                           // 需减半可判别（基数≥2）
+            if (d2Def != Math.Max(1, d2Base / 2)) return false;     // 减半实证（整数除法口径）
+            // 指令路径：ChooseDefend 置姿态+播报+消耗回合；下次行动自动清除
+            var spec = new BattleSpec { Name = "防御指令" };
+            var p = new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 10 };
+            spec.Players.Add(p);
+            spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 999, MaxHp = 999, Str = 1, Def = 0, Spd = 30 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();
+            eng.ChooseDefend();
+            var log = eng.TakeLog();
+            if (!p.Defending || !log.Any(x => x.Contains("防御姿态")) || eng.Phase != "Log") return false;
+            int g2 = 0;
+            while (eng.Phase != "Command" && !eng.Ended && g2++ < 10) eng.Continue();   // 敌动一轮后回指令相位
+            return !p.Defending && eng.Phase == "Command";          // 下次行动时姿态已清
+        });
+        Check("CL-10 ぶしょう 敌情报只读（M5）：快照正确/阵亡 null/不改变战斗态", () =>
+        {
+            var spec = new BattleSpec { Name = "敌情报" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Enemies.Add(new Battler { Id = "m1", Name = "木桩甲", Hp = 60, MaxHp = 80, Str = 7, Def = 3, Spd = 9 });
+            spec.Enemies.Add(new Battler { Id = "m2", Name = "木桩乙", Hp = 0, MaxHp = 50, Str = 5, Def = 2, Spd = 8 });
+            spec.Enemies.Add(new Battler { Id = "m3", Name = "木桩丙", Hp = 40, MaxHp = 50, Str = 6, Def = 1, Spd = 7 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();   // 玩家指令相位
+            var phase = eng.Phase;
+            eng.TakeLog();                                                             // 先排空构造函数遭遇播报，再隔离判「情报调用不产日志」
+            var i0 = eng.EnemyInfoAt(0);
+            if (i0 == null || i0.Value.Name != "木桩甲" || i0.Value.Hp != 60 || i0.Value.MaxHp != 80
+                || i0.Value.Str != 7 || i0.Value.Def != 3 || i0.Value.Spd != 9) return false;
+            if (eng.EnemyInfoAt(1) != null) return false;                              // 阵亡=null
+            if (eng.EnemyInfoAt(2)?.Name != "木桩丙") return false;
+            if (eng.EnemyInfoAt(9) != null) return false;                              // 越界=null
+            var log = eng.TakeLog();
+            if (log.Count != 0 || eng.Phase != phase || eng.Ended) return false;       // 无日志、相位不变
+            int hpBefore = spec.Enemies[0].Hp;
+            eng.ChooseAttack(0);                                                       // 情报调用不影响后续指令
+            var log2 = eng.TakeLog();
+            return spec.Enemies[0].Hp < hpBefore && log2.Count > 0;                    // 战斗照常推进
+        });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {
             var x = main.Db.GetMap("xuzhou");
