@@ -333,7 +333,11 @@ public partial class BattleScene : Control
 
     private void CommitTarget()
     {
-        if (_sub == "targetEnemy")
+        // 第 23 轮打磨：先清选择态再执行——Act 内 UpdateMarks 即清除光标（旧实现在 Act 之后才 _sub=""，
+        // 指令提交后的日志播放期间（多条消息可播数秒）陈旧 ▶/友方光标一直挂在最后靶位上）。
+        var sub = _sub;
+        _sub = "";
+        if (sub == "targetEnemy")
         {
             if (_tacticId.Length > 0)
             {
@@ -342,7 +346,7 @@ public partial class BattleScene : Control
             }
             else Act(() => _engine.ChooseAttack(_targetIdx));
         }
-        else if (_sub == "targetAlly")
+        else if (sub == "targetAlly")
         {
             if (_itemId.Length > 0)
             {
@@ -355,7 +359,6 @@ public partial class BattleScene : Control
                 Act(() => _engine.ChooseTactic(tid, _targetIdx));
             }
         }
-        _sub = "";
     }
 
     private void Act(System.Action a)

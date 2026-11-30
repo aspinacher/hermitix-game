@@ -97,6 +97,7 @@
   "battle.noMp": "沒有可用的計策。",
   "battle.itemHeal": "{0} 使用了{1}，恢復 {2} 兵力。",
   "battle.itemRevive": "{0} 被{1}救醒了。",
+  "battle.reviveAlive": "{0} 狀態正常，無需救醒。",
   "battle.itemCrit": "{0} 使用了{1}，下次攻擊必定會心！",
   "battle.fleeOk": "撤退成功！",
   "battle.fleeFail": "撤退失敗！",

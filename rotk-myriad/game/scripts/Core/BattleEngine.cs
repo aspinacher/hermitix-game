@@ -92,10 +92,13 @@ public class BattleEngine
     public void ChooseFormation(string id)
     {
         if (Phase != "Command") return;
-        var s = _st.Strategist();
-        if (s == null || _st.StrategistId.Length == 0) { Say(L.T("battle.noStrategist")); return; }
+        // 第 23 轮打磨：阵型设定者=已任命军师（按 StrategistId 解析，同 ChooseTactic/RecomputeSp 权威口径）——
+        // 旧实现取 Strategist()（最高智候选）兼做门控：① 隆中诸葛亮入队后取消/设定阵型的消息误署候选者之名；
+        // ② 取消阵型（id=""）行成 L.T("f.") 死键（三语全缺，原样显示 "f." 而非 f.none 文案）。
+        var s = _st.Party.FirstOrDefault(g => g.Id == _st.StrategistId);
+        if (s == null || !s.IsStrategist) { Say(L.T("battle.noStrategist")); return; }
         Formation = id;
-        Say(L.T("battle.formationSet", s.Def.Name, L.T("f." + id)));
+        Say(L.T("battle.formationSet", s.Def.Name, id.Length == 0 ? L.T("f.none") : L.T("f." + id)));
         AdvanceCommand();
     }
     public string Phase { get; private set; } = "Command";
@@ -111,8 +114,9 @@ public class BattleEngine
             if (e != null && e.Def != null && !string.IsNullOrWhiteSpace(e.Id))
                 Enemies.Add(new Battler { IsPlayer = false, Gen = e });
         if (Players.Count == 0) Phase = "Lost";   // 空编队不开战：直接判负（纵深防御，防 Current() 越界，P1b）
+        if (Enemies.Count == 0) Phase = "Lost";   // 第 23 轮打磨：零敌将（敌 id 全部不可解析）不开战——否则攻击/计策全被边界拒绝、无胜利路径，回合无限推进成软锁（D-10 §7 A6「非法注入不死锁」；与 P1b 空编队同口径）
         Say(spec.Name.Length > 0 ? L.T("battle.start", spec.Name) : L.T("battle.startPlain"));
-        if (EnemiesActFirst()) { _enemyActedThisRound = true; _awaitPlayerPhase = true; StartEnemyPhase(); }   // 先攻：敌方均速更高→敌方先手开局 [2026-11-21 速度维]
+        if (Phase != "Lost" && EnemiesActFirst()) { _enemyActedThisRound = true; _awaitPlayerPhase = true; StartEnemyPhase(); }   // 先攻：敌方均速更高→敌方先手开局 [2026-11-21 速度维]；Phase!=Lost 守卫防零敌将时 StartEnemyPhase 把判负覆写回 EnemyLog
     }
 
     public List<string> TakeLog() { var l = new List<string>(_log); _log.Clear(); return l; }
@@ -135,6 +139,13 @@ public class BattleEngine
     private int MountSpeed(Battler b) { var it = b.Gen.Mount.Length > 0 ? _db.GetItem(b.Gen.Mount) : null; return it != null && it.Type == "mount" ? System.Math.Max(0, it.Value) : 0; }
     /// 有效速度=基础速度（缺省按 60）+坐骑加成 [2026-11-22 速度维扩展]
     public int EffSpeed(Battler b) => (b.Gen.Def.Speed > 0 ? b.Gen.Def.Speed : 60) + MountSpeed(b);
+
+    /// <summary>
+    /// 军师是否「参战」（出战名单内且存活）——计策成功率第三参（Models.TacticSuccess 军师参战加成 +10）。
+    /// 军师在行军但位列 6~7 位（不出战）或已倒地 → 无加成；第 23 轮打磨从 ChooseTactic 内联提出（可单测）。
+    /// </summary>
+    public static bool IsStrategistInBattle(List<Battler> players, string strategistId) =>
+        players.Exists(p => p.Gen.Id == strategistId && p.Alive);
 
     private Battler? FirstAlive(List<Battler> list)
     {
@@ -180,8 +191,12 @@ public class BattleEngine
         if (Phase != "Command") return false;
         var t = _db.GetTactic(tacticId);
         var c = Current();
-        var strategist = _st.Strategist();
-        if (strategist == null || strategist.Id != _st.StrategistId) { Say(L.T("battle.noStrategist")); return false; }
+        // 第 23 轮打磨（P1）：军师口径改为「已任命者」——按 StrategistId 从行军解析（同 RecomputeSp/SetStrategist 的权威口径）。
+        // 旧实现拿 Strategist()（行军内最高智候选）与 StrategistId 比对：隆中诸葛亮（智 255）入队后候选≠任命
+        // （刘备智 200 仍被任命），门控误判「无军师」→ 隆中起全部计策被静默禁用（ST-BR5a 坐实，AutoAppoint 的
+        // 「有任命则保持」约定不动——修正的是消费侧解析，不是任命策略）。
+        var strategist = _st.Party.FirstOrDefault(g => g.Id == _st.StrategistId);
+        if (strategist == null || !strategist.IsStrategist || strategist.Def == null) { Say(L.T("battle.noStrategist")); return false; }
         var strategistD = strategist.Def;   // 军师已确认存在（null 检查后取 Def，防无军师进入计策菜单的 NRE）
         if (t == null) return false;   // 计策不存在（数据缺陷）：静默
         if (!CanAfford(t)) { Say(L.T("battle.noSp")); return false; }   // SP 不足：提示（P3d，与 CanAfford 同口径）
@@ -197,7 +212,7 @@ public class BattleEngine
         {
             if (t.Target == "allAlly")   // 金船计：全体恢复，SP 只扣一次（P2b，Target=allAlly）
             {
-                int healAll = (int)(System.Math.Max(c.Gen.Def.Str, c.Gen.Def.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));
+                int healAll = (int)(System.Math.Max(strategistD.Str, strategistD.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));   // 施法者=军师（P3-C：旧取下令者 c.Gen 属性，与 Log 归因（strategist.Def.Name 施展）及 Models 同门公式口径相悖）
                 bool anyAlive = false;
                 foreach (var p in Players)
                 {
@@ -213,7 +228,7 @@ public class BattleEngine
             }
             var target = Players[targetIdx];
             if (!target.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
-            int heal = (int)(System.Math.Max(c.Gen.Def.Str, c.Gen.Def.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));
+            int heal = (int)(System.Math.Max(strategistD.Str, strategistD.Int) / 255.0 * t.Power * 400 * (0.9 + _rnd.NextDouble() * 0.2));   // 同 healAll：按军师属性（P3-C）
             int before = target.Gen.Hp;
             target.Gen.Hp = System.Math.Min(target.Gen.MaxHp, target.Gen.Hp + heal);
             Say(L.T("battle.tacticHeal", strategist.Def.Name, target.Name, t.Name, target.Gen.Hp - before));
@@ -264,11 +279,11 @@ public class BattleEngine
         }
         var d = Enemies[targetIdx];
         if (!d.Alive) { Say(L.T("battle.targetDown2")); AdvanceCommand(); return true; }
-        bool strategistInBattle = Players.Exists(p => p.Gen.Id == strategistD.Id && p.Alive);
-        int succ = Formulas.TacticSuccess(strategistD.Int, d.Gen.Def.Int, true);
+        bool strategistInBattle = IsStrategistInBattle(Players, strategistD.Id);
+        int succ = Formulas.TacticSuccess(strategistD.Int, d.Gen.Def.Int, strategistInBattle);   // P3-B：旧传字面量 true——军师未出战（位列 6~7 位/已倒地）也吃 +10 参战加成，算好的 strategistInBattle 成了死变量
         if (_rnd.Next(100) < succ)
         {
-            int dmg = Formulas.TacticDamage(c.Gen, t.Power, d.Gen);
+            int dmg = Formulas.TacticDamage(strategist, t.Power, d.Gen);   // P3-C：威力按军师属性（Models.TacticDamage「威力×军师智力/256」；旧取下令者 c.Gen）
             if (d.Defending) dmg = System.Math.Max(1, dmg / 2);
             d.Gen.Hp = System.Math.Max(0, d.Gen.Hp - dmg);
             Say(L.T("battle.tacticHit", strategistD.Name, d.Name, t.Name, dmg));
@@ -298,6 +313,14 @@ public class BattleEngine
         }
         else if (it.Effect == "revive")
         {
+            if (target.Alive)
+            {
+                // 第 23 轮打磨：复活道具对存活目标旧实现无守卫直接 Hp=Max(1,MaxHp/2)——满血目标反被砍半（陷阱路径；
+                // 现数据无 revive 道具故当前不可达，属潜伏缺陷）。与 heal 的 targetDown2 分支同口径：道具已扣=已用，提示后收尾。
+                Say(L.T("battle.reviveAlive", target.Name));
+                AdvanceCommand();
+                return true;
+            }
             target.Gen.Hp = System.Math.Max(1, target.Gen.MaxHp / 2);
             Say(L.T("battle.itemRevive", target.Name, it.Name));
         }

@@ -101,6 +101,7 @@
   "battle.noMp": "No tactics available.",
   "battle.itemHeal": "{0} uses {1}, restoring {2} troops.",
   "battle.itemRevive": "{0} is revived by {1}.",
+  "battle.reviveAlive": "{0} is unhurt and needs no revival.",
   "battle.itemCrit": "{0} uses {1} — next attack will crit!",
   "battle.fleeOk": "Escaped!",
   "battle.fleeFail": "Failed to escape!",

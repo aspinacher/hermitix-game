@@ -253,6 +253,141 @@ public static class SelfTest
                "ST-BT6c 合法索引计策照常执行（越界防御不误伤正常路径）",
                "ok=" + tacOobOk + " sp=" + m.State.SpPool + " phase=" + eOob.Phase);
             m.State.RemoveItem("shangYao", 2);
+
+            // ST-BR5：第 23 轮打磨（战斗指令域 ChooseTactic 三缺陷，红条三路后修复）：
+            // a（P1）军师门控误判——旧门控要求 Strategist()（行军内最高智候选）== StrategistId（已任命），
+            //    隆中诸葛亮（智 255）入队后候选≠任命（刘备智 200 仍被任命）→ 全部计策被静默禁用；
+            // b（P3）参战加成未接线——TacticSuccess 第三参旧传字面量 true（算好的 strategistInBattle 是死变量）；
+            // c（P3）施法者属性错位——计策威力/治疗量旧取下令者 c.Gen（应为军师，Models.TacticDamage 口径）。
+            {
+                var savedPartyBR5 = new List<GeneralState>(m.State.Party);
+                string savedSid = m.State.StrategistId; int savedPool = m.State.SpPool; int savedMax = m.State.SpMax;
+                var stBR5 = m.State;
+                stBR5.Party.Clear();
+
+                // ST-BR5a（P1）：真实场景等价物=隆中诸葛亮入队后编队 [刘备(智200,已任命), 诸葛亮(智255)]
+                var gsLb = new GeneralState { Id = "liuBei", Def = m.Db.GetGeneral("liuBei")!, Level = 1 };
+                gsLb.Hp = gsLb.MaxHp; gsLb.Msp = gsLb.MaxMsp;
+                var gsZgl = new GeneralState { Id = "zhuGeLiang", Def = m.Db.GetGeneral("zhuGeLiang")!, Level = 1 };
+                gsZgl.Hp = gsZgl.MaxHp; gsZgl.Msp = gsZgl.MaxMsp;
+                stBR5.Party.Add(gsLb); stBR5.Party.Add(gsZgl);
+                stBR5.StrategistId = "liuBei"; stBR5.RecomputeSp();   // 任命口径=已任命（同 SetStrategist/RecomputeSp；AutoAppoint「有任命则保持」约定不动）
+                var eA = new BattleEngine(m.Db, stBR5, btSpec());
+                int poolA0 = stBR5.SpPool;
+                bool okA = eA.ChooseTactic("lianHuo", 0);
+                var logA = eA.TakeLog();
+                Check(okA && stBR5.SpPool == poolA0 - 2 && !logA.Exists(s => s.Contains(L.T("battle.noStrategist"))) && eA.Phase == "Command",
+                   "ST-BR5a 诸葛亮入队后计策门控按已任命军师放行（旧 Strategist() 候选≠任命→隆中起全部计策静默禁用）",
+                   "ok=" + okA + " sp=" + stBR5.SpPool + "/" + poolA0 + " phase=" + eA.Phase);
+
+                // ST-BR5b（P3-B）：参战加成公式差 10 + 参战判定三态（在名单且存活/不在名单/已倒地）
+                int succIn = Formulas.TacticSuccess(150, 100, true);
+                int succOut = Formulas.TacticSuccess(150, 100, false);
+                var gsZglDown = new GeneralState { Id = "zhuGeLiang", Def = m.Db.GetGeneral("zhuGeLiang")!, Level = 1 };
+                gsZglDown.Hp = 0;
+                var bIn = new Battler { Gen = gsZgl };
+                var bDown = new Battler { Gen = gsZglDown };
+                bool h1 = BattleEngine.IsStrategistInBattle(new List<Battler> { bIn, bDown }, "zhuGeLiang");
+                bool h2 = BattleEngine.IsStrategistInBattle(new List<Battler> { bIn, bDown }, "liuBei");
+                bool h3 = BattleEngine.IsStrategistInBattle(new List<Battler> { bDown }, "zhuGeLiang");
+                Check(succIn == 85 && succOut == 75 && h1 && !h2 && !h3,
+                   "ST-BR5b 计策参战加成：公式差 10（55+20+10=85/75）且参战判定三态正确（在名单存活=真/不在名单=假/已倒地=假）",
+                   "succ=" + succIn + "/" + succOut + " h=" + h1 + h2 + h3);
+
+                // ST-BR5c（P3-C）：低智者下令、已任命高智军师——治疗量须按军师属性而非下令者。
+                // 合成计策 Power=1：军师口径 200/255*400*(0.9~1.1)≈283~345，旧口径取下(智20)则 ≈28~35，量程不相交。
+                m.Db.Tactics["br5Heal"] = new TacticDef { Id = "br5Heal", Name = "试疗", School = "heal", Mp = 1, Power = 1, Target = "oneAlly", LearnLevel = 1 };
+                var br5Low = new GeneralState { Id = "br5Low", Def = new GeneralDef { Id = "br5Low", Name = "低智兵", Int = 20, Str = 50, Hp = 500, Speed = 200 }, Level = 1 };
+                br5Low.Hp = br5Low.MaxHp; br5Low.Msp = br5Low.MaxMsp;
+                var br5High = new GeneralState { Id = "br5High", Def = new GeneralDef { Id = "br5High", Name = "高智将", Int = 200, Str = 50, Hp = 1000, Speed = 200 }, Level = 1 };
+                br5High.Hp = br5High.MaxHp; br5High.Msp = br5High.MaxMsp;
+                stBR5.Party.Clear();
+                stBR5.Party.Add(br5Low); stBR5.Party.Add(br5High);   // 下令者=低智（Players[0]），军师=高智（Players[1]，兼治疗目标）
+                stBR5.StrategistId = "br5High"; stBR5.RecomputeSp();
+                br5High.Hp = 1;   // 目标负伤（MaxHp=1000 远大于治疗量程，不触发封顶掩盖）
+                var eC = new BattleEngine(m.Db, stBR5, btSpec());
+                int hpC0 = br5High.Hp;
+                bool okC = eC.ChooseTactic("br5Heal", 1);
+                int healed = br5High.Hp - hpC0;
+                Check(okC && healed > 100,
+                   "ST-BR5c 治疗量按军师属性（旧口径取下低智者下令者属性：28~35 vs 军师 283~345，量程不相交）",
+                   "ok=" + okC + " healed=" + healed);
+                m.Db.Tactics.Remove("br5Heal");
+
+                // ST-BR5d（负控制）：无任命军师时仍应拒绝并提示（门控修复不放空门）
+                var br5NS = new GeneralState { Id = "br5NS", Def = new GeneralDef { Id = "br5NS", Name = "无谋兵", Int = 20, Str = 50, Hp = 500, Speed = 200 }, Level = 1 };
+                br5NS.Hp = br5NS.MaxHp; br5NS.Msp = br5NS.MaxMsp;
+                stBR5.Party.Clear();
+                stBR5.Party.Add(br5NS);
+                stBR5.StrategistId = ""; stBR5.SpPool = 50;   // 池有钱也不放行
+                var eD = new BattleEngine(m.Db, stBR5, btSpec());
+                bool okD = eD.ChooseTactic("lianHuo", 0);
+                var logD = eD.TakeLog();
+                Check(!okD && logD.Exists(s => s.Contains(L.T("battle.noStrategist"))),
+                   "ST-BR5d 无任命军师：拒绝并提示 noStrategist（门控修复不放空门）", "ok=" + okD);
+
+                // ST-BR6：第 23 轮打磨（阵型设定域）——a：取消阵型消息用 f.none 文案（旧 L.T("f."+id) id="" 行成 f. 死键三语全缺）；
+                // b：消息署名=已任命军师（旧取 Strategist() 最高智候选，诸葛亮入队后误署其名）。
+                stBR5.Party.Clear();
+                stBR5.Party.Add(gsLb); stBR5.Party.Add(gsZgl);
+                stBR5.StrategistId = "liuBei"; stBR5.RecomputeSp();
+                var eF = new BattleEngine(m.Db, stBR5, btSpec());
+                eF.TakeLog();
+                eF.ChooseFormation("");
+                var logF = eF.TakeLog();
+                Check(eF.Formation == "" && logF.Exists(s => s.Contains(L.T("f.none"))) && logF.Exists(s => s.Contains("刘备")) && !logF.Exists(s => s.Contains("诸葛亮")),
+                   "ST-BR6a 取消阵型：f.none 文案（旧 f. 死键）且署名已任命军师刘备（旧误署最高智候选诸葛亮）",
+                   "log=" + string.Join(" / ", logF));
+                eF.TakeLog();
+                eF.ChooseFormation("baima");
+                var logF2 = eF.TakeLog();
+                Check(eF.Formation == "baima" && logF2.Exists(s => s.Contains(L.T("f.baima"))) && logF2.Exists(s => s.Contains(L.T("battle.formationFirst"))) && eF.Phase == "EnemyLog",
+                   "ST-BR6b 设定阵型：名称键命中、Formation 更新且指令推进", "log=" + string.Join(" / ", logF2));
+
+                // ST-BR7：第 23 轮打磨（道具域）——复活道具对存活目标不再砍半（旧 Hp=Max(1,MaxHp/2) 陷阱；
+                // 现数据无 revive 道具故不可达，属潜伏缺陷，与 heal 的 targetDown2 分支同口径：道具已扣=已用）。
+                m.Db.Items["stRevive"] = new ItemDef { Id = "stRevive", Name = "试复活丹", Type = "consume", Effect = "revive", Value = 100 };
+                m.State.AddItem("stRevive", 1);
+                gsLb.Hp = gsLb.MaxHp;   // 存活满血目标
+                var eI = new BattleEngine(m.Db, stBR5, btSpec());
+                int hpI0 = gsLb.Hp;
+                bool okI = eI.ChooseItem("stRevive", 0);
+                var logI = eI.TakeLog();
+                Check(okI && gsLb.Hp == hpI0 && stBR5.CountItem("stRevive") == 0 && logI.Exists(s => s.Contains(L.T("battle.reviveAlive", gsLb.Def.Name))),
+                   "ST-BR7a 复活道具对存活目标：不砍半（旧砍半陷阱）且提示 reviveAlive",
+                   "ok=" + okI + " hp=" + gsLb.Hp + "/" + hpI0 + " bag=" + stBR5.CountItem("stRevive"));
+                m.State.AddItem("stRevive", 1);
+                gsLb.Hp = 0;   // 倒地目标仍应救醒至半血（回归保护）
+                var eI2 = new BattleEngine(m.Db, stBR5, btSpec());
+                bool okI2 = eI2.ChooseItem("stRevive", 0);
+                var logI2 = eI2.TakeLog();
+                Check(okI2 && gsLb.Hp == System.Math.Max(1, gsLb.MaxHp / 2) && logI2.Exists(s => s.Contains(L.T("battle.itemRevive", gsLb.Def.Name, "试复活丹"))),
+                   "ST-BR7b 复活道具对倒地目标：救醒至半血（回归保护）",
+                   "ok=" + okI2 + " hp=" + gsLb.Hp + "/" + gsLb.MaxHp);
+                m.Db.Items.Remove("stRevive");
+
+                stBR5.Party.Clear(); stBR5.Party.AddRange(savedPartyBR5);
+                stBR5.StrategistId = savedSid; stBR5.SpPool = savedPool; stBR5.SpMax = savedMax;
+            }
+        }
+
+        // ST-BR8：第 23 轮打磨（D-10 §7 A6 死锁硬化）——零敌将（敌 id 全部不可解析）直接判负不开战：
+        // 否则攻击/计策全被边界拒绝、无胜利路径；低速玩家（<60）还会触发先攻分支、StartEnemyPhase 把判负覆写回
+        // EnemyLog → 回合无限空转（BattleScene 每轮只播「敌方回合」无实质行动→永久软锁）。
+        {
+            var savedPartyBR8 = new List<GeneralState>(m.State.Party);
+            string savedSid8 = m.State.StrategistId;
+            var g8 = new GeneralState { Id = "br8Slow", Def = new GeneralDef { Id = "br8Slow", Name = "慢行将", Int = 30, Str = 50, Hp = 400, Speed = 20 }, Level = 1 };
+            g8.Hp = g8.MaxHp; g8.Msp = g8.MaxMsp;
+            m.State.Party.Clear();
+            m.State.Party.Add(g8);
+            m.State.StrategistId = "";
+            var e8 = new BattleEngine(m.Db, m.State, new BattleSpec { Name = "ST-BR8", CanFlee = true });   // 零敌将
+            Check(e8.Phase == "Lost" && e8.Ended,
+               "ST-BR8 零敌将战斗直接判负（旧：低速玩家触发先攻分支→StartEnemyPhase 覆写判负→回合空转软锁）",
+               "phase=" + e8.Phase);
+            m.State.Party.Clear(); m.State.Party.AddRange(savedPartyBR8);
+            m.State.StrategistId = savedSid8;
         }
 
         // ST-BT7/8：第 6 轮打磨（BattleScene UI 层）——计策菜单定序 / AddGeneral 纵深去重
@@ -323,8 +458,8 @@ public static class SelfTest
                 var d = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(f.GetAsText());
                 dtKeys.Add(lang + "=" + (d?.Count ?? -1));
             }
-            Check(dtKeys[0] == "zh-Hans=303" && dtKeys[1] == "zh-Hant=303" && dtKeys[2] == "en=303",
-               "ST-DT3 三语文本各 303 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽后仍全对称）", string.Join(" ", dtKeys));
+            Check(dtKeys[0] == "zh-Hans=304" && dtKeys[1] == "zh-Hant=304" && dtKeys[2] == "en=304",
+               "ST-DT3 三语文本各 304 键对称（P3 文案铁律清扫 +44 键 + 战斗菜单 3 键 + gear4 坐骑槽 + 第 23 轮 reviveAlive 1 键后仍全对称）", string.Join(" ", dtKeys));
 
             // ST-DT4：占位符签名跨语言一致（键值 {n} 集合不同=格式化串槽——防「某语言少一个参数」类退化）
             var dtSig = new List<string>();
@@ -2171,6 +2306,19 @@ public static class SelfTest
                 Check(fcBr.Cursor == -1 && fcBr.CursorAlly == -1,
                    "ST-BR1a 退出选靶态双光标清除（旧实现 SetCursor 只设不清 → ▼ 残留）",
                    "cur=" + fcBr.Cursor + " curAlly=" + fcBr.CursorAlly);
+
+                // ST-BR1c：提交选靶即清双光标（第 23 轮打磨）——旧实现 Act 在 _sub 清空前执行，Act 内 UpdateMarks
+                // 仍按 targetAlly 绘光标，_sub="" 要等 Act 返回后才生效：指令提交后的日志播放期间（多条消息可播数秒）
+                // 陈旧友方光标/敌标一直挂在最后靶位上。
+                typeof(Tstd.Scenes.BattleScene).GetField("_sub", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(bsBr, "targetAlly");
+                typeof(Tstd.Scenes.BattleScene).GetField("_targetIdx", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(bsBr, 0);
+                typeof(Tstd.Scenes.BattleScene).GetMethod("UpdateMarks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(bsBr, null);
+                Check(fcBr.CursorAlly == 0 && fcBr.Cursor == -1, "ST-BR1c 前置：选靶态友方光标在靶 0", "curAlly=" + fcBr.CursorAlly);
+                typeof(Tstd.Scenes.BattleScene).GetMethod("CommitTarget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(bsBr, null);
+                var subAfterBr = (string)typeof(Tstd.Scenes.BattleScene).GetField("_sub", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(bsBr)!;
+                Check(subAfterBr == "" && fcBr.CursorAlly == -1 && fcBr.Cursor == -1,
+                   "ST-BR1c 提交选靶即清双光标（旧：_sub 在 Act 之后才清→日志播放期间陈旧光标残留）",
+                   "sub=" + subAfterBr + " curAlly=" + fcBr.CursorAlly + " cur=" + fcBr.Cursor);
             }
             while (m.Ui.IsBlocked) m.Ui.Pop();
 
