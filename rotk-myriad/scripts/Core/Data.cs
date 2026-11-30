@@ -62,6 +62,7 @@ public sealed class NpcDef
     public int Y { get; set; }
     public string Name { get; set; } = "";
     public string Role { get; set; } = "plain";     // plain | inn | weapon | item | training | depot
+    public string Face { get; set; } = "";          // 非空时用 QFace 头像（如 xianDi/caoCao），否则通用小人
     public List<string> Dialog { get; set; } = new();
 }
 

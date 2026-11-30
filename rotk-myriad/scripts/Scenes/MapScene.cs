@@ -256,6 +256,12 @@ public partial class MapScene : Node2D
         var st = Main.I.State;
         if (t.GiveGold > 0) st.Gold += t.GiveGold;
         foreach (var id in t.GiveItems) st.AddItem(id, 1);
+        // 入队（原作流程：徐州城朱灵+路昭、宫门关羽、桥头张飞）
+        foreach (var id in t.JoinIds)
+        {
+            st.AddGeneral(Main.I.Db, id);
+            t.After.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+        }
         if (t.After.Count > 0) Main.I.Ui.ShowMessages(t.After);
     }
 
@@ -355,7 +361,14 @@ public partial class MapScene : Node2D
         {
             var p = new Vector2(npc.X * Cell - off.X, npc.Y * Cell - off.Y);
             if (p.X < -Cell || p.Y < -Cell || p.X > 1440 || p.Y > 900) continue;
-            QPerson.Draw(this, p, Cell, RoleColor(npc.Role), Pal.Skin);
+            if (npc.Face.Length > 0)
+            {
+                QFace.Draw(this, p + new Vector2(6, -26), 1.25f, npc.Face);   // 有名有姓角色：Q 版头像
+            }
+            else
+            {
+                QPerson.Draw(this, p, Cell, RoleColor(npc.Role), Pal.Skin);
+            }
             string tag = RoleTag(npc.Role);
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(Cell * 0.5f, -6f), tag, font);
         }

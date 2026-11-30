@@ -20,6 +20,12 @@ public static class QFace
         ["liuBei"] = 0x29,    // 綠巾綠袍
         ["guanYu"] = 0x16,    // 枣脸紅袍
         ["zhangFei"] = 0x0D,  // 黑脸褐袍
+        ["dongZhuo"] = 0x16,  // 西凉太守：赤袍虬髯
+        ["luBu"] = 0x12,      // 吕布：束发蓝甲
+        ["xianDi"] = 0x28,    // 献帝：黄袍
+        ["caoCao"] = 0x1A,    // 曹操：青袍
+        ["zhuLing"] = 0x19,   // 朱灵：褐衣
+        ["luZhao"] = 0x30,    // 路昭：灰蓝衣
     };
 
     private static readonly System.Collections.Generic.Dictionary<string, char[,]> Faces = Build();
@@ -51,6 +57,12 @@ public static class QFace
             ["liuBei"] = BuildOne(faceColor: '2', hat: "scarf", beard: false, angry: false),
             ["guanYu"] = BuildOne(faceColor: '4', hat: "scarf", beard: true, angry: false),
             ["zhangFei"] = BuildOne(faceColor: '3', hat: "band", beard: true, angry: true),
+            ["dongZhuo"] = BuildOne(faceColor: '2', hat: "scarf", beard: true, angry: false),
+            ["luBu"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: true),
+            ["xianDi"] = BuildOne(faceColor: '2', hat: "scarf", beard: true, angry: false),
+            ["caoCao"] = BuildOne(faceColor: '2', hat: "scarf", beard: true, angry: false),
+            ["zhuLing"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: false),
+            ["luZhao"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: false),
         };
         return dict;
     }

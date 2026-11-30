@@ -20,6 +20,9 @@ public partial class Main : Node
     public UiStack Ui = null!;
     private Node? _scene;
 
+    /// <summary>文字速度倍率（记录码界面「快/中/慢」：0.5 / 1 / 1.8）。</summary>
+    public float TextSpeedScale { get; set; } = 1f;
+
     public override void _Ready()
     {
         I = this;
@@ -63,18 +66,14 @@ public partial class Main : Node
 
     public void ShowTitle() => SwitchScene(new TitleScene());
 
+    /// <summary>标题按 START → 登记记录/记录码（原作无主菜单，记录码即进度载体）。</summary>
+    public void ShowRecordCode() => SwitchScene(new RecordCodeScene());
+
+    /// <summary>记录码录毕 → 序章剧情 → 徐州城宫殿开局（原作实证链路）。</summary>
     public void NewGame()
     {
         State.NewGame(Db);
-        SwitchScene(new IntroSequence(ShowChapterIntro));
-    }
-
-    private void ShowChapterIntro()
-    {
-        var ch = Db.Chapters.Find(c => c.Id == State.Chapter);
-        var lines = new List<string> { T2.T("chapter.head", "一", ch?.Title ?? T2.T("chapter.ch1.title")) };
-        if (ch != null) lines.AddRange(ch.Intro.ConvertAll(T2.T));
-        Ui.ShowMessages(lines, () => EnterMap(State.Map, State.X, State.Y));
+        SwitchScene(new IntroSequence(() => EnterMap(State.Map, State.X, State.Y)));
     }
 
     public void EnterMap(string mapId, int x, int y)
@@ -184,6 +183,15 @@ public partial class Main : Node
         {
             ShowTitle();
             await ToSignal(GetTree().CreateTimer(1.5), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "record")
+        {
+            ShowRecordCode();
+            await ToSignal(GetTree().CreateTimer(2.0), "timeout");   // 登记记录 → 记录码录入界面
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();

@@ -1,10 +1,10 @@
 [
   {
     "id": "ch1",
-    "title": "桃园结义",
-    "intro": ["chapter.ch1.1", "chapter.ch1.2", "chapter.ch1.3", "chapter.ch1.4"],
-    "startMap": "world1",
-    "startX": 10,
-    "startY": 14
+    "title": "第一章",
+    "intro": [],
+    "startMap": "xuzhou_palace",
+    "startX": 11,
+    "startY": 12
   }
 ]

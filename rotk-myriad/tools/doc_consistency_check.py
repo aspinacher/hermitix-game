@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""doc gate：重建工程文档一致性门禁（CL-22，2026-12-01 移植简化版）
+
+检查项（任一 FAIL → 退出码 1）：
+  D1  文档骨架存在：docs/游戏总纲.md、docs/文档地图.md、docs/06-变更日志.md
+  D2  变更日志非空且含最近条目
+  D3  总纲含里程碑表（## 里程碑 或 表格含"里程碑"）
+  D4  文本键闭合：scripts/ 下 T("字面量") 与 T($"前缀{...}") 引用均在 data/text/*.json 有定义
+      - 剥离 C# 注释与字符串外干扰；JSON 中以 "//" 开头的键为注释键，不参与
+      - 插值键取首个 "{" 前的静态前缀做族校验（族内至少 1 个已定义键）
+      - 孤儿键（已定义无引用）仅 WARN 不计失败
+  D5  i18n 对称：存在多语言 json 时键集必须一致（当前仅 zh_cn，Q-15 裁决后启用）
+
+退出码 0 = 全绿。用法：python tools/doc_consistency_check.py（cwd=rotk-myriad）
+"""
+import json
+import os
+import re
+import sys
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEXT_DIR = os.path.join(ROOT, 'data', 'text')
+DOCS = os.path.join(ROOT, 'docs')
+SCRIPTS = os.path.join(ROOT, 'scripts')
+
+fails, warns = [], []
+
+
+def fail(msg):
+    fails.append(msg)
+
+
+def warn(msg):
+    warns.append(msg)
+
+
+def strip_comments(src):
+    """剥离 C# 行注释与块注释（保留字符串字面量内的 //）"""
+    out = []
+    i, n = 0, len(src)
+    in_str = False
+    while i < n:
+        c = src[i]
+        if in_str:
+            if c == '\\':
+                out.append(src[i:i + 2]); i += 2; continue
+            if c == '"':
+                in_str = False
+            out.append(c); i += 1; continue
+        if c == '"':
+            in_str = True; out.append(c); i += 1; continue
+        if c == '/' and i + 1 < n and src[i + 1] == '/':
+            j = src.find('\n', i)
+            i = n if j < 0 else j
+            continue
+        if c == '/' and i + 1 < n and src[i + 1] == '*':
+            j = src.find('*/', i)
+            i = n if j < 0 else j + 2
+            continue
+        out.append(c); i += 1
+    return ''.join(out)
+
+
+KEY_LIT = re.compile(r'\bT\("((?:[^"\\]|\\.)*)"')
+KEY_INT = re.compile(r'\bT\(\$"([^"{]*)\{')
+
+
+def collect_refs():
+    lits, prefixes = set(), set()
+    for dirpath, _, files in os.walk(SCRIPTS):
+        for f in files:
+            if not f.endswith('.cs'):
+                continue
+            src = strip_comments(open(os.path.join(dirpath, f), encoding='utf-8').read())
+            for m in KEY_LIT.finditer(src):
+                lits.add(m.group(1))
+            for m in KEY_INT.finditer(src):
+                prefixes.add(m.group(1))
+    return lits, prefixes
+
+
+def load_langs():
+    langs = {}
+    if not os.path.isdir(TEXT_DIR):
+        return langs
+    for f in sorted(os.listdir(TEXT_DIR)):
+        if f.endswith('.json'):
+            langs[f] = json.load(open(os.path.join(TEXT_DIR, f), encoding='utf-8'))
+    return langs
+
+
+def main():
+    # D1 文档骨架
+    for name in ('游戏总纲.md', '文档地图.md', '06-变更日志.md'):
+        p = os.path.join(DOCS, name)
+        if not os.path.isfile(p):
+            fail('D1 缺失文档：docs/%s' % name)
+        elif os.path.getsize(p) == 0:
+            fail('D1 空文档：docs/%s' % name)
+
+    # D2 变更日志非空且有日期条目
+    chlog = os.path.join(DOCS, '06-变更日志.md')
+    if os.path.isfile(chlog):
+        body = open(chlog, encoding='utf-8').read()
+        if not re.search(r'\d{4}-\d{2}-\d{2}', body):
+            fail('D2 变更日志无日期条目')
+        latest = re.findall(r'(\d{4}-\d{2}-\d{2})', body)
+        if latest and max(latest) < '2026-11-01':
+            warn('D2 变更日志最近条目较早：%s' % max(latest))
+
+    # D3 总纲里程碑表
+    zong = os.path.join(DOCS, '游戏总纲.md')
+    if os.path.isfile(zong):
+        body = open(zong, encoding='utf-8').read()
+        if '里程碑' not in body:
+            fail('D3 总纲缺里程碑表')
+        elif not re.search(r'\|\s*[^|]*里程碑|\|\s*A\b', body):
+            warn('D3 里程碑表未检出表格行')
+
+    # D4 文本键闭合
+    langs = load_langs()
+    if not langs:
+        fail('D4 无语言文本表：data/text/*.json')
+    else:
+        lits, prefixes = collect_refs()
+        for lf, table in langs.items():
+            defined = {k for k in table if not k.startswith('//')}
+            for k in sorted(lits):
+                if k not in defined:
+                    fail('D4 [%s] 引用未定义键：%s' % (lf, k))
+            for p in sorted(prefixes):
+                if not any(k.startswith(p) for k in defined):
+                    fail('D4 [%s] 插值键族无定义：%s*' % (lf, p))
+            referenced = lits | prefixes
+            for k in sorted(defined):
+                if k not in referenced and not any(k.startswith(p) for p in prefixes):
+                    warn('孤儿键 [%s]：%s' % (lf, k))
+
+        # D5 i18n 对称
+        if len(langs) > 1:
+            base_name, base = next(iter(langs.items()))
+            base_keys = {k for k in base if not k.startswith('//')}
+            for lf, table in langs.items():
+                keys = {k for k in table if not k.startswith('//')}
+                if keys != base_keys:
+                    fail('D5 i18n 键集不对称：%s vs %s（缺 %s / 多 %s）' % (
+                        lf, base_name,
+                        sorted(base_keys - keys)[:5], sorted(keys - base_keys)[:5]))
+
+    print('=== doc gate：%s ===' % date.today().isoformat())
+    for w in warns:
+        print('[WARN] %s' % w)
+    for f in fails:
+        print('[FAIL] %s' % f)
+    if fails:
+        print('DOC_GATE_FAILED (%d)' % len(fails))
+        return 1
+    print('DOC_GATE_OK')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

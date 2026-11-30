@@ -15,7 +15,7 @@ public static class SelfTest
 
     public static void Run(Main main)
     {
-        main.State.NewGame(main.Db);   // 自检即按一周目开局（桃园结义三人）验证
+        main.State.NewGame(main.Db);   // 自检即按一周目开局（徐州宫殿下，刘备）验证
         Check("NES 色码全值域 0x00-0x3F", () =>
         {
             for (int i = 0; i <= 0x3F; i++) _ = Pal.Nes(i);
@@ -23,8 +23,21 @@ public static class SelfTest
         });
 
         Check("数据加载零违例", () => main.Db.Errors.Count == 0);
-        Check("开局三兄弟", () => main.State.Party.Count == 3
-            && main.State.Party[0].Id == "liuBei" && main.State.Party[1].Id == "guanYu" && main.State.Party[2].Id == "zhangFei");
+        Check("开局按原作实证：徐州宫殿下 + 仅刘备", () => main.State.Party.Count == 1
+            && main.State.Party[0].Id == "liuBei"
+            && main.State.Map == "xuzhou_palace");
+        Check("徐州城链入队要素齐备（朱灵/路昭/关羽/张飞 + 宫殿/城/桥数据）", () =>
+        {
+            var palace = main.Db.GetMap("xuzhou_palace");
+            var city = main.Db.GetMap("xuzhou");
+            var world = main.Db.GetMap("world1");
+            if (palace == null || city == null || world == null) return false;
+            if (palace.Triggers.All(t => !t.JoinIds.Contains("zhuLing") || !t.JoinIds.Contains("luZhao"))) return false;
+            if (city.Triggers.All(t => !t.JoinIds.Contains("guanYu"))) return false;
+            if (world.Triggers.All(t => !t.JoinIds.Contains("zhangFei"))) return false;
+            return main.Db.GetGeneral("zhuLing") != null && main.Db.GetGeneral("luZhao") != null
+                && main.Db.GetGeneral("guanYu") != null && main.Db.GetGeneral("zhangFei") != null;
+        });
         Check("武将/道具/兵法/敌将/章节/地图非空", () => main.Db.Generals.Count >= 3 && main.Db.Items.Count >= 3
             && main.Db.Tactics.Count >= 1 && main.Db.Monsters.Count >= 3 && main.Db.Chapters.Count >= 1 && main.Db.Maps.Count >= 2);
         Check("地图网格矩形完整", () =>
@@ -66,10 +79,30 @@ public static class SelfTest
             }
             return true;
         });
-        Check("序章人名卡为简体", () =>
-            T2.T("intro.name.liuBei") == "刘　备"
-            && T2.T("intro.name.guanYu") == "关　羽"
-            && T2.T("intro.name.zhangFei") == "张　飞");
+        Check("FC 原作标题画面五要素（实证 boot2/menu1）", () =>
+            T2.T("title.logo") == "吞食天地"
+            && T2.T("title.sub") == "三国外传"
+            && T2.T("title.push") == "PUSH START BUTTON"
+            && T2.T("title.ver") == "豪华中文版"
+            && T2.T("title.year") == "1994");
+        Check("记录码环节要素齐备（实证 story4）", () =>
+            T2.T("record.header") == "登记记录"
+            && T2.T("record.prompt") == "请输入你的记录码"
+            && T2.T("record.back") == "返回" && T2.T("record.cont") == "继续" && T2.T("record.end") == "终止"
+            && T2.T("record.askStart") == "从哪个记录开始"
+            && T2.T("record.speed").Split('|').Length == 3);
+        Check("序章 21 页原文齐备且 p15=借機進入都城洛陽（实证 story4+game1）", () =>
+        {
+            for (int i = 1; i <= 21; i++)
+            {
+                var v = T2.T($"story.p{i:D2}");
+                if (v.Length == 0 || v.Contains("【")) return false;
+                if (v.Split('|').Length > 3) return false;               // 实证每页至三行
+            }
+            return T2.T("story.p15").Split('|')[0] == "借機進入都城洛陽"
+                && T2.T("story.p01").StartsWith("治极生乱")
+                && T2.T("story.p21") == "乱世在继续……";
+        });
         Check("兵法消耗称「策略」不称「兵力」", () =>
             T2.T("battle.mpLack").Contains("策略")
             && !T2.T("battle.mpLack").Contains("兵力")
@@ -78,8 +111,8 @@ public static class SelfTest
         {
             var vals = new[]
             {
-                T2.T("map.noPass", "m01"), T2.T("map.enterTown", "涿郡"),
-                T2.T("chapter.head", 1, "桃园结义"),
+                T2.T("map.noPass", "m01"), T2.T("map.enterTown", "徐州"),
+                T2.T("record.slot", 1, "0146", 0),
                 T2.T("battle.start", "自检敌将"), T2.T("battle.hit", "刘备", "黄巾贼", 12, T2.T("battle.crit")),
                 T2.T("battle.down", "黄巾贼"), T2.T("battle.downFoe", "刘备"),
                 T2.T("battle.tacticHit", "刘备", "黄巾贼", "火轮", 30),

@@ -33,7 +33,7 @@
    "name": "守门兵",
    "role": "plain",
    "dialog": [
-    "涿郡到了。刘使君与二位将军正在城南桃园。"
+    "徐州城。刘使君正在宫中。"
    ]
   },
   {
@@ -44,62 +44,61 @@
    "dialog": [
     "出了城便是荒野，当心林中山贼。"
    ]
+  },
+  {
+   "x": 19,
+   "y": 25,
+   "name": "张飞",
+   "role": "plain",
+   "face": "zhangFei",
+   "dialog": [
+    "（张飞横矛立于桥头。）"
+   ]
   }
  ],
  "exits": [
   {
    "x": 7,
    "y": 8,
-   "toMap": "xuzhao",
+   "toMap": "xuzhou",
    "toX": 12,
    "toY": 13
   }
  ],
  "triggers": [
   {
-   "x": 7,
-   "y": 11,
-   "flag": "qiaoZhan",
-   "before": [
-    "两名黄巾贼拦住了去路！"
+   "x": 20,
+   "y": 25,
+   "flag": "joinZhangFei",
+   "before": [],
+   "after": [],
+   "joinIds": [
+    "zhangFei"
    ],
-   "after": [
-    "贼人四散而逃，地上遗落了些伤药。"
-   ],
-   "joinIds": [],
    "giveGold": 0,
-   "giveItems": [
-    "huiYao"
-   ],
-   "battle": {
-    "name": "遭遇战",
-    "canFlee": true,
-    "enemies": [
-     "huangJinZei",
-     "huangJinZei"
-    ]
-   },
+   "giveItems": [],
+   "battle": null,
    "warp": null
   }
  ],
  "encounters": [
   {
-   "name": "林遇敌",
+   "name": "袁术军",
    "rate": 12,
    "chars": "T^",
    "enemies": [
-    "huangJinZei",
-    "shanZei",
-    "shuiZei"
+    "yuanYin",
+    "lvFeng",
+    "chenLan"
    ]
   },
   {
-   "name": "野遇敌",
+   "name": "袁术军",
    "rate": 7,
    "chars": ".",
    "enemies": [
-    "huangJinZei",
-    "shuiZei"
+    "chenLan",
+    "leJiu"
    ]
   }
  ]

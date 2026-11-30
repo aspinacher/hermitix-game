@@ -1,0 +1,80 @@
+{
+ "id": "xuzhou_palace",
+ "name": "徐州宫殿下",
+ "isWorld": false,
+ "w": 24,
+ "h": 15,
+ "tiles": [
+  "########################",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbHHbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "#bbbbbbbbbbbbbbbbbbbbbb#",
+  "###########DD###########"
+ ],
+ "npcs": [
+  {
+   "x": 7,
+   "y": 5,
+   "name": "献帝",
+   "role": "plain",
+   "face": "xianDi",
+   "dialog": [
+    "（汉帝坐于御座，神色忧戚。）"
+   ]
+  },
+  {
+   "x": 17,
+   "y": 3,
+   "name": "曹操",
+   "role": "plain",
+   "face": "caoCao",
+   "dialog": [
+    "（曹操侍立御侧，目光如电。）"
+   ]
+  }
+ ],
+ "exits": [
+  {
+   "x": 11,
+   "y": 14,
+   "toMap": "xuzhou",
+   "toX": 8,
+   "toY": 8
+  },
+  {
+   "x": 12,
+   "y": 14,
+   "toMap": "xuzhou",
+   "toX": 8,
+   "toY": 8
+  }
+ ],
+ "triggers": [
+  {
+   "x": 17,
+   "y": 4,
+   "flag": "joinZhuLu",
+   "before": [],
+   "after": [],
+   "joinIds": [
+    "zhuLing",
+    "luZhao"
+   ],
+   "giveGold": 0,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
+  }
+ ],
+ "encounters": []
+}

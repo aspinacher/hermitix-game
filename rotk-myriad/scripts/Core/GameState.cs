@@ -96,12 +96,12 @@ public sealed class GameState
         Gold = 100;
         Chapter = "ch1";
         var ch = db.Chapters.Find(c => c.Id == "ch1");
-        Map = ch?.StartMap ?? "world1";
-        X = ch?.StartX ?? 2; Y = ch?.StartY ?? 2;
+        Map = ch?.StartMap ?? "xuzhou_palace";
+        X = ch?.StartX ?? 11; Y = ch?.StartY ?? 12;
         TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
         Equip.Clear();
-        // 桃园结义开局三人
-        AddGeneral(db, "liuBei"); AddGeneral(db, "guanYu"); AddGeneral(db, "zhangFei");
+        // 原作实证开局：宫殿内仅刘备；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次加入
+        AddGeneral(db, "liuBei");
         Bag["huiYao"] = 3;
         LearnTactic("huoLian");   // 刘备初始兵法：火炼（数值原创）
     }
