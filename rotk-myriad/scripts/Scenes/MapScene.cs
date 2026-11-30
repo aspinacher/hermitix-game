@@ -144,14 +144,26 @@ public partial class MapScene : Node2D
             case "weapon": Shop(T2.T("shop.weapon"), Main.I.Db.Items.Where(it => it.Type == "weapon").ToList()); break;
             case "item": Shop(T2.T("shop.item"), Main.I.Db.Items.Where(it => it.Type == "consume").ToList()); break;
             case "training": Training(); break;
-            case "depot":
-                Main.I.SaveGame();
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("shop.depotSaved") });
-                break;
+            case "depot": Archive(); break;
             default:
                 if (npc.Dialog.Count > 0) Main.I.Ui.ShowMessages(npc.Dialog);
                 break;
         }
+    }
+
+    /// <summary>役所史書官存档（CL-05）：两段式确认——「记录在案吗」是/否 → 存档 + 「继续旅程吗」续/终（终=回标题，E 假设）。</summary>
+    private void Archive()
+    {
+        Main.I.Ui.ShowMenu(T2.T("save.ask1"), new List<string> { T2.T("common.yes"), T2.T("common.no") }, pick =>
+        {
+            if (pick != 0) return;
+            Main.I.SaveGame();
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("shop.depotSaved") }, () =>
+                Main.I.Ui.ShowMenu(T2.T("save.ask2"), new List<string> { T2.T("save.continue"), T2.T("save.quit") }, i =>
+                {
+                    if (i == 1) Main.I.ShowTitle();   // やめる=回标题（E 假设，随 Q-13 取证复核）
+                }));
+        });
     }
 
     private void Inn()
@@ -388,7 +400,7 @@ public partial class MapScene : Node2D
     private static string RoleTag(string role) => role switch
     {
         "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店",
-        "training" => "训练所", "depot" => "民居", _ => "",
+        "training" => "训练所", "depot" => "役所", _ => "",
     };
 
     /// <summary>居中标签（黑描边保可读）。</summary>

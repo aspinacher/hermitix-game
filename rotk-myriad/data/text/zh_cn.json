@@ -63,6 +63,11 @@
  "save.none": "没有找到存档。",
  "save.broken": "存档已损坏。",
  "save.fail": "存档读取失败：{0}",
+ "save.ask1": "要将此番冒险记录在案吗？",
+ "save.ask2": "记录完毕。接下来继续旅程吗？",
+ 
+ "save.continue": "继续旅程",
+ "save.quit": "结束游戏",
  "input.confirm": "Z / Enter / Space",
  "input.cancel": "X / Esc",
  "input.menu": "C",

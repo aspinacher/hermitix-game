@@ -115,6 +115,22 @@ public static class SelfTest
             return x.Tiles[8][9] is not ('#' or 'H') && x.Tiles[8][10] is not ('#' or 'H')
                 && tg.JoinIds.Contains("guanYu");
         });
+        Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
+        {
+            var x = main.Db.GetMap("xuzhou");
+            if (x == null) return false;
+            var n = x.Npcs.FirstOrDefault(v => v.Name == "史書官");
+            if (n == null || n.Role != "depot") return false;
+            if (n.X != 14 || n.Y != 12) return false;                    // Q-13 役所精确建筑位取证前暂挂原位
+            if (x.Tiles[12][14] is '#' or 'H' or '~') return false;        // 所在格须空旷可邻接交互
+            foreach (var k in new[] { "save.ask1", "save.ask2", "save.continue", "save.quit", "shop.depotSaved" })
+            {
+                var v = T2.T(k);
+                if (v.Length == 0 || v.Contains("【")) return false;      // 键缺失即 T2 返回【key】
+            }
+            return T2.T("save.ask1") != T2.T("save.ask2")                 // 两段须不同文
+                && T2.T("save.continue") != T2.T("save.quit");
+        });
         Check("CL-02 首战脚本战=紀靈：桥南必经格 (19,18) 一次性旗标，先于随机遇敌", () =>
         {
             var w = main.Db.GetMap("world1");
@@ -342,17 +358,17 @@ public static class SelfTest
         if (_fail > 0) main.GetTree().Quit(1); else main.GetTree().Quit(0);
     }
 
-    private static void Check(string name, Func<bool> body)
-    {
-        try
+private static void Check(string name, Func<bool> body)
         {
-            if (body()) { _pass++; GD.Print($"[PASS] {name}"); }
-            else { _fail++; GD.PrintErr($"[FAIL] {name}"); }
+            try
+            {
+                if (body()) { _pass++; GD.Print($"[PASS] {name}"); }
+                else { _fail++; GD.PrintErr($"[FAIL] {name}"); }
+            }
+            catch (Exception ex)
+            {
+                _fail++;
+                GD.PrintErr($"[FAIL] {name} — {ex.GetType().Name}: {ex.Message}");
+            }
         }
-        catch (Exception ex)
-        {
-            _fail++;
-            GD.PrintErr($"[FAIL] {name} — {ex.GetType().Name}: {ex.Message}");
-        }
-    }
 }
