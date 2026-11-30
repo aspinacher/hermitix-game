@@ -112,5 +112,6 @@
  "story.p19": "淮南袁术|无视汉王朝|妄自称帝",
  "story.p20": "还有……!",
  "story.p21": "乱世在继续……",
- "field.joinMsg": "{0}加入了队伍！"
+ "field.joinMsg": "{0}加入了队伍！",
+ "field.leaveMsg": "{0}离开了队伍！"
 }

@@ -274,6 +274,12 @@ public partial class MapScene : Node2D
             st.AddGeneral(Main.I.Db, id);
             t.After.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
         }
+        // 离队（CL-04：袁术军战后回城朱灵+路昭离队；Q-05 取证后由 CL-17 剧情链落触发器数据）
+        foreach (var id in t.LeaveIds)
+        {
+            if (st.RemoveGeneral(id))
+                t.After.Add(T2.T("field.leaveMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+        }
         if (t.After.Count > 0) Main.I.Ui.ShowMessages(t.After);
     }
 

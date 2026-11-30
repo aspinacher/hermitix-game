@@ -76,6 +76,7 @@ public sealed class TriggerDef
     public List<string> Before { get; set; } = new();
     public List<string> After { get; set; } = new();
     public List<string> JoinIds { get; set; } = new();
+    public List<string> LeaveIds { get; set; } = new();   // CL-04 与 JoinIds 对偶：回城朱灵路昭离队（Q-05 取证后落数据）
     public int GiveGold { get; set; }
     public List<string> GiveItems { get; set; } = new();
     public BattleInfo? Battle { get; set; }

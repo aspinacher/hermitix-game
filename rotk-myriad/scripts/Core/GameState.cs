@@ -67,6 +67,19 @@ public sealed class GameState
         if (Party.Count < 4) Party.Add(inst); else Reserve.Add(inst);
     }
 
+    /// <summary>
+    /// 离队（CL-04，与 AddGeneral 对偶）：Party 优先移除，Reserve 兜底；不在队为幂等 no-op 返回 false。
+    /// Q-05（离队点与行李处置）未取证前只清队不动装备——CL-13 役所預かり所落地时补齐寄存。
+    /// </summary>
+    public bool RemoveGeneral(string id)
+    {
+        var g = Party.FirstOrDefault(x => x.Id == id);
+        if (g != null) { Party.Remove(g); return true; }
+        g = Reserve.FirstOrDefault(x => x.Id == id);
+        if (g != null) { Reserve.Remove(g); return true; }
+        return false;
+    }
+
     public void AddItem(string id, int n)
     {
         if (n <= 0) n = 1;

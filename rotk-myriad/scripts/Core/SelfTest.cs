@@ -115,6 +115,37 @@ public static class SelfTest
             return x.Tiles[8][9] is not ('#' or 'H') && x.Tiles[8][10] is not ('#' or 'H')
                 && tg.JoinIds.Contains("guanYu");
         });
+        Check("CL-04 离队机制：RemoveGeneral Party 优先/Reserve 兜底/不在队幂等/装备不动（Q-05 前口径）", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" }) st.AddGeneral(main.Db, id);
+            // Party=刘备/朱灵/路昭/关羽（现 WIP 上限 4），张飞溢出 Reserve（Q-08 悬挂，同 CL-03 口径）
+            st.Equip["zhuLing"] = main.Db.Items[0].Id;      // 预置装备：离队只清队不删装备（Q-05/CL-13 前口径）
+            if (!st.RemoveGeneral("zhangFei")) return false;          // Reserve 兜底移除
+            if (st.HasGeneral("zhangFei")) return false;
+            if (!st.RemoveGeneral("luZhao") || !st.RemoveGeneral("zhuLing")) return false;   // Party 优先移除
+            if (st.RemoveGeneral("zhangFei")) return false;           // 已离队：幂等 no-op 返回 false
+            if (st.RemoveGeneral("caoCao")) return false;             // 从未在队：幂等 no-op 返回 false
+            if (!st.Equip.ContainsKey("zhuLing")) return false;       // 装备行李不动（CL-13 預かり所落地前）
+            return st.Party.Count == 2 && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu"
+                && st.Reserve.Count == 0;
+        });
+        Check("CL-04 回城离队链收尾态：朱灵路昭离队后队中=刘备+关羽，张飞 Reserve 兜底（Q-08 前不自动提升）", () =>
+        {
+            // 模拟「袁术军战后回城」数据语义（CL-17 转录后落 leaveIds 触发器；Q-05 离队点未定前先锁机制）
+            var st = new GameState();
+            st.NewGame(main.Db);
+            foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" }) st.AddGeneral(main.Db, id);
+            bool left1 = st.RemoveGeneral("zhuLing");
+            bool left2 = st.RemoveGeneral("luZhao");
+            bool leftAgain = st.RemoveGeneral("zhuLing");     // 二次离队幂等：不得重复发消息/报错
+            if (!left1 || !left2 || leftAgain) return false;
+            if (st.HasGeneral("zhuLing") || st.HasGeneral("luZhao")) return false;
+            var ids = st.Party.Select(g => g.Id).Concat(st.Reserve.Select(g => g.Id)).ToList();
+            return ids.Count == 3 && ids.Count(x => x == "zhangFei") == 1     // 张飞 Reserve 兜底仍在
+                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu";
+        });
         Check("CL-05 存档点役所史書官：徐州 NPC 名/角色/站位 + 两段式文案键齐备", () =>
         {
             var x = main.Db.GetMap("xuzhou");
