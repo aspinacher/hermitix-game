@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace Wanxiang.Core;
+
+/// <summary>游戏动作（与具体按键解耦）。默认键盘：WASD/方向键移动，Z/Enter/Space 确认，X/Esc 取消，C 菜单。</summary>
+public enum GAct { Up, Down, Left, Right, Confirm, Cancel, Menu }
+
+/// <summary>
+/// 动作输入层：每帧 _Process 轮询边沿。注入队列供调试服务驱动（不占用真实键盘）。
+/// </summary>
+public static class Input
+{
+    private static readonly Dictionary<string, bool> Prev = new();
+    private static readonly Queue<GAct> Injected = new();
+    private static readonly Queue<GAct> Held = new();
+
+    public static void InjectPress(GAct act) { lock (Injected) Injected.Enqueue(act); }
+    public static void InjectSteps(GAct act, int n) { lock (Held) for (int i = 0; i < n; i++) Held.Enqueue(act); }
+
+    private static bool Down(GAct act)
+    {
+        lock (Held)
+        {
+            if (Held.Count > 0 && Held.Peek() == act) { Held.Dequeue(); return true; }
+        }
+        return act switch
+        {
+            GAct.Up => Godot.Input.IsKeyPressed(Key.W) || Godot.Input.IsKeyPressed(Key.Up),
+            GAct.Down => Godot.Input.IsKeyPressed(Key.S) || Godot.Input.IsKeyPressed(Key.Down),
+            GAct.Left => Godot.Input.IsKeyPressed(Key.A) || Godot.Input.IsKeyPressed(Key.Left),
+            GAct.Right => Godot.Input.IsKeyPressed(Key.D) || Godot.Input.IsKeyPressed(Key.Right),
+            GAct.Confirm => Godot.Input.IsKeyPressed(Key.Z) || Godot.Input.IsKeyPressed(Key.Enter) || Godot.Input.IsKeyPressed(Key.Space),
+            GAct.Cancel => Godot.Input.IsKeyPressed(Key.X) || Godot.Input.IsKeyPressed(Key.Escape),
+            GAct.Menu => Godot.Input.IsKeyPressed(Key.C),
+            _ => false,
+        };
+    }
+
+    public static bool JustPressed(GAct act)
+    {
+        lock (Injected)
+        {
+            if (Injected.Count > 0 && Injected.Peek() == act)
+            {
+                Injected.Dequeue();
+                Prev[act.ToString()] = false;
+                return true;
+            }
+        }
+        bool now = Down(act);
+        Prev.TryGetValue(act.ToString(), out bool was);
+        Prev[act.ToString()] = now;
+        return now && !was;
+    }
+
+    public static (int Dx, int Dy) DirHeld()
+    {
+        int dx = 0, dy = 0;
+        if (Down(GAct.Right)) dx = 1;
+        else if (Down(GAct.Left)) dx = -1;
+        if (Down(GAct.Down)) dy = 1;
+        else if (Down(GAct.Up)) dy = -1;
+        return (dx, dy);
+    }
+
+    public static string Describe(GAct act) => act switch
+    {
+        GAct.Confirm => T2.T("input.confirm"),
+        GAct.Cancel => T2.T("input.cancel"),
+        GAct.Menu => T2.T("input.menu"),
+        _ => T2.T("input.move"),
+    };
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "huiYao",
+    "name": "伤药",
+    "type": "consume",
+    "effect": "heal",
+    "value": 50,
+    "price": 30,
+    "desc": "敷于伤处，恢复 50 点兵力。"
+  },
+  {
+    "id": "yaoCao",
+    "name": "草药",
+    "type": "consume",
+    "effect": "heal",
+    "value": 20,
+    "price": 10,
+    "desc": "山野常见药草，恢复 20 点兵力。"
+  },
+  {
+    "id": "tongJian",
+    "name": "铜剑",
+    "type": "weapon",
+    "value": 2,
+    "price": 80,
+    "desc": "寻常铜剑，武力 +2。"
+  },
+  {
+    "id": "tieJian",
+    "name": "铁剑",
+    "type": "weapon",
+    "value": 4,
+    "price": 200,
+    "desc": "精铁长剑，武力 +4。"
+  },
+  {
+    "id": "buKui",
+    "name": "布盔",
+    "type": "armor",
+    "value": 2,
+    "price": 60,
+    "desc": "厚布缝制的护甲，防御 +2。"
+  },
+  {
+    "id": "piJia",
+    "name": "皮甲",
+    "type": "armor",
+    "value": 4,
+    "price": 150,
+    "desc": "熟牛皮甲，防御 +4。"
+  }
+]

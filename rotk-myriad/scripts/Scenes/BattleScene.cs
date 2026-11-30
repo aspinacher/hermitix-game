@@ -1,0 +1,298 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Wanxiang.Core;
+using Wanxiang.Ui;
+using Input = Wanxiang.Core.Input;
+
+namespace Wanxiang.Scenes;
+
+/// <summary>
+/// 战斗场景（1440×900 基准）：FC 原作战场分区——敌军上区、我军下区、
+/// 指令窗右下、消息窗底部（64,722,1312,150）。逻辑全部在 BattleEngine，本类只做表现与输入编排。
+/// </summary>
+public partial class BattleScene : Node2D
+{
+    private BattleEngine _eng = null!;
+    private Action<BattleResult>? _onEnd;
+    private bool _settled;
+    private float _anim;
+    private int _pumpGuard;
+
+    private enum TargetMode { None, Enemy, Ally }
+    private TargetMode _tmode = TargetMode.None;
+    private int _tidx;
+    private string _pending = "";
+
+    public void Setup(BattleSpec spec, Action<BattleResult> onEnd)
+    {
+        _eng = new BattleEngine(Main.I.Db, Main.I.State, spec);
+        _onEnd = onEnd;
+    }
+
+    public override void _Ready()
+    {
+        Pump();
+    }
+
+    public override void _Process(double delta)
+    {
+        _anim += (float)delta;
+        QueueRedraw();
+        if (Main.I.Ui.IsBlocked) return;
+        if (_settled) return;
+        if (_tmode != TargetMode.None) TargetInput();
+    }
+
+    // ===== 引擎泵：播日志 → 收指令 =====
+
+    private void Pump()
+    {
+        if (Main.I.Ui.IsBlocked) return;
+        _pumpGuard = 0;
+        var lines = _eng.TakeLog();
+        if (lines.Count > 0) { Main.I.Ui.ShowMessages(lines, Pump); return; }
+        if (_eng.Ended) { Settle(); return; }
+        _eng.Continue();
+        var l2 = _eng.TakeLog();
+        if (l2.Count > 0) { Main.I.Ui.ShowMessages(l2, Pump); return; }
+        if (_eng.Phase == "Command" && _eng.Current() != null) { ShowCommand(); return; }
+        if (++_pumpGuard < 200) Pump();   // 防御性重入（正常不可达）
+    }
+
+    private void ShowCommand()
+    {
+        var cur = _eng.Current()!;
+        // 指令窗：FC 原作战场右下（消息窗正上方），双线窗样式
+        var cmdPos = new Vector2(790f, 380f);
+        var cmdSize = new Vector2(560f, 376f);
+        Main.I.Ui.ShowMenu(T2.T("battle.cmd"), new List<string> { T2.T("battle.attack"), T2.T("battle.tactic"), T2.T("battle.item"), T2.T("battle.flee") }, pick =>
+        {
+            switch (pick)
+            {
+                case 0: BeginTarget(false, "attack"); break;
+                case 1:
+                    var tacs = TacticsOf(cur);
+                    if (tacs.Count == 0)
+                    {
+                        Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
+                        break;
+                    }
+                    Main.I.Ui.ShowMenu(T2.T("battle.tactic"), tacs.ConvertAll(t => T2.T("battle.tacticCost", t.Name, t.Mp)), i =>
+                    {
+                        var tac = tacs[i];
+                        if (cur.Mp < tac.Mp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
+                        if (tac.Target == "allEnemy") { _eng.ChooseTactic(tac.Id, 0); Pump(); }
+                        else BeginTarget(false, tac.Id);
+                    }, ShowCommand, cmdPos, cmdSize);
+                    break;
+                case 2:
+                    var goods = BagGoods();
+                    if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bagEmpty") }, ShowCommand); break; }
+                    Main.I.Ui.ShowMenu(T2.T("battle.item"), goods.ConvertAll(kv => $"{kv.def.Name}×{kv.count}"), i =>
+                    {
+                        BeginTarget(true, goods[i].id);
+                    }, ShowCommand, cmdPos, cmdSize);
+                    break;
+                case 3: _eng.ChooseFlee(); Pump(); break;
+            }
+        });
+    }
+
+    private List<TacticDef> TacticsOf(Battler cur)
+    {
+        var st = Main.I.State;
+        return (cur.GenDef?.Tactics ?? new List<string>())
+            .Where(id => st.LearnedTactics.Contains(id))
+            .Select(Main.I.Db.GetTactic)
+            .Where(t => t != null)
+            .Select(t => t!)
+            .ToList();
+    }
+
+    private List<(string id, ItemDef def, int count)> BagGoods()
+    {
+        var st = Main.I.State;
+        return st.Bag.Keys
+            .Select(id => (id, def: Main.I.Db.GetItem(id)))
+            .Where(kv => kv.def != null && kv.def.Type == "consume")
+            .Select(kv => (kv.id, kv.def!, st.Bag[kv.id]))
+            .ToList();
+    }
+
+    // ===== 目标选择 =====
+
+    private void BeginTarget(bool ally, string pending)
+    {
+        var list = ally ? _eng.Spec.Players : _eng.Spec.Enemies;
+        int first = list.FindIndex(b => b.Alive);
+        if (first < 0) { ShowCommand(); return; }
+        _tmode = ally ? TargetMode.Ally : TargetMode.Enemy;
+        _pending = pending;
+        _tidx = first;
+    }
+
+    private void TargetInput()
+    {
+        var list = _tmode == TargetMode.Enemy ? _eng.Spec.Enemies : _eng.Spec.Players;
+        if (Input.JustPressed(GAct.Down) || Input.JustPressed(GAct.Right))
+        {
+            int i = _tidx;
+            for (int n = 0; n < list.Count; n++) { i = (i + 1) % list.Count; if (list[i].Alive) { _tidx = i; break; } }
+        }
+        else if (Input.JustPressed(GAct.Up) || Input.JustPressed(GAct.Left))
+        {
+            int i = _tidx;
+            for (int n = 0; n < list.Count; n++) { i = (i - 1 + list.Count) % list.Count; if (list[i].Alive) { _tidx = i; break; } }
+        }
+        else if (Input.JustPressed(GAct.Confirm)) DoTarget();
+        else if (Input.JustPressed(GAct.Cancel)) { _tmode = TargetMode.None; ShowCommand(); }
+    }
+
+    private void DoTarget()
+    {
+        var sel = _tmode == TargetMode.Enemy ? _eng.Spec.Enemies : _eng.Spec.Players;
+        var t = sel.ElementAtOrDefault(_tidx);
+        _tmode = TargetMode.None;
+        if (t == null || !t.Alive) { ShowCommand(); return; }
+        if (_pending == "attack") _eng.ChooseAttack(_tidx);
+        else if (Main.I.Db.GetItem(_pending) != null) _eng.ChooseItem(_pending, _tidx);
+        else _eng.ChooseTactic(_pending, _tidx);
+        Pump();
+    }
+
+    // ===== 结算 =====
+
+    private void Settle()
+    {
+        if (_settled) return;
+        _settled = true;
+        var res = _eng.Result;
+        var st = Main.I.State;
+        // 兵力/策略回写（战斗损伤持续生效）
+        foreach (var b in _eng.Spec.Players)
+            if (b.Inst != null) { b.Inst.Hp = b.Hp; b.Inst.Mp = b.Mp; }
+
+        var msgs = new List<string>();
+        if (res.Win)
+        {
+            foreach (var g in st.Party)
+            {
+                g.Exp += res.ExpGained;
+                int lv = g.Level;
+                while (g.Exp >= BattleEngine.ExpNeed(g.Level))
+                {
+                    g.LevelUp();
+                    if (g.Level >= 50) break;
+                }
+                msgs.Add(T2.T("settle.expEach", g.Name, res.ExpGained));
+                if (g.Level > lv) msgs.Add(T2.T("field.trainUp", g.Name, g.Level));
+            }
+            st.Gold += res.GoldGained;
+            msgs.Add(T2.T("settle.gold", res.GoldGained));
+        }
+        res.SettleMsgs.AddRange(msgs);
+        if (msgs.Count > 0) Main.I.Ui.ShowMessages(msgs, () => _onEnd?.Invoke(res));
+        else _onEnd?.Invoke(res);
+    }
+
+    // ===== 绘制 =====
+
+    public override void _Draw()
+    {
+        DrawRect(new Rect2(0, 0, 1440, 900), Pal.Black, true);
+        var font = FontService.Resolve();
+        var spec = _eng.Spec;
+
+        // 敌军区（上区）
+        float esp = 260f;
+        float ecy = 230f;
+        for (int i = 0; i < spec.Enemies.Count; i++)
+        {
+            var e = spec.Enemies[i];
+            float cx = 420f + (i - (spec.Enemies.Count - 1) / 2f) * esp;
+            DrawBattler(this, e, new Vector2(cx, ecy), i == _tidx && _tmode == TargetMode.Enemy);
+        }
+
+        // 我军区（下区）
+        float psp = 230f;
+        float pcy = 600f;
+        for (int i = 0; i < spec.Players.Count; i++)
+        {
+            var p = spec.Players[i];
+            float cx = 460f + (i - (spec.Players.Count - 1) / 2f) * psp;
+            DrawBattler(this, p, new Vector2(cx, pcy), i == _tidx && _tmode == TargetMode.Ally);
+        }
+
+        // 行动顺序标记：当前指令者的 ▼
+        var cur = _eng.Current();
+        if (cur != null && _eng.Phase == "Command")
+        {
+            int i = cur.IsPlayer ? spec.Players.IndexOf(cur) : spec.Enemies.IndexOf(cur);
+            if (i >= 0)
+            {
+                float cx = cur.IsPlayer
+                    ? 460f + (i - (spec.Players.Count - 1) / 2f) * psp
+                    : 420f + (i - (spec.Enemies.Count - 1) / 2f) * esp;
+                float cy = cur.IsPlayer ? pcy : ecy;
+                float bob = cur.IsPlayer ? 0 : Mathf.RoundToInt(Mathf.Sin(_anim * 6f) * 3f);
+                DrawString(font, new Vector2(cx, cy + 70f + bob), "▼", HorizontalAlignment.Center, -1, 26, Pal.Accent);
+            }
+        }
+    }
+
+    /// <summary>单位表现：Q 版立绘 + 名牌 + 兵力条（策略条仅我军）。c=脚下中心点。</summary>
+    private void DrawBattler(Node2D d, Battler b, Vector2 c, bool targeted)
+    {
+        var font = FontService.Resolve();
+        // 影子
+        d.DrawCircle(new Vector2(c.X, c.Y + 58f), 30f, Pal.Nes(0x00), true);
+
+        if (!b.Alive)
+        {
+            var sz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, 22);
+            d.DrawString(font, new Vector2(c.X - sz.X * 0.5f, c.Y), b.Name, HorizontalAlignment.Left, -1, 22, Pal.TextDim);
+            d.DrawString(font, new Vector2(c.X - 10, c.Y - 10), "×", HorizontalAlignment.Left, -1, 30, Pal.Nes(0x16));
+            return;
+        }
+
+        // 立绘（Q 版统一风格）
+        if (b.IsPlayer)
+        {
+            float u = 2.5f;   // 48×48 头像资产 → 120px
+            QFace.Draw(d, new Vector2(c.X - 60f, c.Y - 74f), u, b.Id);
+        }
+        else
+        {
+            QMonster.Draw(d, new Vector2(c.X - 70f, c.Y - 140f), 140f, b.Id);
+        }
+
+        // 名牌 + 兵力条
+        var nsz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, 22);
+        d.DrawString(font, new Vector2(c.X - nsz.X * 0.5f, c.Y + 4f), b.Name, HorizontalAlignment.Left, -1, 22,
+            targeted ? Pal.Accent : Pal.TextMain);
+        DrawBar(d, new Vector2(c.X, c.Y + 14f), 120f, (float)b.Hp / b.MaxHp, b.Hp * 2 >= b.MaxHp ? Pal.Nes(0x2A) : Pal.Nes(0x16));
+        var hsz = font.GetStringSize($"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, 16);
+        d.DrawString(font, new Vector2(c.X - hsz.X * 0.5f, c.Y + 44f), $"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, 16, Pal.TextDim);
+        if (b.IsPlayer && b.MaxMp > 0)
+            DrawBar(d, new Vector2(c.X, c.Y + 50f), 120f, (float)b.Mp / b.MaxMp, Pal.Nes(0x12));
+
+        // 目标光标
+        if (targeted)
+        {
+            float by = b.IsPlayer ? c.Y - 128f : c.Y - 152f;
+            float bob = Mathf.RoundToInt(Mathf.Sin(_anim * 6f) * 3f);
+            d.DrawString(font, new Vector2(c.X, by + bob), "▼", HorizontalAlignment.Center, -1, 26, Pal.Accent);
+        }
+    }
+
+    private static void DrawBar(Node2D d, Vector2 c, float w, float ratio, Color fill)
+    {
+        var bg = new Rect2(c.X - w * 0.5f, c.Y, w, 8f);
+        d.DrawRect(bg, Pal.Black, true);
+        d.DrawRect(bg, Pal.Nes(0x2D), false, 1f);
+        float r = Mathf.Clamp(ratio, 0f, 1f);
+        if (r > 0f) d.DrawRect(new Rect2(bg.Position, new Vector2(w * r, 8f)), fill, true);
+    }
+}

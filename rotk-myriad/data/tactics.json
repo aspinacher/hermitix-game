@@ -1,0 +1,26 @@
+[
+  {
+    "id": "huoLian",
+    "name": "火炼",
+    "mp": 8,
+    "target": "enemy",
+    "power": 20,
+    "desc": "聚火成炼，灼伤一员敌将。"
+  },
+  {
+    "id": "lieHuo",
+    "name": "烈火",
+    "mp": 16,
+    "target": "enemy",
+    "power": 34,
+    "desc": "烈焰扑面，重创一员敌将。"
+  },
+  {
+    "id": "huoMeng",
+    "name": "火蒙",
+    "mp": 14,
+    "target": "allEnemy",
+    "power": 24,
+    "desc": "火幕漫天，灼伤全体敌将。"
+  }
+]

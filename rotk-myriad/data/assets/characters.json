@@ -1,0 +1,81 @@
+[
+  {
+    "//": "人物素材清单：id/分类/kind/主色码(0x00-0x3F)/配方。kind 决定渲染器：qface=Q版头像(48格) qmonster=Q版敌将 qperson=Q版小人。Path 预留位图接入。",
+    "id": "liuBei",
+    "name": "刘备",
+    "category": "general",
+    "kind": "qface",
+    "path": "",
+    "bodyCode": 41,
+    "accentCode": 41,
+    "faceColor": 2,
+    "hat": "scarf",
+    "beard": false,
+    "angry": false,
+    "horns": false
+  },
+  {
+    "id": "guanYu",
+    "name": "关羽",
+    "category": "general",
+    "kind": "qface",
+    "path": "",
+    "bodyCode": 22,
+    "accentCode": 22,
+    "faceColor": 4,
+    "hat": "scarf",
+    "beard": true,
+    "angry": false,
+    "horns": false
+  },
+  {
+    "id": "zhangFei",
+    "name": "张飞",
+    "category": "general",
+    "kind": "qface",
+    "path": "",
+    "bodyCode": 13,
+    "accentCode": 13,
+    "faceColor": 3,
+    "hat": "band",
+    "beard": true,
+    "angry": true,
+    "horns": false
+  },
+  {
+    "id": "huangJinZei",
+    "name": "黄巾贼",
+    "category": "monster",
+    "kind": "qmonster",
+    "path": "",
+    "bodyCode": 22,
+    "horns": false
+  },
+  {
+    "id": "shanZei",
+    "name": "山贼",
+    "category": "monster",
+    "kind": "qmonster",
+    "path": "",
+    "bodyCode": 23,
+    "horns": false
+  },
+  {
+    "id": "shuiZei",
+    "name": "水贼",
+    "category": "monster",
+    "kind": "qmonster",
+    "path": "",
+    "bodyCode": 17,
+    "horns": false
+  },
+  {
+    "id": "touMu",
+    "name": "黄巾头目",
+    "category": "monster",
+    "kind": "qmonster",
+    "path": "",
+    "bodyCode": 22,
+    "horns": true
+  }
+]

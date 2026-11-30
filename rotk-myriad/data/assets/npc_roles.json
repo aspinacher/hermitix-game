@@ -1,0 +1,33 @@
+[
+  {
+    "//": "地图 NPC 角色外观清单：role → 标签文本键 + 躯干主色码(0x00-0x3F)。加载时合成为素材库条目 npc.<role>。",
+    "role": "inn",
+    "labelKey": "shop.inn",
+    "bodyCode": 22
+  },
+  {
+    "role": "weapon",
+    "labelKey": "shop.weapon",
+    "bodyCode": 16
+  },
+  {
+    "role": "item",
+    "labelKey": "shop.item",
+    "bodyCode": 41
+  },
+  {
+    "role": "training",
+    "labelKey": "shop.training",
+    "bodyCode": 39
+  },
+  {
+    "role": "depot",
+    "labelKey": "shop.depot",
+    "bodyCode": 18
+  },
+  {
+    "role": "plain",
+    "labelKey": "",
+    "bodyCode": 45
+  }
+]

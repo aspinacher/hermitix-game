@@ -1,0 +1,449 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Wanxiang.Core;
+using Wanxiang.Ui;
+using Input = Wanxiang.Core.Input;
+
+namespace Wanxiang.Scenes;
+
+/// <summary>
+/// 地图场景（1440×900 基准）：60px 瓦片，城镇整屏 24×15，大地图跟随相机裁边际。
+/// 原作风貌：地图整屏无 HUD；消息/菜单全部走 UiStack 模态层；
+/// 设施（宿屋/武器店/道具店/训练所/民居存档）、出口、事件触发器、区域遇敌即核心流程。
+/// </summary>
+public partial class MapScene : Node2D
+{
+    public const int Cell = 60;
+    private const float MoveTime = 0.15f;
+
+    private MapDef _map = null!;
+    private Vector2 _fromPx;      // 移动起点（格）
+    private float _mt;            // 插值进度 0..1
+    private bool _moving;
+    private float _anim;
+
+    public override void _Ready()
+    {
+        var st = Main.I.State;
+        _map = Main.I.Db.GetMap(st.Map) ?? throw new InvalidOperationException("地图缺失: " + st.Map);
+        _fromPx = new Vector2(st.X, st.Y);
+    }
+
+    // ===== 坐标工具 =====
+
+    private Vector2 PlayerTile => new(Main.I.State.X, Main.I.State.Y);
+
+    /// <summary>玩家像素左上角（走动时插值，静止时呼吸浮动）。</summary>
+    private Vector2 PlayerPixel()
+    {
+        var st = Main.I.State;
+        if (_moving)
+        {
+            var a = _fromPx * Cell;
+            var b = new Vector2(st.X, st.Y) * Cell;
+            return a.Lerp(b, Ease(_mt));
+        }
+        return new Vector2(st.X * Cell, st.Y * Cell + Mathf.RoundToInt(Mathf.Sin(_anim * 2.4f) * 1.5f));
+    }
+
+    private static float Ease(float t) => t * t * (3f - 2f * t);
+
+    private Vector2 CamOffset()
+    {
+        var p = PlayerPixel();
+        float mx = Mathf.Max(0, _map.W * Cell - 1440f);
+        float my = Mathf.Max(0, _map.H * Cell - 900f);
+        return new Vector2(Mathf.Clamp(p.X + Cell * 0.5f - 720f, 0, mx),
+                           Mathf.Clamp(p.Y + Cell * 0.5f - 450f, 0, my));
+    }
+
+    private bool Blocked(int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= _map.W || y >= _map.H) return true;
+        char c = _map.Tiles[y][x];
+        return c is '~' or 'T' or '^' or '#' or 'H';
+    }
+
+    // ===== 主循环 =====
+
+    public override void _Process(double delta)
+    {
+        _anim += (float)delta;
+        QueueRedraw();
+        if (Main.I.Ui.IsBlocked) return;
+
+        if (_moving)
+        {
+            _mt += (float)delta / MoveTime;
+            if (_mt >= 1f) FinishStep();
+            return;
+        }
+
+        var (dx, dy) = Input.DirHeld();
+        if (dx != 0 || dy != 0)
+        {
+            TryStep(dx, dy);
+            return;
+        }
+        if (Input.JustPressed(GAct.Confirm)) { Interact(); return; }
+        if (Input.JustPressed(GAct.Menu)) OpenFieldMenu();
+    }
+
+    private void TryStep(int dx, int dy)
+    {
+        var st = Main.I.State;
+        int nx = st.X + dx, ny = st.Y + dy;
+        if (Blocked(nx, ny)) return;
+        _fromPx = new Vector2(st.X, st.Y);
+        st.X = nx; st.Y = ny;
+        _mt = 0f;
+        _moving = true;
+    }
+
+    /// <summary>一步踩实：出口 → 事件触发器 → 区域遇敌（原作流程顺序）。</summary>
+    private void FinishStep()
+    {
+        _moving = false;
+        var st = Main.I.State;
+        char tile = _map.Tiles[st.Y][st.X];
+
+        var ex = _map.Exits.FirstOrDefault(e => e.X == st.X && e.Y == st.Y);
+        if (ex != null)
+        {
+            Main.I.EnterMap(ex.ToMap, ex.ToX, ex.ToY);
+            return;
+        }
+        var tg = _map.Triggers.FirstOrDefault(t => t.X == st.X && t.Y == st.Y);
+        if (tg != null && !st.HasFlag(tg.Flag))
+        {
+            FireTrigger(tg);
+            return;
+        }
+        TryEncounter(tile);
+    }
+
+    // ===== 交互：NPC 设施 =====
+
+    private void Interact()
+    {
+        var st = Main.I.State;
+        foreach (var (dx, dy) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
+        {
+            var npc = _map.Npcs.FirstOrDefault(n => n.X == st.X + dx && n.Y == st.Y + dy);
+            if (npc != null) { TalkTo(npc); return; }
+        }
+    }
+
+    private void TalkTo(NpcDef npc)
+    {
+        switch (npc.Role)
+        {
+            case "inn": Inn(); break;
+            case "weapon": Shop(T2.T("shop.weapon"), Main.I.Db.Items.Where(it => it.Type == "weapon").ToList()); break;
+            case "item": Shop(T2.T("shop.item"), Main.I.Db.Items.Where(it => it.Type == "consume").ToList()); break;
+            case "training": Training(); break;
+            case "depot":
+                Main.I.SaveGame();
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("shop.depotSaved") });
+                break;
+            default:
+                if (npc.Dialog.Count > 0) Main.I.Ui.ShowMessages(npc.Dialog);
+                break;
+        }
+    }
+
+    private void Inn()
+    {
+        Main.I.Ui.ShowMenu(T2.T("shop.inn"), new List<string> { T2.T("field.innPrice", 10), T2.T("common.leave") }, pick =>
+        {
+            if (pick != 0) return;
+            var st = Main.I.State;
+            if (st.Gold < 10) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
+            st.Gold -= 10;
+            st.HealAll();
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("field.restOk") });
+        });
+    }
+
+    private void Training()
+    {
+        Main.I.Ui.ShowMenu(T2.T("shop.training"), new List<string> { T2.T("field.trainPrice", 100), T2.T("common.leave") }, pick =>
+        {
+            if (pick != 0) return;
+            var st = Main.I.State;
+            if (st.Gold < 100) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
+            st.Gold -= 100;
+            var msgs = new List<string> { T2.T("field.trainOk") };
+            foreach (var g in st.Party)
+            {
+                int lv = g.Level;
+                g.LevelUp();
+                if (g.Level > lv) msgs.Add($"{g.Name}升到了 Lv {g.Level}！");
+            }
+            Main.I.Ui.ShowMessages(msgs);
+        });
+    }
+
+    /// <summary>商店：购得入行囊；兵器甲胄选武将直接装备（数值原创）。</summary>
+    private void Shop(string title, List<ItemDef> goods)
+    {
+        if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noGoods") }); return; }
+        var opts = goods.ConvertAll(it => $"{it.Name}　{it.Price} 金币");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(title, opts, pick =>
+        {
+            if (pick >= goods.Count) return;
+            var it = goods[pick];
+            var st = Main.I.State;
+            if (st.Gold < it.Price) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
+            if (it.Type == "consume")
+            {
+                st.Gold -= it.Price;
+                st.AddItem(it.Id, 1);
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bought", it.Name) });
+                return;
+            }
+            // 兵器/甲胄：选择装备者
+            var names = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
+            names.Add(T2.T("common.leave"));
+            Main.I.Ui.ShowMenu(T2.T("field.equipChoose"), names, i =>
+            {
+                if (i >= st.Party.Count) return;
+                st.Gold -= it.Price;
+                var g = st.Party[i];
+                var oldId = st.Equip.GetValueOrDefault(g.Id, "");
+                var oldDef = oldId.Length > 0 ? Main.I.Db.GetItem(oldId) : null;
+                if (oldDef != null && oldDef.Type == it.Type && oldDef.Value >= it.Value)
+                {
+                    string kind = it.Type == "weapon" ? T2.T("kind.weapon") : T2.T("kind.armor");
+                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.equipBetter", g.Name, kind) });
+                    return;
+                }
+                st.Equip[g.Id] = it.Id;
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("field.equipped", g.Name, it.Name) });
+            });
+        });
+    }
+
+    // ===== 事件触发器 =====
+
+    private void FireTrigger(TriggerDef t)
+    {
+        var st = Main.I.State;
+        st.AddFlag(t.Flag);
+        if (t.Before.Count > 0)
+        {
+            Main.I.Ui.ShowMessages(t.Before, () => TriggerBody(t));
+            return;
+        }
+        TriggerBody(t);
+    }
+
+    private void TriggerBody(TriggerDef t)
+    {
+        if (t.Battle != null && t.Battle.Enemies.Count > 0)
+        {
+            Main.I.StartBattle(t.Battle, _ => TriggerReward(t));
+            return;
+        }
+        TriggerReward(t);
+    }
+
+    private void TriggerReward(TriggerDef t)
+    {
+        var st = Main.I.State;
+        if (t.GiveGold > 0) st.Gold += t.GiveGold;
+        foreach (var id in t.GiveItems) st.AddItem(id, 1);
+        if (t.After.Count > 0) Main.I.Ui.ShowMessages(t.After);
+    }
+
+    // ===== 区域遇敌 =====
+
+    private void TryEncounter(char tile)
+    {
+        foreach (var enc in _map.Encounters)
+        {
+            if (enc.Chars.Length == 0 || enc.Enemies.Count == 0) continue;
+            if (enc.Chars.IndexOf(tile) < 0) continue;
+            if (GD.RandRange(0f, 100f) >= enc.Rate) continue;
+            Main.I.StartBattle(new BattleInfo
+            {
+                Name = enc.Name,
+                CanFlee = true,
+                Enemies = enc.Enemies,
+            });
+            return;
+        }
+    }
+
+    // ===== 野外交互菜单（C 键）=====
+
+    private void OpenFieldMenu()
+    {
+        Main.I.Ui.ShowMenu(T2.T("field.menu"), new List<string> { T2.T("field.item"), T2.T("field.status"), T2.T("field.backTitle") }, pick =>
+        {
+            switch (pick)
+            {
+                case 0: FieldItems(); break;
+                case 1: FieldStatus(); break;
+                case 2:
+                    Main.I.Ui.ShowMenu(T2.T("field.backTitleQ"), new List<string> { T2.T("common.yes"), T2.T("common.no") }, i => { if (i == 0) Main.I.ShowTitle(); });
+                    break;
+            }
+        });
+    }
+
+    private void FieldItems()
+    {
+        var st = Main.I.State;
+        var goods = st.Bag.Keys
+            .Select(id => (id, def: Main.I.Db.GetItem(id)))
+            .Where(kv => kv.def != null && kv.def.Type == "consume")
+            .Select(kv => (kv.id, def: kv.def!))
+            .ToList();
+        if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bagEmpty") }); return; }
+        var opts = goods.ConvertAll(kv => $"{kv.def.Name}×{st.Bag[kv.id]}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("field.item"), opts, pick =>
+        {
+            if (pick >= goods.Count) return;
+            var (id, def) = goods[pick];
+            var names = st.Party.ConvertAll(g => $"{g.Name}　{g.Hp}/{g.MaxHp}");
+            names.Add(T2.T("common.leave"));
+            Main.I.Ui.ShowMenu(T2.T("field.chooseUser"), names, i =>
+            {
+                if (i >= st.Party.Count) return;
+                var g = st.Party[i];
+                if (!g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }); return; }
+                if (g.Hp >= g.MaxHp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }); return; }
+                if (!st.RemoveItem(id, 1)) return;
+                g.Hp = Math.Min(g.MaxHp, g.Hp + def.Value);
+                Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUsed", g.Name, def.Value) });
+            });
+        });
+    }
+
+    private void FieldStatus()
+    {
+        var st = Main.I.State;
+        var lines = new List<string>();
+        foreach (var g in st.Party)
+            lines.Add(T2.T("field.statusLine", g.Name, g.Level, g.Hp, g.MaxHp, g.Mp, g.MaxMp));
+        lines.Add(T2.T("field.goldLine", st.Gold));
+        Main.I.Ui.ShowMessages(lines);
+    }
+
+    // ===== 绘制 =====
+
+    public override void _Draw()
+    {
+        var off = CamOffset();
+        var font = FontService.Resolve();
+
+        int x0 = Mathf.FloorToInt(off.X / Cell) - 1;
+        int y0 = Mathf.FloorToInt(off.Y / Cell) - 1;
+        int x1 = Mathf.CeilToInt((off.X + 1440f) / Cell) + 1;
+        int y1 = Mathf.CeilToInt((off.Y + 900f) / Cell) + 1;
+        for (int ty = Mathf.Max(0, y0); ty < Mathf.Min(_map.H, y1); ty++)
+            for (int tx = Mathf.Max(0, x0); tx < Mathf.Min(_map.W, x1); tx++)
+                DrawTile(_map.Tiles[ty][tx], tx, ty, new Vector2(tx * Cell - off.X, ty * Cell - off.Y));
+
+        // NPC（含设施标签）
+        foreach (var npc in _map.Npcs)
+        {
+            var p = new Vector2(npc.X * Cell - off.X, npc.Y * Cell - off.Y);
+            if (p.X < -Cell || p.Y < -Cell || p.X > 1440 || p.Y > 900) continue;
+            QPerson.Draw(this, p, Cell, RoleColor(npc.Role), Pal.Skin);
+            string tag = RoleTag(npc.Role);
+            if (tag.Length > 0) DrawLabel(this, p + new Vector2(Cell * 0.5f, -6f), tag, font);
+        }
+
+        // 玩家（Q 版头像资产 48×48 @u=1.25 → 60px，与瓦片同格）
+        var pp = PlayerPixel() - off;
+        var facePos = pp + new Vector2(0, -4);
+        QFace.Draw(this, facePos, 1.25f, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+    }
+
+    private static Color RoleColor(string role) => role switch
+    {
+        "inn" => Pal.Nes(0x16), "weapon" => Pal.Nes(0x10), "item" => Pal.Nes(0x29),
+        "training" => Pal.Nes(0x27), "depot" => Pal.Nes(0x12), _ => Pal.Nes(0x2D),
+    };
+
+    private static string RoleTag(string role) => role switch
+    {
+        "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店",
+        "training" => "训练所", "depot" => "民居", _ => "",
+    };
+
+    /// <summary>居中标签（黑描边保可读）。</summary>
+    private static void DrawLabel(Node2D d, Vector2 center, string text, Font font, int size = 16)
+    {
+        var sz = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
+        var pos = center - new Vector2(sz.X * 0.5f, sz.Y * 0.5f);
+        foreach (var o in new[] { new Vector2(-1, 0), new Vector2(1, 0), new Vector2(0, -1), new Vector2(0, 1) })
+            d.DrawString(font, pos + o, text, HorizontalAlignment.Left, -1, size, Pal.Black);
+        d.DrawString(font, pos, text, HorizontalAlignment.Left, -1, size, Pal.White);
+    }
+
+    // ===== 瓦片彩绘（色码全部出自 NES 64 色表）=====
+
+    private void DrawTile(char c, int x, int y, Vector2 p)
+    {
+        switch (c)
+        {
+            default:
+            case '.':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), (x + y) % 2 == 0 ? Pal.Grass : Pal.GrassAlt, true);
+                if ((x * 7 + y * 3) % 11 == 0) DrawRect(new Rect2(p + new Vector2(14, 30), new Vector2(6, 4)), Pal.Nes(0x2B), true);
+                break;
+            case '=':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Road, true);
+                DrawRect(new Rect2(p + new Vector2(10, 20), new Vector2(8, 6)), Pal.Nes(0x07), true);
+                DrawRect(new Rect2(p + new Vector2(38, 40), new Vector2(10, 5)), Pal.Nes(0x07), true);
+                break;
+            case 'b':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wood, true);
+                DrawRect(new Rect2(p, new Vector2(Cell, 6)), Pal.Nes(0x06), true);
+                DrawRect(new Rect2(p + new Vector2(0, Cell - 6f), new Vector2(Cell, 6)), Pal.Nes(0x06), true);
+                break;
+            case 'D':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wall, true);
+                DrawRect(new Rect2(p + new Vector2(12, 8), new Vector2(36, 52)), Pal.Wood, true);
+                DrawRect(new Rect2(p + new Vector2(12, 8), new Vector2(36, 52)), Pal.Black, false, 2f);
+                DrawRect(new Rect2(p + new Vector2(26, 28), new Vector2(8, 8)), Pal.Nes(0x27), true);
+                break;
+            case '#':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wall, true);
+                for (int i = 1; i < 3; i++)
+                    DrawRect(new Rect2(p + new Vector2(0, i * 20f), new Vector2(Cell, 1f)), Pal.Nes(0x00), true);
+                DrawRect(new Rect2(p, new Vector2(1f, Cell)), Pal.Nes(0x00), true);
+                break;
+            case 'H':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Grass, true);
+                DrawRect(new Rect2(p + new Vector2(6, 18), new Vector2(48, 36)), Pal.Wall, true);
+                DrawColoredPolygon(new[] { p + new Vector2(3, 20), p + new Vector2(30, 4), p + new Vector2(57, 20) }, Pal.Wood);
+                DrawRect(new Rect2(p + new Vector2(24, 36), new Vector2(14, 18)), Pal.Nes(0x06), true);
+                break;
+            case 'T':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), (x + y) % 2 == 0 ? Pal.Grass : Pal.GrassAlt, true);
+                DrawRect(new Rect2(p + new Vector2(26, 36), new Vector2(8, 20)), Pal.Nes(0x06), true);
+                DrawCircle(p + new Vector2(30, 28), 18, Pal.Forest);
+                DrawCircle(p + new Vector2(30, 20), 12, Pal.Nes(0x1A));
+                break;
+            case '^':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x00), true);
+                DrawColoredPolygon(new[] { p + new Vector2(4, 56), p + new Vector2(30, 10), p + new Vector2(56, 56) }, Pal.Mountain);
+                DrawColoredPolygon(new[] { p + new Vector2(20, 30), p + new Vector2(30, 10), p + new Vector2(40, 30) }, Pal.White);
+                break;
+            case '~':
+                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Water, true);
+                float w = Mathf.Sin(_anim * 2f + x * 0.7f + y) * 4f;
+                DrawRect(new Rect2(p + new Vector2(8 + w, 22), new Vector2(20, 3)), Pal.Nes(0x21), true);
+                DrawRect(new Rect2(p + new Vector2(28 - w, 44), new Vector2(16, 3)), Pal.Nes(0x21), true);
+                break;
+        }
+    }
+}

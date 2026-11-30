@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Wanxiang.Core;
+using Wanxiang.Scenes;
+using Wanxiang.Ui;
+using FileAccess = Godot.FileAccess;
+
+namespace Wanxiang;
+
+/// <summary>
+/// 根节点：装配全局服务 + 场景状态机（标题/地图/战斗）。
+/// 一周目复刻唯一目标：Q 版风格忠实还原 FC《吞食天地2 诸葛孔明传》核心内容/流程/表现。
+/// </summary>
+public partial class Main : Node
+{
+    public static Main I = null!;
+    public Data Db = null!;
+    public GameState State = null!;
+    public UiStack Ui = null!;
+    private Node? _scene;
+
+    public override void _Ready()
+    {
+        I = this;
+        var args = OS.GetCmdlineUserArgs();
+        bool debug = args != null && Array.IndexOf(args, "--debug") >= 0;
+        Settings.Load();
+        T2.Init();
+        Db = Data.Load();
+        Ui = new UiStack();
+        AddChild(Ui);
+        State = new GameState();
+        if (args != null && Array.IndexOf(args, "--selftest") >= 0)
+        {
+            try { SelfTest.Run(this); }
+            catch (Exception ex)
+            {
+                GD.PrintErr("SELFTEST_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
+                GetTree().Quit(1);
+            }
+            return;
+        }
+        foreach (var a in args ?? Array.Empty<string>())
+        {
+            if (a.StartsWith("--shot="))
+            {
+                var p = a.Substring(7).Split(',');
+                ShotFlow(p.Length > 0 ? p[0] : "user://shot.png",
+                         p.Length > 1 ? p[1] : null,
+                         p.Length > 2 && int.TryParse(p[2], out var sx) ? sx : 0,
+                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : 0);
+                return;
+            }
+        }
+        DebugServer.Start();
+        ShowTitle();
+    }
+
+    public override void _Process(double delta) => DebugServer.Apply();
+
+    // ===== 场景状态机 =====
+
+    public void ShowTitle() => SwitchScene(new TitleScene());
+
+    public void NewGame()
+    {
+        State.NewGame(Db);
+        SwitchScene(new IntroSequence(ShowChapterIntro));
+    }
+
+    private void ShowChapterIntro()
+    {
+        var ch = Db.Chapters.Find(c => c.Id == State.Chapter);
+        var lines = new List<string> { T2.T("chapter.head", "一", ch?.Title ?? T2.T("chapter.ch1.title")) };
+        if (ch != null) lines.AddRange(ch.Intro.ConvertAll(T2.T));
+        Ui.ShowMessages(lines, () => EnterMap(State.Map, State.X, State.Y));
+    }
+
+    public void EnterMap(string mapId, int x, int y)
+    {
+        var map = Db.GetMap(mapId);
+        if (map == null) { Ui.ShowMessages(new List<string> { T2.T("map.noPass", mapId) }); return; }
+        x = Math.Clamp(x, 0, map.W - 1);
+        y = Math.Clamp(y, 0, map.H - 1);
+        State.Map = mapId; State.X = x; State.Y = y;
+        if (!map.IsWorld)
+        {
+            if (!State.VisitedTowns.Contains(mapId)) State.VisitedTowns.Add(mapId);
+            State.TownReturnMap = mapId; State.TownReturnX = x; State.TownReturnY = y;
+        }
+        if (!State.ShownTownNames.Contains(mapId))
+        {
+            State.ShownTownNames.Add(mapId);
+            Ui.ShowMessages(new List<string> { T2.T("map.enterTown", map.Name) }, () => SwitchScene(new MapScene()));
+        }
+        else SwitchScene(new MapScene());
+    }
+
+    public void StartBattle(BattleInfo info, Action<BattleResult>? onEnd = null)
+    {
+        var sc = new BattleScene();
+        sc.Setup(BattleSpec.FromInfo(Db, info), res =>
+        {
+            if (res.Win) { if (onEnd != null) onEnd(res); else EnterMap(State.Map, State.X, State.Y); }
+            else if (res.Fled) { EnterMap(State.Map, State.X, State.Y); }
+            else HandleDefeat();
+        });
+        SwitchScene(sc);
+    }
+
+    public void HandleDefeat()
+    {
+        State.Gold /= 2;
+        State.HealAll();
+        string map = State.TownReturnMap.Length > 0 ? State.TownReturnMap : "world1";
+        int tx = State.TownReturnMap.Length > 0 ? State.TownReturnX : 2;
+        int ty = State.TownReturnMap.Length > 0 ? State.TownReturnY : 2;
+        Ui.ShowMessages(new List<string> { T2.T("defeat.msg") }, () => EnterMap(map, tx, ty));
+    }
+
+    /// <summary>读取存档（民居设施写入的 user://save.json）。无档/损坏返回 false。</summary>
+    public bool LoadSaved()
+    {
+        const string path = "user://save.json";
+        if (!FileAccess.FileExists(path))
+        {
+            Ui.ShowMessages(new List<string> { T2.T("save.none") });
+            return false;
+        }
+        try
+        {
+            using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+            var json = f?.GetAsText() ?? "";
+            var st = GameState.Deserialize(Db, json);
+            if (st == null || Db.GetMap(st.Map) == null)
+            {
+                Ui.ShowMessages(new List<string> { T2.T("save.broken") });
+                return false;
+            }
+            State = st;
+            EnterMap(st.Map, st.X, st.Y);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowMessages(new List<string> { T2.T("save.fail", ex.Message) });
+            return false;
+        }
+    }
+
+    /// <summary>写入存档（原子写）。</summary>
+    public void SaveGame()
+    {
+        Core.SaveLoad.WriteTextAtomic("user://save.json", State.Serialize());
+    }
+
+    private void SwitchScene(Node n)
+    {
+        if (_scene != null)
+        {
+            if (GodotObject.IsInstanceValid(_scene)) { RemoveChild(_scene); _scene.QueueFree(); }
+            _scene = null;
+        }
+        _scene = n;
+        AddChild(n);
+    }
+
+    // ===== 自动视觉验收：--shot=<png>[,<mapId>[,<x>,<y>]] =====
+    private async void ShotFlow(string pngPath, string? mapId, int x, int y)
+    {
+        try { await ShotFlowInner(pngPath, mapId, x, y); }
+        catch (Exception ex)
+        {
+            GD.PrintErr("SHOTFLOW_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
+            GetTree().Quit(1);
+        }
+    }
+
+    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, int y)
+    {
+        State.NewGame(Db);
+        if (mapId == "title" || string.IsNullOrEmpty(mapId))
+        {
+            ShowTitle();
+            await ToSignal(GetTree().CreateTimer(1.5), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "introseq")
+        {
+            SwitchScene(new IntroSequence(() => { }));
+            await ToSignal(GetTree().CreateTimer(x > 0 ? x : 2), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "battle")
+        {
+            State.NewGame(Db);
+            StartBattle(new BattleInfo { Name = "遭遇战", CanFlee = true, Enemies = new List<string> { "shanZei", "huangJinZei" } });
+            // 注入确认键推进战斗播报，直至玩家指令窗出现
+            for (int i = 0; i < 14; i++)
+            {
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+                await ToSignal(GetTree().CreateTimer(0.35), "timeout");
+            }
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        EnterMap(mapId!, x, y);
+        await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+        for (int i = 0; i < 3; i++)   // 注入确认键跳过「来到了X。」窗并进入地图
+        {
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+            await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+        }
+        await ToSignal(GetTree().CreateTimer(1.0), "timeout");
+        SaveShot(pngPath);
+        await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+        GetTree().Quit();
+    }
+
+    private void SaveShot(string path)
+    {
+        if (DisplayServer.GetName() == "headless") return;   // headless 无渲染纹理
+        try
+        {
+            var img = GetViewport().GetTexture()?.GetImage();
+            img?.SavePng(path);
+            GD.Print("[SHOT] saved " + path);
+        }
+        catch (Exception ex) { GD.PrintErr("[SHOT] " + ex.Message); }
+    }
+}

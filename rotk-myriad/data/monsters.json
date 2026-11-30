@@ -1,0 +1,42 @@
+[
+  {
+    "id": "huangJinZei",
+    "name": "黄巾贼",
+    "hp": 40,
+    "str": 10,
+    "def": 4,
+    "spd": 8,
+    "exp": 12,
+    "gold": 8
+  },
+  {
+    "id": "shanZei",
+    "name": "山贼",
+    "hp": 56,
+    "str": 13,
+    "def": 6,
+    "spd": 10,
+    "exp": 20,
+    "gold": 14
+  },
+  {
+    "id": "shuiZei",
+    "name": "水贼",
+    "hp": 48,
+    "str": 12,
+    "def": 5,
+    "spd": 12,
+    "exp": 18,
+    "gold": 12
+  },
+  {
+    "id": "touMu",
+    "name": "黄巾头目",
+    "hp": 88,
+    "str": 16,
+    "def": 8,
+    "spd": 11,
+    "exp": 40,
+    "gold": 30
+  }
+]
