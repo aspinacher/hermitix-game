@@ -709,9 +709,9 @@ private void Formation()
             }
             else
             {
-                QPerson.Draw(this, p, Cell, RoleColor(npc.Role), Pal.Skin);
+                QPerson.Draw(this, p, Cell, Assets.RoleBody(npc.Role), Pal.Skin);   // CL-24：衣色查 npc_roles.json 清单
             }
-            string tag = RoleTag(npc.Role);
+            string tag = Assets.RoleLabel(npc.Role);   // CL-24：标签文本键查 npc_roles.json 清单
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(Cell * 0.5f, -6f), tag, font);
         }
 
@@ -720,18 +720,6 @@ private void Formation()
         var facePos = pp + new Vector2(0, -4);
         QFace.Draw(this, facePos, 1.25f, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
     }
-
-    private static Color RoleColor(string role) => role switch
-    {
-        "inn" => Pal.Nes(0x16), "weapon" => Pal.Nes(0x10), "item" => Pal.Nes(0x29),
-        "training" => Pal.Nes(0x27), "depot" => Pal.Nes(0x12), "formation" => Pal.Nes(0x21), _ => Pal.Nes(0x2D),
-    };
-
-    private static string RoleTag(string role) => role switch
-    {
-        "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店",
-        "training" => "训练所", "depot" => "役所", "formation" => "编成所", _ => "",
-    };
 
     /// <summary>居中标签（黑描边保可读）。</summary>
     private static void DrawLabel(Node2D d, Vector2 center, string text, Font font, int size = 16)

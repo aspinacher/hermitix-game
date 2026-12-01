@@ -26,6 +26,11 @@
     "bodyCode": 18
   },
   {
+    "role": "formation",
+    "labelKey": "formation.title",
+    "bodyCode": 33
+  },
+  {
     "role": "plain",
     "labelKey": "",
     "bodyCode": 45

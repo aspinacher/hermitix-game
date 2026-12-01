@@ -29,6 +29,7 @@ public partial class Main : Node
         var args = OS.GetCmdlineUserArgs();
         bool debug = args != null && Array.IndexOf(args, "--debug") >= 0;
         Settings.Load();
+        Assets.Load();      // CL-24：素材注册表先行（manifest + characters/npc_roles/palette），启动即校验
         T2.Init();
         Db = Data.Load();
         Ui = new UiStack();

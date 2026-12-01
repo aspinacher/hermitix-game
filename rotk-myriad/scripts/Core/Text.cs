@@ -6,8 +6,9 @@ using Godot;
 namespace Wanxiang.Core;
 
 /// <summary>
-/// 字体服务：全局唯一中文字体（Q 版风格）。优先 res://fonts/cjk.ttf 自带字型，
+/// 字体服务：全局唯一中文字体（Q 版风格）。优先 manifest 登记的自带字型 fonts/cjk.ttf（key=font.cjk），
 /// 缺失回落系统 CJK 字体（微软雅黑 / Noto Sans CJK），保证任何机器可渲染。
+/// CL-24：路径改经 Assets 清单解析，不再硬编码。
 /// </summary>
 public static class FontService
 {
@@ -16,9 +17,10 @@ public static class FontService
     public static Font Resolve()
     {
         if (_cached != null) return _cached;
-        if (ResourceLoader.Exists("res://fonts/cjk.ttf"))
+        string path = Assets.Path("font.cjk");
+        if (ResourceLoader.Exists(path))
         {
-            var f = ResourceLoader.Load<FontFile>("res://fonts/cjk.ttf");
+            var f = ResourceLoader.Load<FontFile>(path);
             if (f != null) { _cached = f; return _cached; }
         }
         var sys = new SystemFont();
@@ -33,7 +35,7 @@ public static class FontService
 }
 
 /// <summary>
-/// 文本层：界面/对白统一走本表，文案数据在 res://data/text/zh_cn.json（可维护配置层）。
+/// 文本层：界面/对白统一走本表，文案数据经 Assets 清单解析（manifest key=text.zh_cn，可维护配置层）。
 /// 缺失键返回【key】占位标记（截图与门禁可见），不写死在业务代码中。
 /// </summary>
 public static class T2
@@ -50,7 +52,7 @@ public static class T2
     {
         _missing.Clear();
         _zh = new Dictionary<string, string>();
-        string path = ProjectSettings.GlobalizePath("res://data/text/zh_cn.json");
+        string path = ProjectSettings.GlobalizePath(Assets.Path("text.zh_cn"));
         try
         {
             if (File.Exists(path))

@@ -1,0 +1,54 @@
+{
+  "//": "素材清单注册表（CL-24）：全游戏素材引用的唯一事实源。assets=[] 每项 key/type/path/optional；type 白名单见 Assets.cs Validate（font|text|icon|image|audio|animation|data|characters|npc_roles|palette）。path 相对 res:// 根，禁止 '..' 穿越；optional=true 允许文件缺失（回落逻辑见各加载器）。图片/音频/动画类为位图接入预留（当前 Q 版全部程序化自绘，path 空或未登记）。",
+  "assets": [
+    {
+      "key": "font.cjk",
+      "type": "font",
+      "path": "fonts/cjk.ttf",
+      "optional": true,
+      "note": "自带中文字型；缺失回落系统雅黑（FontService）"
+    },
+    {
+      "key": "text.zh_cn",
+      "type": "text",
+      "path": "data/text/zh_cn.json",
+      "optional": false,
+      "note": "界面/对白文本表（T2）"
+    },
+    {
+      "key": "icon.app",
+      "type": "icon",
+      "path": "icon.svg",
+      "optional": false,
+      "note": "应用图标（project.godot config/icon 引用）"
+    },
+    {
+      "key": "data.root",
+      "type": "data",
+      "path": "data",
+      "optional": false,
+      "note": "数据表根目录（Data.Load：generals/items/tactics/formations/monsters/chapters/maps）"
+    },
+    {
+      "key": "characters",
+      "type": "characters",
+      "path": "data/assets/characters.json",
+      "optional": false,
+      "note": "人物素材清单：QFace/QMonster 配方（主色码/脸型/头型/须/怒/角）驱动源"
+    },
+    {
+      "key": "npc_roles",
+      "type": "npc_roles",
+      "path": "data/assets/npc_roles.json",
+      "optional": false,
+      "note": "地图 NPC 外观清单：role→标签文本键+躯干主色码（MapScene 标签/衣色驱动源）"
+    },
+    {
+      "key": "palette.nes",
+      "type": "palette",
+      "path": "data/assets/palette.json",
+      "optional": false,
+      "note": "NES 2C02 标准 64 色（全绘制色唯一来源）"
+    }
+  ]
+}

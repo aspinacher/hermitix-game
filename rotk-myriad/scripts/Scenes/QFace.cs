@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Wanxiang.Core;
 
@@ -8,33 +9,22 @@ namespace Wanxiang.Scenes;
 /// Q 版头像（48×48 逻辑网格，5 色）：大脸盘 + 豆豆眼 + 小身板（2 头身比例）。
 /// 字符即调色板索引：'0'=底(透底) '1'=白 '2'=肤 '3'=深褐(眉眼/须) '4'=角色主色(巾/袍/肤)。
 /// 全部程序化自绘（复刻四原则素材原创），非 ROM 提取物。
+/// CL-24：角色主色码与配方（faceColor/hat/beard/angry）改由 data/assets/characters.json
+/// （经 Assets 模块）驱动，代码只保留渲染算法；新增角色=补清单条目，不再改代码。
 /// </summary>
 public static class QFace
 {
     public const int Size = 48;
     private static readonly Color[] Palette = { Pal.Black, Pal.White, Pal.Skin, Pal.Black, Pal.White };
 
-    /// <summary>角色主色（巾/袍/面色）。</summary>
-    private static readonly System.Collections.Generic.Dictionary<string, int> AccentCode = new()
-    {
-        ["liuBei"] = 0x29,    // 綠巾綠袍
-        ["guanYu"] = 0x16,    // 枣脸紅袍
-        ["zhangFei"] = 0x0D,  // 黑脸褐袍
-        ["dongZhuo"] = 0x16,  // 西凉太守：赤袍虬髯
-        ["luBu"] = 0x12,      // 吕布：束发蓝甲
-        ["xianDi"] = 0x27,    // 献帝：明黄缂金袍（CL-28：帝王服色，非将巾褐衣）
-        ["caoCao"] = 0x1A,    // 曹操：青袍
-        ["zhuLing"] = 0x19,   // 朱灵：褐衣
-        ["luZhao"] = 0x30,    // 路昭：灰蓝衣
-    };
-
-    private static readonly System.Collections.Generic.Dictionary<string, char[,]> Faces = Build();
+    /// <summary>角色网格懒建缓存（CL-24：配方来自 characters.json，首访现建）。</summary>
+    private static readonly Dictionary<string, char[,]> Faces = new();
 
     /// <summary>绘制头像。cell=左上角像素坐标，u=每逻辑像素边长；'0' 透底不画。</summary>
     public static void Draw(Node2D d, Vector2 cell, float u, string id)
     {
-        if (!Faces.TryGetValue(id, out var grid)) return;
-        Palette[4] = Pal.Nes(AccentCode[id]);
+        if (!TryGrid(id, out var grid)) return;
+        Palette[4] = Pal.Nes(Assets.Character(id)!.AccentCode);
         for (int y = 0; y < Size; y++)
         {
             int x = 0;
@@ -50,38 +40,38 @@ public static class QFace
         }
     }
 
-    /// <summary>CL-28 自检钩子：角色主色 NES 码（冕冠/服色断言用）。</summary>
-    public static int AccentOf(string id) => AccentCode.TryGetValue(id, out var c) ? c : -1;
+    /// <summary>CL-28 自检钩子：角色主色 NES 码（冕冠/服色断言用）。CL-24：改读 characters.json。</summary>
+    public static int AccentOf(string id) => Assets.Character(id)?.AccentCode ?? -1;
 
     /// <summary>CL-28 自检钩子：角色像素网格副本（冠制/胡须断言用；不影响绘制私有态）。</summary>
     public static char[,] FaceGrid(string id)
     {
-        if (!Faces.TryGetValue(id, out var g)) return new char[Size, Size];
+        if (!TryGrid(id, out var g)) return new char[Size, Size];
         var copy = new char[Size, Size];
-        System.Array.Copy(g, copy, g.Length);
+        Array.Copy(g, copy, g.Length);
         return copy;
     }
 
-    private static System.Collections.Generic.Dictionary<string, char[,]> Build()
+    /// <summary>网格取得：characters.json qface 条目 → BuildOne 配方渲染；未登记/非 qface 返回 false。</summary>
+    private static bool TryGrid(string id, out char[,] grid)
     {
-        var dict = new System.Collections.Generic.Dictionary<string, char[,]>
+        if (Faces.TryGetValue(id, out grid!)) return true;
+        var face = Assets.Character(id);
+        if (face == null || face.Kind != "qface")
         {
-            ["liuBei"] = BuildOne(faceColor: '2', hat: "scarf", beard: false, angry: false),
-            ["guanYu"] = BuildOne(faceColor: '4', hat: "scarf", beard: true, angry: false),
-            ["zhangFei"] = BuildOne(faceColor: '3', hat: "band", beard: true, angry: true),
-            ["dongZhuo"] = BuildOne(faceColor: '2', hat: "scarf", beard: true, angry: false),
-            ["luBu"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: true),
-            // CL-28：献帝=少年天子——冕冠（平板冠+前后旒珠）、无须；区别于谋士头巾与武将束发箍
-            ["xianDi"] = BuildOne(faceColor: '2', hat: "crown", beard: false, angry: false),
-            ["caoCao"] = BuildOne(faceColor: '2', hat: "scarf", beard: true, angry: false),
-            ["zhuLing"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: false),
-            ["luZhao"] = BuildOne(faceColor: '2', hat: "band", beard: false, angry: false),
-        };
-        return dict;
+            grid = new char[Size, Size];
+            return false;
+        }
+        grid = BuildOne(face);
+        Faces[id] = grid;
+        return true;
     }
 
-    private static char[,] BuildOne(char faceColor, string hat, bool beard, bool angry)
+    private static char[,] BuildOne(CharacterDef f)
     {
+        char faceColor = (char)('0' + f.FaceColor);   // 0-4 → 网格色码 '0'-'4'
+        string hat = f.Hat;
+        bool beard = f.Beard, angry = f.Angry;
         var g = new char[Size, Size];
         void Fill(int x0, int y0, int w, int h, char c)
         {

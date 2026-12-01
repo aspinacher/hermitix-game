@@ -9,6 +9,7 @@
   D4  文本键闭合：scripts/ 下 T("字面量") 与 T($"前缀{...}") 引用均在 data/text/*.json 有定义
       - 剥离 C# 注释与字符串外干扰；JSON 中以 "//" 开头的键为注释键，不参与
       - 插值键取首个 "{" 前的静态前缀做族校验（族内至少 1 个已定义键）
+      - CL-24 增补：data/assets/npc_roles.json 的 labelKey 同计入引用集（动态引用防线）
       - 孤儿键（已定义无引用）仅 WARN 不计失败（CL-19 目标态=零孤儿）
   D5  i18n 对称：存在多语言 json 时键集必须一致（当前仅 zh_cn，Q-15 裁决后启用）
   D6  占位符元数一致（CL-19）：T("k", 实参...) 实参个数与键值 {n} 占位符个数相同，
@@ -126,6 +127,23 @@ def collect_refs():
     return lits, prefixes
 
 
+def collect_npc_label_keys():
+    """npc_roles.json 的 labelKey 是文本表动态引用（CL-24 素材清单驱动地图 NPC 标签）：
+    计入 D4 引用集（labelKey 未定义即 FAIL；同时消除动态引用键的孤儿误报）。"""
+    p = os.path.join(ROOT, 'data', 'assets', 'npc_roles.json')
+    keys = set()
+    if not os.path.isfile(p):
+        return keys
+    try:
+        for e in json.load(open(p, encoding='utf-8')):
+            k = e.get('labelKey', '') if isinstance(e, dict) else ''
+            if k and not k.startswith('//'):
+                keys.add(k)
+    except Exception as ex:
+        warn('npc_roles.json 解析失败：%s' % ex)
+    return keys
+
+
 def load_langs():
     langs = {}
     if not os.path.isdir(TEXT_DIR):
@@ -170,6 +188,7 @@ def main():
         fail('D4 无语言文本表：data/text/*.json')
     else:
         lits, prefixes = collect_refs()
+        lits |= collect_npc_label_keys()          # CL-24：NPC 外观清单 labelKey 计入引用集
         for lf, table in langs.items():
             defined = {k for k in table if not k.startswith('//')}
             for k in sorted(lits):

@@ -6,21 +6,16 @@ namespace Wanxiang.Scenes;
 /// <summary>
 /// Q 版敌将立绘（程序化自绘，素材原创）：圆滚滚身躯 + 大头盘 + 豆豆眼 + 黄巾/盔。
 /// 色码全部取自 NES 64 色调色板（Pal.Nes）。
+/// CL-24：躯干主色与「头目双角盔」标志改由 characters.json（kind=qmonster 的 bodyCode/horns）驱动，
+/// 未登记 id 回落 0x16（同原 BodyCode 字典默认值）。
 /// </summary>
 public static class QMonster
 {
-    private static readonly System.Collections.Generic.Dictionary<string, int> BodyCode = new()
-    {
-        ["huangJinZei"] = 0x16,   // 枣红衣
-        ["shanZei"] = 0x17,       // 土褐衣
-        ["shuiZei"] = 0x11,       // 水蓝衣
-        ["touMu"] = 0x16,         // 头目红衣
-    };
-
     /// <summary>p=左上角像素坐标，s=整体像素边长。</summary>
     public static void Draw(Node2D d, Vector2 p, float s, string id)
     {
-        var body = Pal.Nes(BodyCode.GetValueOrDefault(id, 0x16));
+        var face = Assets.Character(id);
+        var body = Pal.Nes(face?.BodyCode ?? 0x16);
         var dark = Pal.Black;
         var white = Pal.White;
         var scarf = Pal.Nes(0x27);          // 黄巾金
@@ -35,9 +30,9 @@ public static class QMonster
         d.DrawCircle(new Vector2(cx + s * 0.33f, p.Y + s * 0.66f), s * 0.06f, Pal.Skin);
         // 大头盘
         d.DrawCircle(new Vector2(cx, p.Y + s * 0.36f), s * 0.25f, body);
-        // 黄巾 / 头目双角盔
+        // 黄巾 / 头目双角盔（horns 清单标志）
         d.DrawArc(new Vector2(cx, p.Y + s * 0.36f), s * 0.25f, Mathf.Pi, Mathf.Tau, 24, scarf, s * 0.10f);
-        if (id == "touMu")
+        if (face is { Horns: true })
         {
             d.DrawLine(new Vector2(cx - s * 0.16f, p.Y + s * 0.14f), new Vector2(cx - s * 0.22f, p.Y + s * 0.02f), scarf, s * 0.045f);
             d.DrawLine(new Vector2(cx + s * 0.16f, p.Y + s * 0.14f), new Vector2(cx + s * 0.22f, p.Y + s * 0.02f), scarf, s * 0.045f);
