@@ -11,11 +11,10 @@ namespace Wanxiang.Scenes;
 /// </summary>
 public static class Sprites
 {
-    /// <summary>原生尺寸约定（贴图文件按此制作；绘制时等比拉伸至目标格）。</summary>
-    public const float PortraitSize = 48f;   // 角色头像（我军/有名 NPC）
-    public const float BattlerSize = 140f;   // 敌军立绘
-    public const float NpcSize = 60f;        // 地图 NPC 小人 = 瓦片同格
-    public const float TileSize = 60f;       // 瓦片 = MapScene.Cell
+    /// <summary>
+    /// 贴图原生尺寸约定（CL-29：贴图文件按此制作；绘制时由调用方传入目标边长，本类只拉伸显示）：
+    /// 角色头像 48×48、敌军立绘 140×140、瓦片/NPC 小人 60×60（=MapScene.Cell 原生格）。
+    /// </summary>
 
     // ===== manifest key 贴图（intro.* / title.* 等 image 类登记项）=====
 
@@ -52,25 +51,26 @@ public static class Sprites
         return true;
     }
 
-    /// <summary>地图 NPC 小人：60×60 原生，topLeft=瓦片格左上角。缺失返回 false。</summary>
-    public static bool Role(Node2D d, Vector2 topLeft, string role)
+    /// <summary>地图 NPC 小人：60×60 原生 → size 边长正方形，topLeft=瓦片格左上角（CL-34：size=MapScene 有效格）。缺失返回 false。</summary>
+    public static bool Role(Node2D d, Vector2 topLeft, string role, float size)
     {
         var r = Assets.NpcRole(role);
         if (r == null) return false;
         var tex = Assets.Texture(Assets.Res(r.Path));
         if (tex == null) return false;
-        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(NpcSize, NpcSize)), false);
+        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(size, size)), false);
         return true;
     }
 
-    /// <summary>瓦片：60×60 原生，topLeft=格左上角。未登记字符/贴图缺失返回 false。</summary>
-    public static bool Tile(Node2D d, char tile, Vector2 topLeft)
+    /// <summary>瓦片：60×60 原生 → size 边长正方形，topLeft=格左上角（CL-34：size=MapScene 有效格）。
+    /// 未登记字符/贴图缺失返回 false。</summary>
+    public static bool Tile(Node2D d, char tile, Vector2 topLeft, float size)
     {
         var t = Assets.Tile(tile);
         if (t == null) return false;
         var tex = Assets.Texture(Assets.Res(t.Path));
         if (tex == null) return false;
-        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(TileSize, TileSize)), false);
+        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(size, size)), false);
         return true;
     }
 }

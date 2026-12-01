@@ -1211,13 +1211,16 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             try { Assets.Path("no.such.key"); return false; } catch (KeyNotFoundException) { return true; }
         });
 
-        Check("CL-29 贴图缺失报告：全部美术引用要么在盘要么进 Assets.Missing（无静默缺口；资产未落盘=缺失清单非空）", () =>
+        Check("CL-29/32 贴图缺失报告：无静默缺口；CL-32 后注册表 50 张贴图全部落盘（缺失清单除加载链探针外为空）", () =>
         {
-            foreach (var p in Assets.ReferencedArtPaths)
-                if (!File.Exists(ProjectSettings.GlobalizePath(p)) && !Assets.Missing.Contains(p)) return false;
             foreach (var p in Assets.Missing)
                 if (!p.StartsWith("res://assets/")) return false;
-            return Assets.Missing.Count > 0;              // 当前无二进制资产：缺失非空=未用代码自绘替代
+            // CL-32 终态：docs/素材需求清单.md §1-6 全部落盘 → 无任何真实资产缺失。
+            // 注意 ReferencedArtPaths 只收在盘路径，缺失项走 Assets.Missing；故终态判据=Missing 无真实条目。
+            // __probe__ 为「贴图加载链」断言的自测探针注入（后置执行），白名单不计。
+            foreach (var p in Assets.Missing)
+                if (!p.Contains("__probe__")) return false;
+            return true;
         });
 
         Check("CL-29 角色贴图清单：9 将 + monsters.json 全量贼将均登记，路径约定 assets/characters/<id>.png", () =>
@@ -1391,6 +1394,53 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             var n = new MapDef { Id = "n", Name = "n", W = 4, H = 2, Tiles = new List<string> { "....", "...." } };
             var (nx, ny) = n.ResolveLanding(-1, -1);          // 无 spawn → 兜底 (0,0)
             if (nx != 0 || ny != 0) return false;
+            return true;
+        });
+
+        Check("CL-34 view.zoom 配置与相机： palace@1.5 只见局部(44%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
+        {
+            // ① 真配置解析：宫殿 1.5（有效格 90=1440/16=原作每屏横向 16 格同比例）、城池/大地图 1.0 行为不变
+            var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
+            if (Math.Abs(palace.ViewZoom - 1.5f) > 1e-6f) return false;
+            if (Math.Abs(main.Db.GetMap("xuzhou")!.ViewZoom - 1f) > 1e-6f) return false;
+            if (Math.Abs(main.Db.GetMap("world1")!.ViewZoom - 1f) > 1e-6f) return false;
+            // ② 局部可见：宫殿视口容纳 16×10/24×15 = 44% 面积——不见整个宫殿、更不见大部分（满足用户口径）
+            float cell = MapScene.Cell * palace.ViewZoom;
+            if (Math.Abs(cell - 90f) > 1e-6f) return false;
+            float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
+            if (Math.Abs(visCols - 16f) > 1e-6f || Math.Abs(visRows - 10f) > 1e-6f) return false;   // 每屏 16 格宽=原作比例
+            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 44%<大部分
+            // ③ 相机数学：出生点(11,13)入门被钳在图幅内（只见局部）；北行至御座(11,8)相机随之上移聚焦
+            var atGate = MapScene.CameraOffset(palace, new Vector2(11 * cell, 13 * cell));
+            var atDais = MapScene.CameraOffset(palace, new Vector2(11 * cell, 8 * cell));
+            if (atGate.Y != 450f || atDais.Y != 315f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
+            if (Math.Abs(atGate.X - atDais.X) > 1e-6f) return false;                          // 同道推进 X 不动
+            // ④ 城池 24×15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
+            var city = main.Db.GetMap("xuzhou")!;
+            var c60 = MapScene.Cell;
+            if (MapScene.CameraOffset(city, new Vector2(8 * c60, 8 * c60)) != Vector2.Zero) return false;
+            // ⑤ 大地图 32×20@1.0：沿用原滚动（相机行程 480×300）
+            var world = main.Db.GetMap("world1")!;
+            var offW = MapScene.CameraOffset(world, new Vector2(7 * c60, 8 * c60));
+            if (offW.X != 0f || offW.Y != 60f) return false;
+            // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；1.5/1.0 合法放行；null View=1.0
+            static MapDef Mk(string id) => new MapDef
+            {
+                Id = id, Name = id, W = 4, H = 2,
+                Tiles = new List<string> { "..^^", "..=^" },
+            };
+            bool BadZoom(float z)
+            {
+                var m = Mk("z"); m.View = new MapViewDef { Zoom = z };
+                var d = new Data(); d.Maps.Add(m); d.Validate();
+                return d.Errors.Count > 0;
+            }
+            if (!BadZoom(0.2f) || !BadZoom(8f) || !BadZoom(float.NaN) || !BadZoom(float.PositiveInfinity)) return false;
+            var ok = Mk("z"); ok.View = new MapViewDef { Zoom = 1.5f };
+            var dOk = new Data(); dOk.Maps.Add(ok); dOk.Validate();
+            if (dOk.Errors.Count > 0) return false;
+            var noView = Mk("z");
+            if (Math.Abs(noView.ViewZoom - 1f) > 1e-6f) return false;   // 未配置=标准视野 1.0
             return true;
         });
 

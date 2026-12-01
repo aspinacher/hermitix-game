@@ -121,6 +121,16 @@ public sealed class SpawnDef
     public int Y { get; set; }
 }
 
+/// <summary>
+/// CL-34 地图视野配置（data/maps/*.json 的 "view" 字段）：相机缩放倍率。
+/// Zoom>1=拉近（视口只容纳图幅一部分，相机跟随聚焦）；1.0=标准视野。
+/// 合法区间 [0.5, 4] 且必须有限（NaN/∞ 与越界由 Data.Validate 加载期拦截）。
+/// </summary>
+public sealed class MapViewDef
+{
+    public float Zoom { get; set; } = 1f;
+}
+
 public sealed class TriggerDef
 {
     public int X { get; set; }
@@ -147,12 +157,24 @@ public sealed class MapDef
     public int W { get; set; }
     public int H { get; set; }
     public List<string> Tiles { get; set; } = new();   // 行字符串网格
+    /// <summary>CL-34 视野配置（data/maps/*.json "view"）：null=未配置。</summary>
+    public MapViewDef? View { get; set; }
+
     /// <summary>本地图默认出生点（CL-30）：出/入图未显式指定落点时落此；缺省 null=无（Validate 界内可走强校验）。</summary>
     public SpawnDef? Spawn { get; set; }
     public List<NpcDef> Npcs { get; set; } = new();
     public List<ExitDef> Exits { get; set; } = new();
     public List<TriggerDef> Triggers { get; set; } = new();
     public List<EncounterDef> Encounters { get; set; } = new();
+
+/// <summary>
+/// CL-34 相机视野缩放倍率：有效格边长 = MapScene.Cell × ViewZoom；zoom>1 时图幅超视口，
+/// 相机跟随玩家并钳于图幅内——只见地图局部。倍率实证口径（界面取证_20261201 §3：原作 32×30 NT
+/// 网格 = 256×240 合成屏、瓦片 16×16 → 每屏横向 16 格；1440 视口 → 90px 有效格 = 1.5 即原作比例）：
+/// 宫殿 24×15@1.5 → 视口容纳 16×10 = 44% 面积，不见整个/大部分宫殿（符合原作室内呈现）。
+/// 未配置（View==null）按 1.0=标准视野：图幅≤视口时整图适配，否则大地图滚动。
+/// </summary>
+    public float ViewZoom => View?.Zoom ?? 1f;
 
     /// <summary>
     /// CL-30/31 落点解析（EnterMap 与边界校验共用的唯一实现）：显式坐标优先；
@@ -277,6 +299,9 @@ public sealed class Data
             if (string.IsNullOrEmpty(m.Id) || string.IsNullOrEmpty(m.Name)) Errors.Add($"地图空 id/name");
             if (!mapIds.Add(m.Id)) Errors.Add($"地图 id 重复: {m.Id}");
             if (m.W <= 0 || m.H <= 0 || m.Tiles.Count != m.H) Errors.Add($"地图尺寸/网格不符: {m.Id}");
+            // CL-34 视野缩放：有限且 ∈ [0.5, 4]（NaN/∞ 显式拦，不落入兜底）
+            if (m.View != null && (!float.IsFinite(m.View.Zoom) || m.View.Zoom < 0.5f || m.View.Zoom > 4f))
+                Errors.Add($"地图 {m.Id} view.zoom 越界(须有限且 ∈[0.5,4]): {m.View.Zoom}");
             else
             {
                 foreach (var row in m.Tiles)

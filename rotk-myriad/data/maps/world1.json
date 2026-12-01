@@ -2,6 +2,7 @@
  "id": "world1",
  "name": "中原大地图",
  "isWorld": true,
+ "view": { "zoom": 1.0 },
  "w": 32,
  "h": 20,
  "tiles": [

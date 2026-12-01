@@ -9,13 +9,19 @@ using Input = Wanxiang.Core.Input;
 namespace Wanxiang.Scenes;
 
 /// <summary>
-/// 地图场景（CL-30：布局基准=Rules.ViewportW×H，默认 1440×900）：60px 瓦片，城镇整屏 24×15，大地图跟随相机裁边际。
+/// 地图场景（CL-30：布局基准=Rules.ViewportW×H，默认 1440×900；CL-34：相机视野倍率 view.zoom 配置化）：
+/// 60px 瓦片为贴图原生格；有效格=Cell×view.zoom。zoom>1 时图幅超视口——相机跟随玩家并钳于图幅内，
+/// 视口只见地图局部。**倍率实证口径**（界面取证_20261201 §3：原作 32×30 NT 网格 = 256×240 合成屏、
+/// 瓦片 16×16 → 每屏横向 16 格）：1440÷16=90px 有效格即 zoom=1.5，瓦片/屏宽=1/16 与原作精确同比例。
+/// 宫殿 24×15@1.5 → 视口容纳 16×10 = 44% 面积：入门只见甬道阶下，北行相机跟随逐层揭晓御座殿堂，
+/// 不见整个宫殿、更不见大部分（符合原作室内呈现）；
+/// zoom=1.0 时行为不变：城镇整屏 24×15 适配，大地图跟随相机裁边际。
 /// 原作风貌：地图整屏无 HUD；消息/菜单全部走 UiStack 模态层；
 /// 设施（宿屋/武器店/道具店/训练所/民居存档）、出口、事件触发器、区域遇敌即核心流程。
 /// </summary>
 public partial class MapScene : Node2D
 {
-    public const int Cell = 60;
+    public const int Cell = 60;   // 贴图原生格边长（tiles.json 60×60 制作基准）
 
     private MapDef _map = null!;
     private Vector2 _fromPx;      // 移动起点（格）
@@ -23,11 +29,17 @@ public partial class MapScene : Node2D
     private bool _moving;
     private float _anim;
     private int _fx, _fy;         // CL-11 M3 面向（最近一次移动方向；默认面朝下）
+    private float _cell;          // CL-34 有效格边长 = Cell × view.zoom
+    private float _zoom;          // CL-34 视野缩放倍率（地图 view.zoom，未配置=1.0）
 
     public override void _Ready()
     {
         var st = Main.I.State;
         _map = Main.I.Db.GetMap(st.Map) ?? throw new InvalidOperationException("地图缺失: " + st.Map);
+        // CL-34：相机缩放就近邻过滤——放大像素贴图不糊（60→90 保持硬边，FC 风貌）
+        TextureFilter = TextureFilterEnum.Nearest;
+        _zoom = _map.ViewZoom;
+        _cell = Cell * _zoom;
         _fromPx = new Vector2(st.X, st.Y);
         _fx = 0; _fy = 1;   // CL-11：默认面朝下（M3 はなす 面向人说话）
     }
@@ -36,28 +48,35 @@ public partial class MapScene : Node2D
 
     private Vector2 PlayerTile => new(Main.I.State.X, Main.I.State.Y);
 
-    /// <summary>玩家像素左上角（走动时插值，静止时呼吸浮动）。</summary>
+    /// <summary>玩家像素左上角（走动时插值，静止时呼吸浮动）。世界坐标=有效格（CL-34：Cell×zoom）。</summary>
     private Vector2 PlayerPixel()
     {
         var st = Main.I.State;
         if (_moving)
         {
-            var a = _fromPx * Cell;
-            var b = new Vector2(st.X, st.Y) * Cell;
+            var a = _fromPx * _cell;
+            var b = new Vector2(st.X, st.Y) * _cell;
             return a.Lerp(b, Ease(_mt));
         }
-        return new Vector2(st.X * Cell, st.Y * Cell + Mathf.RoundToInt(Mathf.Sin(_anim * 2.4f) * 1.5f));
+        return new Vector2(st.X * _cell, st.Y * _cell + Mathf.RoundToInt(Mathf.Sin(_anim * 2.4f) * 1.5f));
     }
 
     private static float Ease(float t) => t * t * (3f - 2f * t);
 
-    private Vector2 CamOffset()
+    private Vector2 CamOffset() => CameraOffset(_map, PlayerPixel());
+
+    /// <summary>
+    /// CL-34 相机偏移（静态纯函数，供 selftest 复用）：玩家世界像素位置 → 视口左上对应的世界偏移。
+    /// 相机以玩家为中心，钳于 [0, 图幅-视口]；图幅≤视口（zoom=1 城镇）时钳为 0=整图适配，
+    /// 图幅>视口（zoom>1 宫殿/大地图）时产生滚动=视口只见局部并跟随聚焦。
+    /// </summary>
+    public static Vector2 CameraOffset(MapDef map, Vector2 playerWorldPx)
     {
-        var p = PlayerPixel();
-        float mx = Mathf.Max(0, _map.W * Cell - Rules.ViewportW);
-        float my = Mathf.Max(0, _map.H * Cell - Rules.ViewportH);
-        return new Vector2(Mathf.Clamp(p.X + Cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx),
-                           Mathf.Clamp(p.Y + Cell * 0.5f - Rules.ViewportH * 0.5f, 0, my));
+        float cell = Cell * map.ViewZoom;
+        float mx = Mathf.Max(0, map.W * cell - Rules.ViewportW);
+        float my = Mathf.Max(0, map.H * cell - Rules.ViewportH);
+        return new Vector2(Mathf.Clamp(playerWorldPx.X + cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx),
+                           Mathf.Clamp(playerWorldPx.Y + cell * 0.5f - Rules.ViewportH * 0.5f, 0, my));
     }
 
     /// <summary>
@@ -694,37 +713,38 @@ private void Formation()
         var off = CamOffset();
         var font = FontService.Resolve();
 
-        int x0 = Mathf.FloorToInt(off.X / Cell) - 1;
-        int y0 = Mathf.FloorToInt(off.Y / Cell) - 1;
-        int x1 = Mathf.CeilToInt((off.X + Rules.ViewportW) / Cell) + 1;
-        int y1 = Mathf.CeilToInt((off.Y + Rules.ViewportH) / Cell) + 1;
+        int x0 = Mathf.FloorToInt(off.X / _cell) - 1;
+        int y0 = Mathf.FloorToInt(off.Y / _cell) - 1;
+        int x1 = Mathf.CeilToInt((off.X + Rules.ViewportW) / _cell) + 1;
+        int y1 = Mathf.CeilToInt((off.Y + Rules.ViewportH) / _cell) + 1;
         for (int ty = Mathf.Max(0, y0); ty < Mathf.Min(_map.H, y1); ty++)
             for (int tx = Mathf.Max(0, x0); tx < Mathf.Min(_map.W, x1); tx++)
                 // CL-29：瓦片=贴图文件（tiles.json 登记，60×60 原生）；缺失记 Assets.Missing，不代码自绘
-                Sprites.Tile(this, _map.Tiles[ty][tx], new Vector2(tx * Cell - off.X, ty * Cell - off.Y));
+                // CL-34：size=有效格（Cell×zoom），节点 Nearest 过滤保像素硬边
+                Sprites.Tile(this, _map.Tiles[ty][tx], new Vector2(tx * _cell - off.X, ty * _cell - off.Y), _cell);
 
         // NPC（含设施标签）
         foreach (var npc in _map.Npcs)
         {
-            var p = new Vector2(npc.X * Cell - off.X, npc.Y * Cell - off.Y);
-            if (p.X < -Cell || p.Y < -Cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
+            var p = new Vector2(npc.X * _cell - off.X, npc.Y * _cell - off.Y);
+            if (p.X < -_cell || p.Y < -_cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
             if (npc.Face.Length > 0)
             {
-                // CL-29：有名有姓角色=characters.json 贴图（48×48 → 60px，与瓦片同格）
-                Sprites.Face(this, p + new Vector2(6, -26), Cell, npc.Face);
+                // CL-29：有名有姓角色=characters.json 贴图（48×48 → 有效格）
+                Sprites.Face(this, p + new Vector2(6 * _zoom, -26 * _zoom), _cell, npc.Face);
             }
             else
             {
-                // CL-29：设施/路人=npc_roles.json 贴图（60×60）
-                Sprites.Role(this, p, npc.Role);
+                // CL-29：设施/路人=npc_roles.json 贴图（60×60 → 有效格）
+                Sprites.Role(this, p, npc.Role, _cell);
             }
             string tag = Assets.RoleLabel(npc.Role);   // CL-24：标签文本键查 npc_roles.json 清单
-            if (tag.Length > 0) DrawLabel(this, p + new Vector2(Cell * 0.5f, -6f), tag, font);
+            if (tag.Length > 0) DrawLabel(this, p + new Vector2(_cell * 0.5f, -6f), tag, font);
         }
 
-        // 玩家（characters.json 贴图 48×48 → 60px，与瓦片同格）
+        // 玩家（characters.json 贴图 48×48 → 有效格）
         var pp = PlayerPixel() - off;
-        Sprites.Face(this, pp + new Vector2(0, -4), Cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+        Sprites.Face(this, pp + new Vector2(0, -4), _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
     }
 
     /// <summary>居中标签（黑描边保可读）。</summary>

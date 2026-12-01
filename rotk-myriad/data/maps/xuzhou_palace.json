@@ -2,6 +2,7 @@
  "id": "xuzhou_palace",
  "name": "徐州宫殿下",
  "isWorld": false,
+ "view": { "zoom": 1.5 },
  "w": 24,
  "h": 15,
  "tiles": [

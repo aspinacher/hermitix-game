@@ -54,8 +54,8 @@ public partial class Main : Node
                 var p = a.Substring(7).Split(',');
                 ShotFlow(p.Length > 0 ? p[0] : "user://shot.png",
                          p.Length > 1 ? p[1] : null,
-                         p.Length > 2 && int.TryParse(p[2], out var sx) ? sx : 0,
-                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : 0);
+                         p.Length > 2 && int.TryParse(p[2], out var sx) ? sx : -1,
+                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : -1);
                 return;
             }
         }

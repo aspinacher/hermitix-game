@@ -2,6 +2,7 @@
  "id": "xuzhou",
  "name": "徐州",
  "isWorld": false,
+ "view": { "zoom": 1.0 },
  "w": 24,
  "h": 15,
  "tiles": [
