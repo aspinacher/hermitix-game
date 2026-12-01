@@ -97,7 +97,7 @@ public static class SelfTest
             var caoCao = p.Npcs.FirstOrDefault(n => n.Name == "曹操");
             var tg = p.Triggers.FirstOrDefault(t => t.Flag == "joinZhuLu");
             if (xianDi == null || caoCao == null || tg == null) return false;
-            if (xianDi.X != 12 || xianDi.Y != 7) return false;               // 御座（H 块 cols11-14 rows5-6）正前方一阁
+            if (xianDi.X != 12 || xianDi.Y != 7) return false;               // 御座（CL-28 后 H 块 cols10-13 rows4-5，中轴缝 11.5）正前方一阁
             if (caoCao.X != 13 || caoCao.Y != 7) return false;               // 御侧
             if (tg.X != 14 || tg.Y != 7) return false;                       // 曹操再侧一阁：靠近触发近似「与曹操对话」
             if (tg.Before.Count < 1) return false;                          // CL-03 ② before 文案必填
@@ -741,6 +741,137 @@ public static class SelfTest
             return true;
         });
 
+        Check("CL-27 阶梯网格（§3.4 实证 B+S）：行宽 10,10,9,9,9,8,8,8,8,7 共 86 格 + 行宽钳制 + 命令列贴行进出", () =>
+        {
+            // ① 行宽常数=实证（原等宽 10×10=100 格已废止）
+            // 注：取证档案 §3.4 文字写「共 87 格」为计数笔误——行宽序列 10+10+9+9+9+8+8+8+8+7 逐格相加=86，
+            // 与原版截图行点数一致；行宽序列本身 B+S 不变。
+            var rw = RecordFlow.RowWidths;
+            if (rw.Length != 10) return false;
+            int sum = 0;
+            foreach (var w in rw) { if (w < 1) return false; sum += w; }
+            if (!rw.SequenceEqual(new[] { 10, 10, 9, 9, 9, 8, 8, 8, 8, 7 }) || sum != 86) return false;
+            // ② 行宽钳制：下移穿越收窄行时列位回缩（row2 宽9 col8 → row5 宽8 col7）
+            var f = new RecordFlow();
+            f.Press(GAct.Confirm); f.Press(GAct.Confirm);          // → CodeEntry（光标 row0 col0）
+            for (int i = 0; i < 8; i++) f.Press(GAct.Right);        // row0 col8（行0 宽10）
+            f.Press(GAct.Down);                                      // row1（宽10）col8
+            if (f.CurRow != 1 || f.CurCol != 8) return false;
+            f.Press(GAct.Down);                                      // row2（宽9）col8
+            if (f.CurRow != 2 || f.CurCol != 8) return false;
+            f.Press(GAct.Down); f.Press(GAct.Down);                 // row4（宽9）col8
+            if (f.CurRow != 4 || f.CurCol != 8) return false;
+            f.Press(GAct.Down);                                      // row5（宽8）→ 列钳制到 7
+            if (f.CurRow != 5 || f.CurCol != 7) return false;
+            // ③ 命令列贴行：回到 row2 末格（col8）右移 → 命令列 0（返回）；左移回 row2 col8
+            for (int i = 0; i < 3; i++) f.Press(GAct.Up);           // row5→row2（列 7 仍合法）
+            f.Press(GAct.Right);                                     // row2 col8（宽9末格）
+            f.Press(GAct.Right);                                     // 末格右移 → 命令列 0
+            if (f.CmdIndex != 0 || f.CurRow != 2) return false;
+            f.Press(GAct.Left);
+            if (f.CmdIndex != -1 || f.CurRow != 2 || f.CurCol != 8) return false;
+            // row4 末格右移 → 命令列 2（终止）；命令列内上下移动且越界不动
+            f.Press(GAct.Down); f.Press(GAct.Down);                 // row4 col8（宽9末格）
+            f.Press(GAct.Right);
+            if (f.CmdIndex != 2) return false;
+            f.Press(GAct.Up);
+            if (f.CmdIndex != 1) return false;
+            f.Press(GAct.Down); f.Press(GAct.Down);
+            if (f.CmdIndex != 2) return false;                      // 钳制不越过「终止」
+            f.Press(GAct.Left);
+            if (f.CmdIndex != -1 || f.CurRow != 4) return false;
+            // ④ 非贴行末格右移=原地（原版阶梯无第 11 格）：row0（宽10）col9 右移不动
+            var g = new RecordFlow();
+            g.Press(GAct.Confirm); g.Press(GAct.Confirm);
+            for (int i = 0; i < 9; i++) g.Press(GAct.Right);        // row0 col9
+            g.Press(GAct.Right);                                     // 行末右移：不动且不进命令列
+            if (g.CurRow != 0 || g.CurCol != 9 || g.CmdIndex != -1) return false;
+            g.Press(GAct.Down);                                      // row1 col9（宽10 末格）右移也不动
+            g.Press(GAct.Right);
+            if (g.CurRow != 1 || g.CurCol != 9 || g.CmdIndex != -1) return false;
+            g.Press(GAct.Down); g.Press(GAct.Down);                 // row3（宽9）col9→钳 8
+            if (g.CurRow != 3 || g.CurCol != 8) return false;
+            g.Press(GAct.Right);
+            if (g.CmdIndex != 1) return false;                       // row3 贴「继续」
+            // ⑤ 码位=格位数字：row6（宽8）col7 确认 → 码首位 7
+            var h = new RecordFlow();
+            h.Press(GAct.Confirm); h.Press(GAct.Confirm);
+            for (int i = 0; i < 6; i++) h.Press(GAct.Down);         // row6
+            for (int i = 0; i < 7; i++) h.Press(GAct.Right);        // col7（宽8末格）
+            h.Press(GAct.Confirm);
+            return h.Code.Count == 1 && h.Code[0] == 7;
+        });
+        Check("CL-27 START 同效推进（P-07 实证）：登记/槽位/菜单/从哪开始/速度各确认点 START 与 A 等价", () =>
+        {
+            // ① 登记记录屏：START（Menu）→ 槽位屏
+            var f = new RecordFlow();
+            f.Press(GAct.Menu);
+            if (f.Cur != RecordFlow.Phase.SlotSelect) return false;
+            // ② 槽位屏：START → 码录入
+            f.Press(GAct.Menu);
+            if (f.Cur != RecordFlow.Phase.CodeEntry) return false;
+            // ③ 四位后 START → 管理菜单；菜单屏 START = 确认 → 从哪个记录开始
+            for (int i = 0; i < 4; i++) f.Press(GAct.Confirm);
+            f.Press(GAct.Menu);
+            if (f.Cur != RecordFlow.Phase.Menu) return false;
+            f.Press(GAct.Menu);                                     // ▶开始游戏
+            if (f.Cur != RecordFlow.Phase.WhichStart) return false;
+            // ④ 从哪个记录开始：START → 速度；速度屏 START → 完成 + 开局请求
+            f.Press(GAct.Menu);
+            if (f.Cur != RecordFlow.Phase.Speed) return false;
+            f.Press(GAct.Menu);
+            return f.Cur == RecordFlow.Phase.Done && f.WantsNewGame;
+        });
+        // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/廊柱/御座中轴/宫门台阶）=====
+        Check("CL-28 宫殿形制：御座居中轴（H 块 cols10-13 rows4-5）+ 全图左右镜像对称 + 献帝御前", () =>
+        {
+            var p = main.Db.GetMap("xuzhou_palace");
+            if (p == null) return false;
+            var t = p.Tiles;
+            // ① 御座块：cols10-13 × rows4-5 四格皆 H，中轴缝=11.5（w=24 的中心），献帝 (12,7) 御前
+            for (int y = 4; y <= 5; y++)
+                for (int x = 10; x <= 13; x++)
+                    if (t[y][x] != 'H') return false;
+            // ② 全图左右镜像对称（宏大对称=本形制第一判据；NPC/触发器坐标另行保持 CL-03）
+            for (int y = 0; y < p.H; y++)
+                for (int x = 0; x < p.W / 2; x++)
+                    if (t[y][x] != t[y][p.W - 1 - x]) return false;
+            // ③ 御前可走：献帝身下红毯、触发格石地（站位/触发不落阻断瓦）
+            if (t[7][12] != 'K' || t[7][14] != 'P') return false;
+            // ④ 廊柱対列：rows3-13，cols2/3 与 cols20/21 成对朱柱（对称双列）
+            for (int y = 3; y <= 13; y++)
+                if (t[y][2] != 'C' || t[y][3] != 'C' || t[y][20] != 'C' || t[y][21] != 'C') return false;
+            // ⑤ 后部层次：华带(B)row1 → 重檐(R)row2 → 檐柱(C)row3 → 宝座(H)rows4-5 → 台基前阶(S)row6
+            if (t[1][12] != 'B' || t[2][12] != 'R' || t[3][12] != 'C' || t[6][11] != 'S' || t[6][12] != 'S') return false;
+            // ⑥ 地坪材质分区：御道红毯 K cols10-13、余处汉白玉 P
+            if (t[8][11] != 'K' || t[10][18] != 'P') return false;
+            return true;
+        });
+        Check("CL-28 宫殿入口：宫门居双中轴 G@(11,14)/(12,14) + 门内台阶 + 出生点/入宫点可走 + 出口对齐", () =>
+        {
+            var p = main.Db.GetMap("xuzhou_palace");
+            if (p == null) return false;
+            var t = p.Tiles;
+            if (t[14][11] != 'G' || t[14][12] != 'G') return false;   // 宫门双扇骑中轴缝
+            if (t[13][11] != 'S' || t[13][12] != 'S') return false;   // 门内台阶踏步（主入口仪式感）
+            if (t[12][11] != 'K') return false;                       // 出生点（11,12）御道红毯
+            if (t[13][11] != 'S') return false;                       // 入宫点（11,13）台阶
+            var ex = p.Exits.Where(e => e.Y == 14).ToList();          // 出口与门同位
+            if (ex.Count != 2 || !ex.Any(e => e.X == 11) || !ex.Any(e => e.X == 12)) return false;
+            return true;
+        });
+        Check("CL-28 献帝形象：冕冠（玄漆冠板+旒珠）+ 明黄袍（NES 0x27）；曹操青袍主公巾不变", () =>
+        {
+            var g = QFace.FaceGrid("xianDi");
+            if (g[2, 23] != '3') return false;              // 玄漆平板冠板（区别于主公巾/束发箍）
+            if (g[6, 15] != '1') return false;              // 前旒珠（白）
+            if (QFace.AccentOf("xianDi") != 0x27) return false;               // 明黄袍色
+            // 对照：曹操维持青袍+主公巾既有形象（不得被误改）
+            if (QFace.AccentOf("caoCao") != 0x1A) return false;
+            var bg = QFace.FaceGrid("caoCao");
+            if (bg[9, 20] != '3') return false;            // 巾缘压发仍在（scarf 未被改成冕冠）
+            return true;
+        });
         // ===== ST-TX 文本层门禁 =====
         Check("文本表全键非空且无占位符形态", () =>
         {

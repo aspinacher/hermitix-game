@@ -98,20 +98,20 @@ public partial class IntroSequence : Node2D
 
         if (page.Illus > 0) DrawIllustration(page.Illus);
 
-        // ===== 底部横幅对话框（实证：x≈153-614/768、y≈441-662/720 等比放大）=====
-        var box = new Rect2(new Vector2(120, 645), new Vector2(1200, 210));
+        // ===== 底部横幅对话框（实证：x≈153-614/768、y≈441-662/720 等比放大 → 287-1151×551-828）=====
+        var box = new Rect2(new Vector2(287, 551), new Vector2(864, 277));
         DrawRect(box, Pal.Black, true);
         DrawRect(box, Pal.White, false, 4f);
 
-        float y = 712;
+        float y = 630;
         foreach (var line in page.Lines)
         {
-            DrawString(font, new Vector2(160, y), line, HorizontalAlignment.Left, 1120, 40, Pal.White);
-            y += 56;
+            DrawString(font, new Vector2(327, y), line, HorizontalAlignment.Left, 784, 40, Pal.White);
+            y += 64;
         }
         // ▼ 续页标记（闪烁）
         if (page.Wait && Mathf.FloorToInt((float)Time.GetTicksMsec() / 400f) % 2 == 0)
-            DrawString(font, new Vector2(1240, 830), "▼", HorizontalAlignment.Left, -1, 34, Pal.White);
+            DrawString(font, new Vector2(1091, 800), "▼", HorizontalAlignment.Left, -1, 34, Pal.White);
     }
 
     // ===== 三组 NES 风插图（Q 版自绘资产，非 ROM 提取物）=====

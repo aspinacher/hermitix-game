@@ -114,6 +114,8 @@ public partial class RecordCodeScene : Node2D
     }
 
     // ===== 画面：记录码录入「请输入你的记录码」（§3.4）=====
+    // 阶梯网格行宽 10,10,9,9,9,8,8,8,8,7（实证 B+S）；命令列贴右侧 rows2-4 缺列位；
+    // ▶ 光标紧贴当前格位左侧；码位=格位数字（下划线槽式，实证 row5/row6）。
     private void DrawCodeEntry(Font font)
     {
         string prompt = T2.T("record.prompt");
@@ -121,52 +123,62 @@ public partial class RecordCodeScene : Node2D
         DrawString(font, new Vector2((1440 - pz.X) / 2f, 120), prompt,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
 
-        // 四位记录码：已录入位 + 当前位闪烁下划线（码位正下方）
+        // 四位记录码：下划线槽 + 已录入位数字（实证：码位 row5 cols14-17、下划线 row6 同位）
         float cw = 54;
-        var codeOrigin = new Vector2((1440 - cw * 4) / 2f, 165);
+        var codeOrigin = new Vector2((1440 - cw * 4) / 2f, 180);
         for (int i = 0; i < 4; i++)
         {
             var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, 70));
-            FcWin.Box(this, cell, 2f);
             bool filled = i < _flow.Code.Count;
-            bool cursor = i == _flow.Code.Count && Blink;
             if (filled)
                 DrawString(font, cell.Position + new Vector2(cw * 0.28f, 50), _flow.Code[i].ToString(),
                     HorizontalAlignment.Left, -1, 44, Pal.TextMain);
-            else if (cursor)
-                DrawRect(new Rect2(cell.Position + new Vector2(10, 62), new Vector2(cw - 20, 4)), Pal.Accent, true);
+            DrawRect(new Rect2(cell.Position + new Vector2(6, 64), new Vector2(cw - 12, 4)), Pal.TextDim, true);
         }
 
-        // 0-9 网格（十行，每行 0-9；阶梯行宽归 CL-26）
-        const int cols = 10, rows = 10, cellW = 62, cellH = 42;
-        var grid = new Vector2(330, 330);
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < cols; c++)
+        // 阶梯数字网格（每行行宽=RowWidths[r]，格位数字 k=0..w-1）
+        const int cellW = 60, cellH = 30;
+        var grid = new Vector2(330, 320);
+        for (int r = 0; r < RecordFlow.GridRows; r++)
+        {
+            int w = _flow.RowWidth(r);
+            float rowY = grid.Y + r * cellH;
+            for (int c = 0; c < w; c++)
             {
-                var p = grid + new Vector2(c * cellW, r * cellH);
+                var p = grid + new Vector2(c * cellW, rowY);
                 bool on = _flow.CmdIndex < 0 && _flow.CurRow == r && _flow.CurCol == c;
-                DrawString(font, p, c.ToString(), HorizontalAlignment.Left, -1, 30, on ? Pal.White : Pal.TextDim);
+                DrawString(font, p, c.ToString(), HorizontalAlignment.Left, -1, 28, on ? Pal.White : Pal.TextDim);
             }
+        }
 
-        // ▶ 光标：网格内时置当前格位左侧（§3.4「第 1 行格位 0 左侧」）；命令列时置其左侧
+        // 命令列（返回/继续/终止）：贴 rows2-4 的缺列位（grid 右邻第 10 格槽）
+        string[] cmds = { T2.T("record.back"), T2.T("record.cont"), T2.T("record.end") };
+        float cmdX = grid.X + 9 * cellW;
+        for (int i = 0; i < cmds.Length; i++)
+        {
+            int row = RecordFlow.CmdRowFirst + i;
+            var p = new Vector2(cmdX, grid.Y + row * cellH + 24);
+            bool on = _flow.CmdIndex == i;
+            DrawString(font, p, cmds[i], HorizontalAlignment.Left, -1, 28, on ? Pal.White : Pal.TextMain);
+        }
+
+        // ▶ 光标：网格内置当前格位紧左侧；命令列置其左侧（实证 0x7B 左向三角）
         if (Blink)
         {
             if (_flow.CmdIndex < 0)
-                DrawString(font, grid + new Vector2(_flow.CurCol * cellW - 44, _flow.CurRow * cellH + 30),
-                    "▶", HorizontalAlignment.Left, -1, 30, Pal.MenuCursor);
+                DrawString(font, grid + new Vector2(_flow.CurCol * cellW - 36, _flow.CurRow * cellH + 24),
+                    "▶", HorizontalAlignment.Left, -1, 28, Pal.MenuCursor);
             else
-                DrawString(font, grid + new Vector2(cols * cellW + 6, (_flow.CmdIndex + 2) * cellH + 30),
-                    "▶", HorizontalAlignment.Left, -1, 30, Pal.MenuCursor);
+                DrawString(font, new Vector2(cmdX - 36, grid.Y + (RecordFlow.CmdRowFirst + _flow.CmdIndex) * cellH + 24),
+                    "▶", HorizontalAlignment.Left, -1, 28, Pal.MenuCursor);
         }
 
-        // 命令列（原作：返回/继续/终止 贴网格右侧）
-        string[] cmds = { T2.T("record.back"), T2.T("record.cont"), T2.T("record.end") };
-        for (int i = 0; i < cmds.Length; i++)
-        {
-            var p = grid + new Vector2(cols * cellW + 50, (i + 2) * cellH);
-            bool on = _flow.CmdIndex == i;
-            DrawString(font, p, cmds[i], HorizontalAlignment.Left, -1, 30, on ? Pal.White : Pal.TextMain);
-        }
+        // 键位提示（E：PC 移植必需；原作无键鼠，显示当前键位映射便于操作）
+        string hint = T2.T("input.confirm") + " 确认　" + T2.T("input.cancel") + " 取消　"
+                    + T2.T("input.menu") + " 菜单";
+        var hz = font.GetStringSize(hint, HorizontalAlignment.Left, -1, 24);
+        DrawString(font, new Vector2((1440 - hz.X) / 2f, 850), hint,
+            HorizontalAlignment.Left, -1, 24, Pal.TextDim);
     }
 
     // ===== 画面：记录管理菜单 4 项（§3.5，START 后）=====

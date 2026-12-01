@@ -210,6 +210,65 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        if (mapId == "chain")
+        {
+            // 全链走查（第一章入口可玩性回归）：标题→登记记录→槽位→码录入 0146→START→管理菜单
+            // →从哪个记录开始→速度→序章 21 页→徐州城宫殿。逐步落截图供人工核对。
+            ShowTitle();
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            SaveShot(ChainShot(pngPath, "01_title"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 标题 → 登记记录
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(ChainShot(pngPath, "02_register"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 登记哪个记录
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(ChainShot(pngPath, "03_slot"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 记录码录入
+            await ToSignal(GetTree().CreateTimer(0.5), "timeout");
+            SaveShot(ChainShot(pngPath, "04_codeentry"));
+            // 实录码 0146：格位 0/1/4/6（行 0 宽 10，均可直达；码位=格位数字）
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 格位 0 → 首位 0
+            await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Right);
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 格位 1 → 次位 1
+            await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+            for (int i = 0; i < 3; i++) Wanxiang.Core.Input.InjectPress(GAct.Right);
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 格位 4 → 第三位 4
+            await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+            for (int i = 0; i < 2; i++) Wanxiang.Core.Input.InjectPress(GAct.Right);
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 格位 6 → 第四位 6
+            await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+            SaveShot(ChainShot(pngPath, "05_code_full"));
+            Wanxiang.Core.Input.InjectPress(GAct.Menu);             // START → 记录管理菜单
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(ChainShot(pngPath, "06_menu"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 开始游戏 → 从哪个记录开始
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(ChainShot(pngPath, "07_whichstart"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 速度（默认中）
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(ChainShot(pngPath, "08_speed"));
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → NewGame → 序章剧情
+            await ToSignal(GetTree().CreateTimer(2.0), "timeout");
+            SaveShot(ChainShot(pngPath, "09_intro"));
+            // 序章 21 页：打字 ~42 字/秒；每 1.6s 补确认（推进 ▼ 等待页与已打完页）
+            for (int i = 0; i < 36; i++)
+            {
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+                await ToSignal(GetTree().CreateTimer(1.6), "timeout");
+            }
+            // 序章末页 → 徐州宫殿：「来到了X。」消息窗 → 确认进图
+            for (int i = 0; i < 3; i++)
+            {
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+                await ToSignal(GetTree().CreateTimer(0.5), "timeout");
+            }
+            await ToSignal(GetTree().CreateTimer(1.2), "timeout");
+            SaveShot(ChainShot(pngPath, "10_palace"));
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "battle")
         {
             State.NewGame(Db);
@@ -237,6 +296,14 @@ public partial class Main : Node
         SaveShot(pngPath);
         await ToSignal(GetTree().CreateTimer(0.3), "timeout");
         GetTree().Quit();
+    }
+
+    /// <summary>chain 走查的分步截图路径：<去扩展名>_<tag>.png。</summary>
+    private static string ChainShot(string basePath, string tag)
+    {
+        int dot = basePath.LastIndexOf('.');
+        string stem = dot > 0 ? basePath[..dot] : basePath;
+        return stem + "_" + tag + ".png";
     }
 
     private void SaveShot(string path)
