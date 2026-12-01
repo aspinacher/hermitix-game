@@ -104,12 +104,30 @@ public sealed class NpcDef
     public List<string> Dialog { get; set; } = new();
 }
 
-public sealed class ExitDef { public int X { get; set; } public int Y { get; set; } public string ToMap { get; set; } = ""; public int ToX { get; set; } public int ToY { get; set; } }
+public sealed class ExitDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string ToMap { get; set; } = "";
+    /// <summary>落点坐标；-1=未指定 → 落目标图 <see cref="MapDef.Spawn"/> 出生点（CL-30）。</summary>
+    public int ToX { get; set; }
+    public int ToY { get; set; }
+}
+
+/// <summary>地图出生点（CL-30）：本地图默认落点（入图未指定落点时落此；界内且可走，Validate 强校验）。</summary>
+public sealed class SpawnDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+}
 
 public sealed class TriggerDef
 {
     public int X { get; set; }
     public int Y { get; set; }
+    /// <summary>触发区域宽/高（CL-30，格；缺省 1=踩单格触发，行为不变）。区域=(X..X+W, Y..Y+H)。</summary>
+    public int W { get; set; } = 1;
+    public int H { get; set; } = 1;
     public string Flag { get; set; } = "";
     public List<string> Before { get; set; } = new();
     public List<string> After { get; set; } = new();
@@ -129,6 +147,8 @@ public sealed class MapDef
     public int W { get; set; }
     public int H { get; set; }
     public List<string> Tiles { get; set; } = new();   // 行字符串网格
+    /// <summary>本地图默认出生点（CL-30）：出/入图未显式指定落点时落此；缺省 null=无（Validate 界内可走强校验）。</summary>
+    public SpawnDef? Spawn { get; set; }
     public List<NpcDef> Npcs { get; set; } = new();
     public List<ExitDef> Exits { get; set; } = new();
     public List<TriggerDef> Triggers { get; set; } = new();
@@ -235,6 +255,7 @@ public sealed class Data
     /// <summary>加载期校验：核心契约（空 id/名字、负值、死链）一律落地即拦。</summary>
     public void Validate()
     {
+        var mapIds = new HashSet<string>();
         foreach (var g in Generals)
         {
             if (string.IsNullOrEmpty(g.Id) || string.IsNullOrEmpty(g.Name)) Errors.Add($"武将空 id/name: {g.Id}");
@@ -244,15 +265,31 @@ public sealed class Data
         foreach (var m in Maps)
         {
             if (string.IsNullOrEmpty(m.Id) || string.IsNullOrEmpty(m.Name)) Errors.Add($"地图空 id/name");
+            if (!mapIds.Add(m.Id)) Errors.Add($"地图 id 重复: {m.Id}");
             if (m.W <= 0 || m.H <= 0 || m.Tiles.Count != m.H) Errors.Add($"地图尺寸/网格不符: {m.Id}");
-            else foreach (var row in m.Tiles)
-                if (row.Length != m.W) { Errors.Add($"地图行宽不符: {m.Id}"); break; }
-            foreach (var e in m.Exits)
-                if (GetMap(e.ToMap) == null) Errors.Add($"地图 {m.Id} 出口死链: {e.ToMap}");
+            else
+            {
+                foreach (var row in m.Tiles)
+                    if (row.Length != m.W) { Errors.Add($"地图行宽不符: {m.Id}"); break; }
+                // CL-30 瓦片字符全覆盖：地图每字符须登记 tiles.json（通行/贴图双死链一次拦）
+                foreach (var row in m.Tiles)
+                    foreach (var c in row)
+                        if (Assets.Tile(c) == null) Errors.Add($"地图 {m.Id} 瓦片字符未登记 tiles.json: '{c}'");
+            }
+            bool dim = m.W > 0 && m.H > 0;
+            // CL-30 出生点：界内 + 可走（阻断格不可出生）
+            if (m.Spawn != null && dim)
+            {
+                if (m.Spawn.X < 0 || m.Spawn.Y < 0 || m.Spawn.X >= m.W || m.Spawn.Y >= m.H)
+                    Errors.Add($"地图 {m.Id} 出生点越界: ({m.Spawn.X},{m.Spawn.Y}) 越出 {m.W}x{m.H}");
+                else if (Assets.TileBlocked(m.Tiles[m.Spawn.Y][m.Spawn.X]))
+                    Errors.Add($"地图 {m.Id} 出生点落阻断格: ({m.Spawn.X},{m.Spawn.Y})'{m.Tiles[m.Spawn.Y][m.Spawn.X]}'");
+            }
+            foreach (var e in m.Exits) ValidateLanding(m, $"出口({e.X},{e.Y})", e.ToMap, e.ToX, e.ToY);
             foreach (var n in m.Npcs)
             {
                 if (string.IsNullOrEmpty(n.Name)) Errors.Add($"地图 {m.Id} NPC 空名");
-                if (m.W > 0 && m.H > 0 && (n.X < 0 || n.Y < 0 || n.X >= m.W || n.Y >= m.H))
+                if (dim && (n.X < 0 || n.Y < 0 || n.X >= m.W || n.Y >= m.H))
                     Errors.Add($"地图 {m.Id} NPC 坐标越界: {n.Name}({n.X},{n.Y}) 越出 {m.W}x{m.H}");
                 // CL-24/29：NPC 外观死链——头像须命中 characters.json（贴图条目），role 须命中 npc_roles.json
                 if (n.Face.Length > 0)
@@ -262,19 +299,74 @@ public sealed class Data
                 }
                 if (Assets.NpcRole(n.Role) == null) Errors.Add($"地图 {m.Id} NPC 角色外观清单缺 role: {n.Name}→{n.Role}");
             }
-            if (m.W > 0 && m.H > 0)
-                foreach (var t in m.Triggers)
-                    if (t.X < 0 || t.Y < 0 || t.X >= m.W || t.Y >= m.H)
-                        Errors.Add($"地图 {m.Id} 触发器坐标越界: {t.Flag}({t.X},{t.Y}) 越出 {m.W}x{m.H}");
+            foreach (var t in m.Triggers)
+            {
+                // CL-30 触发区域：w/h≥1 且区域整体界内（缺省 1×1=踩单格触发，行为不变）
+                if (t.W < 1 || t.H < 1) Errors.Add($"地图 {m.Id} 触发区域尺寸非正: {t.Flag}({t.W}x{t.H})");
+                if (t.X < 0 || t.Y < 0 || (dim && (t.X + t.W > m.W || t.Y + t.H > m.H)))
+                    Errors.Add($"地图 {m.Id} 触发区域越界: {t.Flag}({t.X},{t.Y} {t.W}x{t.H}) 越出 {m.W}x{m.H}");
+                if (t.Battle != null)
+                    foreach (var en in t.Battle.Enemies)
+                        if (Monsters.FirstOrDefault(x => x.Id == en) == null) Errors.Add($"地图 {m.Id} 触发器敌将死链: {t.Flag}→{en}");
+                foreach (var id in t.JoinIds)
+                    if (Generals.FirstOrDefault(x => x.Id == id) == null) Errors.Add($"地图 {m.Id} 入队死链: {t.Flag}→{id}");
+                foreach (var id in t.LeaveIds)
+                    if (Generals.FirstOrDefault(x => x.Id == id) == null) Errors.Add($"地图 {m.Id} 离队死链: {t.Flag}→{id}");
+                if (t.Warp != null) ValidateLanding(m, $"触发 warp({t.Flag})", t.Warp.ToMap, t.Warp.ToX, t.Warp.ToY);
+            }
+            foreach (var enc in m.Encounters)
+            {
+                if (enc.Rate < 0 || enc.Rate > 100)
+                    Errors.Add($"地图 {m.Id} 遇敌率越界(0-100): {enc.Name}({enc.Rate})");
+                foreach (var c in enc.Chars)
+                    if (Assets.Tile(c) == null) Errors.Add($"地图 {m.Id} 遇敌地形字符未登记 tiles.json: '{c}'");
+                foreach (var en in enc.Enemies)
+                    if (Monsters.FirstOrDefault(x => x.Id == en) == null) Errors.Add($"地图 {m.Id} 遇敌敌将死链: {enc.Name}→{en}");
+            }
         }
         foreach (var c in Chapters)
         {
             if (string.IsNullOrEmpty(c.Id) || string.IsNullOrEmpty(c.Title)) Errors.Add($"章节空 id/title: {c.Id}");
-            if (GetMap(c.StartMap) == null) Errors.Add($"章节起始图死链: {c.Id}→{c.StartMap}");
+            if (Maps.FirstOrDefault(x => x.Id == c.StartMap) == null) Errors.Add($"章节起始图死链: {c.Id}→{c.StartMap}");
+            else
+            {
+                var sm = Maps.First(x => x.Id == c.StartMap);
+                if (sm.W > 0 && sm.H > 0)
+                {
+                    if (c.StartX < 0 || c.StartY < 0 || c.StartX >= sm.W || c.StartY >= sm.H)
+                        Errors.Add($"章节 {c.Id} 起始坐标越界: ({c.StartX},{c.StartY}) 越出 {sm.W}x{sm.H}");
+                    else if (Assets.TileBlocked(sm.Tiles[c.StartY][c.StartX]))
+                        Errors.Add($"章节 {c.Id} 起始落阻断格: ({c.StartX},{c.StartY})'{sm.Tiles[c.StartY][c.StartX]}'");
+                }
+            }
         }
         ValidateTactics();
         ValidateFormations();
         ValidateItems();
+    }
+
+    /// <summary>
+    /// 传送落点校验（CL-30：出/入图传送点统一口径）——目标图存在；
+    /// ToX/ToY=-1=未指定 → 落目标图出生点（须有 spawn）；否则落点界内 + 可走（阻断格不可落）。
+    /// </summary>
+    private void ValidateLanding(MapDef from, string what, string toMap, int toX, int toY)
+    {
+        var to = Maps.FirstOrDefault(x => x.Id == toMap);
+        if (to == null) { Errors.Add($"地图 {from.Id} {what} 死链: {toMap}"); return; }
+        if (toX < 0 || toY < 0)
+        {
+            if (to.Spawn == null)
+                Errors.Add($"地图 {from.Id} {what} 未指定落点且目标图 {toMap} 无出生点(spawn)");
+            return;
+        }
+        if (to.W <= 0 || to.H <= 0) return;   // 目标图尺寸已由其它校验拦
+        if (toX >= to.W || toY >= to.H)
+        {
+            Errors.Add($"地图 {from.Id} {what} 落点越界: {toMap}({toX},{toY}) 越出 {to.W}x{to.H}");
+            return;
+        }
+        if (Assets.TileBlocked(to.Tiles[toY][toX]))
+            Errors.Add($"地图 {from.Id} {what} 落阻断格: {toMap}({toX},{toY})'{to.Tiles[toY][toX]}'");
     }
 
     /// <summary>
@@ -325,7 +417,7 @@ public sealed class Data
         foreach (var m in Maps)
             foreach (var t in m.Triggers)
                 foreach (var gid in t.GiveItems)
-                    if (GetItem(gid) == null) Errors.Add($"地图 {m.Id} 触发器道具死链: {t.Flag}→{gid}");
+                    if (Items.FirstOrDefault(x => x.Id == gid) == null) Errors.Add($"地图 {m.Id} 触发器道具死链: {t.Flag}→{gid}");
     }
 
     /// <summary>

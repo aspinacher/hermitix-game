@@ -9,7 +9,7 @@ using Input = Wanxiang.Core.Input;
 namespace Wanxiang.Scenes;
 
 /// <summary>
-/// 战斗场景（1440×900 基准）：FC 原作战场分区——敌军上区、我军下区、
+/// 战斗场景（CL-30：布局基准=Rules.ViewportW×H，默认 1440×900）：FC 原作战场分区——敌军上区、我军下区、
 /// 指令窗右下、消息窗底部（64,722,1312,150）。逻辑全部在 BattleEngine，本类只做表现与输入编排。
 /// </summary>
 public partial class BattleScene : Node2D
@@ -335,7 +335,7 @@ public partial class BattleScene : Node2D
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 1440, 900), Pal.Black, true);
+        DrawRect(new Rect2(0, 0, Rules.ViewportW, Rules.ViewportH), Pal.Black, true);
         var font = FontService.Resolve();
         var spec = _eng.Spec;
 

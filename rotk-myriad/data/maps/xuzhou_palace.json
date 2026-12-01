@@ -21,6 +21,10 @@
   "WPCCPPPPPPSSSSPPPPPPCCPW",
   "WWWWWWWWWWWGGWWWWWWWWWWW"
  ],
+ "spawn": {
+  "x": 11,
+  "y": 13
+ },
  "npcs": [
   {
    "x": 12,

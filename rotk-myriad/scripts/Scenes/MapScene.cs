@@ -9,14 +9,13 @@ using Input = Wanxiang.Core.Input;
 namespace Wanxiang.Scenes;
 
 /// <summary>
-/// 地图场景（1440×900 基准）：60px 瓦片，城镇整屏 24×15，大地图跟随相机裁边际。
+/// 地图场景（CL-30：布局基准=Rules.ViewportW×H，默认 1440×900）：60px 瓦片，城镇整屏 24×15，大地图跟随相机裁边际。
 /// 原作风貌：地图整屏无 HUD；消息/菜单全部走 UiStack 模态层；
 /// 设施（宿屋/武器店/道具店/训练所/民居存档）、出口、事件触发器、区域遇敌即核心流程。
 /// </summary>
 public partial class MapScene : Node2D
 {
     public const int Cell = 60;
-    private const float MoveTime = 0.15f;
 
     private MapDef _map = null!;
     private Vector2 _fromPx;      // 移动起点（格）
@@ -55,18 +54,21 @@ public partial class MapScene : Node2D
     private Vector2 CamOffset()
     {
         var p = PlayerPixel();
-        float mx = Mathf.Max(0, _map.W * Cell - 1440f);
-        float my = Mathf.Max(0, _map.H * Cell - 900f);
-        return new Vector2(Mathf.Clamp(p.X + Cell * 0.5f - 720f, 0, mx),
-                           Mathf.Clamp(p.Y + Cell * 0.5f - 450f, 0, my));
+        float mx = Mathf.Max(0, _map.W * Cell - Rules.ViewportW);
+        float my = Mathf.Max(0, _map.H * Cell - Rules.ViewportH);
+        return new Vector2(Mathf.Clamp(p.X + Cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx),
+                           Mathf.Clamp(p.Y + Cell * 0.5f - Rules.ViewportH * 0.5f, 0, my));
     }
 
-    private bool Blocked(int x, int y)
+    /// <summary>
+    /// 通行判定（CL-30 配置化）：界外=阻断；格字符经 <see cref="Assets.TileBlocked"/> 读
+    /// tiles.json 的 blocked 字段（未登记=阻断）。原硬编码阻断集 '~T^#HWBRC' 已逐字符迁入 tiles.json。
+    /// 静态纯函数（同 <see cref="NpcFacing"/>）供地图初始化校验与 selftest 走查复用。
+    /// </summary>
+    public static bool Blocked(MapDef map, int x, int y)
     {
-        if (x < 0 || y < 0 || x >= _map.W || y >= _map.H) return true;
-        char c = _map.Tiles[y][x];
-        // CL-28：宫殿瓦片宫墙/华带/重檐/廊柱/宝座阻断；汉白玉地/红毯/台阶/宫门可走
-        return c is '~' or 'T' or '^' or '#' or 'H' or 'W' or 'B' or 'R' or 'C';
+        if (x < 0 || y < 0 || x >= map.W || y >= map.H) return true;
+        return Assets.TileBlocked(map.Tiles[y][x]);
     }
 
     // ===== 主循环 =====
@@ -81,7 +83,7 @@ public partial class MapScene : Node2D
         {
             // CL-15：步进耗时吃坐骑移动倍率（赤兎馬 2 倍=每步耗时减半；地图相机随插值跟随，无需另改）
             float mul = (float)Main.I.State.MoveSpeedMul(Main.I.Db);
-            _mt += (float)delta / (MoveTime / Math.Max(0.25f, mul));
+            _mt += (float)delta / (Rules.MoveTime / Math.Max(0.25f, mul));
             if (_mt >= 1f) FinishStep();
             return;
         }
@@ -102,7 +104,7 @@ public partial class MapScene : Node2D
         _fx = dx; _fy = dy;                   // CL-11：面向=最近一次移动方向
         var st = Main.I.State;
         int nx = st.X + dx, ny = st.Y + dy;
-        if (Blocked(nx, ny)) return;
+        if (Blocked(_map, nx, ny)) return;
         _fromPx = new Vector2(st.X, st.Y);
         st.X = nx; st.Y = ny;
         _mt = 0f;
@@ -122,7 +124,9 @@ public partial class MapScene : Node2D
             Main.I.EnterMap(ex.ToMap, ex.ToX, ex.ToY);
             return;
         }
-        var tg = _map.Triggers.FirstOrDefault(t => t.X == st.X && t.Y == st.Y);
+        // CL-30：触发区域=（X..X+W, Y..Y+H），缺省 1×1=踩单格触发（行为不变）
+        var tg = _map.Triggers.FirstOrDefault(t =>
+            st.X >= t.X && st.X < t.X + t.W && st.Y >= t.Y && st.Y < t.Y + t.H);
         if (tg != null && !st.HasFlag(tg.Flag))
         {
             FireTrigger(tg);
@@ -334,12 +338,12 @@ private void Formation()
 
     private void Inn()
     {
-        Main.I.Ui.ShowMenu(T2.T("shop.inn"), new List<string> { T2.T("field.innPrice", 10), T2.T("common.leave") }, pick =>
+        Main.I.Ui.ShowMenu(T2.T("shop.inn"), new List<string> { T2.T("field.innPrice", Rules.InnPrice), T2.T("common.leave") }, pick =>
         {
             if (pick != 0) return;
             var st = Main.I.State;
-            if (st.Gold < 10) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
-            st.Gold -= 10;
+            if (st.Gold < Rules.InnPrice) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
+            st.Gold -= Rules.InnPrice;
             st.HealAll();
             Main.I.Ui.ShowMessages(new List<string> { T2.T("field.restOk") });
         });
@@ -347,12 +351,12 @@ private void Formation()
 
     private void Training()
     {
-        Main.I.Ui.ShowMenu(T2.T("shop.training"), new List<string> { T2.T("field.trainPrice", 100), T2.T("common.leave") }, pick =>
+        Main.I.Ui.ShowMenu(T2.T("shop.training"), new List<string> { T2.T("field.trainPrice", Rules.TrainingPrice), T2.T("common.leave") }, pick =>
         {
             if (pick != 0) return;
             var st = Main.I.State;
-            if (st.Gold < 100) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
-            st.Gold -= 100;
+            if (st.Gold < Rules.TrainingPrice) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.goldLack") }); return; }
+            st.Gold -= Rules.TrainingPrice;
             var msgs = new List<string> { T2.T("field.trainOk") };
             foreach (var g in st.Party)
             {
@@ -547,7 +551,7 @@ private void Formation()
                 case "revive":
                     if (g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noReviveTarget") }); return; }
                     if (!st.RemoveItem(id, 1)) return;
-                    g.Hp = Math.Max(1, g.MaxHp / 2);   // 半血还生（E-原创，正本导入后回验）
+                    g.Hp = Math.Max(1, g.MaxHp / Rules.ReviveHpDivisor);   // 半血还生（E-原创，正本导入后回验；除数=rules.revive.hpDivisor）
                     Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemRevived", g.Name, def.Name) });
                     return;
                 case "heal":
@@ -692,8 +696,8 @@ private void Formation()
 
         int x0 = Mathf.FloorToInt(off.X / Cell) - 1;
         int y0 = Mathf.FloorToInt(off.Y / Cell) - 1;
-        int x1 = Mathf.CeilToInt((off.X + 1440f) / Cell) + 1;
-        int y1 = Mathf.CeilToInt((off.Y + 900f) / Cell) + 1;
+        int x1 = Mathf.CeilToInt((off.X + Rules.ViewportW) / Cell) + 1;
+        int y1 = Mathf.CeilToInt((off.Y + Rules.ViewportH) / Cell) + 1;
         for (int ty = Mathf.Max(0, y0); ty < Mathf.Min(_map.H, y1); ty++)
             for (int tx = Mathf.Max(0, x0); tx < Mathf.Min(_map.W, x1); tx++)
                 // CL-29：瓦片=贴图文件（tiles.json 登记，60×60 原生）；缺失记 Assets.Missing，不代码自绘
@@ -703,7 +707,7 @@ private void Formation()
         foreach (var npc in _map.Npcs)
         {
             var p = new Vector2(npc.X * Cell - off.X, npc.Y * Cell - off.Y);
-            if (p.X < -Cell || p.Y < -Cell || p.X > 1440 || p.Y > 900) continue;
+            if (p.X < -Cell || p.Y < -Cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
             if (npc.Face.Length > 0)
             {
                 // CL-29：有名有姓角色=characters.json 贴图（48×48 → 60px，与瓦片同格）

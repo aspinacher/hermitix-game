@@ -25,9 +25,13 @@ public static class SelfTest
         });
 
         Check("数据加载零违例", () => main.Db.Errors.Count == 0);
-        Check("开局按原作实证：徐州宫殿下 + 仅刘备", () => main.State.Party.Count == 1
+        Check("开局按原作实证：徐州宫殿下 + 仅刘备（rules.newGame 驱动：金 100/赤心丹 3/练火计）", () => main.State.Party.Count == 1
             && main.State.Party[0].Id == "liuBei"
-            && main.State.Map == "xuzhou_palace");
+            && main.State.Map == "xuzhou_palace"
+            && main.State.X == 11 && main.State.Y == 12
+            && main.State.Gold == 100
+            && main.State.Bag.TryGetValue("chiXinDan", out var c) && c == 3
+            && main.State.LearnedTactics.Contains("lianHuo"));
         Check("全部地图 NPC/触发器坐标界内（CL-01：越界即加载期拦死）", () =>
         {
             foreach (var m in main.Db.Maps)
@@ -47,11 +51,11 @@ public static class SelfTest
             if (world == null || city == null) return false;
             // 徐州城 → world1 出口落点 (7,8) 存在
             if (!city.Exits.Any(e => e.ToMap == "world1" && e.ToX == 7 && e.ToY == 8)) return false;
-            // 沿路 (7,14)→(19,14)→(19,15) 及触发格 (20,15) 均在界内且可走（非 ~T^#H）
+            // 沿路 (7,14)→(19,14)→(19,15) 及触发格 (20,15) 均在界内且可走（通行判定走配置：MapScene.Blocked）
             foreach (var (px, py) in new[] { (7, 14), (19, 14), (19, 15), (20, 15) })
             {
                 if (px < 0 || py < 0 || px >= world.W || py >= world.H) return false;
-                if (world.Tiles[py][px] is '~' or 'T' or '^' or '#' or 'H') return false;
+                if (MapScene.Blocked(world, px, py)) return false;
             }
             // 张飞立桥北端路尽头 (19,15)；加入触发格 (20,15) 桥东侧并肩位（CL-01 口径）
             var npc = world.Npcs.FirstOrDefault(n => n.Name == "张飞");
@@ -1254,6 +1258,146 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
                 foreach (var row in m.Tiles)
                     foreach (var c in row)
                         if (Assets.Tile(c) == null) return false;
+            return true;
+        });
+
+        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#HWBRC' 阻断、'=bDPKSG' 可走；未登记字符与界外一律阻断", () =>
+        {
+            foreach (char c in "~T^#HWBRC")
+                if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
+            foreach (char c in "=bDPKSG")
+                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
+            if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
+            // 实例走查：宫廷图宝座格阻断 / 汉白玉格可走 / 界外阻断
+            var palace = main.Db.GetMap("xuzhou_palace");
+            if (palace == null) return false;
+            if (palace.Tiles[4][10] != 'H' || !MapScene.Blocked(palace, 10, 4)) return false;
+            if (palace.Tiles[9][5] != 'P' || MapScene.Blocked(palace, 5, 9)) return false;
+            if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;
+            return true;
+        });
+
+        Check("CL-30 地图出生点配置化：三图 spawn 界内、可走，且与主入图落点一致；出口 -1=落目标图 spawn", () =>
+        {
+            var expect = new Dictionary<string, (int x, int y)>
+            {
+                ["xuzhou_palace"] = (11, 13),
+                ["xuzhou"] = (8, 8),
+                ["world1"] = (7, 8),
+            };
+            foreach (var (id, (ex, ey)) in expect)
+            {
+                var m = main.Db.GetMap(id);
+                if (m == null || m.Spawn == null || m.Spawn.X != ex || m.Spawn.Y != ey) return false;
+                if (MapScene.Blocked(m, m.Spawn.X, m.Spawn.Y)) return false;
+            }
+            // 现有出口均为显式落点且落点可走（含 world1→xuzhou 修正后的城门 (12,14)）
+            foreach (var m in main.Db.Maps)
+                foreach (var e in m.Exits)
+                {
+                    var to = main.Db.GetMap(e.ToMap);
+                    if (to == null) return false;
+                    if (e.ToX < 0 || e.ToY < 0) { if (to.Spawn == null) return false; continue; }
+                    if (e.ToX >= to.W || e.ToY >= to.H || MapScene.Blocked(to, e.ToX, e.ToY)) return false;
+                }
+            // 存量缺陷修复实证：world1→xuzhou 旧落点 (12,13)='H' 阻断格，现已改城门 (12,14)
+            var world = main.Db.GetMap("world1")!;
+            var back = world.Exits.First(e => e.ToMap == "xuzhou");
+            if (back.ToX != 12 || back.ToY != 14) return false;
+            if (main.Db.GetMap("xuzhou")!.Tiles[13][12] != 'H') return false;
+            return true;
+        });
+
+        Check("CL-30 地图边界校验：出生点/落点/触发区域/敌将与入队死链/遇敌率/图 id 重复——构造坏图逐一被 Data.Validate 拦", () =>
+        {
+            static MapDef Mk(string id) => new MapDef
+            {
+                Id = id, Name = id, W = 4, H = 2,
+                Tiles = new List<string> { "..^^", "..=^" },   // (0..1,'.')/(2,'=')可走，(3,0)(3,1)(2,1)='^'阻断
+            };
+            static Data D(params MapDef[] maps)
+            {
+                var d = new Data();
+                d.Maps.AddRange(maps);
+                return d;
+            }
+            bool Bad(params MapDef[] maps) { var d = D(maps); d.Validate(); return d.Errors.Count > 0; }
+
+            // ① 出生点越界 / ② 出生点落阻断格 (3,0)
+            var a = Mk("a"); a.Spawn = new SpawnDef { X = 9, Y = 0 };
+            if (!Bad(a)) return false;
+            var a2 = Mk("a"); a2.Spawn = new SpawnDef { X = 3, Y = 0 };
+            if (!Bad(a2)) return false;
+            // ③ 出口落点越界 / ④ 落阻断格 / ⑤ -1 未指定且目标无 spawn / ⑥ -1 有 spawn 放行
+            var b = Mk("b");
+            var a3 = Mk("a"); a3.Exits.Add(new ExitDef { X = 0, Y = 0, ToMap = "b", ToX = 9, ToY = 0 });
+            if (!Bad(a3, b)) return false;
+            var a4 = Mk("a"); a4.Exits.Add(new ExitDef { X = 0, Y = 0, ToMap = "b", ToX = 3, ToY = 0 });
+            if (!Bad(a4, b)) return false;
+            var a5 = Mk("a"); a5.Exits.Add(new ExitDef { X = 0, Y = 0, ToMap = "b", ToX = -1, ToY = -1 });
+            if (!Bad(a5, b)) return false;
+            b.Spawn = new SpawnDef { X = 0, Y = 0 };
+            if (!Bad(a3, b)) return false;
+            var dOk = D(a5, b); dOk.Validate();
+            if (dOk.Errors.Count > 0) return false;   // -1 落点 + 目标有 spawn = 放行
+            // ⑦ 触发区域越界（w=2 x=3 → 3+2>4）/ ⑧ 触发器敌将死链 / ⑨ 入队死链
+            var t1 = Mk("a"); t1.Triggers.Add(new TriggerDef { X = 3, Y = 0, W = 2, H = 1, Flag = "t1" });
+            if (!Bad(t1)) return false;
+            var t2 = Mk("a"); t2.Triggers.Add(new TriggerDef { X = 0, Y = 0, Flag = "t2", Battle = new BattleInfo { Enemies = new List<string> { "noMon" } } });
+            if (!Bad(t2)) return false;
+            var t3 = Mk("a"); t3.Triggers.Add(new TriggerDef { X = 0, Y = 0, Flag = "t3", JoinIds = new List<string> { "noGen" } });
+            if (!Bad(t3)) return false;
+            // ⑩ 遇敌率越界 / ⑪ 遇敌地形字符未登记 / ⑫ 遇敌敌将死链 / ⑬ 合法遇敌放行
+            var e1 = Mk("a"); e1.Encounters.Add(new EncounterDef { Name = "x", Rate = 120, Chars = "=", Enemies = new List<string>() });
+            if (!Bad(e1)) return false;
+            var e2 = Mk("a"); e2.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "Z", Enemies = new List<string>() });
+            if (!Bad(e2)) return false;
+            var e3 = Mk("a"); e3.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "=", Enemies = new List<string> { "noMon" } });
+            if (!Bad(e3)) return false;
+            var e4 = Mk("a"); e4.Encounters.Add(new EncounterDef { Name = "x", Rate = 50, Chars = "=", Enemies = new List<string> { "jiLing" } });
+            var d4 = D(e4);
+            d4.Monsters.Add(new MonsterDef { Id = "jiLing", Name = "紀靈" });
+            d4.Validate();
+            if (d4.Errors.Count > 0) return false;
+            // ⑭ 图 id 重复
+            if (!Bad(Mk("dup"), Mk("dup"))) return false;
+            // ⑮ 章节起始落阻断格 / 合法起点放行
+            var c1 = D(Mk("a"));
+            c1.Chapters.Add(new ChapterDef { Id = "c1", Title = "t", StartMap = "a", StartX = 3, StartY = 0 });
+            c1.Validate();
+            if (c1.Errors.Count == 0) return false;
+            var c2 = D(Mk("a"));
+            c2.Chapters.Add(new ChapterDef { Id = "c1", Title = "t", StartMap = "a", StartX = 0, StartY = 0 });
+            c2.Validate();
+            if (c2.Errors.Count > 0) return false;
+            return true;
+        });
+
+        Check("CL-30 规则表外置：rules.json 值与搬家前代码字面量逐一相符且合法域零违例（价格/节奏/上限/除数/开局）", () =>
+        {
+            if (Rules.Errors.Count > 0) return false;
+            if (Rules.ViewportW != 1440 || Rules.ViewportH != 900) return false;
+            if (Rules.MoveTime != 0.15f) return false;
+            if (Rules.CharsPerSecond != 42f || Rules.PageHold != 1.1f) return false;
+            if (Rules.SpeedScale.Count != 3 || Rules.SpeedScale[0] != 0.5f || Rules.SpeedScale[1] != 1f || Rules.SpeedScale[2] != 1.8f) return false;
+            if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;
+            if (Rules.BlinkHalfPeriod != 16f / 60f) return false;
+            if (Rules.InnPrice != 10 || Rules.TrainingPrice != 100) return false;
+            if (GameState.PartyMoveMax != 7 || GameState.PartyBattleMax != 5) return false;
+            if (Rules.DefeatGoldDivisor != 2 || Rules.DefeatFallbackMap != "world1") return false;
+            if (Rules.ReviveHpDivisor != 2 || Rules.DefendDamageDivisor != 2) return false;
+            if (Rules.GrowthHpBase != 16 || Rules.GrowthHpPerLv != 10 || Rules.GrowthHpPerStr != 3) return false;
+            if (Rules.GrowthMpBase != 4 || Rules.GrowthMpPerLv != 2 || Rules.GrowthMpPerInt != 2) return false;
+            if (Rules.GrowthLvUpHp != 10 || Rules.GrowthStatPerLvDivisor != 2) return false;
+            if (Rules.NewGameChapterId != "ch1" || Rules.NewGameGold != 100) return false;
+            if (Rules.NewGamePartyIds.Count != 1 || Rules.NewGamePartyIds[0] != "liuBei") return false;
+            if (!Rules.NewGameBag.TryGetValue("chiXinDan", out var n) || n != 3) return false;
+            if (Rules.NewGameTactics.Count != 1 || Rules.NewGameTactics[0] != "lianHuo") return false;
+            if (Rules.NewGameFallbackMap != "xuzhou_palace") return false;
+            // 开局消费链（规则驱动值的状态落地）由「开局按原作实证」断言在未污染态逐一核（本块在队尾，state 已被入队用例改写）
+            if (!main.State.Party.Any(g => g.Id == "liuBei")) return false;
+            if (!main.State.LearnedTactics.Contains("lianHuo")) return false;
+            if (!main.State.Bag.ContainsKey("chiXinDan")) return false;
             return true;
         });
 

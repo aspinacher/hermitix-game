@@ -75,8 +75,8 @@ public partial class IntroSequence : Node2D
         foreach (var l in page.Lines) len += l.Length;
         if (_chars < len)
         {
-            // 打字机：速度受记录码界面所选「快/中/慢」影响
-            _chars += (float)delta * 42f * Mathf.Max(0.1f, Main.I.TextSpeedScale);
+            // 打字机：速度受记录码界面所选「快/中/慢」影响（CL-30：节奏走 rules.text）
+            _chars += (float)delta * Rules.CharsPerSecond * Mathf.Max(0.1f, Main.I.TextSpeedScale);
             QueueRedraw();
             return;
         }
@@ -85,9 +85,9 @@ public partial class IntroSequence : Node2D
             if (Input.JustPressed(GAct.Confirm)) Advance();
             return;
         }
-        // 无 ▼ 页：短暂停顿后自动接续（原作实拍为自动清屏接下一页）
+        // 无 ▼ 页：短暂停顿后自动接续（原作实拍为自动清屏接下一页；CL-30：停顿走 rules.text.pageHold）
         _holdT += (float)delta;
-        if (_holdT > 1.1f || Input.JustPressed(GAct.Confirm)) Advance();
+        if (_holdT > Rules.PageHold || Input.JustPressed(GAct.Confirm)) Advance();
     }
 
     public override void _Draw()
@@ -95,7 +95,7 @@ public partial class IntroSequence : Node2D
         if (_finished || _idx < 0 || _idx >= _pages.Count) return;
         var page = _pages[_idx];
         var font = FontService.Resolve();
-        DrawRect(new Rect2(0, 0, 1440, 900), Pal.Black, true);
+        DrawRect(new Rect2(0, 0, Rules.ViewportW, Rules.ViewportH), Pal.Black, true);
 
         if (page.Illus > 0) DrawIllustration(page.Illus);
 

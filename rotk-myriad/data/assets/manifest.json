@@ -51,6 +51,13 @@
       "note": "瓦片贴图清单：瓦片字符→贴图路径（60×60；地图死链门禁源）"
     },
     {
+      "key": "rules",
+      "type": "rules",
+      "path": "data/rules.json",
+      "optional": false,
+      "note": "游戏规则配置（CL-30）：设施价格/文本移动节奏/队伍上限/败走还生除数/新开局设置（代码零硬编码规则值）"
+    },
+    {
       "key": "palette.nes",
       "type": "palette",
       "path": "data/assets/palette.json",

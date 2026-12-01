@@ -11,21 +11,21 @@ namespace Wanxiang.Scenes;
 /// → START/继续 → 记录管理菜单（开始游戏/登记记录/删除记录/复制记录）→「从哪个记录开始」
 /// （▶1 <码> L00）→ 速度（快/中/慢，默认中）→ 序章剧情。
 /// 逻辑全部在 Core.RecordFlow（纯逻辑，selftest 走查全链），本类只负责渲染与场景切换。
-/// 布局基准 1440×900。
+/// 布局基准=Rules.ViewportW×H（CL-30）。
 /// </summary>
 public partial class RecordCodeScene : Node2D
 {
-    private const float BlinkHalf = 16f / 60f;                  // 实证：▶ 16 帧半周期闪烁
+    // 实证：▶ 16 帧半周期闪烁（CL-30：周期走 rules.cursor.blinkHalfPeriod）
     private readonly RecordFlow _flow = new();
     private float _t;
     private float _repeat;
 
-    private bool Blink => Mathf.FloorToInt(_t / BlinkHalf) % 2 == 0;
+    private bool Blink => Mathf.FloorToInt(_t / Rules.BlinkHalfPeriod) % 2 == 0;
 
     public override void _Draw()
     {
         var font = FontService.Resolve();
-        DrawRect(new Rect2(0, 0, 1440, 900), Pal.Black, true);
+        DrawRect(new Rect2(0, 0, Rules.ViewportW, Rules.ViewportH), Pal.Black, true);
 
         switch (_flow.Cur)
         {
@@ -71,7 +71,8 @@ public partial class RecordCodeScene : Node2D
         if (_flow.WantsNewGame)
         {
             // 文字速度：快 0.5× / 中 1× / 慢 1.8×（原作默认「中」）
-            Main.I.TextSpeedScale = _flow.SpeedIndex switch { 0 => 0.5f, 1 => 1f, _ => 1.8f };
+            // CL-30：快/中/慢倍率档走 rules.text.speedScale
+            Main.I.TextSpeedScale = Rules.SpeedScale[Math.Clamp(_flow.SpeedIndex, 0, Rules.SpeedScale.Count - 1)];
             Main.I.NewGame();
         }
         else if (_flow.WantsTitle) Main.I.ShowTitle();
@@ -83,7 +84,7 @@ public partial class RecordCodeScene : Node2D
     {
         string header = T2.T("record.header");
         var sz = font.GetStringSize(header, HorizontalAlignment.Left, -1, 34);
-        var box = new Rect2(new Vector2((1440 - sz.X) / 2f - 60, 300), new Vector2(sz.X + 120, 64));
+        var box = new Rect2(new Vector2((Rules.ViewportW - sz.X) / 2f - 60, 300), new Vector2(sz.X + 120, 64));
         FcWin.Box(this, box);
         string cur = Blink ? "▶" : "　";
         DrawString(font, box.Position + new Vector2(24, 20), cur + header,
@@ -107,7 +108,7 @@ public partial class RecordCodeScene : Node2D
         // 大框：「登记哪个记录」6 汉字
         string ask = T2.T("record.slotAsk");
         var az = font.GetStringSize(ask, HorizontalAlignment.Left, -1, 40);
-        var big = new Rect2(new Vector2((1440 - az.X) / 2f - 40, 520), new Vector2(az.X + 80, 96));
+        var big = new Rect2(new Vector2((Rules.ViewportW - az.X) / 2f - 40, 520), new Vector2(az.X + 80, 96));
         FcWin.Box(this, big);
         DrawString(font, big.Position + new Vector2(40, 60), ask,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
@@ -120,12 +121,12 @@ public partial class RecordCodeScene : Node2D
     {
         string prompt = T2.T("record.prompt");
         var pz = font.GetStringSize(prompt, HorizontalAlignment.Left, -1, 40);
-        DrawString(font, new Vector2((1440 - pz.X) / 2f, 120), prompt,
+        DrawString(font, new Vector2((Rules.ViewportW - pz.X) / 2f, 120), prompt,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
 
         // 四位记录码：下划线槽 + 已录入位数字（实证：码位 row5 cols14-17、下划线 row6 同位）
         float cw = 54;
-        var codeOrigin = new Vector2((1440 - cw * 4) / 2f, 180);
+        var codeOrigin = new Vector2((Rules.ViewportW - cw * 4) / 2f, 180);
         for (int i = 0; i < 4; i++)
         {
             var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, 70));
@@ -177,7 +178,7 @@ public partial class RecordCodeScene : Node2D
         string hint = T2.T("input.confirm") + " 确认　" + T2.T("input.cancel") + " 取消　"
                     + T2.T("input.menu") + " 菜单";
         var hz = font.GetStringSize(hint, HorizontalAlignment.Left, -1, 24);
-        DrawString(font, new Vector2((1440 - hz.X) / 2f, 850), hint,
+        DrawString(font, new Vector2((Rules.ViewportW - hz.X) / 2f, 850), hint,
             HorizontalAlignment.Left, -1, 24, Pal.TextDim);
     }
 
@@ -204,7 +205,7 @@ public partial class RecordCodeScene : Node2D
     {
         string ask = T2.T("record.askStart");
         var az = font.GetStringSize(ask, HorizontalAlignment.Left, -1, 40);
-        DrawString(font, new Vector2((1440 - az.X) / 2f, 260), ask,
+        DrawString(font, new Vector2((Rules.ViewportW - az.X) / 2f, 260), ask,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
 
         // 槽位框：▶1 <四位码> L00（L00 语义 U-01，按常量后缀落）

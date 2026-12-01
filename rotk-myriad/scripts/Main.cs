@@ -31,6 +31,7 @@ public partial class Main : Node
         Settings.Load();
         Assets.Load();      // CL-24/29：素材注册表先行（manifest + characters/npc_roles/tiles/palette），启动即校验
         Assets.ReportMissing();   // CL-29：贴图缺失清单打印（不静默、不以代码自绘替代）
+        Rules.Load();       // CL-30：规则表（data/rules.json：价格/节奏/上限/公式除数/开局设置）
         T2.Init();
         Db = Data.Load();
         Ui = new UiStack();
@@ -82,6 +83,12 @@ public partial class Main : Node
     {
         var map = Db.GetMap(mapId);
         if (map == null) { Ui.ShowMessages(new List<string> { T2.T("map.noPass", mapId) }); return; }
+        // CL-30：落点 -1=未指定 → 本地图出生点（tiles 同文件 spawn 字段；既有显式落点行为不变）
+        if (x < 0 || y < 0)
+        {
+            x = map.Spawn?.X ?? 0;
+            y = map.Spawn?.Y ?? 0;
+        }
         x = Math.Clamp(x, 0, map.W - 1);
         y = Math.Clamp(y, 0, map.H - 1);
         State.Map = mapId; State.X = x; State.Y = y;
@@ -112,11 +119,17 @@ public partial class Main : Node
 
     public void HandleDefeat()
     {
-        State.Gold /= 2;
+        State.Gold /= Rules.DefeatGoldDivisor;   // CL-30：败走金币除数 rules.defeat.goldDivisor
         State.HealAll();
-        string map = State.TownReturnMap.Length > 0 ? State.TownReturnMap : "world1";
-        int tx = State.TownReturnMap.Length > 0 ? State.TownReturnX : 2;
-        int ty = State.TownReturnMap.Length > 0 ? State.TownReturnY : 2;
+        string map = State.TownReturnMap.Length > 0 ? State.TownReturnMap : Rules.DefeatFallbackMap;
+        int tx, ty;
+        if (State.TownReturnMap.Length > 0) { tx = State.TownReturnX; ty = State.TownReturnY; }
+        else
+        {
+            // CL-30：从未进过镇的败走兜底 = 默认图出生点（spawn 配置驱动，替换旧写死 (2,2)）
+            var sp = Db.GetMap(map)?.Spawn;
+            tx = sp?.X ?? 0; ty = sp?.Y ?? 0;
+        }
         Ui.ShowMessages(new List<string> { T2.T("defeat.msg") }, () => EnterMap(map, tx, ty));
     }
 

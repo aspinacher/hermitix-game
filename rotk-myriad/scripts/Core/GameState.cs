@@ -22,12 +22,12 @@ public sealed class GeneralInst
     public int MaxMp => MpMaxFor();
     public bool Alive => Hp > 0;
 
-    // 成长公式（数值原创）：HP = 16 + Lv*10 + Str*3；MP = 4 + Lv*2 + Int*2
-    private int HpMaxFor() => 16 + Level * 10 + Def.Str * 3;
-    private int MpMaxFor() => 4 + Level * 2 + Def.Int * 2;
+    // 成长公式（CL-30：系数外置 rules.growth；数值原创，正本导入后回验）：HP = 16 + Lv*10 + Str*3；MP = 4 + Lv*2 + Int*2
+    private int HpMaxFor() => Rules.GrowthHpBase + Level * Rules.GrowthHpPerLv + Def.Str * Rules.GrowthHpPerStr;
+    private int MpMaxFor() => Rules.GrowthMpBase + Level * Rules.GrowthMpPerLv + Def.Int * Rules.GrowthMpPerInt;
 
     public void FullRestore() { Hp = MaxHp; Mp = MaxMp; }
-    public void LevelUp() { Level++; Exp = 0; Hp = Math.Min(MaxHp, Hp + 10); }
+    public void LevelUp() { Level++; Exp = 0; Hp = Math.Min(MaxHp, Hp + Rules.GrowthLvUpHp); }
 }
 
 public enum BattleOutcome { Fight, Fled, Lost }
@@ -53,19 +53,21 @@ public sealed class GameState
 {
     // ===== 队伍规模口径（CL-06，说明书 M4）：移动上限 7 / 战斗先头 5 =====
     // 注：旧工程 4 显示上限/40 招募上限为工程假设，与 M4 冲突时以说明书为准；Q-08（ROM party 域 dump）复核后回填。
-    public const int PartyMoveMax = 7;
-    public const int PartyBattleMax = 5;
+    // CL-30：上限值外置 rules.party.moveMax/battleMax（行为值不变，只搬家）。
+    public static int PartyMoveMax => Rules.PartyMoveMax;
+    public static int PartyBattleMax => Rules.PartyBattleMax;
 
     public List<GeneralInst> Party { get; } = new();
     public List<GeneralInst> Reserve { get; } = new();
     public Dictionary<string, int> Bag { get; } = new();
     public HashSet<string> Flags { get; } = new();
     public HashSet<string> LearnedTactics { get; } = new();
-    public int Gold { get; set; } = 100;
-    public string Chapter { get; set; } = "ch1";
-    public string Map { get; set; } = "world1";
-    public int X { get; set; } = 2;
-    public int Y { get; set; } = 2;
+    public int Gold { get; set; } = Rules.NewGameGold;
+    public string Chapter { get; set; } = Rules.NewGameChapterId;
+    /// <summary>Map/X/Y 默认空（未开局哨兵）：NewGame/读档必填；裸态进入地图永不应发生（EnterMap 会因空 id 拦死链提示）。</summary>
+    public string Map { get; set; } = "";
+    public int X { get; set; }
+    public int Y { get; set; }
     public HashSet<string> VisitedTowns { get; } = new();
     public HashSet<string> ShownTownNames { get; } = new();
     public string TownReturnMap { get; set; } = "";
@@ -297,17 +299,23 @@ public sealed class GameState
         Party.Clear(); Reserve.Clear(); Bag.Clear(); Flags.Clear(); LearnedTactics.Clear();
         VisitedTowns.Clear(); ShownTownNames.Clear();
         FormationId = "";   // CL-09：新开局默认散開
-        Gold = 100;
-        Chapter = "ch1";
-        var ch = db.Chapters.Find(c => c.Id == "ch1");
-        Map = ch?.StartMap ?? "xuzhou_palace";
-        X = ch?.StartX ?? 11; Y = ch?.StartY ?? 12;
+        Gold = Rules.NewGameGold;
+        Chapter = Rules.NewGameChapterId;
+        var ch = db.Chapters.Find(c => c.Id == Rules.NewGameChapterId);
+        Map = ch?.StartMap ?? Rules.NewGameFallbackMap;
+        if (ch != null) { X = ch.StartX; Y = ch.StartY; }
+        else
+        {
+            // CL-30：章缺失兜底 = 目标图出生点（spawn 配置驱动，不再写死坐标）
+            var sp = db.GetMap(Map)?.Spawn;
+            X = sp?.X ?? 0; Y = sp?.Y ?? 0;
+        }
         TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
         Equip.Clear();
-        // 原作实证开局：宫殿内仅刘备；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次加入
-        AddGeneral(db, "liuBei");
-        Bag["chiXinDan"] = 3;   // CL-15：初始行囊改挂 M10 清单赤心丹（旧 huiYao 退役）
-        LearnTactic("lianHuo");    // 刘备初始兵法：练火计（M6 练火，SP2；威力 N-01 占位）
+        // 原作实证开局：宫殿内仅刘备（rules.newGame.partyIds；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次由触发器加入）
+        foreach (var id in Rules.NewGamePartyIds) AddGeneral(db, id);
+        foreach (var kv in Rules.NewGameBag) Bag[kv.Key] = kv.Value;   // CL-15：初始行囊（旧 huiYao 退役为 chiXinDan，规则值见 rules.json）
+        foreach (var tid in Rules.NewGameTactics) LearnTactic(tid);    // 刘备初始兵法：练火计（M6 练火，SP2；威力 N-01 占位）
     }
 
     // ===== 存档（民居设施）：user://save.json，原子写 =====

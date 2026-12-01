@@ -44,13 +44,15 @@ public sealed class NpcRoleDef
 }
 
 /// <summary>
-/// 瓦片条目（tiles.json）：瓦片字符 → 贴图路径（60×60 原生=MapScene.Cell）。
+/// 瓦片条目（tiles.json）：瓦片字符 → 贴图路径（60×60 原生=MapScene.Cell）
+/// + blocked 通行属性（CL-30：true=阻断，地图通行判定唯一事实源；缺省 false=可走）。
 /// </summary>
 public sealed class TileDef
 {
     public string Tile { get; set; } = "";
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
+    public bool Blocked { get; set; }
 }
 
 /// <summary>
@@ -93,11 +95,11 @@ public static class Assets
     private static readonly JsonDocumentOptions DocOpt = new()
     { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-    // type 白名单（image/audio/animation 为位图/音频/动画接入预留；tiles=瓦片贴图清单）
+    // type 白名单（image/audio/animation 为位图/音频/动画接入预留；tiles=瓦片贴图清单；rules=游戏规则配置）
     private static readonly HashSet<string> Types = new()
     {
         "font", "text", "icon", "image", "audio", "animation",
-        "data", "characters", "npc_roles", "tiles", "palette",
+        "data", "characters", "npc_roles", "tiles", "palette", "rules",
     };
 
     /// <summary>显式加载（Main._Ready 启动即调，错误立即 surfaced）；幂等。</summary>
@@ -157,8 +159,8 @@ public static class Assets
         if (!Types.Contains(e.Type)) { Errors.Add($"manifest type 非法: {e.Key}({e.Type})"); return; }
         if (string.IsNullOrEmpty(e.Path)) { Errors.Add($"manifest 条目缺 path: {e.Key}"); return; }
         if (e.Path.StartsWith("/") || e.Path.Contains("..")) { Errors.Add($"manifest 路径非法（禁绝对/穿越）: {e.Key}({e.Path})"); return; }
-        // 数据/代码资源（font/text/icon/data/palette）：非 optional 必须存在（可选缺失须显式标注）
-        if (e.Type is "font" or "text" or "icon" or "data" or "palette" or "characters" or "npc_roles" or "tiles")
+        // 数据/代码资源（font/text/icon/data/palette/rules/characters/npc_roles/tiles）：非 optional 必须存在（可选缺失须显式标注）
+        if (e.Type is "font" or "text" or "icon" or "data" or "palette" or "rules" or "characters" or "npc_roles" or "tiles")
         {
             if (!e.Optional)
             {
@@ -327,6 +329,17 @@ public static class Assets
     public static NpcRoleDef? NpcRole(string role) { EnsureLoaded(); return _roles.GetValueOrDefault(role); }
 
     public static TileDef? Tile(char tile) { EnsureLoaded(); return _tiles.GetValueOrDefault(tile); }
+
+    /// <summary>
+    /// 瓦片通行判定（CL-30：tiles.json blocked 字段驱动）：未登记字符=阻断
+    /// （地图瓦片字符死链由 Data.Validate 拦，此处为运行期兜底，二者同一语义）。
+    /// </summary>
+    public static bool TileBlocked(char tile)
+    {
+        EnsureLoaded();
+        var t = _tiles.GetValueOrDefault(tile);
+        return t == null || t.Blocked;
+    }
 
     /// <summary>NES 色码（0x00-0x3F）→ 颜色。越界抛 ArgumentOutOfRangeException（同原 Pal.Nes 契约）。</summary>
     public static Color Nes(int code)

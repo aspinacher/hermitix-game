@@ -63,8 +63,8 @@ public sealed class BattleSpec
             {
                 Id = g.Id, Name = g.Name, IsPlayer = true,
                 Hp = g.Hp, MaxHp = g.MaxHp, Mp = g.Mp, MaxMp = g.MaxMp,
-                Str = g.Def.Str + g.Level + eqStr, Def = g.Def.Def + g.Level / 2 + eqDef,
-                Spd = g.Def.Spd + g.Level / 2 + eqSpd, Int = g.Def.Int + g.Level / 2,
+                Str = g.Def.Str + g.Level + eqStr, Def = g.Def.Def + g.Level / Rules.GrowthStatPerLvDivisor + eqDef,
+                Spd = g.Def.Spd + g.Level / Rules.GrowthStatPerLvDivisor + eqSpd, Int = g.Def.Int + g.Level / Rules.GrowthStatPerLvDivisor,
                 DoubleHit = db.GetItem(set.Weapon)?.Double ?? false,   // CL-15 鉄の弓双段
                 GenDef = g.Def, Inst = g,
             });
@@ -323,7 +323,7 @@ public sealed class BattleEngine
         }
         else if (it.Effect == "revive")
         {
-            t!.Hp = Math.Max(1, t.MaxHp / 2);   // CL-15 招魂丹：半血还生（E-原创，正本导入后回验）
+            t!.Hp = Math.Max(1, t.MaxHp / Rules.ReviveHpDivisor);   // CL-15 招魂丹：半血还生（E-原创，正本导入后回验；除数=rules.revive.hpDivisor）
             _log.Add(T2.T("battle.itemRevived", t.Name, it.Name));
         }
         else
@@ -434,7 +434,7 @@ public sealed class BattleEngine
         if (targets.Count == 0) { CheckEnd(); return; }
         var t = targets.OrderBy(x => (double)x.Hp / x.MaxHp).First();
         int dmg = RollDamage(AtkPower(b, b.Str * 2), DefValue(t), CritBonus(b)).Damage;
-        if (t.Defending) dmg = Math.Max(1, dmg / 2);   // CL-10 ぼうぎょ：防御姿态受击减半（E:CL-10）
+        if (t.Defending) dmg = Math.Max(1, dmg / Rules.DefendDamageDivisor);   // CL-10 ぼうぎょ：防御姿态受击减半（E:CL-10；除数=rules.battle.defendDamageDivisor）
         t.Hp = Math.Max(0, t.Hp - dmg);
         _log.Add(T2.T("battle.hit", b.Name, t.Name, dmg, "") + (t.Alive ? "" : T2.T("battle.downFoe", t.Name)));
         CheckEnd();

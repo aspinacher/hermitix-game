@@ -8,7 +8,7 @@ namespace Wanxiang.Ui;
 
 /// <summary>
 /// 模态 UI 栈：消息框 / 菜单窗口。栈非空时场景侧暂停输入（原作式交互归属）。
-/// 布局基准 1440×900：消息窗底部（64,722,1312,150）；菜单窗调用方指定。
+/// 布局基准=Rules.ViewportW×H（CL-30，默认 1440×900）：消息窗底部（64,722,1312,150）；菜单窗调用方指定。
 /// </summary>
 public partial class UiStack : CanvasLayer
 {
@@ -98,7 +98,7 @@ public partial class MsgBox : Control
         string text = _lines[_idx];
         if ((int)_chars < text.Length)
         {
-            _chars += (float)delta * 42f;
+            _chars += (float)delta * Rules.CharsPerSecond;   // CL-30：打字节奏走 rules.text.charsPerSecond
             QueueRedraw();
             return;
         }

@@ -1,89 +1,105 @@
 [
   {
-    "//": "瓦片贴图清单（CL-29 贴图化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
+    "//": "瓦片贴图清单（CL-29 贴图化 / CL-30 通行配置化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）+ blocked 通行属性。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；blocked=true=阻断（不可走入，原 MapScene.Blocked() 硬编码集 '~T^#HWBRC'），缺省 false=可走；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
     "tile": ".",
     "name": "草原",
-    "path": "assets/tiles/grass.png"
+    "path": "assets/tiles/grass.png",
+    "blocked": false
   },
   {
     "tile": "=",
     "name": "土路",
-    "path": "assets/tiles/road.png"
+    "path": "assets/tiles/road.png",
+    "blocked": false
   },
   {
     "tile": "b",
     "name": "木桥",
-    "path": "assets/tiles/bridge.png"
+    "path": "assets/tiles/bridge.png",
+    "blocked": false
   },
   {
     "tile": "D",
     "name": "城门",
-    "path": "assets/tiles/door.png"
+    "path": "assets/tiles/door.png",
+    "blocked": false
   },
   {
     "tile": "#",
     "name": "城墙",
-    "path": "assets/tiles/wall.png"
+    "path": "assets/tiles/wall.png",
+    "blocked": true
   },
   {
     "tile": "W",
     "name": "宫墙",
-    "path": "assets/tiles/palaceWall.png"
+    "path": "assets/tiles/palaceWall.png",
+    "blocked": true
   },
   {
     "tile": "B",
     "name": "华带",
-    "path": "assets/tiles/beam.png"
+    "path": "assets/tiles/beam.png",
+    "blocked": true
   },
   {
     "tile": "R",
     "name": "重檐",
-    "path": "assets/tiles/eave.png"
+    "path": "assets/tiles/eave.png",
+    "blocked": true
   },
   {
     "tile": "C",
     "name": "廊柱",
-    "path": "assets/tiles/pillar.png"
+    "path": "assets/tiles/pillar.png",
+    "blocked": true
   },
   {
     "tile": "H",
     "name": "金銮宝座",
-    "path": "assets/tiles/throne.png"
+    "path": "assets/tiles/throne.png",
+    "blocked": true
   },
   {
     "tile": "P",
     "name": "汉白玉大理石",
-    "path": "assets/tiles/marble.png"
+    "path": "assets/tiles/marble.png",
+    "blocked": false
   },
   {
     "tile": "K",
     "name": "织金红毯",
-    "path": "assets/tiles/carpet.png"
+    "path": "assets/tiles/carpet.png",
+    "blocked": false
   },
   {
     "tile": "S",
     "name": "台阶",
-    "path": "assets/tiles/steps.png"
+    "path": "assets/tiles/steps.png",
+    "blocked": false
   },
   {
     "tile": "G",
     "name": "宫门",
-    "path": "assets/tiles/gate.png"
+    "path": "assets/tiles/gate.png",
+    "blocked": false
   },
   {
     "tile": "T",
     "name": "树木",
-    "path": "assets/tiles/tree.png"
+    "path": "assets/tiles/tree.png",
+    "blocked": true
   },
   {
     "tile": "^",
     "name": "山",
-    "path": "assets/tiles/mountain.png"
-  }
-,
+    "path": "assets/tiles/mountain.png",
+    "blocked": true
+  },
   {
     "tile": "~",
     "name": "水",
-    "path": "assets/tiles/water.png"
+    "path": "assets/tiles/water.png",
+    "blocked": true
   }
 ]

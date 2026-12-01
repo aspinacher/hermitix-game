@@ -1,0 +1,60 @@
+{
+  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏 / text 文本节奏 / title 标题动画 / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "map": {
+    "moveTime": 0.15
+  },
+  "text": {
+    "charsPerSecond": 42,
+    "pageHold": 1.1,
+    "speedScale": [0.5, 1.0, 1.8]
+  },
+  "title": {
+    "logoCycle": 1.2,
+    "pushCycle": 0.8
+  },
+  "cursor": {
+    "blinkHalfPeriod": 0.26666668
+  },
+  "shop": {
+    "innPrice": 10,
+    "trainingPrice": 100
+  },
+  "party": {
+    "moveMax": 7,
+    "battleMax": 5
+  },
+  "defeat": {
+    "goldDivisor": 2,
+    "fallbackMap": "world1"
+  },
+  "revive": {
+    "hpDivisor": 2
+  },
+  "battle": {
+    "defendDamageDivisor": 2
+  },
+  "growth": {
+    "hpBase": 16,
+    "hpPerLv": 10,
+    "hpPerStr": 3,
+    "mpBase": 4,
+    "mpPerLv": 2,
+    "mpPerInt": 2,
+    "lvUpHp": 10,
+    "statPerLvDivisor": 2
+  },
+  "newGame": {
+    "chapterId": "ch1",
+    "gold": 100,
+    "partyIds": ["liuBei"],
+    "bag": {
+      "chiXinDan": 3
+    },
+    "tactics": ["lianHuo"],
+    "fallbackMap": "xuzhou_palace"
+  }
+}
