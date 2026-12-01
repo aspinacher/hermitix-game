@@ -1,0 +1,70 @@
+{
+  "_readme": "批量重绘工具配置（redraw_batch.py）。所有路径相对项目根目录（=本脚本所在 .workbuddy/tools 的上两级）。缺任何必填键则显式失败，不兜底默认。",
+  "roots": [
+    "rotk-myriad/assets"
+  ],
+  "extensions": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".bmp",
+    ".gif"
+  ],
+  "include": [
+    "**/*"
+  ],
+  "exclude": [
+    "**/.git/**",
+    "**/_backup*/**",
+    "**/__pycache__/**"
+  ],
+  "output": {
+    "mode": "mirror",
+    "dir": ".workbuddy/tools/out/redraw/assets_redrawn",
+    "in_place_backup_subdir": "_backup_redraw",
+    "png_compress_level": 9,
+    "jpeg_quality": 95
+  },
+  "rule": {
+    "name": "nes_palette_reproject",
+    "pipeline": [
+      "quantize_nes"
+    ],
+    "palette_source": "rotk-myriad/data/assets/palette.json",
+    "quantize_nes": {
+      "distance_space": "rgb",
+      "tie_break": "lowest_index",
+      "skip_fully_transparent": true
+    },
+    "trim_transparent_border": {
+      "enabled": false,
+      "keep_min_size": true
+    },
+    "outline": {
+      "enabled": false,
+      "palette_index": 0,
+      "width": 1,
+      "alpha_threshold": 128
+    },
+    "resize_nearest": {
+      "enabled": false,
+      "scale": null,
+      "width": null,
+      "height": null
+    }
+  },
+  "manifest": {
+    "path": ".workbuddy/tools/out/redraw/manifest.json",
+    "skip_unchanged": true
+  },
+  "log": {
+    "level": "INFO",
+    "dir": ".workbuddy/tools/out/redraw/logs"
+  },
+  "limits": {
+    "max_pixels": 4000000,
+    "max_file_bytes": 33554432
+  },
+  "fail_on_any_error": true
+}
