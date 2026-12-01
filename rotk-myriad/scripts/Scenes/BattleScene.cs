@@ -252,7 +252,9 @@ public partial class BattleScene : Node2D
     private void BeginTarget(bool ally, string pending)
     {
         var list = ally ? _eng.Spec.Players : _eng.Spec.Enemies;
-        int first = list.FindIndex(b => b.Alive);
+        // CL-15：招魂丹（revive）目标=倒地者，放行死者；其余仅存活者可点选
+        bool allowDead = Main.I.Db.GetItem(pending)?.Effect == "revive";
+        int first = list.FindIndex(b => allowDead || b.Alive);
         if (first < 0) { ShowCommand(); return; }
         _tmode = ally ? TargetMode.Ally : TargetMode.Enemy;
         _pending = pending;
@@ -262,15 +264,17 @@ public partial class BattleScene : Node2D
     private void TargetInput()
     {
         var list = _tmode == TargetMode.Enemy ? _eng.Spec.Enemies : _eng.Spec.Players;
+        // CL-15：招魂丹目标遍历含倒地者（allowDead = 该项为 revive 效果道具）
+        bool allowDead = Main.I.Db.GetItem(_pending)?.Effect == "revive";
         if (Input.JustPressed(GAct.Down) || Input.JustPressed(GAct.Right))
         {
             int i = _tidx;
-            for (int n = 0; n < list.Count; n++) { i = (i + 1) % list.Count; if (list[i].Alive) { _tidx = i; break; } }
+            for (int n = 0; n < list.Count; n++) { i = (i + 1) % list.Count; if (allowDead || list[i].Alive) { _tidx = i; break; } }
         }
         else if (Input.JustPressed(GAct.Up) || Input.JustPressed(GAct.Left))
         {
             int i = _tidx;
-            for (int n = 0; n < list.Count; n++) { i = (i - 1 + list.Count) % list.Count; if (list[i].Alive) { _tidx = i; break; } }
+            for (int n = 0; n < list.Count; n++) { i = (i - 1 + list.Count) % list.Count; if (allowDead || list[i].Alive) { _tidx = i; break; } }
         }
         else if (Input.JustPressed(GAct.Confirm)) DoTarget();
         else if (Input.JustPressed(GAct.Cancel)) { _tmode = TargetMode.None; ShowCommand(); }
@@ -281,7 +285,8 @@ public partial class BattleScene : Node2D
         var sel = _tmode == TargetMode.Enemy ? _eng.Spec.Enemies : _eng.Spec.Players;
         var t = sel.ElementAtOrDefault(_tidx);
         _tmode = TargetMode.None;
-        if (t == null || !t.Alive) { ShowCommand(); return; }
+        // CL-15：revive 目标=倒地者（引擎 ChooseAttack/ChooseTactic 自带存活护栏）
+        if (t == null) { ShowCommand(); return; }
         if (_pending == "attack") _eng.ChooseAttack(_tidx);
         else if (Main.I.Db.GetItem(_pending) != null) _eng.ChooseItem(_pending, _tidx);
         else _eng.ChooseTactic(_pending, _tidx);

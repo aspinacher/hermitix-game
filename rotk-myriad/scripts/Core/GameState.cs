@@ -32,6 +32,22 @@ public sealed class GeneralInst
 
 public enum BattleOutcome { Fight, Fled, Lost }
 
+/// <summary>CL-15 装备三槽（M10：武器/防具/坐骑分立；空串=未装）。※未装备语义同说明书注意栏。</summary>
+public sealed class EquipSet
+{
+    public string Weapon { get; set; } = "";
+    public string Armor { get; set; } = "";
+    public string Mount { get; set; } = "";
+
+    public string SlotOf(string type) => type switch
+    {
+        "weapon" => Weapon,
+        "armor" => Armor,
+        "mount" => Mount,
+        _ => "",
+    };
+}
+
 /// <summary>全局玩家状态：编队/行囊/金钱/旗标/章节/地图坐标。</summary>
 public sealed class GameState
 {
@@ -55,8 +71,8 @@ public sealed class GameState
     public string TownReturnMap { get; set; } = "";
     public int TownReturnX { get; set; }
     public int TownReturnY { get; set; }
-    /// <summary>装备栏：武将 id → 道具 id（武器店购得即装备，数值原创）。</summary>
-    public Dictionary<string, string> Equip { get; } = new();
+    /// <summary>CL-15 装备栏：武将 id → 三槽（武器/防具/坐骑）。武器购得即装备（数值原创）。</summary>
+    public Dictionary<string, EquipSet> Equip { get; } = new();
 
     public bool HasFlag(string f) => Flags.Contains(f);
     public void AddFlag(string f) => Flags.Add(f);
@@ -163,6 +179,49 @@ public sealed class GameState
         return false;
     }
 
+    // ===== 装备操作（CL-15，M10 三槽）=====
+
+    /// <summary>取该将装备槽（不存在即空三槽）。</summary>
+    public EquipSet EquipOf(string gid) => Equip.GetValueOrDefault(gid) ?? new EquipSet();
+
+    /// <summary>取该将某类已装道具定义（装的不是该类=null）。</summary>
+    public ItemDef? EquipItem(Data db, string gid, string type)
+    {
+        var it = Equip.GetValueOrDefault(gid)?.SlotOf(type) ?? "";
+        return it.Length == 0 ? null : db.GetItem(it);
+    }
+
+    /// <summary>
+    /// 装备一件道具（武器/防具/坐骑）。false=拒绝：
+    /// ① 非装备类（consume 不得入槽）；② 武将不在名册；③ 武器类别不匹配（M10 类别限定，
+    /// ※未装备语义——不入槽、场景层另行播报）。坐骑/防具替换同型允许（新替旧）。
+    /// </summary>
+    public bool EquipTo(Data db, string gid, ItemDef it)
+    {
+        if (it.Type is not ("weapon" or "armor" or "mount")) return false;
+        var g = FindGeneral(gid);
+        if (g == null) return false;
+        if (it.Type == "weapon" && g.Def.WeaponKind != it.Kind)
+            return false;   // M10 类别限定拒绝（※未装备）
+        var set = Equip.GetValueOrDefault(gid);
+        if (set == null) { set = new EquipSet(); Equip[gid] = set; }
+        switch (it.Type)
+        {
+            case "weapon": set.Weapon = it.Id; break;
+            case "armor": set.Armor = it.Id; break;
+            default: set.Mount = it.Id; break;
+        }
+        return true;
+    }
+
+    /// <summary>移动队骑乘移动倍率（CL-15：赤兎馬 2 倍；多人多骑取最大，向后兼容 1.0）。</summary>
+    public double MoveSpeedMul(Data db) =>
+        Party.Count == 0 ? 1.0 : Party.Max(g =>
+        {
+            var m = EquipItem(db, g.Id, "mount");
+            return m == null ? 1.0 : m.Move;
+        });
+
     public void AddItem(string id, int n)
     {
         if (n <= 0) n = 1;
@@ -247,7 +306,7 @@ public sealed class GameState
         Equip.Clear();
         // 原作实证开局：宫殿内仅刘备；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次加入
         AddGeneral(db, "liuBei");
-        Bag["huiYao"] = 3;
+        Bag["chiXinDan"] = 3;   // CL-15：初始行囊改挂 M10 清单赤心丹（旧 huiYao 退役）
         LearnTactic("lianHuo");    // 刘备初始兵法：练火计（M6 练火，SP2；威力 N-01 占位）
     }
 
@@ -271,7 +330,9 @@ public sealed class GameState
         public List<string> LearnedTactics { get; set; } = new();
         public List<string> VisitedTowns { get; set; } = new();
         public List<string> ShownTownNames { get; set; } = new();
-        public Dictionary<string, string> Equip { get; set; } = new();
+        /// <summary>CL-15 装备三槽：新格式={"weapon"/"armor"/"mount"}（反序列化落 JsonElement）；
+        /// 旧 v1=单槽 string（读入时按 type 迁移）。</summary>
+        public object? Equip { get; set; }
     }
 
     public string Serialize()
@@ -287,7 +348,8 @@ public sealed class GameState
             LearnedTactics = new List<string>(LearnedTactics),
             VisitedTowns = new List<string>(VisitedTowns),
             ShownTownNames = new List<string>(ShownTownNames),
-            Equip = new Dictionary<string, string>(Equip),
+            Equip = new Dictionary<string, EquipSet>(
+                Equip.ToDictionary(kv => kv.Key, kv => new EquipSet { Weapon = kv.Value.Weapon, Armor = kv.Value.Armor, Mount = kv.Value.Mount })),
         };
         return JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true });
     }
@@ -328,12 +390,54 @@ public sealed class GameState
         }
         // 军师恢复（置于缺员兜底后）：存档任命者须仍在队，防悬挂
         if (dto.StrategistId.Length > 0 && st.HasGeneral(dto.StrategistId)) st.StrategistId = dto.StrategistId;
-        foreach (var kv in dto.Bag) st.Bag[kv.Key] = kv.Value;
+        foreach (var kv in dto.Bag) if (db.GetItem(kv.Key) != null) st.Bag[kv.Key] = kv.Value;
         foreach (var f in dto.Flags) st.Flags.Add(f);
         foreach (var t in dto.LearnedTactics) st.LearnedTactics.Add(t);
         foreach (var t in dto.VisitedTowns) st.VisitedTowns.Add(t);
         foreach (var t in dto.ShownTownNames) st.ShownTownNames.Add(t);
-        foreach (var kv in dto.Equip) if (db.GetItem(kv.Value) != null) st.Equip[kv.Key] = kv.Value;
+        ParseEquip(st, dto.Equip, db);   // CL-15：三槽新格式 / 旧 v1 单槽迁移
         return st;
+    }
+
+    /// <summary>
+    /// 装备区解析（CL-15）：新存档=对象 {weapon|armor|mount}；旧 v1=单槽 string，
+    /// 按道具 type 迁入对应槽（死链道具跳过，坐骑/装备失效不抛异常）。槽内道具全部过存在性校验。
+    /// </summary>
+    private static void ParseEquip(GameState st, object? box, Data db)
+    {
+        if (box is not JsonElement el || el.ValueKind != JsonValueKind.Object) return;
+        foreach (var kv in el.EnumerateObject())
+        {
+            var set = new EquipSet();
+            if (kv.Value.ValueKind == JsonValueKind.String)
+            {
+                // 旧 v1 单槽：按 type 落槽（CL-15 前的 items.json 单槽只可能是 weapon/armor）
+                var it = db.GetItem(kv.Value.GetString() ?? "");
+                if (it == null) continue;
+                if (it.Type == "weapon") set.Weapon = it.Id;
+                else if (it.Type == "armor") set.Armor = it.Id;
+                else if (it.Type == "mount") set.Mount = it.Id;
+                else continue;
+            }
+            else if (kv.Value.ValueKind == JsonValueKind.Object)
+            {
+                // 键大小写不敏感（序列化输出 PascalCase，外部 JSON 可为 camelCase）
+                foreach (var pr in kv.Value.EnumerateObject())
+                {
+                    string v = pr.Value.ValueKind == JsonValueKind.String ? pr.Value.GetString() ?? "" : "";
+                    switch (pr.Name.ToLowerInvariant())
+                    {
+                        case "weapon": set.Weapon = v; break;
+                        case "armor": set.Armor = v; break;
+                        case "mount": set.Mount = v; break;
+                    }
+                }
+            }
+            else continue;
+            if (db.GetItem(set.Weapon) == null) set.Weapon = "";
+            if (db.GetItem(set.Armor) == null) set.Armor = "";
+            if (db.GetItem(set.Mount) == null) set.Mount = "";
+            st.Equip[kv.Name] = set;
+        }
     }
 }

@@ -124,7 +124,7 @@ public static class SelfTest
             // Party=刘备/朱灵/路昭/关羽/张飞（CL-06 上限 7 后五人全在队）；
             // 手工置一员入 Reserve 以覆盖兜底路径（generals.json 现仅 5 员，无第 6 个 id 可溢出）
             st.Reserve.Add(new GeneralInst { Def = main.Db.GetGeneral("guanYu")!, Level = 1, Hp = 10, Mp = 0 });
-            st.Equip["zhuLing"] = main.Db.Items[0].Id;      // 预置装备：离队只清队不删装备（Q-05/CL-13 前口径）
+            st.Equip["zhuLing"] = new EquipSet { Weapon = main.Db.Items.First(it => it.Type == "weapon").Id };   // 预置装备（CL-15 三槽）：离队只清队不删装备（Q-05/CL-13 前口径）
             if (!st.RemoveGeneral("zhangFei")) return false;          // Party 优先移除
             if (st.HasGeneral("zhangFei")) return false;
             if (!st.RemoveGeneral("luZhao") || !st.RemoveGeneral("zhuLing")) return false;   // Party 优先移除
@@ -968,6 +968,11 @@ public static class SelfTest
                 T2.T("field.itemUsed", "草药", 30), T2.T("field.trainUp", "刘　备", 2),
                 T2.T("field.statusLine", "刘　备", 3, 90, 100, 20, 30), T2.T("field.goldLine", 100),
                 T2.T("field.equipBetter", "刘　备", "兵器"), T2.T("field.bought", "桃木剑"),
+                T2.T("field.kindMismatch", "关　羽", "铁弓"),
+                T2.T("field.noReviveTarget"), T2.T("field.itemRevived", "关　羽", "招魂丹"), T2.T("field.itemUnavail", "守护烟"),
+                T2.T("kind.weapon"), T2.T("kind.armor"), T2.T("kind.mount"),
+                T2.T("kind.sword"), T2.T("kind.blade"), T2.T("kind.bow"), T2.T("kind.spear"), T2.T("kind.axe"),
+                T2.T("battle.itemRevived", "关　羽", "招魂丹"), T2.T("battle.noReviveTarget"), T2.T("battle.itemUnavail", "守护烟"),
                 T2.T("save.fail", "io"),
             };
             return vals.All(v => v.Length > 0 && !v.Contains("【") && !v.Contains("{") && !v.Contains("}"));
@@ -1013,6 +1018,183 @@ public static class SelfTest
             // 引擎只发「战斗胜利！」；经验/金币逐人行与金币行属场景结算，引擎日志不得出现
             bool noEngineSettle = !lines.Any(x => x.Contains("获得经验值") || x.Contains("获得金币"));
             return winLine && noEngineSettle;
+        });
+
+        // ===== CL-15 装备道具清单对齐（M10：武器7/防具7/道具7 + 三槽 + 弓双段 + 坐骑倍率 + 类别限定）=====
+Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全覆盖、弓双段与坐骑参数合法", () =>
+        {
+            var items = main.Db.Items;
+            int w = items.Count(i => i.Type == "weapon"), a = items.Count(i => i.Type == "armor"),
+                c = items.Count(i => i.Type == "consume"), m = items.Count(i => i.Type == "mount");
+            if (w != 7 || a != 7 || c != 5 || m != 2) return false;    // 道具7=消耗5（赤心丹/招魂丹/守护烟/会心丹/地图）+坐骑2（白马/赤兔马）
+            if (items.Any(i => string.IsNullOrEmpty(i.NameJp))) return false;   // M10 日文原词必填
+            if (items.Select(i => i.Id).Distinct().Count() != items.Count) return false;
+            var bow = items.First(i => i.Id == "tieGong");
+            if (!bow.Double || bow.Kind != "bow" || bow.Type != "weapon") return false;
+            if (items.Any(i => i.Double && i.Id != "tieGong")) return false;    // 双段仅鉄の弓
+            if (main.Db.GetItem("baiMa") is not { } bm || bm.Type != "mount" || bm.Spd <= 0 || bm.Move != 1.0) return false;
+            if (main.Db.GetItem("chiTuMa") is not { } ct || ct.Type != "mount" || ct.Move != 2.0) return false;
+            foreach (var g in main.Db.Generals)
+                if (g.WeaponKind is not ("sword" or "blade" or "bow" or "spear" or "axe")) return false;
+            return true;
+        });
+
+        Check("CL-15 类别限定：关羽拒鉄の弓（※未装备）、张飞受木の槍、刘备拒短劍、消耗品不得入槽", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            var db = main.Db;
+            foreach (var id in new[] { "guanYu", "zhangFei" }) st.AddGeneral(db, id);   // 类别限定需目标在名册
+            if (st.EquipTo(db, "guanYu", db.GetItem("tieGong")!)) return false;         // 关羽 blade，弓拒
+            if (st.EquipOf("guanYu").Weapon != "") return false;                       // ※未装备语义：不入槽
+            if (!st.EquipTo(db, "guanYu", db.GetItem("qingLongDao")!)) return false;   // 青龙刀（blade）受
+            if (st.EquipOf("guanYu").Weapon != "qingLongDao") return false;
+            if (st.EquipTo(db, "zhangFei", db.GetItem("tongFu")!)) return false;       // 张飞 spear，斧拒
+            if (!st.EquipTo(db, "zhangFei", db.GetItem("muQiang")!)) return false;     // 木枪（spear）受
+            if (st.EquipTo(db, "liuBei", db.GetItem("duanJian")!)) return false;       // 刘备 spear，剑拒
+            if (st.EquipTo(db, "caoCao", db.GetItem("duanJian")!)) return false;       // 不在名册
+            if (st.EquipTo(db, "liuBei", db.GetItem("chiXinDan")!)) return false;      // 消耗品不得入槽
+            return true;
+        });
+
+        Check("CL-15 鉄の弓双段：普通攻击 2 回连续命中（同 5 段 3 指令 vs 单段 5 指令）；首段即倒不补第二段", () =>
+        {
+            var db = main.Db;
+            // 鉴别口径：段数=敌 HP 恒定（5），双段与单段的差异在指令数——
+            // 双段 5 段仅需 3 次指令；单段 5 段需 5 次指令（③ 对照）。
+            // ① 目标够硬（Def 1000，每段仅 1 点）：双段打 5 血靶 = 3 指令 5 段
+            GD.Seed(777);
+            var spec = new BattleSpec { Name = "弓双段自检" };
+            spec.Players.Add(new Battler { Id = "zhangFei", Name = "张　飞", IsPlayer = true, Hp = 900, MaxHp = 900, Mp = 10, MaxMp = 10, Str = 300, Def = 10, Spd = 40, DoubleHit = true });
+            spec.Enemies.Add(new Battler { Id = "m1", Name = "自检靶子", Hp = 5, MaxHp = 5, Str = 1, Def = 1000, Spd = 60, Exp = 1, Gold = 1 });
+            var eng = new BattleEngine(db, main.State, spec);
+            int segs = 0, cmds = 0;
+            int guard = 0;
+            while (!eng.Ended && guard++ < 60)
+            {
+                eng.TakeLog();
+                eng.Continue();
+                eng.TakeLog();
+                if (eng.Phase == "Command" && eng.Current() != null) { eng.ChooseAttack(0); cmds++; segs += eng.TakeLog().Count(x => x.StartsWith("张　飞的攻击！")); }
+                eng.TakeLog();
+            }
+            if (!eng.Result.Win) return false;
+            if (segs != 5 || cmds != 3) return false;               // 双段=每次指令 2 段，5 段仅 3 指令
+            // ③ 对照（鉴别力）：同敌同将但非双段，5 段需 5 指令（拆除双段即本形态）
+            GD.Seed(777);
+            var spec3 = new BattleSpec { Name = "弓双段-对照" };
+            spec3.Players.Add(new Battler { Id = "zhangFei", Name = "张　飞", IsPlayer = true, Hp = 900, MaxHp = 900, Mp = 10, MaxMp = 10, Str = 300, Def = 10, Spd = 40, DoubleHit = false });
+            spec3.Enemies.Add(new Battler { Id = "m3", Name = "自检木桩", Hp = 5, MaxHp = 5, Str = 1, Def = 1000, Spd = 60, Exp = 1, Gold = 1 });
+            var eng3 = new BattleEngine(db, main.State, spec3);
+            int segs3 = 0, cmds3 = 0;
+            guard = 0;
+            while (!eng3.Ended && guard++ < 60)
+            {
+                eng3.TakeLog();
+                eng3.Continue();
+                eng3.TakeLog();
+                if (eng3.Phase == "Command" && eng3.Current() != null) { eng3.ChooseAttack(0); cmds3++; segs3 += eng3.TakeLog().Count(x => x.StartsWith("张　飞的攻击！")); }
+                eng3.TakeLog();
+            }
+            if (!eng3.Result.Win) return false;
+            if (segs3 != 5 || cmds3 != 5) return false;             // 单段=每次指令 1 段
+            // ② 首段即倒（靶子 1 血）：只补 0 段（目标全灭收束）
+            GD.Seed(777);
+            var spec2 = new BattleSpec { Name = "弓双段-倒地" };
+            spec2.Players.Add(new Battler { Id = "zhangFei", Name = "张　飞", IsPlayer = true, Hp = 900, MaxHp = 900, Mp = 10, MaxMp = 10, Str = 300, Def = 10, Spd = 40, DoubleHit = true });
+            spec2.Enemies.Add(new Battler { Id = "m2", Name = "自检草靶", Hp = 1, MaxHp = 1, Str = 1, Def = 0, Spd = 1, Exp = 1, Gold = 1 });
+            var eng2 = new BattleEngine(db, main.State, spec2);
+            int segs2 = 0;
+            guard = 0;
+            while (!eng2.Ended && guard++ < 60)
+            {
+                eng2.TakeLog();
+                eng2.Continue();
+                eng2.TakeLog();
+                if (eng2.Phase == "Command" && eng2.Current() != null) { eng2.ChooseAttack(0); segs2 += eng2.TakeLog().Count(x => x.StartsWith("张　飞的攻击！")); }
+                eng2.TakeLog();
+            }
+            return eng2.Result.Win && segs2 == 1;      // 1 段毙命，不补第二段
+        });
+
+        Check("CL-15 坐骑效果：白马 +素速进战斗；赤兔马移动 2 倍（队中取最大）", () =>
+        {
+            var st = main.State;   // FromInfo/BattleRoster 读全局态（owning State）
+            var db = main.Db;
+            st.AddGeneral(db, "guanYu");   // 坐骑目标在名册（刘备开局白马/关羽后换赤兔）
+            if (!st.EquipTo(db, "liuBei", db.GetItem("baiMa")!)) return false;
+            // ① 战斗速度：刘备 Spd 含坐骑 +5（lv1 无等级增量）
+            var foes = new List<string> { db.Monsters.First().Id };
+            var spec = BattleSpec.FromInfo(db, new BattleInfo { Name = "坐骑自检", Enemies = foes });
+            var liu = spec.Players.First(p => p.Id == "liuBei");
+            var gy = spec.Players.First(p => p.Id == "guanYu");
+            if (liu.Spd != liu.GenDef!.Spd + liu.GenDef.Lv / 2 + 5) return false;   // 白马 +5
+            if (gy.Spd != gy.GenDef!.Spd + gy.GenDef.Lv / 2) return false;         // 关羽无骑
+            // ② 地图移动倍率：白马=1.0；关羽换赤兔后全队取最大 2.0
+            if (st.MoveSpeedMul(db) != 1.0) return false;
+            if (!st.EquipTo(db, "guanYu", db.GetItem("chiTuMa")!)) return false;
+            if (st.MoveSpeedMul(db) != 2.0) return false;
+            return true;
+        });
+
+        Check("CL-15 道具使用：招魂丹半血还生且离囊；未实装道具拒绝且不离囊；赤心丹回血离囊", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            var db = main.Db;
+            var gy = db.GetGeneral("guanYu")!;
+            var spec = new BattleSpec { Name = "道具自检" };
+            spec.Enemies.Add(new Battler { Id = "mc", Name = "自检小兵", Hp = 10, MaxHp = 10, Str = 1, Def = 1, Spd = 1, Exp = 1, Gold = 1 });
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 50, MaxHp = 200, Mp = 10, MaxMp = 10, Str = 20, Def = 10, Spd = 40, GenDef = db.GetGeneral("liuBei") });
+            spec.Players.Add(new Battler { Id = "guanYu", Name = "关　羽", IsPlayer = true, Hp = 0, MaxHp = 100, Mp = 5, MaxMp = 5, Str = 30, Def = 10, Spd = 30, GenDef = gy });
+            st.AddItem("zhaoHunDan", 2);
+            st.AddItem("shouFangYan", 1);
+            var eng = new BattleEngine(db, st, spec);
+            var seed = new List<string>();
+            int guard = 0;
+            // 推进到刘备指令窗（速度 40 > 关羽 30 > 敌人）
+            while (eng.Current() == null && !eng.Ended && guard++ < 40) { eng.Continue(); }   // 推进到第一名玩家指令窗
+            if (eng.Current()?.Id != "liuBei") return false;
+            eng.ChooseItem("zhaoHunDan", 1);                       // 对倒地关羽招魂
+            seed = eng.TakeLog();
+            var guanYuDead = spec.Players.First(p => p.Id == "guanYu");
+            if (!guanYuDead.Alive || guanYuDead.Hp != 50) return false;      // 半血还生（100/2）
+            if (st.Bag.GetValueOrDefault("zhaoHunDan") != 1) return false;   // 离囊
+            if (!seed.Any(x => x.Contains("魂魄归位"))) return false;
+            eng.ChooseItem("shouFangYan", 1);                      // 未实装道具
+            seed = eng.TakeLog();
+            if (guanYuDead.Hp != 50) return false;                 // 不生效
+            if (st.Bag.GetValueOrDefault("shouFangYan") != 1) return false;  // 不离囊
+            if (!seed.Any(x => x.Contains("无法使用"))) return false;
+            eng.ChooseItem("chiXinDan", 0);                        // 刘备回血
+            eng.TakeLog();
+            var liuPlayer = spec.Players.First(p => p.Id == "liuBei");
+            if (liuPlayer.Hp != 100) return false;                     // 50 + 50 = 100（MaxHp 200 内不钳位）
+            if (st.Bag.GetValueOrDefault("chiXinDan") != 2) return false;   // 初始 3-1
+            return true;
+        });
+
+        Check("CL-15 存档兼容：旧 v1 单槽 JSON 迁移三槽（按 type 分流）+ 新格式 roundtrip", () =>
+        {
+            // 旧 v1：equip={"liuBei":"duanJian"} 单槽格式
+            string old = "{\"chapter\":\"ch1\",\"map\":\"xuzhou_palace\",\"x\":11,\"y\":12,\"gold\":100,"
+                + "\"party\":[\"liuBei\"],\"reserve\":[],\"generals\":[{\"id\":\"liuBei\",\"lv\":1,\"hp\":46,\"mp\":6,\"exp\":0}],"
+                + "\"bag\":{\"chiXinDan\":3},\"flags\":[],\"learnedTactics\":[],\"visitedTowns\":[],\"shownTownNames\":[],"
+                + "\"equip\":{\"liuBei\":\"duanJian\"}}";
+            var st = GameState.Deserialize(main.Db, old);
+            if (st == null) return false;
+            if (st.EquipOf("liuBei").Weapon != "duanJian") return false;          // 旧武器槽迁入
+            if (st.EquipOf("liuBei").Armor != "" || st.EquipOf("liuBei").Mount != "") return false;
+            // 新格式 roundtrip：三槽原样往返
+            var st2 = new GameState();
+            st2.NewGame(main.Db);
+            st2.EquipTo(main.Db, "liuBei", main.Db.GetItem("muQiang")!);
+            st2.EquipTo(main.Db, "liuBei", main.Db.GetItem("buFu")!);
+            st2.EquipTo(main.Db, "liuBei", main.Db.GetItem("baiMa")!);
+            var back = GameState.Deserialize(main.Db, st2.Serialize());
+            if (back == null) return false;
+            var es = back.EquipOf("liuBei");
+            return es.Weapon == "muQiang" && es.Armor == "buFu" && es.Mount == "baiMa";
         });
 
         Check("全程无缺失键", () => T2.MissingCount == 0);

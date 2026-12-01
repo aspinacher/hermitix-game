@@ -1,52 +1,206 @@
 [
   {
-    "id": "huiYao",
-    "name": "伤药",
+    "id": "duanJian",
+    "name": "短剑",
+    "nameJp": "短剣",
+    "type": "weapon",
+    "kind": "sword",
+    "value": 1,
+    "price": 80,
+    "desc": "短小锋利的剑，武力 +1。"
+  },
+  {
+    "id": "shouDao",
+    "name": "铜刀",
+    "nameJp": "銅の刀",
+    "type": "weapon",
+    "kind": "blade",
+    "value": 2,
+    "price": 180,
+    "desc": "青铜刀背厚刃薄，武力 +2。"
+  },
+  {
+    "id": "muQiang",
+    "name": "木枪",
+    "nameJp": "木の槍",
+    "type": "weapon",
+    "kind": "spear",
+    "value": 2,
+    "price": 120,
+    "desc": "寻常木杆枪，最初重要的武器（Q-07 初装复核点），武力 +2。"
+  },
+  {
+    "id": "tieGong",
+    "name": "铁弓",
+    "nameJp": "鉄の弓",
+    "type": "weapon",
+    "kind": "bow",
+    "value": 3,
+    "double": true,
+    "price": 250,
+    "desc": "铁胎强弓，武力 +3，可 2 回连续攻击。"
+  },
+  {
+    "id": "tongFu",
+    "name": "铜斧",
+    "nameJp": "銅の斧",
+    "type": "weapon",
+    "kind": "axe",
+    "value": 3,
+    "price": 260,
+    "desc": "沉手铜斧，力大者可用，武力 +3。"
+  },
+  {
+    "id": "leiDianJian",
+    "name": "闪电剑",
+    "nameJp": "稲妻の剣",
+    "type": "weapon",
+    "kind": "sword",
+    "value": 3,
+    "price": 300,
+    "desc": "剑身隐泛电光，武力 +3。"
+  },
+  {
+    "id": "qingLongDao",
+    "name": "青龙刀",
+    "nameJp": "青龍刀",
+    "type": "weapon",
+    "kind": "blade",
+    "value": 6,
+    "price": 800,
+    "desc": "冷艳锯，武圣之刀，武力 +6。"
+  },
+  {
+    "id": "hachimaki",
+    "name": "头巾",
+    "nameJp": "はちまき",
+    "type": "armor",
+    "value": 1,
+    "price": 40,
+    "desc": "束发头巾，防御 +1。"
+  },
+  {
+    "id": "buFu",
+    "name": "布服",
+    "nameJp": "布の服",
+    "type": "armor",
+    "value": 1,
+    "price": 60,
+    "desc": "厚布缝制的衣衫，防御 +1。"
+  },
+  {
+    "id": "muDun",
+    "name": "木盾",
+    "nameJp": "木の盾",
+    "type": "armor",
+    "value": 2,
+    "price": 140,
+    "desc": "桐木蒙皮盾牌，防御 +2。"
+  },
+  {
+    "id": "geKai",
+    "name": "革铠",
+    "nameJp": "革の鎧",
+    "type": "armor",
+    "value": 2,
+    "price": 150,
+    "desc": "熟牛皮编制的铠甲，防御 +2。"
+  },
+  {
+    "id": "tongKui",
+    "name": "铜盔",
+    "nameJp": "銅の兜",
+    "type": "armor",
+    "value": 3,
+    "price": 300,
+    "desc": "青铜护面盔，防御 +3。"
+  },
+  {
+    "id": "tongKai",
+    "name": "铜铠",
+    "nameJp": "銅の鎧",
+    "type": "armor",
+    "value": 3,
+    "price": 320,
+    "desc": "青铜札甲，防御 +3。"
+  },
+  {
+    "id": "linDun",
+    "name": "鳞盾",
+    "nameJp": "鱗の盾",
+    "type": "armor",
+    "value": 4,
+    "price": 420,
+    "desc": "鱼鳞铁盾，防御 +4。"
+  },
+  {
+    "id": "chiXinDan",
+    "name": "赤心丹",
+    "nameJp": "赤心丹",
     "type": "consume",
     "effect": "heal",
     "value": 50,
-    "price": 30,
-    "desc": "敷于伤处，恢复 50 点兵力。"
-  },
-  {
-    "id": "yaoCao",
-    "name": "草药",
-    "type": "consume",
-    "effect": "heal",
-    "value": 20,
-    "price": 10,
-    "desc": "山野常见药草，恢复 20 点兵力。"
-  },
-  {
-    "id": "tongJian",
-    "name": "铜剑",
-    "type": "weapon",
-    "value": 2,
-    "price": 80,
-    "desc": "寻常铜剑，武力 +2。"
-  },
-  {
-    "id": "tieJian",
-    "name": "铁剑",
-    "type": "weapon",
-    "value": 4,
-    "price": 200,
-    "desc": "精铁长剑，武力 +4。"
-  },
-  {
-    "id": "buKui",
-    "name": "布盔",
-    "type": "armor",
-    "value": 2,
     "price": 60,
-    "desc": "厚布缝制的护甲，防御 +2。"
+    "desc": "通体赤红的丹药，恢复 50 点兵力。"
   },
   {
-    "id": "piJia",
-    "name": "皮甲",
-    "type": "armor",
-    "value": 4,
+    "id": "zhaoHunDan",
+    "name": "招魂丹",
+    "nameJp": "招魂丹",
+    "type": "consume",
+    "effect": "revive",
+    "value": 0,
+    "price": 120,
+    "desc": "幽冥之丹，可令倒下的将士还阳（半血还生）。"
+  },
+  {
+    "id": "shouFangYan",
+    "name": "守护烟",
+    "nameJp": "守りの煙",
+    "type": "consume",
+    "effect": "smoke",
+    "value": 0,
+    "price": 100,
+    "desc": "护身烟雾（战斗特效，CL-21 前未实装）。"
+  },
+  {
+    "id": "huiXinDan",
+    "name": "会心丹",
+    "nameJp": "会心丹",
+    "type": "consume",
+    "effect": "gill",
+    "value": 0,
     "price": 150,
-    "desc": "熟牛皮甲，防御 +4。"
+    "desc": "激发会心一击的丹药（战斗特效，CL-21 前未实装）。"
+  },
+  {
+    "id": "baiMa",
+    "name": "白马",
+    "nameJp": "白馬",
+    "type": "mount",
+    "spd": 5,
+    "move": 1.0,
+    "price": 500,
+    "desc": "西域良驹，骑乘后速度 +5。"
+  },
+  {
+    "id": "chiTuMa",
+    "name": "赤兔马",
+    "nameJp": "赤兎馬",
+    "type": "mount",
+    "spd": 3,
+    "move": 2.0,
+    "price": 1500,
+    "desc": "人中吕布，马中赤兔，骑乘后移动速度翻倍。"
+  },
+  {
+    "id": "diTu",
+    "name": "地图",
+    "nameJp": "地図",
+    "type": "consume",
+    "effect": "map",
+    "value": 0,
+    "price": 200,
+    "desc": "羊皮世界地图（观览功能待 CL-21 后续排期实装）。"
   }
 ]

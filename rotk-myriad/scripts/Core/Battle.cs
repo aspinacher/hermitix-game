@@ -22,6 +22,8 @@ public sealed class Battler
     public int Int { get; init; }
     public GeneralDef? GenDef { get; init; }
     public GeneralInst? Inst { get; init; }
+    /// <summary>CL-15 鉄の弓：2 回连续攻击（装备构造时按 Equip 武器 double 标记写入）。</summary>
+    public bool DoubleHit { get; init; }
     public int Exp { get; init; }
     public int Gold { get; init; }
     public bool Alive => Hp > 0;
@@ -51,23 +53,19 @@ public sealed class BattleSpec
         };
         foreach (var g in Main.I.State.BattleRoster())
         {
-            // 装备加成（数值原创）：武器 +武力、护甲 +防御
-            int eqStr = 0, eqDef = 0;
-            if (Main.I.State.Equip.TryGetValue(g.Id, out var eqId))
-            {
-                var eq = db.GetItem(eqId);
-                if (eq != null)
-                {
-                    if (eq.Type == "weapon") eqStr = eq.Value;
-                    else if (eq.Type == "armor") eqDef = eq.Value;
-                }
-            }
+            // 装备加成（CL-15 三槽，数值原创）：武器 +武力、护甲 +防御、坐骑 +素早
+            int eqStr = 0, eqDef = 0, eqSpd = 0;
+            var set = Main.I.State.EquipOf(g.Id);
+            if (db.GetItem(set.Weapon) is { } w) eqStr = w.Value;
+            if (db.GetItem(set.Armor) is { } a) eqDef = a.Value;
+            if (db.GetItem(set.Mount) is { } m) eqSpd = m.Spd;
             s.Players.Add(new Battler
             {
                 Id = g.Id, Name = g.Name, IsPlayer = true,
                 Hp = g.Hp, MaxHp = g.MaxHp, Mp = g.Mp, MaxMp = g.MaxMp,
                 Str = g.Def.Str + g.Level + eqStr, Def = g.Def.Def + g.Level / 2 + eqDef,
-                Spd = g.Def.Spd + g.Level / 2, Int = g.Def.Int + g.Level / 2,
+                Spd = g.Def.Spd + g.Level / 2 + eqSpd, Int = g.Def.Int + g.Level / 2,
+                DoubleHit = db.GetItem(set.Weapon)?.Double ?? false,   // CL-15 鉄の弓双段
                 GenDef = g.Def, Inst = g,
             });
         }
@@ -107,6 +105,7 @@ public sealed class BattleEngine
 
     private readonly List<string> _log = new();
     private readonly List<Battler> _order = new();
+    private readonly GameState _st;   // CL-15：道具使用扣行囊库存的账本
     private int _cursor;
     private Battler? _current;
     private bool _allOut;   // CL-10 そうこうげき：总攻连击态（大将开启，B 可中断）
@@ -114,6 +113,7 @@ public sealed class BattleEngine
     public BattleEngine(Data db, GameState st, BattleSpec spec)
     {
         Spec = spec;
+        _st = st;
         _order.AddRange(spec.Players.Where(b => b.Alive));
         _order.AddRange(spec.Enemies.Where(b => b.Alive));
         _order.Sort((a, b) => b.Spd.CompareTo(a.Spd));
@@ -241,8 +241,17 @@ public sealed class BattleEngine
     /// （与 CL-06 队首=大将 同口径；首位阵亡不替补=E，不发明）。</summary>
     public bool IsLeader(Battler b) => b.IsPlayer && Spec.Players.Count > 0 && ReferenceEquals(Spec.Players[0], b);
 
-    /// <summary>普通攻击（たたかう，指定敌 1 人）。单体伤害应用点，总攻连击复用。</summary>
+    /// <summary>普通攻击（たたかう，指定敌 1 人）。鉄の弓双段（CL-15）：第二段目标续打首个存活敌
+    ///（原目标已倒则转换；目标全灭=CheckEnd 收束）。单体伤害应用点，总攻连击复用。</summary>
     private void DoAttack(Battler a, Battler t)
+    {
+        HitOnce(a, t);
+        if (!a.DoubleHit) return;
+        var t2 = t.Alive ? t : Spec.Enemies.FirstOrDefault(e => e.Alive);
+        if (t2 != null) HitOnce(a, t2);
+    }
+
+    private void HitOnce(Battler a, Battler t)
     {
         var (dmg, crit) = RollDamage(AtkPower(a, a.Str * 2), DefValue(t), CritBonus(a));
         t.Hp = Math.Max(0, t.Hp - dmg);
@@ -296,10 +305,34 @@ public sealed class BattleEngine
     {
         var it = Main.I.Db.GetItem(itemId);
         if (_current == null || it == null) return;
+        // CL-15：revive 目标=倒地者（BattleScene 目标选择已放行死者），heal 目标=存活者；
+        // 无效目标一律不消耗回合外不扣库存；行囊无货=拒绝（同 heal 满血拒绝路径）。
         var t = Spec.Players.ElementAtOrDefault(targetIdx);
-        if (t == null || !t.Alive) { AfterAct(); return; }
-        if (it.Effect == "heal") t.Hp = Math.Min(t.MaxHp, t.Hp + it.Value);
-        _log.Add(T2.T("battle.useItem", it.Name));
+        if ((it.Effect == "revive" && (t == null || t.Alive))
+            || (it.Effect == "heal" && (t == null || !t.Alive)))
+        {
+            _log.Add(T2.T(it.Effect == "revive" ? "battle.noReviveTarget" : "field.noTarget"));
+            AfterAct(); return;
+        }
+        if (!_st.Bag.TryGetValue(itemId, out var has) || has < 1)
+        { _log.Add(T2.T("field.bagEmpty")); AfterAct(); return; }
+        if (it.Effect == "heal")
+        {
+            t!.Hp = Math.Min(t.MaxHp, t.Hp + it.Value);
+            _log.Add(T2.T("battle.useItem", it.Name));
+        }
+        else if (it.Effect == "revive")
+        {
+            t!.Hp = Math.Max(1, t.MaxHp / 2);   // CL-15 招魂丹：半血还生（E-原创，正本导入后回验）
+            _log.Add(T2.T("battle.itemRevived", t.Name, it.Name));
+        }
+        else
+        {
+            // smoke/gill/map=P2 未实装效果（CL-15 存在性阶段）：数据在表、使用即拒，不扣库存
+            _log.Add(T2.T("battle.itemUnavail", it.Name));
+            AfterAct(); return;
+        }
+        _st.RemoveItem(itemId, 1);   // CL-15 修复：战斗中使用道具须离囊（旧实现不扣库存）
         AfterAct();
     }
 

@@ -79,7 +79,9 @@ public partial class MapScene : Node2D
 
         if (_moving)
         {
-            _mt += (float)delta / MoveTime;
+            // CL-15：步进耗时吃坐骑移动倍率（赤兎馬 2 倍=每步耗时减半；地图相机随插值跟随，无需另改）
+            float mul = (float)Main.I.State.MoveSpeedMul(Main.I.Db);
+            _mt += (float)delta / (MoveTime / Math.Max(0.25f, mul));
             if (_mt >= 1f) FinishStep();
             return;
         }
@@ -158,7 +160,7 @@ public partial class MapScene : Node2D
         switch (npc.Role)
         {
             case "inn": Inn(); break;
-            case "weapon": Shop(T2.T("shop.weapon"), Main.I.Db.Items.Where(it => it.Type == "weapon").ToList()); break;
+            case "weapon": Shop(T2.T("shop.weapon"), Main.I.Db.Items.Where(it => it.Type == "weapon" || it.Type == "mount").ToList()); break;
             case "item": Shop(T2.T("shop.item"), Main.I.Db.Items.Where(it => it.Type == "consume").ToList()); break;
             case "training": Training(); break;
             case "formation": Formation(); break;
@@ -363,6 +365,9 @@ private void Formation()
     }
 
     /// <summary>商店：购得入行囊；兵器甲胄选武将直接装备（数值原创）。</summary>
+    /// <summary>商店（CL-15）：消耗品入行囊；兵器/甲胄/坐骑选武将直接装备（数值原创）。
+    /// 兵器受 M10 类别限定（weaponKind 不匹配即拒、※未装备）；甲胄/坐骑替换同型允许；
+    /// 拒绝一律不扣币（CL-U1 修：旧实现在拒绝前已扣币=漏洞）。</summary>
     private void Shop(string title, List<ItemDef> goods)
     {
         if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noGoods") }); return; }
@@ -381,23 +386,32 @@ private void Formation()
                 Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bought", it.Name) });
                 return;
             }
-            // 兵器/甲胄：选择装备者
+            // 兵器/甲胄/坐骑：选择装备者
             var names = st.Party.ConvertAll(g => $"{g.Name}　Lv{g.Level}");
             names.Add(T2.T("common.leave"));
             Main.I.Ui.ShowMenu(T2.T("field.equipChoose"), names, i =>
             {
                 if (i >= st.Party.Count) return;
                 var g = st.Party[i];
-                var oldId = st.Equip.GetValueOrDefault(g.Id, "");
-                var oldDef = oldId.Length > 0 ? Main.I.Db.GetItem(oldId) : null;
-                if (oldDef != null && oldDef.Type == it.Type && oldDef.Value >= it.Value)
+                // M10 类别限定（CL-15）：※未装备语义=不入槽、不扣币（同说明书注意栏）
+                if (it.Type == "weapon" && g.Def.WeaponKind != it.Kind)
                 {
-                    string kind = it.Type == "weapon" ? T2.T("kind.weapon") : T2.T("kind.armor");
-                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.equipBetter", g.Name, kind) });
-                    return;   // 拒绝即不扣币（旧实现在此前已扣币=漏洞，CL-U1 修）
+                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.kindMismatch", g.Name, it.Name) });
+                    return;
                 }
+                if (it.Type != "mount")
+                {
+                    var oldDef = st.EquipItem(Main.I.Db, g.Id, it.Type);
+                    if (oldDef != null && oldDef.Value >= it.Value)
+                    {
+                        string kind = it.Type == "weapon" ? T2.T("kind.weapon") : T2.T("kind.armor");
+                        Main.I.Ui.ShowMessages(new List<string> { T2.T("field.equipBetter", g.Name, kind) });
+                        return;   // 拒绝即不扣币（旧实现在此前已扣币=漏洞，CL-U1 修）
+                    }
+                }
+                // 坐骑槽唯一：直接替换（新马替旧马，不设 equipBetter 拒绝）
                 st.Gold -= it.Price;   // 扣币仅发生在成交路径（拒绝分支之后）
-                st.Equip[g.Id] = it.Id;
+                if (!st.EquipTo(Main.I.Db, g.Id, it)) return;   // 安全网：拒绝路径不扣币
                 Main.I.Ui.ShowMessages(new List<string> { T2.T("field.equipped", g.Name, it.Name) });
             });
         });
@@ -517,7 +531,8 @@ private void Formation()
         });
     }
 
-    /// <summary>つかう：对队员使用消耗品（旧 FieldItems 直通路，原样保留）。</summary>
+    /// <summary>つかう：对队员使用消耗品（CL-15 效果分流：heal 回血 / revive 半血还生 /
+    /// smoke|gill|map 未实装=P2 拒绝使用）。消耗均发生在生效判定之后。</summary>
     private void UseItemOnParty(string id, ItemDef def)
     {
         var st = Main.I.State;
@@ -527,11 +542,25 @@ private void Formation()
         {
             if (i >= st.Party.Count) return;
             var g = st.Party[i];
-            if (!g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }); return; }
-            if (g.Hp >= g.MaxHp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }); return; }
-            if (!st.RemoveItem(id, 1)) return;
-            g.Hp = Math.Min(g.MaxHp, g.Hp + def.Value);
-            Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUsed", g.Name, def.Value) });
+            switch (def.Effect)
+            {
+                case "revive":
+                    if (g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noReviveTarget") }); return; }
+                    if (!st.RemoveItem(id, 1)) return;
+                    g.Hp = Math.Max(1, g.MaxHp / 2);   // 半血还生（E-原创，正本导入后回验）
+                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemRevived", g.Name, def.Name) });
+                    return;
+                case "heal":
+                    if (!g.Alive) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.noTarget") }); return; }
+                    if (g.Hp >= g.MaxHp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.hpFull") }); return; }
+                    if (!st.RemoveItem(id, 1)) return;
+                    g.Hp = Math.Min(g.MaxHp, g.Hp + def.Value);
+                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUsed", g.Name, def.Value) });
+                    return;
+                default:
+                    Main.I.Ui.ShowMessages(new List<string> { T2.T("field.itemUnavail", def.Name) });
+                    return;
+            }
         });
     }
 

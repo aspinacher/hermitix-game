@@ -21,15 +21,31 @@ public sealed class GeneralDef
     public int Int { get; set; }
     public List<string> Tactics { get; set; } = new();
     public string Bio { get; set; } = "";
+    /// <summary>CL-15 可装武器类别（M10 类别限定）：sword|blade|bow|spear|axe；
+    /// 非其类武器装备即拒（※未装备语义，同说明书注意栏）。刘备 spear=Q-07 M 提示
+    /// 「最初重要武器=木の槍」推定的复核点之一（初装具体值待 Q-07 dump）。</summary>
+    public string WeaponKind { get; set; } = "sword";
 }
 
 public sealed class ItemDef
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
-    public string Type { get; set; } = "consume";   // consume | weapon | armor
-    public string Effect { get; set; } = "";        // heal | revive
+    public string NameJp { get; set; } = "";           // 说明书/ROM 日文原词（M10 取证值）
+    /// <summary>consume | weapon | armor | mount（CL-15 M10：装备三槽+坐骑槽）。</summary>
+    public string Type { get; set; } = "consume";
+    /// <summary>消耗品效果：heal | revive（CL-15 落地）；smoke|gill|map 未实现（数据已落、使用即拒，P2）。</summary>
+    public string Effect { get; set; } = "";
+    /// <summary>武器类别（M10 类别限定）：sword|blade|bow|spear|axe；非武器为空。</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>数值：武器=武力加成、防具=防御加成、回复品=回复量。单位=E-原创（正本导入后回验）。</summary>
     public int Value { get; set; }
+    /// <summary>坐骑速度加成（M10 白馬「素早さ↑」；单位=E 原创）。</summary>
+    public int Spd { get; set; }
+    /// <summary>坐骑移动倍率（M10 赤兎馬「移动 2 倍」；非坐骑=1.0）。</summary>
+    public double Move { get; set; } = 1.0;
+    /// <summary>武器 2 回连续攻击（M10 鉄の弓；仅 bow 允许置 true）。</summary>
+    public bool Double { get; set; }
     public int Price { get; set; }
     public string Desc { get; set; } = "";
 }
@@ -225,8 +241,6 @@ public sealed class Data
             if (g.Hp < 1) Errors.Add($"武将 Hp<1: {g.Id}");
             if (g.Str < 0 || g.Def < 0 || g.Spd < 0 || g.Int < 0 || g.Lv < 1) Errors.Add($"武将负值属性: {g.Id}");
         }
-        foreach (var it in Items)
-            if (string.IsNullOrEmpty(it.Id) || string.IsNullOrEmpty(it.Name)) Errors.Add($"道具空 id/name: {it.Id}");
         foreach (var m in Maps)
         {
             if (string.IsNullOrEmpty(m.Id) || string.IsNullOrEmpty(m.Name)) Errors.Add($"地图空 id/name");
@@ -253,6 +267,58 @@ public sealed class Data
         }
         ValidateTactics();
         ValidateFormations();
+        ValidateItems();
+    }
+
+    /// <summary>
+    /// 装备道具表白名单校验（CL-15，M10）：type 四类 / kind 五类 / effect 白名单 /
+    /// id 唯一 / nameJp 必填（M10 取证原词）/ 武器类别=类别限定依据 / Double 仅 bow /
+    /// mount 至少速/移其一加成；value 非负。E-原创数值仅校验合法域，不回验取值（Q-07 待 dump）。
+    /// </summary>
+    private void ValidateItems()
+    {
+        var ids = new HashSet<string>();
+        foreach (var it in Items)
+        {
+            if (string.IsNullOrEmpty(it.Id) || string.IsNullOrEmpty(it.Name)) Errors.Add($"道具空 id/name: {it.Id}");
+            if (!ids.Add(it.Id)) Errors.Add($"道具 id 重复: {it.Id}");
+            if (string.IsNullOrEmpty(it.NameJp)) Errors.Add($"道具缺日文原词 nameJp: {it.Id}");
+            if (it.Type is not ("consume" or "weapon" or "armor" or "mount"))
+                Errors.Add($"道具 type 非法: {it.Id}({it.Type})");
+            if (it.Value < 0) Errors.Add($"道具数值负值: {it.Id}");
+            if (it.Price < 0) Errors.Add($"道具价格负值: {it.Id}");
+            if (it.Kind.Length > 0 && it.Kind is not ("sword" or "blade" or "bow" or "spear" or "axe"))
+                Errors.Add($"道具 kind 非法: {it.Id}({it.Kind})");
+            if (it.Type == "weapon")
+            {
+                if (it.Kind.Length == 0) Errors.Add($"武器缺类别 kind: {it.Id}");
+                if (it.Value <= 0) Errors.Add($"武器加成 ≤0: {it.Id}");
+                if (it.Double && it.Kind != "bow") Errors.Add($"双段攻击仅限鉄の弓(bow): {it.Id}");
+            }
+            else if (it.Double) Errors.Add($"双段标记仅武器可用: {it.Id}");
+            if (it.Type == "armor" && it.Value <= 0) Errors.Add($"防具加成 ≤0: {it.Id}");
+            if (it.Type == "mount")
+            {
+                if (it.Spd <= 0 && it.Move <= 1.0) Errors.Add($"坐骑无速/移加成: {it.Id}");
+                if (it.Move < 1.0) Errors.Add($"坐骑移动倍率 <1: {it.Id}");
+            }
+            if (it.Type == "consume")
+            {
+                // smoke|gill|map 为 P2 未实现效果：数据放行（存在性），使用拒绝在 MapScene/Battle 侧
+                if (it.Effect.Length > 0 && it.Effect is not ("heal" or "revive" or "smoke" or "gill" or "map"))
+                    Errors.Add($"道具 effect 非法: {it.Id}({it.Effect})");
+                if (it.Effect.Length == 0) Errors.Add($"消耗品缺 effect: {it.Id}");
+            }
+            else if (it.Effect.Length > 0) Errors.Add($"非消耗品不得带 effect: {it.Id}({it.Effect})");
+        }
+        foreach (var g in Generals)
+            if (g.WeaponKind.Length > 0 && g.WeaponKind is not ("sword" or "blade" or "bow" or "spear" or "axe"))
+                Errors.Add($"武将可装类别非法: {g.Id}({g.WeaponKind})");
+        // 触发器发道具死链（CL-15 顺手）：giveItems 引用的道具必须存在于表
+        foreach (var m in Maps)
+            foreach (var t in m.Triggers)
+                foreach (var gid in t.GiveItems)
+                    if (GetItem(gid) == null) Errors.Add($"地图 {m.Id} 触发器道具死链: {t.Flag}→{gid}");
     }
 
     /// <summary>

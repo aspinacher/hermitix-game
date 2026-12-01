@@ -9,8 +9,11 @@
     "def": 8,
     "spd": 10,
     "int": 14,
-    "tactics": ["lianHuo"],
-    "bio": "字玄德，中山靖王之后。素有大志，慷慨好结交天下豪杰。"
+    "tactics": [
+      "lianHuo"
+    ],
+    "bio": "字玄德，中山靖王之后。素有大志，慷慨好结交天下豪杰。",
+    "weaponKind": "spear"
   },
   {
     "id": "guanYu",
@@ -23,7 +26,8 @@
     "spd": 12,
     "int": 6,
     "tactics": [],
-    "bio": "字云长，身长九尺，髯长二尺。武艺超群，青龙偃月刀威震华夏。"
+    "bio": "字云长，身长九尺，髯长二尺。武艺超群，青龙偃月刀威震华夏。",
+    "weaponKind": "blade"
   },
   {
     "id": "zhangFei",
@@ -36,7 +40,8 @@
     "spd": 8,
     "int": 4,
     "tactics": [],
-    "bio": "字益德，豹头环眼，声若巨雷。性如烈火，丈八蛇矛无人能挡。"
+    "bio": "字益德，豹头环眼，声若巨雷。性如烈火，丈八蛇矛无人能挡。",
+    "weaponKind": "spear"
   },
   {
     "id": "zhuLing",
@@ -49,7 +54,8 @@
     "spd": 9,
     "int": 5,
     "tactics": [],
-    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）"
+    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
+    "weaponKind": "sword"
   },
   {
     "id": "luZhao",
@@ -62,6 +68,7 @@
     "spd": 9,
     "int": 5,
     "tactics": [],
-    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）"
+    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
+    "weaponKind": "sword"
   }
 ]
