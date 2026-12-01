@@ -8,7 +8,8 @@ namespace Wanxiang.Scenes;
 
 /// <summary>
 /// 序章剧情（FC 原作实证：story4 帧 02030-07010 + game1 互证，共 21 页逐字原文）。
-/// 形态：黑底 + NES 风插图（桃园三兄弟 / 张飞激战 / 董卓吕布）+ 底部横幅对话框 + 打字机逐字。
+/// 形态：黑底 + NES 风插图贴图（桃园三兄弟 / 张飞激战 / 董卓吕布）+ 底部横幅对话框 + 打字机逐字。
+/// CL-29：三组插图=独立贴图资产（manifest intro.*，代码只加载/显示；缺失记 Assets.Missing 不代码自绘）。
 /// 页末 ▼ = 等待确认续页；无 ▼ = 打完自动接下一页。完播进入徐州城宫殿开局。
 /// </summary>
 public partial class IntroSequence : Node2D
@@ -114,53 +115,15 @@ public partial class IntroSequence : Node2D
             DrawString(font, new Vector2(1091, 800), "▼", HorizontalAlignment.Left, -1, 34, Pal.White);
     }
 
-    // ===== 三组 NES 风插图（Q 版自绘资产，非 ROM 提取物）=====
+    // ===== 三组 NES 风插图（CL-29：改为贴图资产，代码只加载/显示；缺失记 Assets.Missing 不代码自绘）=====
 
     private void DrawIllustration(int kind)
     {
         switch (kind)
         {
-            case 1: DrawTrio(); break;
-            case 2: DrawZhangFeiBattle(); break;
-            case 3: DrawDongZhuoLuBu(); break;
+            case 1: Sprites.Key(this, new Rect2(new Vector2(300, 90), new Vector2(840, 500)), "intro.trio"); break;
+            case 2: Sprites.Key(this, new Rect2(new Vector2(150, 90), new Vector2(1140, 500)), "intro.zhangFeiBattle"); break;
+            case 3: Sprites.Key(this, new Rect2(new Vector2(250, 90), new Vector2(940, 500)), "intro.dongZhuoLuBu"); break;
         }
-    }
-
-    /// <summary>插图一：桃园三兄弟（实证：左张飞、中刘备、右关羽，浅底胸像）。</summary>
-    private void DrawTrio()
-    {
-        var bg = new Rect2(new Vector2(300, 90), new Vector2(840, 500));
-        DrawRect(bg, Pal.Nes(0x31), true);                       // 浅色背板
-        DrawRect(bg, Pal.White, false, 3f);
-        QFace.Draw(this, new Vector2(330, 170), 6.4f, "zhangFei");
-        QFace.Draw(this, new Vector2(660, 170), 6.4f, "liuBei");
-        QFace.Draw(this, new Vector2(990, 170), 6.4f, "guanYu");
-        DrawRect(new Rect2(300, 560, 840, 30), Pal.Nes(0x1A), true);   // 台基
-    }
-
-    /// <summary>插图二：张飞激战（实证：张飞巨像 + 士兵/旗帜背景）。</summary>
-    private void DrawZhangFeiBattle()
-    {
-        var bg = new Rect2(new Vector2(150, 90), new Vector2(1140, 500));
-        DrawRect(bg, Pal.Nes(0x21), true);                       // 天色
-        DrawRect(new Rect2(150, 470, 1140, 120), Pal.Nes(0x2B), true); // 地面
-        QPerson.Draw(this, new Vector2(1050, 260), 150f, Pal.Nes(0x16), Pal.Skin);   // 士兵
-        QPerson.Draw(this, new Vector2(1180, 240), 170f, Pal.Nes(0x16), Pal.Skin);
-        // 旗帜
-        DrawRect(new Rect2(new Vector2(880, 120), new Vector2(8, 300)), Pal.Nes(0x06), true);
-        DrawRect(new Rect2(new Vector2(888, 130), new Vector2(90, 70)), Pal.Nes(0x16), true);
-        DrawString(FontService.Resolve(), new Vector2(912, 180), "張", HorizontalAlignment.Left, -1, 40, Pal.White);
-        QFace.Draw(this, new Vector2(250, 170), 7.2f, "zhangFei");      // 张飞巨像
-    }
-
-    /// <summary>插图三：董卓与吕布特写（实证：左董卓虬髯、右吕布束发盔）。</summary>
-    private void DrawDongZhuoLuBu()
-    {
-        var bg = new Rect2(new Vector2(250, 90), new Vector2(940, 500));
-        DrawRect(bg, Pal.Nes(0x00), true);                       // 暗底
-        DrawRect(bg, Pal.Nes(0x0F), false, 3f);
-        QFace.Draw(this, new Vector2(300, 150), 6.8f, "dongZhuo");
-        QFace.Draw(this, new Vector2(760, 150), 6.8f, "luBu");
-        DrawRect(new Rect2(250, 560, 940, 30), Pal.Nes(0x06), true);   // 台基
     }
 }

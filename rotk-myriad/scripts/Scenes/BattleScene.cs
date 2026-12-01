@@ -376,12 +376,10 @@ public partial class BattleScene : Node2D
         }
     }
 
-    /// <summary>单位表现：Q 版立绘 + 名牌 + 兵力条（策略条仅我军）。c=脚下中心点。</summary>
+    /// <summary>单位表现：贴图立绘 + 名牌 + 兵力条（策略条仅我军）。c=脚下中心点。</summary>
     private void DrawBattler(Node2D d, Battler b, Vector2 c, bool targeted)
     {
         var font = FontService.Resolve();
-        // 影子
-        d.DrawCircle(new Vector2(c.X, c.Y + 58f), 30f, Pal.Nes(0x00), true);
 
         if (!b.Alive)
         {
@@ -391,15 +389,14 @@ public partial class BattleScene : Node2D
             return;
         }
 
-        // 立绘（Q 版统一风格）
+        // 立绘（CL-29：贴图文件驱动——我军头像 48×48、敌军立绘 140×140；缺失记 Assets.Missing 不代码自绘）
         if (b.IsPlayer)
         {
-            float u = 2.5f;   // 48×48 头像资产 → 120px
-            QFace.Draw(d, new Vector2(c.X - 60f, c.Y - 74f), u, b.Id);
+            Sprites.Face(d, new Vector2(c.X - 60f, c.Y - 74f), 120f, b.Id);
         }
         else
         {
-            QMonster.Draw(d, new Vector2(c.X - 70f, c.Y - 140f), 140f, b.Id);
+            Sprites.Battler(d, new Vector2(c.X, c.Y - 70f), 140f, b.Id);
         }
 
         // 名牌 + 兵力条

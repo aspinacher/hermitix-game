@@ -6,7 +6,8 @@ namespace Wanxiang.Scenes;
 
 /// <summary>
 /// 标题画面（FC 原作实证，boot2/menu1）：黑底 +「吞食天地」大 logo（绿/黄交替呼吸）
-/// + 毛笔笔触横线 +「三国外传」副题 +「PUSH START BUTTON」闪烁 +「豪华中文版」/「1994」。
+/// + 毛笔笔触横线贴图 +「三国外传」副题 +「PUSH START BUTTON」闪烁 +「豪华中文版」/「1994」。
+/// CL-29：笔触横线=独立贴图（manifest key=title.brush）；logo/副题等文字走字体渲染，非自绘素材。
 /// 原作无主菜单：按 START 直接进入登记记录 → 记录码环节。
 /// 布局基准 1440×900。
 /// </summary>
@@ -35,14 +36,9 @@ public partial class TitleScene : Node2D
             DrawString(font, logoPos + off, logo, HorizontalAlignment.Left, -1, logoSize, edge);
         DrawString(font, logoPos, logo, HorizontalAlignment.Left, -1, logoSize, ink);
 
-        // ===== 毛笔笔触横线（logo 下方贯穿，两端尖细）=====
+        // ===== 毛笔笔触横线（CL-29：贴图资产 assets/title/brush.png，904×12；代码只加载/显示，缺失记 Assets.Missing 不代码自绘）=====
         float lineY = logoPos.Y + 118;
-        DrawRect(new Rect2(300, lineY, 840, 6), Pal.Nes(0x28), true);
-        DrawRect(new Rect2(300, lineY, 120, 6), Pal.Nes(0x16), true);
-        DrawRect(new Rect2(1020, lineY, 120, 6), Pal.Nes(0x16), true);
-        DrawLine(new Vector2(268, lineY + 3), new Vector2(1172, lineY + 3), Pal.Nes(0x28), 2f);
-        DrawCircle(new Vector2(268, lineY + 3), 4f, Pal.Nes(0x28));
-        DrawCircle(new Vector2(1172, lineY + 3), 4f, Pal.Nes(0x28));
+        Sprites.Key(this, new Rect2(new Vector2(268, lineY), new Vector2(904, 12)), "title.brush");
 
         // ===== 副题「三国外传」=====
         string sub = T2.T("title.sub");

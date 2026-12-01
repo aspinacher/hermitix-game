@@ -1,0 +1,89 @@
+[
+  {
+    "//": "瓦片贴图清单（CL-29 贴图化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
+    "tile": ".",
+    "name": "草原",
+    "path": "assets/tiles/grass.png"
+  },
+  {
+    "tile": "=",
+    "name": "土路",
+    "path": "assets/tiles/road.png"
+  },
+  {
+    "tile": "b",
+    "name": "木桥",
+    "path": "assets/tiles/bridge.png"
+  },
+  {
+    "tile": "D",
+    "name": "城门",
+    "path": "assets/tiles/door.png"
+  },
+  {
+    "tile": "#",
+    "name": "城墙",
+    "path": "assets/tiles/wall.png"
+  },
+  {
+    "tile": "W",
+    "name": "宫墙",
+    "path": "assets/tiles/palaceWall.png"
+  },
+  {
+    "tile": "B",
+    "name": "华带",
+    "path": "assets/tiles/beam.png"
+  },
+  {
+    "tile": "R",
+    "name": "重檐",
+    "path": "assets/tiles/eave.png"
+  },
+  {
+    "tile": "C",
+    "name": "廊柱",
+    "path": "assets/tiles/pillar.png"
+  },
+  {
+    "tile": "H",
+    "name": "金銮宝座",
+    "path": "assets/tiles/throne.png"
+  },
+  {
+    "tile": "P",
+    "name": "汉白玉大理石",
+    "path": "assets/tiles/marble.png"
+  },
+  {
+    "tile": "K",
+    "name": "织金红毯",
+    "path": "assets/tiles/carpet.png"
+  },
+  {
+    "tile": "S",
+    "name": "台阶",
+    "path": "assets/tiles/steps.png"
+  },
+  {
+    "tile": "G",
+    "name": "宫门",
+    "path": "assets/tiles/gate.png"
+  },
+  {
+    "tile": "T",
+    "name": "树木",
+    "path": "assets/tiles/tree.png"
+  },
+  {
+    "tile": "^",
+    "name": "山",
+    "path": "assets/tiles/mountain.png"
+  }
+,
+  {
+    "tile": "~",
+    "name": "水",
+    "path": "assets/tiles/water.png"
+  }
+]

@@ -696,7 +696,8 @@ private void Formation()
         int y1 = Mathf.CeilToInt((off.Y + 900f) / Cell) + 1;
         for (int ty = Mathf.Max(0, y0); ty < Mathf.Min(_map.H, y1); ty++)
             for (int tx = Mathf.Max(0, x0); tx < Mathf.Min(_map.W, x1); tx++)
-                DrawTile(_map.Tiles[ty][tx], tx, ty, new Vector2(tx * Cell - off.X, ty * Cell - off.Y));
+                // CL-29：瓦片=贴图文件（tiles.json 登记，60×60 原生）；缺失记 Assets.Missing，不代码自绘
+                Sprites.Tile(this, _map.Tiles[ty][tx], new Vector2(tx * Cell - off.X, ty * Cell - off.Y));
 
         // NPC（含设施标签）
         foreach (var npc in _map.Npcs)
@@ -705,20 +706,21 @@ private void Formation()
             if (p.X < -Cell || p.Y < -Cell || p.X > 1440 || p.Y > 900) continue;
             if (npc.Face.Length > 0)
             {
-                QFace.Draw(this, p + new Vector2(6, -26), 1.25f, npc.Face);   // 有名有姓角色：Q 版头像
+                // CL-29：有名有姓角色=characters.json 贴图（48×48 → 60px，与瓦片同格）
+                Sprites.Face(this, p + new Vector2(6, -26), Cell, npc.Face);
             }
             else
             {
-                QPerson.Draw(this, p, Cell, Assets.RoleBody(npc.Role), Pal.Skin);   // CL-24：衣色查 npc_roles.json 清单
+                // CL-29：设施/路人=npc_roles.json 贴图（60×60）
+                Sprites.Role(this, p, npc.Role);
             }
             string tag = Assets.RoleLabel(npc.Role);   // CL-24：标签文本键查 npc_roles.json 清单
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(Cell * 0.5f, -6f), tag, font);
         }
 
-        // 玩家（Q 版头像资产 48×48 @u=1.25 → 60px，与瓦片同格）
+        // 玩家（characters.json 贴图 48×48 → 60px，与瓦片同格）
         var pp = PlayerPixel() - off;
-        var facePos = pp + new Vector2(0, -4);
-        QFace.Draw(this, facePos, 1.25f, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+        Sprites.Face(this, pp + new Vector2(0, -4), Cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
     }
 
     /// <summary>居中标签（黑描边保可读）。</summary>
@@ -729,139 +731,5 @@ private void Formation()
         foreach (var o in new[] { new Vector2(-1, 0), new Vector2(1, 0), new Vector2(0, -1), new Vector2(0, 1) })
             d.DrawString(font, pos + o, text, HorizontalAlignment.Left, -1, size, Pal.Black);
         d.DrawString(font, pos, text, HorizontalAlignment.Left, -1, size, Pal.White);
-    }
-
-    // ===== 瓦片彩绘（色码全部出自 NES 64 色表）=====
-
-    private void DrawTile(char c, int x, int y, Vector2 p)
-    {
-        switch (c)
-        {
-            default:
-            case '.':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), (x + y) % 2 == 0 ? Pal.Grass : Pal.GrassAlt, true);
-                if ((x * 7 + y * 3) % 11 == 0) DrawRect(new Rect2(p + new Vector2(14, 30), new Vector2(6, 4)), Pal.Nes(0x2B), true);
-                break;
-            case '=':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Road, true);
-                DrawRect(new Rect2(p + new Vector2(10, 20), new Vector2(8, 6)), Pal.Nes(0x07), true);
-                DrawRect(new Rect2(p + new Vector2(38, 40), new Vector2(10, 5)), Pal.Nes(0x07), true);
-                break;
-            case 'b':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wood, true);
-                DrawRect(new Rect2(p, new Vector2(Cell, 6)), Pal.Nes(0x06), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 6f), new Vector2(Cell, 6)), Pal.Nes(0x06), true);
-                break;
-            case 'D':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wall, true);
-                DrawRect(new Rect2(p + new Vector2(12, 8), new Vector2(36, 52)), Pal.Wood, true);
-                DrawRect(new Rect2(p + new Vector2(12, 8), new Vector2(36, 52)), Pal.Black, false, 2f);
-                DrawRect(new Rect2(p + new Vector2(26, 28), new Vector2(8, 8)), Pal.Nes(0x27), true);
-                break;
-            case '#':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Wall, true);
-                for (int i = 1; i < 3; i++)
-                    DrawRect(new Rect2(p + new Vector2(0, i * 20f), new Vector2(Cell, 1f)), Pal.Nes(0x00), true);
-                DrawRect(new Rect2(p, new Vector2(1f, Cell)), Pal.Nes(0x00), true);
-                break;
-            // ===== 宫殿形制（CL-28：一眼可辨的宫殿——朱红/金/琉璃瓦/汉白玉）=====
-            case 'W':   // 宫墙：金压顶 + 朱红墙身 + 石灰石础 + 门钉
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x16), true);
-                DrawRect(new Rect2(p, new Vector2(Cell, 6)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 12f), new Vector2(Cell, 12)), Pal.Nes(0x10), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 13f), new Vector2(Cell, 1f)), Pal.Nes(0x00), true);
-                DrawRect(new Rect2(p + new Vector2(13, 20), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(42, 20), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(0, 6), new Vector2(Cell, 1f)), Pal.Nes(0x07), true);
-                break;
-            case 'B':   // 华带：深蓝梁枋 + 金回纹带
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x02), true);
-                DrawRect(new Rect2(p, new Vector2(Cell, 10)), Pal.Nes(0x12), true);
-                DrawRect(new Rect2(p + new Vector2(0, 30), new Vector2(Cell, 4)), Pal.Nes(0x27), true);
-                DrawColoredPolygon(new[] { p + new Vector2(14, 22), p + new Vector2(20, 16), p + new Vector2(26, 22), p + new Vector2(20, 28) }, Pal.Nes(0x27));
-                DrawColoredPolygon(new[] { p + new Vector2(34, 22), p + new Vector2(40, 16), p + new Vector2(46, 22), p + new Vector2(40, 28) }, Pal.Nes(0x27));
-                break;
-            case 'R':   // 重檐：琉璃瓦垄 + 檐口滴水
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x12), true);
-                DrawRect(new Rect2(p, new Vector2(Cell, 5)), Pal.Nes(0x21), true);
-                for (int i = 0; i < 3; i++)
-                    DrawRect(new Rect2(p + new Vector2(9 + i * 19f, 7), new Vector2(6, 38)), Pal.Nes(0x21), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 10f), new Vector2(Cell, 8)), Pal.Nes(0x11), true);
-                for (int i = 0; i < 4; i++)
-                    DrawRect(new Rect2(p + new Vector2(6 + i * 14f, Cell - 10f), new Vector2(4, 3)), Pal.Nes(0x21), true);
-                break;
-            case 'C':   // 廊柱：朱红柱身 + 高光 + 金柱头 + 石础
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x16), true);
-                DrawRect(new Rect2(p + new Vector2(18, 6), new Vector2(24, 44)), Pal.Nes(0x16), true);
-                DrawRect(new Rect2(p + new Vector2(21, 8), new Vector2(5, 40)), Pal.Nes(0x26), true);
-                DrawRect(new Rect2(p + new Vector2(10, 2), new Vector2(40, 8)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(12, 50), new Vector2(36, 10)), Pal.Nes(0x10), true);
-                DrawRect(new Rect2(p + new Vector2(12, 50), new Vector2(36, 1f)), Pal.Nes(0x00), true);
-                break;
-            case 'H':   // 金銮宝座（横向连续带纹）：华盖 + 红绒靠背 + 金足
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(0, 10), new Vector2(Cell, 2f)), Pal.Nes(0x00), true);
-                DrawRect(new Rect2(p + new Vector2(2, 14), new Vector2(Cell - 4f, 30)), Pal.Nes(0x16), true);
-                for (int i = 0; i < 2; i++)
-                    DrawRect(new Rect2(p + new Vector2(12 + i * 28f, 18), new Vector2(6, 22)), Pal.Nes(0x06), true);
-                DrawRect(new Rect2(p + new Vector2(2, 14), new Vector2(Cell - 4f, 2f)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(4, 46), new Vector2(Cell - 8f, 10)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(4, 46), new Vector2(Cell - 8f, 1f)), Pal.Nes(0x00), true);
-                break;
-            case 'P':   // 汉白玉大理石：白板 + 灰缝 + 淡青石纹
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x30), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 1f), new Vector2(Cell, 1f)), Pal.Nes(0x10), true);
-                DrawRect(new Rect2(p + new Vector2(Cell - 1f, 0), new Vector2(1f, Cell)), Pal.Nes(0x10), true);
-                if ((x * 7 + y * 3) % 11 == 0)
-                    DrawRect(new Rect2(p + new Vector2(10, 24), new Vector2(16, 2)), Pal.Nes(0x2D), true);
-                break;
-            case 'K':   // 织金红毯（御道）：大红 + 金菱格边
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x16), true);
-                DrawRect(new Rect2(p, new Vector2(4, Cell)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(Cell - 4f, 0), new Vector2(4, Cell)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(0, 6), new Vector2(Cell, 2f)), Pal.Nes(0x06), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 8f), new Vector2(Cell, 2f)), Pal.Nes(0x06), true);
-                DrawRect(new Rect2(p + new Vector2(24, 30), new Vector2(12, 2)), Pal.Nes(0x27), true);
-                break;
-            case 'S':   // 台阶：白阶石 + 踏步线 + 金沿
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x30), true);
-                DrawRect(new Rect2(p, new Vector2(Cell, 4)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(0, 22), new Vector2(Cell, 2f)), Pal.Nes(0x10), true);
-                DrawRect(new Rect2(p + new Vector2(0, 44), new Vector2(Cell, 2f)), Pal.Nes(0x10), true);
-                DrawRect(new Rect2(p + new Vector2(0, Cell - 4f), new Vector2(Cell, 4)), Pal.Nes(0x10), true);
-                break;
-            case 'G':   // 宫门：朱红双扇 + 金钉 + 门楣
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x16), true);
-                DrawRect(new Rect2(p + new Vector2(4, 2), new Vector2(Cell - 8f, 10)), Pal.Nes(0x27), true);
-                DrawRect(new Rect2(p + new Vector2(10, 14), new Vector2(17, 42)), Pal.Nes(0x26), true);
-                DrawRect(new Rect2(p + new Vector2(33, 14), new Vector2(17, 42)), Pal.Nes(0x26), true);
-                DrawRect(new Rect2(p + new Vector2(10, 14), new Vector2(17, 42)), Pal.Black, false, 2f);
-                DrawRect(new Rect2(p + new Vector2(33, 14), new Vector2(17, 42)), Pal.Black, false, 2f);
-                for (int r = 0; r < 3; r++)
-                {
-                    DrawRect(new Rect2(p + new Vector2(14, 22 + r * 12f), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                    DrawRect(new Rect2(p + new Vector2(21, 22 + r * 12f), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                    DrawRect(new Rect2(p + new Vector2(37, 22 + r * 12f), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                    DrawRect(new Rect2(p + new Vector2(44, 22 + r * 12f), new Vector2(5, 5)), Pal.Nes(0x27), true);
-                }
-                break;
-            case 'T':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), (x + y) % 2 == 0 ? Pal.Grass : Pal.GrassAlt, true);
-                DrawRect(new Rect2(p + new Vector2(26, 36), new Vector2(8, 20)), Pal.Nes(0x06), true);
-                DrawCircle(p + new Vector2(30, 28), 18, Pal.Forest);
-                DrawCircle(p + new Vector2(30, 20), 12, Pal.Nes(0x1A));
-                break;
-            case '^':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Nes(0x00), true);
-                DrawColoredPolygon(new[] { p + new Vector2(4, 56), p + new Vector2(30, 10), p + new Vector2(56, 56) }, Pal.Mountain);
-                DrawColoredPolygon(new[] { p + new Vector2(20, 30), p + new Vector2(30, 10), p + new Vector2(40, 30) }, Pal.White);
-                break;
-            case '~':
-                DrawRect(new Rect2(p, new Vector2(Cell, Cell)), Pal.Water, true);
-                float w = Mathf.Sin(_anim * 2f + x * 0.7f + y) * 4f;
-                DrawRect(new Rect2(p + new Vector2(8 + w, 22), new Vector2(20, 3)), Pal.Nes(0x21), true);
-                DrawRect(new Rect2(p + new Vector2(28 - w, 44), new Vector2(16, 3)), Pal.Nes(0x21), true);
-                break;
-        }
     }
 }

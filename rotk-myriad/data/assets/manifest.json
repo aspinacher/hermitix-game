@@ -1,5 +1,5 @@
 {
-  "//": "素材清单注册表（CL-24）：全游戏素材引用的唯一事实源。assets=[] 每项 key/type/path/optional；type 白名单见 Assets.cs Validate（font|text|icon|image|audio|animation|data|characters|npc_roles|palette）。path 相对 res:// 根，禁止 '..' 穿越；optional=true 允许文件缺失（回落逻辑见各加载器）。图片/音频/动画类为位图接入预留（当前 Q 版全部程序化自绘，path 空或未登记）。",
+  "//": "素材清单注册表（CL-24 建 / CL-29 贴图化）：全游戏素材引用的唯一事实源。assets=[] 每项 key/type/path/optional；type 白名单见 Assets.cs Validate（font|text|icon|image|audio|animation|data|characters|npc_roles|tiles|palette）。path 相对 res:// 根，禁止 '..' 穿越；数据/代码资源非 optional 必须存在；美术贴图（image 类 + characters/npc_roles/tiles 内 path）缺失统一进 Assets.Missing 报告并按 docs/素材需求清单.md 落盘——代码只加载/显示/管理，不在运行时绘制或生成素材。",
   "assets": [
     {
       "key": "font.cjk",
@@ -34,14 +34,21 @@
       "type": "characters",
       "path": "data/assets/characters.json",
       "optional": false,
-      "note": "人物素材清单：QFace/QMonster 配方（主色码/脸型/头型/须/怒/角）驱动源"
+      "note": "人物贴图清单：id→贴图路径（头像48×48/立绘140×140；monsters.json 全量+名将）"
     },
     {
       "key": "npc_roles",
       "type": "npc_roles",
       "path": "data/assets/npc_roles.json",
       "optional": false,
-      "note": "地图 NPC 外观清单：role→标签文本键+躯干主色码（MapScene 标签/衣色驱动源）"
+      "note": "地图 NPC 外观清单：role→标签文本键+贴图路径（60×60）"
+    },
+    {
+      "key": "tiles",
+      "type": "tiles",
+      "path": "data/assets/tiles.json",
+      "optional": false,
+      "note": "瓦片贴图清单：瓦片字符→贴图路径（60×60；地图死链门禁源）"
     },
     {
       "key": "palette.nes",
@@ -49,6 +56,34 @@
       "path": "data/assets/palette.json",
       "optional": false,
       "note": "NES 2C02 标准 64 色（全绘制色唯一来源）"
+    },
+    {
+      "key": "intro.trio",
+      "type": "image",
+      "path": "assets/intro/trio.png",
+      "optional": true,
+      "note": "序章插图一·桃园三兄弟（840×500；实证：左张飞中刘备右关羽浅底胸像）"
+    },
+    {
+      "key": "intro.zhangFeiBattle",
+      "type": "image",
+      "path": "assets/intro/zhangFeiBattle.png",
+      "optional": true,
+      "note": "序章插图二·张飞激战（1140×500；实证：张飞巨像+士兵旗帜）"
+    },
+    {
+      "key": "intro.dongZhuoLuBu",
+      "type": "image",
+      "path": "assets/intro/dongZhuoLuBu.png",
+      "optional": true,
+      "note": "序章插图三·董卓与吕布特写（940×500；实证：左董卓虬髯右吕布束发盔）"
+    },
+    {
+      "key": "title.brush",
+      "type": "image",
+      "path": "assets/title/brush.png",
+      "optional": true,
+      "note": "标题画面毛笔笔触横线（904×12；logo 下方贯穿，两端尖细）"
     }
   ]
 }

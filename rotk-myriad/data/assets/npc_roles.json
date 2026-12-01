@@ -1,38 +1,38 @@
 [
   {
-    "//": "地图 NPC 角色外观清单：role → 标签文本键 + 躯干主色码(0x00-0x3F)。加载时合成为素材库条目 npc.<role>。",
+    "//": "地图 NPC 角色外观清单（CL-29 贴图化）：role → 标签文本键 + 贴图路径（assets/npc/<role>.png，60×60 原生=瓦片同格）。加载时合成素材库条目 npc.<role>。",
     "role": "inn",
     "labelKey": "shop.inn",
-    "bodyCode": 22
+    "path": "assets/npc/inn.png"
   },
   {
     "role": "weapon",
     "labelKey": "shop.weapon",
-    "bodyCode": 16
+    "path": "assets/npc/weapon.png"
   },
   {
     "role": "item",
     "labelKey": "shop.item",
-    "bodyCode": 41
+    "path": "assets/npc/item.png"
   },
   {
     "role": "training",
     "labelKey": "shop.training",
-    "bodyCode": 39
+    "path": "assets/npc/training.png"
   },
   {
     "role": "depot",
     "labelKey": "shop.depot",
-    "bodyCode": 18
+    "path": "assets/npc/depot.png"
   },
   {
     "role": "formation",
     "labelKey": "formation.title",
-    "bodyCode": 33
+    "path": "assets/npc/formation.png"
   },
   {
     "role": "plain",
     "labelKey": "",
-    "bodyCode": 45
+    "path": "assets/npc/plain.png"
   }
 ]

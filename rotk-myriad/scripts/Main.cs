@@ -29,7 +29,8 @@ public partial class Main : Node
         var args = OS.GetCmdlineUserArgs();
         bool debug = args != null && Array.IndexOf(args, "--debug") >= 0;
         Settings.Load();
-        Assets.Load();      // CL-24：素材注册表先行（manifest + characters/npc_roles/palette），启动即校验
+        Assets.Load();      // CL-24/29：素材注册表先行（manifest + characters/npc_roles/tiles/palette），启动即校验
+        Assets.ReportMissing();   // CL-29：贴图缺失清单打印（不静默、不以代码自绘替代）
         T2.Init();
         Db = Data.Load();
         Ui = new UiStack();

@@ -254,12 +254,11 @@ public sealed class Data
                 if (string.IsNullOrEmpty(n.Name)) Errors.Add($"地图 {m.Id} NPC 空名");
                 if (m.W > 0 && m.H > 0 && (n.X < 0 || n.Y < 0 || n.X >= m.W || n.Y >= m.H))
                     Errors.Add($"地图 {m.Id} NPC 坐标越界: {n.Name}({n.X},{n.Y}) 越出 {m.W}x{m.H}");
-                // CL-24：NPC 外观死链——头像须命中 characters.json（qface），role 须命中 npc_roles.json
+                // CL-24/29：NPC 外观死链——头像须命中 characters.json（贴图条目），role 须命中 npc_roles.json
                 if (n.Face.Length > 0)
                 {
                     var face = Assets.Character(n.Face);
                     if (face == null) Errors.Add($"地图 {m.Id} NPC 头像清单死链: {n.Name}→{n.Face}");
-                    else if (face.Kind != "qface") Errors.Add($"地图 {m.Id} NPC 头像非 qface: {n.Name}→{n.Face}({face.Kind})");
                 }
                 if (Assets.NpcRole(n.Role) == null) Errors.Add($"地图 {m.Id} NPC 角色外观清单缺 role: {n.Name}→{n.Role}");
             }

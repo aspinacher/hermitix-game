@@ -8,7 +8,8 @@ namespace Wanxiang.Core;
 
 /// <summary>
 /// 素材清单注册表条目（manifest.json assets[]）：key=引用名，type=类别（白名单校验），
-/// path=res:// 相对路径（禁 '..' 穿越），optional=允许缺失（回落逻辑在加载器侧）。
+/// path=res:// 相对路径（禁 '..' 穿越），optional=允许缺失（字体回落链专用）。
+/// CL-29：type 白名单增 "tiles"；image 类条目为美术贴图（缺失进 Assets.Missing 报告，不静默自绘）。
 /// </summary>
 public sealed class AssetEntry
 {
@@ -20,70 +21,83 @@ public sealed class AssetEntry
 }
 
 /// <summary>
-/// 人物素材条目（characters.json）：kind 决定渲染器（qface=Q版头像/qmonster=Q版敌将/qperson=小人）。
-/// accentCode=角色主色（巾/袍/面色）NES 码，bodyCode=躯干主色 NES 码，faceColor=QFace 网格色码 0-4，
-/// hat=scarf|crown|band，beard/angry/horns 配方开关。path 预留位图接入（空=程序化自绘）。
+/// 人物素材条目（characters.json）：贴图驱动（CL-29 起不再有程序化配方）。
+/// path=贴图相对路径（约定 assets/characters/<id>.png，头像 48×48 / 立绘 140×140 原生）。
+/// category=general|monster|npc（语义分类，不影响渲染）。
 /// </summary>
 public sealed class CharacterDef
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Category { get; set; } = "general";   // general | monster | npc
-    public string Kind { get; set; } = "qface";         // qface | qmonster | qperson
-    public string Path { get; set; } = "";              // 位图预留位（空=程序化自绘）
-    public int BodyCode { get; set; }
-    public int AccentCode { get; set; }
-    public int FaceColor { get; set; } = 2;             // 0-4：QFace 48×48 网格字符 '0'-'4'
-    public string Hat { get; set; } = "scarf";          // scarf | crown | band
-    public bool Beard { get; set; }
-    public bool Angry { get; set; }
-    public bool Horns { get; set; }
+    public string Path { get; set; } = "";              // 贴图路径（assets/ 下，空=未登记=加载期违例）
 }
 
 /// <summary>
-/// 地图 NPC 外观条目（npc_roles.json）：role→标签文本键（空=无标签）+躯干主色 NES 码。
+/// 地图 NPC 外观条目（npc_roles.json）：role→标签文本键（空=无标签）+ 贴图路径（60×60 原生）。
 /// </summary>
 public sealed class NpcRoleDef
 {
     public string Role { get; set; } = "";
     public string LabelKey { get; set; } = "";
-    public int BodyCode { get; set; }
+    public string Path { get; set; } = "";
 }
 
 /// <summary>
-/// 素材管理模块（CL-24）：全游戏素材引用的唯一事实源。
+/// 瓦片条目（tiles.json）：瓦片字符 → 贴图路径（60×60 原生=MapScene.Cell）。
+/// </summary>
+public sealed class TileDef
+{
+    public string Tile { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Path { get; set; } = "";
+}
+
+/// <summary>
+/// 素材管理模块（CL-24 建 / CL-29 贴图化）：全游戏素材引用的唯一事实源。
 ///
 /// 职责：
 /// 1. 统一注册表——data/assets/manifest.json 登记所有素材/清单文件（key→res:// 路径、type 白名单、
-///    optional 缺失许可）；代码侧（Data/Text/FontService/QFace/QMonster/MapScene/Pal）一律经本模块
-///    解析路径与外观，不再硬编码 res:// 路径或配方。
-/// 2. 子清单加载——characters.json（人物配方）/ npc_roles.json（NPC 外观）/ palette.json（NES 64 色）。
-/// 3. 加载期校验（Errors）——key 唯一/type 白名单/路径无穿越/非 optional 文件存在/清单结构合法/
-///    外观码值 0x00-0x3F 域内/qface 配方合法域；启动即拦（selftest「素材清单零违例」门禁）。
+///    optional 缺失许可）；代码侧一律经本模块解析路径与加载贴图，**不再硬编码 res:// 路径，
+///    也不在运行时绘制/拼凑/生成素材**（程序化自绘已于 CL-29 移除）。
+/// 2. 子清单加载——characters.json（人物贴图）/ npc_roles.json（NPC 外观）/ tiles.json（瓦片）/ palette.json（NES 64 色）。
+/// 3. 加载期校验（Errors）——key 唯一/type 白名单/路径无穿越/非 optional 数据文件存在/清单结构合法；
+///    **美术贴图缺失不算违例**：统一记入 <see cref="Missing"/> 清单（启动打印 + selftest 核对 +
+///    docs/素材需求清单.md 权威列表），由美术侧按清单落盘后自动消隐。
 ///
-/// 访问器（Path/Character/NpcRole/Nes/RoleBody/RoleLabel）均懒加载自足：未显式 Load 也可用，
-/// 避免静态字段初始化顺序坑（Pal 静态字段、QFace 缓存等）。
+/// 访问器（Path/Character/NpcRole/Tile/Nes/RoleLabel）均懒加载自足；贴图统一经
+/// <see cref="Texture"/> 加载并缓存，缺失返回 null（同时记入 Missing，幂等）。
 /// </summary>
 public static class Assets
 {
     public static List<string> Errors { get; } = new();
+
+    /// <summary>已登记引用的美术贴图中磁盘缺失的 res:// 路径（启动即打印，落盘后自动消隐）。</summary>
+    public static List<string> Missing { get; } = new();
+
     public static bool Loaded { get; private set; }
 
     private static Dictionary<string, AssetEntry> _entries = new();
     private static Dictionary<string, CharacterDef> _chars = new();
     private static Dictionary<string, NpcRoleDef> _roles = new();
+    private static Dictionary<char, TileDef> _tiles = new();
     private static Color[]? _palette;
+
+    /// <summary>全部已登记美术贴图引用（characters/npc_roles/tiles + manifest image 类）的 res:// 路径。</summary>
+    public static List<string> ReferencedArtPaths { get; } = new();
+
+    private static readonly Dictionary<string, Texture2D?> _texCache = new();
 
     private static readonly JsonSerializerOptions Opt = new()
     { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
     private static readonly JsonDocumentOptions DocOpt = new()
     { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-    // type 白名单（image/audio/animation 为位图/音频/动画接入预留）
+    // type 白名单（image/audio/animation 为位图/音频/动画接入预留；tiles=瓦片贴图清单）
     private static readonly HashSet<string> Types = new()
     {
         "font", "text", "icon", "image", "audio", "animation",
-        "data", "characters", "npc_roles", "palette",
+        "data", "characters", "npc_roles", "tiles", "palette",
     };
 
     /// <summary>显式加载（Main._Ready 启动即调，错误立即 surfaced）；幂等。</summary>
@@ -91,9 +105,13 @@ public static class Assets
     {
         if (Loaded) return;
         Errors.Clear();
+        Missing.Clear();
+        ReferencedArtPaths.Clear();
+        _texCache.Clear();
         _entries = new Dictionary<string, AssetEntry>();
         _chars = new Dictionary<string, CharacterDef>();
         _roles = new Dictionary<string, NpcRoleDef>();
+        _tiles = new Dictionary<char, TileDef>();
         _palette = null;
 
         string manifestFile = ProjectSettings.GlobalizePath("res://data/assets/manifest.json");
@@ -139,12 +157,23 @@ public static class Assets
         if (!Types.Contains(e.Type)) { Errors.Add($"manifest type 非法: {e.Key}({e.Type})"); return; }
         if (string.IsNullOrEmpty(e.Path)) { Errors.Add($"manifest 条目缺 path: {e.Key}"); return; }
         if (e.Path.StartsWith("/") || e.Path.Contains("..")) { Errors.Add($"manifest 路径非法（禁绝对/穿越）: {e.Key}({e.Path})"); return; }
-        // 非 optional 登记项：文件/目录必须存在（可选缺失须显式标注 optional）
-        if (!e.Optional)
+        // 数据/代码资源（font/text/icon/data/palette）：非 optional 必须存在（可选缺失须显式标注）
+        if (e.Type is "font" or "text" or "icon" or "data" or "palette" or "characters" or "npc_roles" or "tiles")
         {
+            if (!e.Optional)
+            {
+                string abs = ProjectSettings.GlobalizePath("res://" + e.Path);
+                if (!File.Exists(abs) && !Directory.Exists(abs))
+                    Errors.Add($"素材缺失（非 optional）: {e.Key} → res://{e.Path}");
+            }
+        }
+        else
+        {
+            // 美术类（image/audio/animation）：缺失记入 Missing 报告（docs/素材需求清单.md），不算违例
             string abs = ProjectSettings.GlobalizePath("res://" + e.Path);
             if (!File.Exists(abs) && !Directory.Exists(abs))
-                Errors.Add($"素材缺失（非 optional）: {e.Key} → res://{e.Path}");
+                AddMissing("res://" + e.Path);
+            else ReferencedArtPaths.Add("res://" + e.Path);
         }
     }
 
@@ -154,6 +183,7 @@ public static class Assets
         {
             case "characters": LoadCharacters(e); break;
             case "npc_roles": LoadRoles(e); break;
+            case "tiles": LoadTiles(e); break;
             case "palette": LoadPalette(e); break;
         }
     }
@@ -179,18 +209,7 @@ public static class Assets
                 if (_chars.ContainsKey(c.Id)) { Errors.Add($"人物 id 重复: {c.Id}"); continue; }
                 if (c.Category is not ("general" or "monster" or "npc"))
                     Errors.Add($"人物 category 非法: {c.Id}({c.Category})");
-                if (c.Kind is not ("qface" or "qmonster" or "qperson"))
-                    Errors.Add($"人物 kind 非法: {c.Id}({c.Kind})");
-                if (c.BodyCode is < 0 or > 0x3F) Errors.Add($"人物 bodyCode 越界: {c.Id}({c.BodyCode})");
-                if (c.AccentCode is < 0 or > 0x3F) Errors.Add($"人物 accentCode 越界: {c.Id}({c.AccentCode})");
-                if (c.Kind == "qface")
-                {
-                    if (c.FaceColor is < 0 or > 4) Errors.Add($"人物 faceColor 越界: {c.Id}({c.FaceColor})");
-                    if (c.Hat is not ("scarf" or "crown" or "band")) Errors.Add($"人物 hat 非法: {c.Id}({c.Hat})");
-                }
-                // 位图预留位接入门：path 非空则该文件必须存在
-                if (c.Path.Length > 0 && !File.Exists(ProjectSettings.GlobalizePath("res://" + c.Path)))
-                    Errors.Add($"人物位图缺失: {c.Id} → {c.Path}");
+                RegisterArtPath(c.Path, $"人物 {c.Id}", mustAssetsDir: true);
                 _chars[c.Id] = c;
             }
         }
@@ -207,23 +226,46 @@ public static class Assets
             if (doc.RootElement.ValueKind != JsonValueKind.Array) { Errors.Add("npc_roles.json 顶层须为数组"); return; }
             foreach (var el in doc.RootElement.EnumerateArray())
             {
-                if (el.ValueKind != JsonValueKind.Object) { Errors.Add("npc_roles 条目非对象"); continue; }
+                if (el.ValueKind != JsonValueKind.Object) { Errors.Add("NPC 外观条目非对象"); continue; }
                 // "//" 为条目内注释键（同 Data 表惯例）：反序列化默认忽略，不整条跳过
                 var r = el.Deserialize<NpcRoleDef>(Opt);
                 if (r == null) continue;
                 if (string.IsNullOrEmpty(r.Role)) { Errors.Add("NPC 外观条目空 role"); continue; }
                 if (_roles.ContainsKey(r.Role)) { Errors.Add($"NPC 外观 role 重复: {r.Role}"); continue; }
-                if (r.BodyCode is < 0 or > 0x3F) Errors.Add($"NPC 外观 bodyCode 越界: {r.Role}({r.BodyCode})");
+                RegisterArtPath(r.Path, $"NPC 外观 {r.Role}", mustAssetsDir: true);
                 _roles[r.Role] = r;
             }
         }
         catch (Exception ex) { Errors.Add($"NPC 外观清单解析失败: {ex.Message}"); }
     }
 
+    private static void LoadTiles(AssetEntry e)
+    {
+        string file = ProjectSettings.GlobalizePath("res://" + e.Path);
+        if (!File.Exists(file)) { Errors.Add($"瓦片清单缺失: {e.Path}"); return; }
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) { Errors.Add("tiles.json 顶层须为数组"); return; }
+            foreach (var el in doc.RootElement.EnumerateArray())
+            {
+                if (el.ValueKind != JsonValueKind.Object) { Errors.Add("瓦片条目非对象"); continue; }
+                // "//" 为条目内注释键（同 Data 表惯例）：反序列化默认忽略，不整条跳过
+                var t = el.Deserialize<TileDef>(Opt);
+                if (t == null) continue;
+                if (string.IsNullOrEmpty(t.Tile) || t.Tile.Length != 1) { Errors.Add($"瓦片条目须单字符: {t.Tile}"); continue; }
+                if (_tiles.ContainsKey(t.Tile[0])) { Errors.Add($"瓦片字符重复: {t.Tile}"); continue; }
+                RegisterArtPath(t.Path, $"瓦片 '{t.Tile}'", mustAssetsDir: true);
+                _tiles[t.Tile[0]] = t;
+            }
+        }
+        catch (Exception ex) { Errors.Add($"瓦片清单解析失败: {ex.Message}"); }
+    }
+
     private static void LoadPalette(AssetEntry e)
     {
         string file = ProjectSettings.GlobalizePath("res://" + e.Path);
-        if (!File.Exists(file)) { Errors.Add($"NES 色表缺失: {e.Path}"); return; }
+        if (!File.Exists(file)) { Errors.Add("NES 色表缺失: " + e.Path); return; }
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
@@ -245,6 +287,28 @@ public static class Assets
         catch (Exception ex) { Errors.Add($"NES 色表解析失败: {ex.Message}"); }
     }
 
+    /// <summary>美术贴图引用登记：路径约定 assets/ 下；在盘→引用集，缺失→Missing 报告（幂等去重）。</summary>
+    private static void RegisterArtPath(string path, string what, bool mustAssetsDir)
+    {
+        if (string.IsNullOrEmpty(path))
+        { Errors.Add($"{what} 缺贴图 path（素材清单见 docs/素材需求清单.md）"); return; }
+        if (path.StartsWith("/") || path.Contains(".."))
+        { Errors.Add($"{what} 贴图路径非法（禁绝对/穿越）: {path}"); return; }
+        if (mustAssetsDir && !path.StartsWith("assets/"))
+        { Errors.Add($"{what} 贴图路径须位于 assets/ 目录（替换便利约定）: {path}"); return; }
+        string res = Res(path);
+        if (File.Exists(ProjectSettings.GlobalizePath(res)))
+        {
+            if (!ReferencedArtPaths.Contains(res)) ReferencedArtPaths.Add(res);
+        }
+        else AddMissing(res);
+    }
+
+    private static void AddMissing(string resPath)
+    {
+        if (!Missing.Contains(resPath)) Missing.Add(resPath);
+    }
+
     // ===== 访问器 =====
 
     /// <summary>manifest key → res:// 路径（ResourceLoader 可直接用）。未登记 key 抛 KeyNotFoundException。</summary>
@@ -262,6 +326,8 @@ public static class Assets
 
     public static NpcRoleDef? NpcRole(string role) { EnsureLoaded(); return _roles.GetValueOrDefault(role); }
 
+    public static TileDef? Tile(char tile) { EnsureLoaded(); return _tiles.GetValueOrDefault(tile); }
+
     /// <summary>NES 色码（0x00-0x3F）→ 颜色。越界抛 ArgumentOutOfRangeException（同原 Pal.Nes 契约）。</summary>
     public static Color Nes(int code)
     {
@@ -272,20 +338,46 @@ public static class Assets
         return _palette[code];
     }
 
-    /// <summary>地图 NPC 躯干主色：清单查表；未知 role 回落中灰 0x2D（同原 MapScene _ => 0x2D）。</summary>
-    public static Color RoleBody(string role)
-    {
-        EnsureLoaded();
-        var r = _roles.GetValueOrDefault(role);
-        return Nes(r?.BodyCode ?? 0x2D);
-    }
-
-    /// <summary>地图 NPC 标签文本：清单 labelKey 空=无标签；未知 role=无标签（同原 RoleTag _ => ""）。</summary>
+    /// <summary>地图 NPC 标签文本：清单 labelKey 空=无标签；未知 role=无标签（同旧 RoleTag _ => ""）。</summary>
     public static string RoleLabel(string role)
     {
         EnsureLoaded();
         var r = _roles.GetValueOrDefault(role);
         if (r == null || r.LabelKey.Length == 0) return "";
         return T2.T(r.LabelKey);
+    }
+
+    // ===== 贴图加载（唯一入口：只加载、显示由场景负责；缺失返回 null 且记入 Missing）=====
+
+    /// <summary>相对路径 → res:// 路径。</summary>
+    public static string Res(string relPath) => "res://" + relPath;
+
+    /// <summary>
+    /// 贴图加载（缓存）。文件缺失/加载失败返回 null 并记入 <see cref="Missing"/>（幂等）——
+    /// 调用方据此跳过绘制；**禁止以代码自绘替代**（缺失资产见 docs/素材需求清单.md）。
+    /// </summary>
+    public static Texture2D? Texture(string resPath)
+    {
+        EnsureLoaded();
+        if (_texCache.TryGetValue(resPath, out var cached)) return cached;
+        Texture2D? tex = null;
+        try
+        {
+            if (ResourceLoader.Exists(resPath)) tex = ResourceLoader.Load<Texture2D>(resPath);
+        }
+        catch (Exception) { tex = null; }
+        if (tex == null) AddMissing(resPath);
+        _texCache[resPath] = tex;
+        return tex;
+    }
+
+    /// <summary>启动期缺失报告（Main._Ready 调）：逐条 GD.PrintErr，便于日志与 CI 捕获。</summary>
+    public static void ReportMissing()
+    {
+        EnsureLoaded();
+        foreach (var p in Missing)
+            GD.PrintErr($"[ASSET] 素材缺失（按 docs/素材需求清单.md 落盘后消隐）: {p}");
+        if (Missing.Count > 0)
+            GD.PrintErr($"[ASSET] 缺失合计 {Missing.Count} 个贴图；清单与规格见 docs/素材需求清单.md");
     }
 }

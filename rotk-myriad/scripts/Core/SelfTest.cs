@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Godot;
 using Wanxiang.Core;
@@ -860,16 +861,13 @@ public static class SelfTest
             if (ex.Count != 2 || !ex.Any(e => e.X == 11) || !ex.Any(e => e.X == 12)) return false;
             return true;
         });
-        Check("CL-28 献帝形象：冕冠（玄漆冠板+旒珠）+ 明黄袍（NES 0x27）；曹操青袍主公巾不变", () =>
+        Check("CL-28/29 献帝/曹操形象登记：characters.json 贴图条目在位（冕冠/青袍形象由贴图资产承载，规格见 docs/素材需求清单.md）", () =>
         {
-            var g = QFace.FaceGrid("xianDi");
-            if (g[2, 23] != '3') return false;              // 玄漆平板冠板（区别于主公巾/束发箍）
-            if (g[6, 15] != '1') return false;              // 前旒珠（白）
-            if (QFace.AccentOf("xianDi") != 0x27) return false;               // 明黄袍色
-            // 对照：曹操维持青袍+主公巾既有形象（不得被误改）
-            if (QFace.AccentOf("caoCao") != 0x1A) return false;
-            var bg = QFace.FaceGrid("caoCao");
-            if (bg[9, 20] != '3') return false;            // 巾缘压发仍在（scarf 未被改成冕冠）
+            var xd = Assets.Character("xianDi");
+            var cc = Assets.Character("caoCao");
+            if (xd == null || cc == null) return false;
+            if (xd.Path != "assets/characters/xianDi.png") return false;   // 献帝（CL-28 冕冠明黄袍）
+            if (cc.Path != "assets/characters/caoCao.png") return false;   // 曹操青袍主公巾
             return true;
         });
         // ===== ST-TX 文本层门禁 =====
@@ -1197,64 +1195,92 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return es.Weapon == "muQiang" && es.Armor == "buFu" && es.Mount == "baiMa";
         });
 
-        // ===== CL-24 素材清单统一管理（manifest + Assets：路径/配方/色表/角色/NPC 外观全部数据驱动）=====
-        Check("素材清单零违例（manifest 登记：key 唯一/type 白名单/路径无穿越/非 optional 存在/清单结构合法/码值域内/qface 配方合法域）", () =>
+        // ===== CL-29 素材贴图化（manifest + 子清单全部贴图路径驱动；程序化自绘移除，缺失=清单报告）=====
+        Check("素材清单零违例（manifest 登记：key 唯一/type 白名单/路径无穿越/非 optional 数据文件存在/清单结构合法）", () =>
             Assets.Errors.Count == 0);
 
-        Check("素材 key 解析：font/text/icon/data.root/characters/npc_roles/palette 七键全部可解析且为 res:// 形态；未登记 key 抛错", () =>
+        Check("素材 key 解析：font/text/icon/data.root/characters/npc_roles/tiles/palette + intro×3/title.brush 全部可解析且为 res:// 形态；未登记 key 抛错", () =>
         {
-            foreach (var k in new[] { "font.cjk", "text.zh_cn", "icon.app", "data.root", "characters", "npc_roles", "palette.nes" })
+            foreach (var k in new[] { "font.cjk", "text.zh_cn", "icon.app", "data.root", "characters", "npc_roles", "tiles", "palette.nes",
+                                  "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu", "title.brush" })
                 if (!Assets.Path(k).StartsWith("res://")) return false;
             try { Assets.Path("no.such.key"); return false; } catch (KeyNotFoundException) { return true; }
         });
 
-        Check("CL-24 角色清单驱动 QFace：9 将 qface + 4 贼 qmonster，主色码与像素配方（巾/箍/冕冠/怒眉）均按 characters.json 落地", () =>
+        Check("CL-29 贴图缺失报告：全部美术引用要么在盘要么进 Assets.Missing（无静默缺口；资产未落盘=缺失清单非空）", () =>
         {
-            var expect = new Dictionary<string, int>
+            foreach (var p in Assets.ReferencedArtPaths)
+                if (!File.Exists(ProjectSettings.GlobalizePath(p)) && !Assets.Missing.Contains(p)) return false;
+            foreach (var p in Assets.Missing)
+                if (!p.StartsWith("res://assets/")) return false;
+            return Assets.Missing.Count > 0;              // 当前无二进制资产：缺失非空=未用代码自绘替代
+        });
+
+        Check("CL-29 角色贴图清单：9 将 + monsters.json 全量贼将均登记，路径约定 assets/characters/<id>.png", () =>
+        {
+            foreach (var id in new[] { "liuBei", "guanYu", "zhangFei", "dongZhuo", "luBu", "xianDi", "caoCao", "zhuLing", "luZhao" })
             {
-                ["liuBei"] = 0x29, ["guanYu"] = 0x16, ["zhangFei"] = 0x0D, ["dongZhuo"] = 0x16, ["luBu"] = 0x12,
-                ["xianDi"] = 0x27, ["caoCao"] = 0x1A, ["zhuLing"] = 0x19, ["luZhao"] = 0x30,
-            };
-            foreach (var kv in expect)
-            {
-                var c = Assets.Character(kv.Key);
-                if (c == null || c.Kind != "qface" || c.AccentCode != kv.Value) return false;
-                if (QFace.AccentOf(kv.Key) != kv.Value) return false;               // 渲染器已接清单（非硬编码）
-                // 头型分区判产（scarf=巾缘压发 / band=束发箍下缘 / crown=玄冠冠板）
-                var g = QFace.FaceGrid(kv.Key);
-                char hatMark = c.Hat switch { "scarf" => g[9, 20], "band" => g[6, 20], _ => g[3, 20] };
-                if (hatMark != '3') return false;
+                var c = Assets.Character(id);
+                if (c == null || c.Category != "general" || c.Path != $"assets/characters/{id}.png") return false;
             }
-            // 像素级配方鉴别（防换错条目：刘备 scarf / 张飞 band+倒眉 / 献帝冕冠旒珠）
-            var liu = QFace.FaceGrid("liuBei");
-            if (liu[9, 20] != '3') return false;
-            var zf = QFace.FaceGrid("zhangFei");
-            if (zf[6, 20] != '3' || zf[10, 16] != '3' || zf[11, 16] != '3') return false;   // 束发箍下缘 + 倒眉（angry）
-            var xd = QFace.FaceGrid("xianDi");
-            if (xd[3, 20] != '3' || xd[1, 20] != '4' || xd[6, 15] != '1') return false;     // 冕冠冠板/金缝/前旒珠
-            foreach (var (id, code) in new[] { ("huangJinZei", 0x16), ("shanZei", 0x17), ("shuiZei", 0x11), ("touMu", 0x16) })
-                if (Assets.Character(id) is not { Kind: "qmonster" } cm || cm.BodyCode != code) return false;
-            if (Assets.Character("touMu")!.Horns != true) return false;
+            foreach (var mn in main.Db.Monsters)
+            {
+                var c = Assets.Character(mn.Id);
+                if (c == null || c.Category != "monster" || c.Path != $"assets/characters/{mn.Id}.png") return false;
+            }
             return true;
         });
 
-        Check("CL-24 NPC 外观清单驱动地图：RoleBody/RoleLabel 七角色与 npc_roles.json 逐项一致（役所/编成所含）+ 未知 role 回落同旧版", () =>
+        Check("CL-29 NPC 外观贴图清单：七角色 path=assets/npc/<role>.png、labelKey 闭合（役所/编成所含）；未知 role 无标签", () =>
         {
             foreach (var role in new[] { "inn", "weapon", "item", "training", "depot", "formation", "plain" })
             {
                 var r = Assets.NpcRole(role);
-                if (r == null) return false;
-                if (Assets.RoleBody(role) != Pal.Nes(r.BodyCode)) return false;     // 衣色查清单
+                if (r == null || r.Path != $"assets/npc/{role}.png") return false;
                 var expectTag = role switch
                 {
                     "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店", "training" => "训练所",
                     "depot" => "役所", "formation" => "编成所", _ => "",
                 };
-                if (Assets.RoleLabel(role) != expectTag) return false;              // 标签键闭合（shop.depot/formation.title）
+                if (Assets.RoleLabel(role) != expectTag) return false;
             }
-            if (Assets.RoleBody("noRole") != Pal.Nes(0x2D)) return false;            // 未知 role 回落中灰（同旧 _ => 0x2D）
             if (Assets.RoleLabel("noRole") != "") return false;
             return true;
+        });
+
+        Check("CL-29 瓦片贴图清单：地图实际使用的瓦片字符全部登记 tiles.json（Data.Validate 死链门禁实证）", () =>
+        {
+            foreach (var m in main.Db.Maps)
+                foreach (var row in m.Tiles)
+                    foreach (var c in row)
+                        if (Assets.Tile(c) == null) return false;
+            return true;
+        });
+
+        Check("CL-29 渲染纪律源码扫描：scripts/ 禁止程序化绘制素材（矢量填充/多边形/弧/运行时造图）；白名单=UI 家具层（窗格/计量条/清屏/输入槽/横幅框）", () =>
+        {
+            // 模式串运行时拼接：门禁自身源码不含被禁字面量（零豁免，扫描覆盖全部 .cs）
+            string[] banned = { "Draw" + "Rect(", "Draw" + "Circle(", "Draw" + "Arc(", "Draw" + "Line(",
+                                "Draw" + "ColoredPolygon(", "Draw" + "Polygon(",
+                                "Image." + "Create", "Image." + "CreateFromData", ".Set" + "Pixel(", ".Fill" + "Rect(" };
+            var white = new HashSet<string> { "UiStack.cs", "BattleScene.cs", "IntroSequence.cs", "RecordCodeScene.cs", "TitleScene.cs" };
+            foreach (var f in Directory.GetFiles(ProjectSettings.GlobalizePath("res://scripts"), "*.cs", SearchOption.AllDirectories))
+            {
+                if (white.Contains(Path.GetFileName(f))) continue;
+                string src = File.ReadAllText(f);
+                foreach (var b in banned)
+                    if (src.Contains(b)) return false;
+            }
+            return true;
+        });
+
+        Check("CL-29 贴图加载链：已登记资源可加载（icon.svg→CompressedTexture2D）、缺失路径返回 null 且记入 Missing（幂等不重复）", () =>
+        {
+            if (Assets.Texture(Assets.Path("icon.app")) == null) return false;
+            if (Assets.Texture("res://assets/__probe__.png") != null) return false;
+            int n = Assets.Missing.Count;
+            _ = Assets.Texture("res://assets/__probe__.png");
+            return Assets.Missing.Count == n;              // 幂等：重复加载不重复记账
         });
 
         Check("CL-24 调色板外置：palette.json 64 色锚点值与边界抛错（NES 规格值不变、Pal.Nes 契约不变）", () =>
@@ -1268,15 +1294,21 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
 
         Check("CL-24 字体回落链不变（cjk.ttf 缺失 → 系统雅黑实例可产出）", () => FontService.Resolve() != null);
 
-        Check("CL-24 NPC 头像/Role 死链门禁：全部地图 NPC 的 Face/Role 引用均命中清单（Data.Validate 接线实证）", () =>
+        Check("CL-29 死链门禁：NPC 头像/role + monsters + 入队将全部命中贴图清单（Data.Validate + 正向抽样）", () =>
         {
+            foreach (var mn in main.Db.Monsters)
+                if (Assets.Character(mn.Id) == null) return false;
             foreach (var m in main.Db.Maps)
+            {
                 foreach (var n in m.Npcs)
                 {
-                    if (n.Face.Length > 0 && Assets.Character(n.Face) is not { Kind: "qface" }) return false;
+                    if (n.Face.Length > 0 && Assets.Character(n.Face) == null) return false;
                     if (Assets.NpcRole(n.Role) == null) return false;
                 }
-            // 正向抽样：宫殿献帝/曹操有头像、world1 张飞有头像、城镇设施 role 齐备
+                foreach (var t in m.Triggers)
+                    foreach (var id in t.JoinIds)
+                        if (Assets.Character(id) == null) return false;
+            }
             var palace = main.Db.GetMap("xuzhou_palace");
             var world = main.Db.GetMap("world1");
             if (palace == null || world == null) return false;
@@ -1284,7 +1316,6 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             if (!world.Npcs.Any(n => n.Face == "zhangFei")) return false;
             return true;
         });
-
         Check("全程无缺失键", () => T2.MissingCount == 0);
 
         GD.Print($"SELFTEST PASS={_pass} FAIL={_fail}");
