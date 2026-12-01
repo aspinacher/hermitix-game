@@ -83,14 +83,8 @@ public partial class Main : Node
     {
         var map = Db.GetMap(mapId);
         if (map == null) { Ui.ShowMessages(new List<string> { T2.T("map.noPass", mapId) }); return; }
-        // CL-30：落点 -1=未指定 → 本地图出生点（tiles 同文件 spawn 字段；既有显式落点行为不变）
-        if (x < 0 || y < 0)
-        {
-            x = map.Spawn?.X ?? 0;
-            y = map.Spawn?.Y ?? 0;
-        }
-        x = Math.Clamp(x, 0, map.W - 1);
-        y = Math.Clamp(y, 0, map.H - 1);
+        // CL-30/31：落点解析（-1→本图 spawn、越界钳入）走 MapDef.ResolveLanding 唯一实现
+        (x, y) = map.ResolveLanding(x, y);
         State.Map = mapId; State.X = x; State.Y = y;
         if (!map.IsWorld)
         {
@@ -288,8 +282,8 @@ public partial class Main : Node
         {
             State.NewGame(Db);
             StartBattle(new BattleInfo { Name = "遭遇战", CanFlee = true, Enemies = new List<string> { "shanZei", "huangJinZei" } });
-            // 注入确认键推进战斗播报，直至玩家指令窗出现
-            for (int i = 0; i < 14; i++)
+            // 注入确认键推进战斗播报，直至玩家指令窗出现（x>0=确认次数；缺省 14=足以自然打完回图）
+            for (int i = 0; i < (x > 0 ? x : 14); i++)
             {
                 Wanxiang.Core.Input.InjectPress(GAct.Confirm);
                 await ToSignal(GetTree().CreateTimer(0.35), "timeout");

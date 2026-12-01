@@ -1372,6 +1372,27 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             if (c2.Errors.Count > 0) return false;
             return true;
         });
+        Check("CL-31 -1 落点语义正向实证：ResolveLanding(-1,-1)=spawn / 越界钳入 / 显式坐标不变 / 无 spawn 兜底(0,0)", () =>
+        {
+            var m = new MapDef
+            {
+                Id = "m", Name = "m", W = 4, H = 2,
+                Tiles = new List<string> { "....", "...." },
+                Spawn = new SpawnDef { X = 1, Y = 1 },
+            };
+            var (sx, sy) = m.ResolveLanding(-1, -1);          // 双边未指定 → spawn
+            if (sx != 1 || sy != 1) return false;
+            var (sx2, sy2) = m.ResolveLanding(-1, 1);         // 单边未指定同样落 spawn
+            if (sx2 != 1 || sy2 != 1) return false;
+            var (cx, cy) = m.ResolveLanding(99, 99);          // 越界钳入力图内 W-1/H-1
+            if (cx != 3 || cy != 1) return false;
+            var (ex, ey) = m.ResolveLanding(2, 0);            // 显式合法坐标原样透传
+            if (ex != 2 || ey != 0) return false;
+            var n = new MapDef { Id = "n", Name = "n", W = 4, H = 2, Tiles = new List<string> { "....", "...." } };
+            var (nx, ny) = n.ResolveLanding(-1, -1);          // 无 spawn → 兜底 (0,0)
+            if (nx != 0 || ny != 0) return false;
+            return true;
+        });
 
         Check("CL-30 规则表外置：rules.json 值与搬家前代码字面量逐一相符且合法域零违例（价格/节奏/上限/除数/开局）", () =>
         {

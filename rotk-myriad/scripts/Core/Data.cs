@@ -153,6 +153,16 @@ public sealed class MapDef
     public List<ExitDef> Exits { get; set; } = new();
     public List<TriggerDef> Triggers { get; set; } = new();
     public List<EncounterDef> Encounters { get; set; } = new();
+
+    /// <summary>
+    /// CL-30/31 落点解析（EnterMap 与边界校验共用的唯一实现）：显式坐标优先；
+    /// x/y 任一为 -1（未指定）→ 本图 spawn（无 spawn 兜底 0,0）；越界钳入力图内。
+    /// </summary>
+    public (int X, int Y) ResolveLanding(int x, int y)
+    {
+        if (x < 0 || y < 0) { x = Spawn?.X ?? 0; y = Spawn?.Y ?? 0; }
+        return (Math.Clamp(x, 0, W - 1), Math.Clamp(y, 0, H - 1));
+    }
 }
 
 public sealed class EncounterDef
