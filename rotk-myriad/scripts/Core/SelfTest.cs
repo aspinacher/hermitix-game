@@ -28,7 +28,7 @@ public static class SelfTest
         Check("开局按原作实证：徐州宫殿下 + 仅刘备（rules.newGame 驱动：金 100/赤心丹 3/练火计）", () => main.State.Party.Count == 1
             && main.State.Party[0].Id == "liuBei"
             && main.State.Map == "xuzhou_palace"
-            && main.State.X == 11 && main.State.Y == 12
+            && main.State.X == 14 && main.State.Y == 55
             && main.State.Gold == 100
             && main.State.Bag.TryGetValue("chiXinDan", out var c) && c == 3
             && main.State.LearnedTactics.Contains("lianHuo"));
@@ -94,7 +94,7 @@ public static class SelfTest
                 && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
-        Check("CL-03 宫殿站位：献帝御前中轴 (12,7) + 曹操御侧 (13,7) + 对话触发格 (14,7) 带 before 文案", () =>
+        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) + 曹操御侧 (14,17) + 触发区 (10,17,w10,h1) 带 before 文案", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
@@ -102,12 +102,13 @@ public static class SelfTest
             var caoCao = p.Npcs.FirstOrDefault(n => n.Name == "曹操");
             var tg = p.Triggers.FirstOrDefault(t => t.Flag == "joinZhuLu");
             if (xianDi == null || caoCao == null || tg == null) return false;
-            if (xianDi.X != 12 || xianDi.Y != 7) return false;               // 御座（CL-28 后 H 块 cols10-13 rows4-5，中轴缝 11.5）正前方一阁
-            if (caoCao.X != 13 || caoCao.Y != 7) return false;               // 御侧
-            if (tg.X != 14 || tg.Y != 7) return false;                       // 曹操再侧一阁：靠近触发近似「与曹操对话」
+            // CL-35：御座 H 块 cols12-17 rows12-15（中轴 14.5）；NPC=御座列[1..2]、触发区=御前红毯纵轴 cols10-19（CL-30 区域触发，北进必经）
+            if (xianDi.X != 13 || xianDi.Y != 17) return false;               // 御座（cols12-17 第 2 列）正前方一阁
+            if (caoCao.X != 14 || caoCao.Y != 17) return false;               // 御侧
+            if (tg.X != 10 || tg.Y != 17 || tg.W != 10 || tg.H != 1) return false;   // 御前红毯带 cols10-19：北进御座必经（区域踩格触发，旗标一次性）
             if (tg.Before.Count < 1) return false;                          // CL-03 ② before 文案必填
-            foreach (var (px, py) in new[] { (12, 7), (13, 7), (14, 7) })
-                if (p.Tiles[py][px] is '#' or 'H') return false;            // 站位/触发格可走
+            foreach (var (px, py) in new[] { (13, 17), (14, 17), (10, 17), (17, 17) })
+                if (MapScene.Blocked(p, px, py)) return false;               // 站位/触发区可走（通行判定走配置）
             return tg.JoinIds.Contains("zhuLing") && tg.JoinIds.Contains("luZhao");
         });
         Check("CL-03 宫门关羽：宫殿门 (9,7) 近旁站位 + 触发格可走（出宫即入链）", () =>
@@ -827,42 +828,91 @@ public static class SelfTest
             f.Press(GAct.Menu);
             return f.Cur == RecordFlow.Phase.Done && f.WantsNewGame;
         });
-        // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/廊柱/御座中轴/宫门台阶）=====
-        Check("CL-28 宫殿形制：御座居中轴（H 块 cols10-13 rows4-5）+ 全图左右镜像对称 + 献帝御前", () =>
+        // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/匾额/廊柱/御座中轴/南墙通道）=====
+        // 依据档案 v1.1 §7（58 行×30 列）：中轴缝=14.5=(W-1)/2，御座/红毯/台阶/南通道全部骑缝居中
+        Check("CL-28 宫殿形制：御座居中轴（H 块 cols12-17 rows12-15）+ 全图镜像对称(46 格原作例外白名单) + 献帝御前", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            // ① 御座块：cols10-13 × rows4-5 四格皆 H，中轴缝=11.5（w=24 的中心），献帝 (12,7) 御前
-            for (int y = 4; y <= 5; y++)
-                for (int x = 10; x <= 13; x++)
+            // ① 御座块：cols12-17 × rows12-15 六格宽四行深皆 H，中轴缝=14.5（w=30 的中心，6 宽奇数列骑缝）
+            for (int y = 12; y <= 15; y++)
+                for (int x = 12; x <= 17; x++)
                     if (t[y][x] != 'H') return false;
-            // ② 全图左右镜像对称（宏大对称=本形制第一判据；NPC/触发器坐标另行保持 CL-03）
+            // ② 全图左右镜像对称（宏大对称=本形制第一判据），46 格为例外白名单=原作画像（档案 §7.3 T-1..T-4）
+            var knownAsym = new List<(int y, int x, char west, char east)>();
+            for (int y = 0; y <= 25; y++) knownAsym.Add((y, 0, 'W', '.'));       // T-1：北段 col29 虚空 26 行（FC h033：col28 实心白墙、col29 图外黑带）
+            knownAsym.AddRange(new (int, int, char, char)[]
+            {
+                (5,8,'W','B'),(6,8,'W','B'),(7,8,'W','B'),(8,8,'W','B'),(9,8,'W','B'),(10,8,'W','B'),(11,8,'W','B'),   // T-3：台体立面 7 格
+                (8,3,'P','C'),(16,6,'C','P'),(22,9,'P','C'),                                                          // T-3：单格 3 处
+                (28,4,'C','P'),(28,5,'P','C'),(36,4,'C','P'),(36,5,'P','C'),                                           // T-3：DC 错列（跨中轴单柱）
+                (44,4,'C','P'),(44,5,'P','C'),(52,4,'C','P'),(52,5,'P','C'),
+                (56,12,'S','K'),(57,12,'S','K'),                                                                        // T-4：南通道西阶 S/东侧红毯 K
+            });
+            var white = new HashSet<(int, int)>(knownAsym.Select(a => (a.y, a.x)));
+            int asym = 0;
             for (int y = 0; y < p.H; y++)
                 for (int x = 0; x < p.W / 2; x++)
-                    if (t[y][x] != t[y][p.W - 1 - x]) return false;
-            // ③ 御前可走：献帝身下红毯、触发格石地（站位/触发不落阻断瓦）
-            if (t[7][12] != 'K' || t[7][14] != 'P') return false;
-            // ④ 廊柱対列：rows3-13，cols2/3 与 cols20/21 成对朱柱（对称双列）
-            for (int y = 3; y <= 13; y++)
-                if (t[y][2] != 'C' || t[y][3] != 'C' || t[y][20] != 'C' || t[y][21] != 'C') return false;
-            // ⑤ 后部层次：华带(B)row1 → 重檐(R)row2 → 檐柱(C)row3 → 宝座(H)rows4-5 → 台基前阶(S)row6
-            if (t[1][12] != 'B' || t[2][12] != 'R' || t[3][12] != 'C' || t[6][11] != 'S' || t[6][12] != 'S') return false;
-            // ⑥ 地坪材质分区：御道红毯 K cols10-13、余处汉白玉 P
-            if (t[8][11] != 'K' || t[10][18] != 'P') return false;
+                {
+                    if (t[y][x] == t[y][p.W - 1 - x]) continue;
+                    if (!white.Contains((y, x)) || t[y][x] != knownAsym.First(a => a.y == y && a.x == x).west
+                        || t[y][p.W - 1 - x] != knownAsym.First(a => a.y == y && a.x == x).east) return false;
+                    asym++;
+                }
+            if (asym != knownAsym.Count) return false;               // 恰好 46 格，逐一与 FC 实证像素核对过，非缺陷
+            // ③ 御前可走：献帝(13,17)/曹操(14,17)身下御道红毯；trigger row17 cols10-19（w10）整域红毯可踩，站位/触发不落阻断瓦
+            if (t[17][13] != 'K' || t[17][14] != 'K') return false;
+            for (int x = 10; x <= 19; x++) if (t[17][x] != 'K') return false;
+            // ④ 廊柱対列：rows24-27/32-35/40-43/48-51 四跨，cols4,5 与 cols24,25 成对朱柱（跨间 DC 错列=原作细节）
+            foreach (int b in new[] { 24, 32, 40, 48 })
+                for (int y = b; y <= b + 3; y++)
+                    if (t[y][4] != 'C' || t[y][5] != 'C' || t[y][24] != 'C' || t[y][25] != 'C') return false;
+            // ⑤ 匾额带檐柱：rows4-7，cols2,3 与 cols26,27 成对朱柱；匾额重檐 R cols12-17 rows4-5 骑中轴缝
+            for (int y = 4; y <= 7; y++)
+                if (t[y][2] != 'C' || t[y][3] != 'C' || t[y][26] != 'C' || t[y][27] != 'C') return false;
+            for (int x = 12; x <= 17; x++)
+                if (t[4][x] != 'R' || t[5][x] != 'R') return false;
+            // ⑥ 御座两侧竖柱：rows4-15，cols6,7 与 cols22,23 全朱柱（夹御座的东西廊柱）
+            for (int y = 4; y <= 15; y++)
+                if (t[y][6] != 'C' || t[y][7] != 'C' || t[y][22] != 'C' || t[y][23] != 'C') return false;
+            // ⑦ 后部层次（自北而南）：宫墙 W rows0-1 → 华带 B rows2-3（cols2-27 内槽，cols0,1/28 为墙）→ 匾额 R rows4-5
+            //    → 御座 H rows12-15 → 台基前阶 S row16 → 御前红毯 K row17 → 侧墙 W 起 row18（cols0-9/20-28），
+            //    中廊 cols10-19 红毯贯通 rows19-53 → 收窄 cols12-17 rows54-55 → 南通道 col12=S cols13-17=K rows56-57
+            if (t[0][13] != 'W' || t[1][13] != 'W') return false;
+            for (int x = 2; x <= 27; x++)
+                if (t[2][x] != 'B' || t[3][x] != 'B') return false;
+            if (t[2][0] != 'W' || t[2][28] != 'W') return false;   // 华带内槽两侧为宫墙
+            if (t[16][15] != 'S') return false;
+            if (t[17][14] != 'K') return false;
+            if (t[18][13] != 'K' || t[53][14] != 'K') return false;   // 中廊红毯贯通殿身
+            if (t[54][12] != 'K' || t[54][17] != 'K' || t[55][12] != 'K') return false;
+            if (t[54][11] != 'W' || t[54][18] != 'W') return false;   // rows54-55 收窄为六宽（骑中轴缝 14.5）
+            // ⑧ 地坪材质分区：御道红毯 K、余处汉白玉 P（殿外空地大片大理石，殿内御道铺毯）
+            if (t[9][5] != 'P' || t[37][21] != 'P') return false;
             return true;
         });
-        Check("CL-28 宫殿入口：宫门居双中轴 G@(11,14)/(12,14) + 门内台阶 + 出生点/入宫点可走 + 出口对齐", () =>
+        Check("CL-28 宫殿入口：无 G 宫门（原作未实证）→ 南墙通道 row56/57 col12=西阶 S + cols13-17 红毯 K 骑中轴缝；出生点与 6 出口对齐，双向连通徐州城", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            if (t[14][11] != 'G' || t[14][12] != 'G') return false;   // 宫门双扇骑中轴缝
-            if (t[13][11] != 'S' || t[13][12] != 'S') return false;   // 门内台阶踏步（主入口仪式感）
-            if (t[12][11] != 'K') return false;                       // 出生点（11,12）御道红毯
-            if (t[13][11] != 'S') return false;                       // 入宫点（11,13）台阶
-            var ex = p.Exits.Where(e => e.Y == 14).ToList();          // 出口与门同位
-            if (ex.Count != 2 || !ex.Any(e => e.X == 11) || !ex.Any(e => e.X == 12)) return false;
+            // 南通道双行同构：col12=台阶(S)、cols13-17=御道红毯(K)，row56(出生行)/row57(城图出入口行)
+            if (t[56][12] != 'S' || t[57][12] != 'S') return false;
+            for (int x = 13; x <= 17; x++)
+                if (t[56][x] != 'K' || t[57][x] != 'K') return false;
+            // 出生点 (14,56) 落通道中、可走；章节起点 (14,55) 同为红毯可走（CL-30 spawn 表同步）
+            if (p.Spawn!.X != 14 || p.Spawn.Y != 56 || MapScene.Blocked(p, 14, 56)) return false;
+            if (t[55][14] != 'K' || MapScene.Blocked(p, 14, 55)) return false;
+            // 出口 6 格与通道 cols12-17 逐格同位，全部落徐州城宫门外 (8,8)
+            var ex = p.Exits.Where(e => e.Y == 57).OrderBy(e => e.X).ToList();
+            if (ex.Count != 6) return false;
+            for (int i = 0; i < 6; i++)
+                if (ex[i].X != 12 + i || ex[i].ToMap != "xuzhou" || ex[i].ToX != 8 || ex[i].ToY != 8) return false;
+            // 双向连通：徐州城宫门 (8,7) 出口回本图出生点 (14,56)
+            var city = main.Db.GetMap("xuzhou")!;
+            var back = city.Exits.First(e => e.ToMap == "xuzhou_palace");
+            if (back.X != 8 || back.Y != 7 || back.ToX != 14 || back.ToY != 56) return false;
             return true;
         });
         Check("CL-28/29 献帝/曹操形象登记：characters.json 贴图条目在位（冕冠/青袍形象由贴图资产承载，规格见 docs/素材需求清单.md）", () =>
@@ -1179,7 +1229,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
         Check("CL-15 存档兼容：旧 v1 单槽 JSON 迁移三槽（按 type 分流）+ 新格式 roundtrip", () =>
         {
             // 旧 v1：equip={"liuBei":"duanJian"} 单槽格式
-            string old = "{\"chapter\":\"ch1\",\"map\":\"xuzhou_palace\",\"x\":11,\"y\":12,\"gold\":100,"
+            string old = "{\"chapter\":\"ch1\",\"map\":\"xuzhou_palace\",\"x\":14,\"y\":55,\"gold\":100,"
                 + "\"party\":[\"liuBei\"],\"reserve\":[],\"generals\":[{\"id\":\"liuBei\",\"lv\":1,\"hp\":46,\"mp\":6,\"exp\":0}],"
                 + "\"bag\":{\"chiXinDan\":3},\"flags\":[],\"learnedTactics\":[],\"visitedTowns\":[],\"shownTownNames\":[],"
                 + "\"equip\":{\"liuBei\":\"duanJian\"}}";
@@ -1271,10 +1321,10 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             foreach (char c in "=bDPKSG")
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
             if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
-            // 实例走查：宫廷图宝座格阻断 / 汉白玉格可走 / 界外阻断
+            // 实例走查：宫廷图御座格阻断 / 汉白玉格可走 / 界外阻断（CL-35 重建后几何：御座 (14,13) 骑中轴缝，大理石探针 (5,9)）
             var palace = main.Db.GetMap("xuzhou_palace");
             if (palace == null) return false;
-            if (palace.Tiles[4][10] != 'H' || !MapScene.Blocked(palace, 10, 4)) return false;
+            if (palace.Tiles[13][14] != 'H' || !MapScene.Blocked(palace, 14, 13)) return false;
             if (palace.Tiles[9][5] != 'P' || MapScene.Blocked(palace, 5, 9)) return false;
             if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;
             return true;
@@ -1284,7 +1334,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
         {
             var expect = new Dictionary<string, (int x, int y)>
             {
-                ["xuzhou_palace"] = (11, 13),
+                ["xuzhou_palace"] = (14, 56),
                 ["xuzhou"] = (8, 8),
                 ["world1"] = (7, 8),
             };
@@ -1397,24 +1447,24 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-34 view.zoom 配置与相机： palace@1.5 只见局部(44%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
+        Check("CL-34 view.zoom 配置与相机： palace@1.5 只见局部(9.2%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
         {
             // ① 真配置解析：宫殿 1.5（有效格 90=1440/16=原作每屏横向 16 格同比例）、城池/大地图 1.0 行为不变
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
             if (Math.Abs(palace.ViewZoom - 1.5f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("xuzhou")!.ViewZoom - 1f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("world1")!.ViewZoom - 1f) > 1e-6f) return false;
-            // ② 局部可见：宫殿视口容纳 16×10/24×15 = 44% 面积——不见整个宫殿、更不见大部分（满足用户口径）
+            // ② 局部可见：宫殿视口容纳 16×10/30×58 = 9.2% 面积——不见整个宫殿、更不见大部分（满足用户口径）
             float cell = MapScene.Cell * palace.ViewZoom;
             if (Math.Abs(cell - 90f) > 1e-6f) return false;
             float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
             if (Math.Abs(visCols - 16f) > 1e-6f || Math.Abs(visRows - 10f) > 1e-6f) return false;   // 每屏 16 格宽=原作比例
-            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 44%<大部分
-            // ③ 相机数学：出生点(11,13)入门被钳在图幅内（只见局部）；北行至御座(11,8)相机随之上移聚焦
-            var atGate = MapScene.CameraOffset(palace, new Vector2(11 * cell, 13 * cell));
-            var atDais = MapScene.CameraOffset(palace, new Vector2(11 * cell, 8 * cell));
-            if (atGate.Y != 450f || atDais.Y != 315f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
-            if (Math.Abs(atGate.X - atDais.X) > 1e-6f) return false;                          // 同道推进 X 不动
+            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 9.2%<大部分
+// ③ 相机数学：CL-35 重建后出生点 (14,56) 入门即被钳在图幅南缘（52 行中只见 10 行）；北行至御座前 (14,13) 相机随之上移聚焦
+            var atGate = MapScene.CameraOffset(palace, new Vector2(14 * cell, 56 * cell));
+            var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
+            if (atGate.Y != 4320f || atDais.Y != 765f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
+            if (Math.Abs(atGate.X - atDais.X) > 1e-6f || atGate.X != 585f) return false;       // 同道推进 X 不动（中轴 col14）
             // ④ 城池 24×15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
             var city = main.Db.GetMap("xuzhou")!;
             var c60 = MapScene.Cell;
