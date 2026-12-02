@@ -55,9 +55,27 @@
     "blocked": true
   },
   {
-    "tile": "H",
-    "name": "金銮宝座",
-    "path": "assets/tiles/throne.png",
+    "tile": "V",
+    "name": "御座·华盖靠背顶",
+    "path": "assets/tiles/throneTop.png",
+    "blocked": true
+  },
+  {
+    "tile": "X",
+    "name": "御座·靠背中段",
+    "path": "assets/tiles/throneBack.png",
+    "blocked": true
+  },
+  {
+    "tile": "Y",
+    "name": "御座·扶手座面",
+    "path": "assets/tiles/throneSeat.png",
+    "blocked": true
+  },
+  {
+    "tile": "Z",
+    "name": "御座·基座足",
+    "path": "assets/tiles/throneBase.png",
     "blocked": true
   },
   {
@@ -73,6 +91,12 @@
     "blocked": false
   },
   {
+    "tile": "J",
+    "name": "金纹红毯",
+    "path": "assets/tiles/stripeCarpet.png",
+    "blocked": false
+  },
+  {
     "tile": "S",
     "name": "台阶",
     "path": "assets/tiles/steps.png",
@@ -83,6 +107,12 @@
     "name": "宫门",
     "path": "assets/tiles/gate.png",
     "blocked": false
+  },
+  {
+    "tile": "F",
+    "name": "房舍",
+    "path": "assets/tiles/house.png",
+    "blocked": true
   },
   {
     "tile": "T",

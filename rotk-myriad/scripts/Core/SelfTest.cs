@@ -119,7 +119,7 @@ public static class SelfTest
             var tg = x.Triggers.FirstOrDefault(t => t.Flag == "joinGuanYu");
             if (gy == null || tg == null) return false;
             if (gy.X != 9 || gy.Y != 8 || tg.X != 10 || tg.Y != 8) return false;   // 门 (9,7) 正下一阁 / 东侧一阁
-            return x.Tiles[8][9] is not ('#' or 'H') && x.Tiles[8][10] is not ('#' or 'H')
+            return x.Tiles[8][9] is not '#' && x.Tiles[8][10] is not '#'
                 && tg.JoinIds.Contains("guanYu");
         });
         Check("CL-04 离队机制：RemoveGeneral Party 优先/Reserve 兜底/不在队幂等/装备不动（Q-05 前口径）", () =>
@@ -661,7 +661,7 @@ public static class SelfTest
             var n = x.Npcs.FirstOrDefault(v => v.Name == "史書官");
             if (n == null || n.Role != "depot") return false;
             if (n.X != 14 || n.Y != 12) return false;                    // Q-13 役所精确建筑位取证前暂挂原位
-            if (x.Tiles[12][14] is '#' or 'H' or '~') return false;        // 所在格须空旷可邻接交互
+            if (x.Tiles[12][14] is '#' or '~') return false;        // 所在格须空旷可邻接交互
             foreach (var k in new[] { "save.ask1", "save.ask2", "save.continue", "save.quit", "shop.depotSaved" })
             {
                 var v = T2.T(k);
@@ -679,7 +679,7 @@ public static class SelfTest
             if (tg.Battle.Enemies.Count != 1 || tg.Battle.Enemies[0] != "jiLing") return false;  // Q-04 前先用单体
             if (main.Db.GetMonster("jiLing") == null) return false;
             if (tg.X != 19 || tg.Y != 18) return false;                       // 桥南岸：全图唯一渡口后必经格
-            if (w.Tiles[18][19] is '~' or 'T' or '^' or '#' or 'H') return false;   // 触发格可走
+            if (w.Tiles[18][19] is '~' or 'T' or '^' or '#') return false;   // 触发格可走
             // 完成顺序保证：FinishStep 出口→触发器→遇敌，同格脚本战先于随机遇敌；旗标一次性由 HasFlag 门控
             return tg.JoinIds.Count == 0;
         });
@@ -830,15 +830,22 @@ public static class SelfTest
         });
         // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/匾额/廊柱/御座中轴/南墙通道）=====
         // 依据档案 v1.1 §7（58 行×30 列）：中轴缝=14.5=(W-1)/2，御座/红毯/台阶/南通道全部骑缝居中
-        Check("CL-28 宫殿形制：御座居中轴（H 块 cols12-17 rows12-15）+ 全图镜像对称(46 格原作例外白名单) + 献帝御前", () =>
+        Check("CL-28/36 宫殿形制：御座族居中轴（V/X/Y/Z 块 rows6-9 cols14-15）+ 前毯金纹毯 J（cols12-17 rows12-15）+ 全图镜像对称(46 格原作例外白名单) + 献帝御前", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            // ① 御座块：cols12-17 × rows12-15 六格宽四行深皆 H，中轴缝=14.5（w=30 的中心，6 宽奇数列骑缝）
+            // ① 御座族（CL-36 方案A 四行切片）：rows6-9 × cols14-15 二列宽四行深，逐行 V/X/Y/Z（FC 御座 8C-9F@M8-11 cols14-15），骑中轴缝=14.5
+            var sliceRow = new[] { 6, 7, 8, 9 };
+            var sliceCh = new[] { 'V', 'X', 'Y', 'Z' };
+            for (int i = 0; i < 4; i++)
+                if (t[sliceRow[i]][14] != sliceCh[i] || t[sliceRow[i]][15] != sliceCh[i]) return false;
+            if (!MapScene.Blocked(p, 14, 6) || !MapScene.Blocked(p, 14, 9)) return false;   // 御座阻断（贴图为四切片族平铺的一座整御座）
+            // ①b 御前金纹红毯（CL-36：FC CB 条纹毯@M14-17）：cols12-17 × rows12-15 六格宽四行深皆 J，可走织物
             for (int y = 12; y <= 15; y++)
                 for (int x = 12; x <= 17; x++)
-                    if (t[y][x] != 'H') return false;
+                    if (t[y][x] != 'J') return false;
+            if (MapScene.Blocked(p, 14, 12)) return false;                                    // 毯面可走（blocked=false）
             // ② 全图左右镜像对称（宏大对称=本形制第一判据），46 格为例外白名单=原作画像（档案 §7.3 T-1..T-4）
             var knownAsym = new List<(int y, int x, char west, char east)>();
             for (int y = 0; y <= 25; y++) knownAsym.Add((y, 0, 'W', '.'));       // T-1：北段 col29 虚空 26 行（FC h033：col28 实心白墙、col29 图外黑带）
@@ -877,7 +884,7 @@ public static class SelfTest
             for (int y = 4; y <= 15; y++)
                 if (t[y][6] != 'C' || t[y][7] != 'C' || t[y][22] != 'C' || t[y][23] != 'C') return false;
             // ⑦ 后部层次（自北而南）：宫墙 W rows0-1 → 华带 B rows2-3（cols2-27 内槽，cols0,1/28 为墙）→ 匾额 R rows4-5
-            //    → 御座 H rows12-15 → 台基前阶 S row16 → 御前红毯 K row17 → 侧墙 W 起 row18（cols0-9/20-28），
+            //    → 御座族 V/X/Y/Z rows6-9 cols14-15（周匝红毯 K）→ 前毯金纹毯 J rows12-15 → 台基前阶 S row16 → 御前红毯 K row17 → 侧墙 W 起 row18（cols0-9/20-28），
             //    中廊 cols10-19 红毯贯通 rows19-53 → 收窄 cols12-17 rows54-55 → 南通道 col12=S cols13-17=K rows56-57
             if (t[0][13] != 'W' || t[1][13] != 'W') return false;
             for (int x = 2; x <= 27; x++)
@@ -1314,17 +1321,18 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#HWBRC' 阻断、'=bDPKSG' 可走；未登记字符与界外一律阻断", () =>
+        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#WBRCVXYZF' 阻断、'=bDPKJSG' 可走；未登记字符与界外一律阻断", () =>
         {
-            foreach (char c in "~T^#HWBRC")
+            foreach (char c in "~T^#WBRCVXYZF")
                 if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "=bDPKSG")
+            foreach (char c in "=bDPKJSG")
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
             if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
-            // 实例走查：宫廷图御座格阻断 / 汉白玉格可走 / 界外阻断（CL-35 重建后几何：御座 (14,13) 骑中轴缝，大理石探针 (5,9)）
+            // 实例走查：宫廷图御座格阻断 / 金纹毯可走 / 汉白玉格可走 / 界外阻断（CL-36 修复后几何：御座 (14,6) 骑中轴缝，毯面探针 (14,12)，大理石探针 (5,9)）
             var palace = main.Db.GetMap("xuzhou_palace");
             if (palace == null) return false;
-            if (palace.Tiles[13][14] != 'H' || !MapScene.Blocked(palace, 14, 13)) return false;
+            if (palace.Tiles[6][14] != 'V' || !MapScene.Blocked(palace, 14, 6)) return false;
+            if (palace.Tiles[12][14] != 'J' || MapScene.Blocked(palace, 14, 12)) return false;
             if (palace.Tiles[9][5] != 'P' || MapScene.Blocked(palace, 5, 9)) return false;
             if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;
             return true;
@@ -1353,11 +1361,11 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
                     if (e.ToX < 0 || e.ToY < 0) { if (to.Spawn == null) return false; continue; }
                     if (e.ToX >= to.W || e.ToY >= to.H || MapScene.Blocked(to, e.ToX, e.ToY)) return false;
                 }
-            // 存量缺陷修复实证：world1→xuzhou 旧落点 (12,13)='H' 阻断格，现已改城门 (12,14)
+            // 存量缺陷修复实证：world1→xuzhou 旧落点 (12,13)='F' 阻断格，现已改城门 (12,14)
             var world = main.Db.GetMap("world1")!;
             var back = world.Exits.First(e => e.ToMap == "xuzhou");
             if (back.ToX != 12 || back.ToY != 14) return false;
-            if (main.Db.GetMap("xuzhou")!.Tiles[13][12] != 'H') return false;
+            if (main.Db.GetMap("xuzhou")!.Tiles[13][12] != 'F') return false;
             return true;
         });
 
@@ -1403,7 +1411,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             // ⑩ 遇敌率越界 / ⑪ 遇敌地形字符未登记 / ⑫ 遇敌敌将死链 / ⑬ 合法遇敌放行
             var e1 = Mk("a"); e1.Encounters.Add(new EncounterDef { Name = "x", Rate = 120, Chars = "=", Enemies = new List<string>() });
             if (!Bad(e1)) return false;
-            var e2 = Mk("a"); e2.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "Z", Enemies = new List<string>() });
+            var e2 = Mk("a"); e2.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "H", Enemies = new List<string>() });   // 'H' 已于 CL-36 废止（御座四切片族 V/X/Y/Z 取代），选作未登记字符样本
             if (!Bad(e2)) return false;
             var e3 = Mk("a"); e3.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "=", Enemies = new List<string> { "noMon" } });
             if (!Bad(e3)) return false;
