@@ -61,12 +61,6 @@
     "blocked": false
   },
   {
-    "tile": "K",
-    "name": "织金红毯",
-    "path": "assets/tiles/carpet.png",
-    "blocked": false
-  },
-  {
     "tile": "L",
     "name": "御座·靠背中段·右半(FC直搬)",
     "path": "assets/tiles/throneBackR.png",
@@ -91,12 +85,6 @@
     "blocked": true
   },
   {
-    "tile": "P",
-    "name": "汉白玉大理石",
-    "path": "assets/tiles/marble.png",
-    "blocked": false
-  },
-  {
     "tile": "Q",
     "name": "御座·座面基座·右半(FC直搬)",
     "path": "assets/tiles/throneBaseR.png",
@@ -112,12 +100,6 @@
     "tile": "T",
     "name": "树木",
     "path": "assets/tiles/tree.png",
-    "blocked": true
-  },
-  {
-    "tile": "W",
-    "name": "宫墙",
-    "path": "assets/tiles/palaceWall.png",
     "blocked": true
   },
   {
@@ -412,6 +394,188 @@
     "tile": "m",
     "name": "FC直搬·匾额横幅·瓦片D5(色组g0)",
     "path": "assets/tiles/fcTile_D5_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "锦",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)",
+    "path": "assets/tiles/fcTile_87_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "绣",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)",
+    "path": "assets/tiles/fcTile_88_g2.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "绮",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片89(色组g2)",
+    "path": "assets/tiles/fcTile_89_g2.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "罗",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)",
+    "path": "assets/tiles/fcTile_98_g2.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "绫",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)",
+    "path": "assets/tiles/fcTile_99_g2.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "绢",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)",
+    "path": "assets/tiles/fcTile_A0_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "缎",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A1(色组g0)",
+    "path": "assets/tiles/fcTile_A1_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "纨",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)",
+    "path": "assets/tiles/fcTile_A2_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "缯",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A3(色组g0)",
+    "path": "assets/tiles/fcTile_A3_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "缂",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)",
+    "path": "assets/tiles/fcTile_B0_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "绒",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B1(色组g0)",
+    "path": "assets/tiles/fcTile_B1_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "毡",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)",
+    "path": "assets/tiles/fcTile_B2_g0.png",
+    "group": "K",
+    "blocked": false
+  },
+  {
+    "tile": "瑜",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)",
+    "path": "assets/tiles/fcTile_CC_g0.png",
+    "group": "P",
+    "blocked": false
+  },
+  {
+    "tile": "瑾",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)",
+    "path": "assets/tiles/fcTile_CC_g1.png",
+    "group": "P",
+    "blocked": false
+  },
+  {
+    "tile": "璟",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g0)",
+    "path": "assets/tiles/fcTile_CD_g0.png",
+    "group": "P",
+    "blocked": false
+  },
+  {
+    "tile": "璞",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)",
+    "path": "assets/tiles/fcTile_CD_g1.png",
+    "group": "P",
+    "blocked": false
+  },
+  {
+    "tile": "墙",
+    "name": "FC直搬·宫墙/外墙·瓦片80(色组g0)",
+    "path": "assets/tiles/fcTile_80_g0.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "垣",
+    "name": "FC直搬·宫墙/外墙·瓦片80(色组g3)",
+    "path": "assets/tiles/fcTile_80_g3.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "堵",
+    "name": "FC直搬·宫墙/外墙·瓦片81(色组g0)",
+    "path": "assets/tiles/fcTile_81_g0.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "垛",
+    "name": "FC直搬·宫墙/外墙·瓦片81(色组g3)",
+    "path": "assets/tiles/fcTile_81_g3.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "堞",
+    "name": "FC直搬·宫墙/外墙·瓦片82(色组g0)",
+    "path": "assets/tiles/fcTile_82_g0.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "墀",
+    "name": "FC直搬·宫墙/外墙·瓦片90(色组g0)",
+    "path": "assets/tiles/fcTile_90_g0.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "墉",
+    "name": "FC直搬·宫墙/外墙·瓦片90(色组g3)",
+    "path": "assets/tiles/fcTile_90_g3.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "埵",
+    "name": "FC直搬·宫墙/外墙·瓦片91(色组g3)",
+    "path": "assets/tiles/fcTile_91_g3.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "堧",
+    "name": "FC直搬·宫墙/外墙·瓦片92(色组g0)",
+    "path": "assets/tiles/fcTile_92_g0.png",
+    "group": "W",
+    "blocked": true
+  },
+  {
+    "tile": "陛",
+    "name": "FC直搬·宫墙/外墙·瓦片DE(色组g0)",
+    "path": "assets/tiles/fcTile_DE_g0.png",
+    "group": "W",
     "blocked": true
   }
 ]

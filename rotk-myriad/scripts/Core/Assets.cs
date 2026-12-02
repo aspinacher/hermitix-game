@@ -45,7 +45,8 @@ public sealed class NpcRoleDef
 
 /// <summary>
 /// 瓦片条目（tiles.json）：瓦片字符 → 贴图路径（60×60 原生=MapScene.Cell）
-/// + blocked 通行属性（CL-30：true=阻断，地图通行判定唯一事实源；缺省 false=可走）。
+/// + blocked 通行属性（CL-30：true=阻断，地图通行判定唯一事实源；缺省 false=可走）
+/// + group 款式族（CL-39 期二：宫殿镜像判据按族判对称，族内东西异字/异色=FC 同图异色组实证）。
 /// </summary>
 public sealed class TileDef
 {
@@ -53,6 +54,9 @@ public sealed class TileDef
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
     public bool Blocked { get; set; }
+
+    /// <summary>CL-39 期二镜像判据款式族：W 宫墙 / K 红毯 / P 汉白玉（26 汉字按 FC 色组拆字后族归类，数据化于 tiles.json）；空=ASCII 原字符自成一族。</summary>
+    public string Group { get; set; } = "";
 }
 
 /// <summary>
