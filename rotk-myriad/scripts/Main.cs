@@ -19,6 +19,9 @@ public partial class Main : Node
     /// <summary>shot 验收模式（--shot 入口置 true）：冻结记录码 ▶ 闪烁相位，保证含 blink 的视点跨运行确定
     /// （CL-45：record_slot 曾因场景切换时序抖动使 _t 跨越 blink 半周期 → --ref/--check 两次相位翻转 FAIL 9%）。</summary>
     public bool ShotMode { get; set; }
+
+    /// <summary>标题版式方案覆盖（CL-47：--title-scheme=1..3 用户参数，截图对比用；null=走 rules.json title.layout.scheme）。</summary>
+    public int? TitleScheme { get; set; }
     public Data Db = null!;
     public GameState State = null!;
     public UiStack Ui = null!;
@@ -32,6 +35,10 @@ public partial class Main : Node
         I = this;
         var args = OS.GetCmdlineUserArgs();
         bool debug = args != null && Array.IndexOf(args, "--debug") >= 0;
+        // CL-47：--title-scheme=N（1..3）用户参数覆盖标题版式（三方案截图对比）；非法值忽略走 rules 缺省
+        foreach (var a in args ?? Array.Empty<string>())
+            if (a.StartsWith("--title-scheme=") && int.TryParse(a.Substring(15), out var ts) && ts is >= 1 and <= 3)
+                TitleScheme = ts;
         Settings.Load();
         Assets.Load();      // CL-24/29：素材注册表先行（manifest + characters/npc_roles/tiles/palette），启动即校验
         Assets.ReportMissing();   // CL-29：贴图缺失清单打印（不静默、不以代码自绘替代）

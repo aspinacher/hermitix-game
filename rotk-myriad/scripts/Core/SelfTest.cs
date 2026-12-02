@@ -1019,8 +1019,10 @@ public static class SelfTest
             }
             return true;
         });
-        Check("标题画面四要素（实证 boot2/menu1；logo=项目名「三国演义·万象书」；副题 2026-12-02 用户裁定多余移除）", () =>
-            T2.T("title.logo") == "三国演义·万象书"
+        Check("标题画面要素（实证 boot2/menu1；logo=项目名三件套 main/sep/sub 由版式拼接；副题 2026-12-02 用户裁定多余移除）", () =>
+            T2.T("title.logoMain") == "三国演义"
+            && T2.T("title.logoSep") == "·"
+            && T2.T("title.logoSub") == "万象书"
             && T2.T("title.push") == "PUSH START BUTTON"
             && T2.T("title.ver") == "豪华中文版"
             && T2.T("title.year") == "1994");
@@ -1656,6 +1658,15 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             if (Rules.SpeedScale.Count != 3 || Rules.SpeedScale[0] != 0.5f || Rules.SpeedScale[1] != 1f || Rules.SpeedScale[2] != 1.8f) return false;
             if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;
             if (Rules.BlinkHalfPeriod != 16f / 60f) return false;
+            // CL-47：标题版式三方案参数与 rules.json 逐一相符（含合法域零违例由 Rules.Errors 侧拦截）
+            var tl = Rules.TitleLayout;
+            if (tl.Scheme != 1) return false;
+            if (tl.S1.MainSize != 120 || tl.S1.MainBaseline != 268 || tl.S1.SubSize != 76
+                || tl.S1.SubBaseline != 388 || tl.S1.BrushTop != 450 || tl.S1.SubInk != 0x30) return false;
+            if (tl.S2.SegASize != 132 || tl.S2.SegABaseline != 268 || tl.S2.SegBSize != 96
+                || tl.S2.SegBDrop != 28 || tl.S2.BrushTop != 386 || tl.S2.SubInk != null) return false;
+            if (tl.S3.SegASize != 132 || tl.S3.SegABaseline != 268 || tl.S3.SegBSize != 132
+                || tl.S3.SegBDrop != 0 || tl.S3.BrushTop != 386 || tl.S3.SubInk != 0x27) return false;
             if (Rules.InnPrice != 10 || Rules.TrainingPrice != 100) return false;
             if (GameState.PartyMoveMax != 7 || GameState.PartyBattleMax != 5) return false;
             if (Rules.DefeatGoldDivisor != 2 || Rules.DefeatFallbackMap != "world1") return false;

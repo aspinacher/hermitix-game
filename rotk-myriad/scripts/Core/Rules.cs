@@ -60,7 +60,40 @@ public static class Rules
         /// <summary>「快/中/慢」三档速度倍率（记录码界面 SpeedIndex 下标）。</summary>
         public List<float> SpeedScale { get; set; } = new() { 0.5f, 1f, 1.8f };
     }
-    public sealed class TitleRuleDef { public float LogoCycle { get; set; } = 1.2f; public float PushCycle { get; set; } = 0.8f; }
+    public sealed class TitleRuleDef
+    {
+        public float LogoCycle { get; set; } = 1.2f;
+        public float PushCycle { get; set; } = 0.8f;
+        public TitleLayoutDef Layout { get; set; } = new();
+    }
+    /// <summary>标题 logo 版式（CL-47 三方案）：1=两行式 / 2=错落同行 / 3=分色同行；参数外置 rules.json title.layout。</summary>
+    public sealed class TitleLayoutDef
+    {
+        public int Scheme { get; set; } = 1;
+        public TitleTwoLineDef S1 { get; set; } = new();
+        public TitleSameLineDef S2 { get; set; } = new();
+        public TitleSameLineDef S3 { get; set; } = new();
+    }
+    /// <summary>方案 1 两行式：主名上行呼吸 + 「万象书」下行静态（ink=NES 码）。</summary>
+    public sealed class TitleTwoLineDef
+    {
+        public int MainSize { get; set; } = 120;
+        public int MainBaseline { get; set; } = 268;
+        public int SubSize { get; set; } = 76;
+        public int SubBaseline { get; set; } = 388;
+        public int BrushTop { get; set; } = 450;
+        public int SubInk { get; set; } = 0x30;
+    }
+    /// <summary>方案 2/3 同行分段：副组降位 drop、可配字号；SubInk 非空=固定色（NES 码），空=跟随主名呼吸。</summary>
+    public sealed class TitleSameLineDef
+    {
+        public int SegASize { get; set; } = 132;
+        public int SegABaseline { get; set; } = 268;
+        public int SegBSize { get; set; } = 96;
+        public int SegBDrop { get; set; } = 28;
+        public int BrushTop { get; set; } = 386;
+        public int? SubInk { get; set; } = null;
+    }
     public sealed class CursorRuleDef { public float BlinkHalfPeriod { get; set; } = 16f / 60f; }
     public sealed class ShopRuleDef { public int InnPrice { get; set; } = 10; public int TrainingPrice { get; set; } = 100; }
     public sealed class PartyRuleDef { public int MoveMax { get; set; } = 7; public int BattleMax { get; set; } = 5; }
@@ -109,6 +142,7 @@ public static class Rules
             _def = def;
         }
         catch (Exception ex) { Errors.Add("规则表解析失败: " + ex.Message); }
+        Loaded = true;   // 一次加载尝试即完成（幂等契约；此前漏置该标志=每次访问器调用都重读盘重校验）
     }
 
     private static void EnsureLoaded() { if (!Loaded) Load(); }
@@ -132,6 +166,7 @@ public static class Rules
         if (r.Text.PageHold < 0) Errors.Add("规则 text.pageHold <0");
         if (r.Text.SpeedScale.Count == 0 || r.Text.SpeedScale.Exists(s => s <= 0)) Errors.Add("规则 text.speedScale 非法");
         if (r.Title.LogoCycle <= 0 || r.Title.PushCycle <= 0) Errors.Add("规则 title 周期 ≤0");
+        ValidateTitleLayout(r.Title.Layout, r.Viewport.H);
         if (r.Cursor.BlinkHalfPeriod <= 0) Errors.Add("规则 cursor.blinkHalfPeriod ≤0");
         if (r.Shop.InnPrice < 0 || r.Shop.TrainingPrice < 0) Errors.Add("规则 shop 价格负值");
         if (r.Party.MoveMax < 1 || r.Party.BattleMax < 1) Errors.Add("规则 party 上限 <1");
@@ -150,6 +185,26 @@ public static class Rules
         if (string.IsNullOrEmpty(r.NewGame.FallbackMap)) Errors.Add("规则 newGame.fallbackMap 空");
     }
 
+    /// <summary>标题版式合法域（CL-47）：scheme 限 1..3；字号/基线/笔触位非负且基线不越视口；NES 色码限 0..63。</summary>
+    /// 注意：入参直取 def 内视口高（禁走 ViewportH 访问器——Validate 期间 _def 未就绪，会经 Def() 递归回 Load）。
+    private static void ValidateTitleLayout(TitleLayoutDef t, int viewportH)
+    {
+        if (t.Scheme is < 1 or > 3) { Errors.Add("规则 title.layout.scheme 须为 1..3"); return; }
+        if (t.S1.MainSize <= 0 || t.S1.SubSize <= 0) Errors.Add("规则 title.layout.s1 字号 ≤0");
+        if (t.S1.MainBaseline < 0 || t.S1.MainBaseline > viewportH) Errors.Add("规则 title.layout.s1.mainBaseline 越界");
+        if (t.S1.SubBaseline < 0 || t.S1.SubBaseline > viewportH) Errors.Add("规则 title.layout.s1.subBaseline 越界");
+        if (t.S1.BrushTop < 0 || t.S1.BrushTop > viewportH) Errors.Add("规则 title.layout.s1.brushTop 越界");
+        if (t.S1.SubInk is < 0 or > 63) Errors.Add("规则 title.layout.s1.subInk 超 NES 色码域 0..63");
+        foreach (var (name, s) in new[] { ("s2", t.S2), ("s3", t.S3) })
+        {
+            if (s.SegASize <= 0 || s.SegBSize <= 0) Errors.Add($"规则 title.layout.{name} 字号 ≤0");
+            if (s.SegABaseline < 0 || s.SegABaseline > viewportH) Errors.Add($"规则 title.layout.{name}.segABaseline 越界");
+            if (s.SegBDrop < 0 || s.SegABaseline + s.SegBDrop > viewportH) Errors.Add($"规则 title.layout.{name}.segBDrop 越界");
+            if (s.BrushTop < 0 || s.BrushTop > viewportH) Errors.Add($"规则 title.layout.{name}.brushTop 越界");
+            if (s.SubInk.HasValue && s.SubInk.Value is < 0 or > 63) Errors.Add($"规则 title.layout.{name}.subInk 超 NES 色码域 0..63");
+        }
+    }
+
     // ===== 访问器（值语义直读；缺省兜底已在 Def()）=====
 
     public static int ViewportW => Def().Viewport.W;
@@ -165,6 +220,7 @@ public static class Rules
     public static List<float> SpeedScale => Def().Text.SpeedScale;
     public static float LogoCycle => Def().Title.LogoCycle;
     public static float PushCycle => Def().Title.PushCycle;
+    public static TitleLayoutDef TitleLayout => Def().Title.Layout;
     public static float BlinkHalfPeriod => Def().Cursor.BlinkHalfPeriod;
     public static int InnPrice => Def().Shop.InnPrice;
     public static int TrainingPrice => Def().Shop.TrainingPrice;
