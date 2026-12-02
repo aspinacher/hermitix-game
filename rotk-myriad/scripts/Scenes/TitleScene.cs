@@ -12,8 +12,9 @@ namespace Wanxiang.Scenes;
 ///   1=两行式：主名「三国演义」上行呼吸 +「万象书」下行静态；
 ///   2=错落同行：「·万象书」降位缩小、随主名同相呼吸；
 ///   3=分色同行：「·万象书」同行同位、固定橙金（NES $27）不随呼吸。
-/// CL-48：原毛笔笔触横线（title.brush）改为**横置旋转宝剑**（title.sword，64×192 垂直剑贴图横置，
-/// 起始角=水平剑尖朝右，绕自身中心匀速旋转，周期走 rules title.layout.sword），替代原横线槽位。
+/// CL-48→CL-49：原毛笔笔触横线（title.brush）改为**横置旋转宝剑**（title.sword，CL-49 经用户两轮反馈定稿为
+/// 36×240 中式长剑贴图横置——细长直身/中央剑脊/椭圆扁镡/缠绳长茎/圆盘剑首，起始角=水平剑锋朝左、
+/// 剑柄居右，绕自身中心匀速旋转，周期走 rules title.layout.sword），替代原横线槽位。
 /// logo 文字走字体渲染，非自绘素材。原作无主菜单：按 START 直接进入登记记录 → 记录码环节。
 /// 布局基准=Rules.ViewportW×H（CL-30）。
 /// </summary>
@@ -80,15 +81,15 @@ public partial class TitleScene : Node2D
         foreach (var f in fills)
             DrawString(font, f.pos, f.text, HorizontalAlignment.Left, -1, f.size, f.ink);
 
-        // ===== 旋转宝剑（CL-48，横置替代原笔触横线；manifest key=title.sword，缺失记 Assets.Missing 不代码自绘）=====
+        // ===== 旋转宝剑（CL-49 定稿中式长剑，横置替代原笔触横线；manifest key=title.sword，缺失记 Assets.Missing 不代码自绘）=====
         var swordTex = Assets.Texture(Assets.Path("title.sword"));
         if (swordTex != null)
         {
-            // 贴图 64:192（竖剑）→ 横置：局部矩形=（粗×长），经 90° 旋转后长轴落屏幕 X 轴（水平）、粗细落 Y 轴
-            // 剑尖朝右（+90°：贴图顶朝向 +x）；粗细=长×宽高比 64/192
+            // 贴图 36:240（中式长剑）→ 横置：局部矩形=（粗×长），经 -90° 旋转后长轴落屏幕 X 轴（水平）、粗细落 Y 轴
+            // 剑柄（剑首）居右（-90°：贴图底朝向 +x）、剑锋朝左；粗细=长×宽高比 36/240
             float thick = lay.Sword.Length * swordTex.GetWidth() / (float)swordTex.GetHeight();
             var center = new Vector2(Rules.ViewportW * 0.5f, swordTop);
-            float angle = Mathf.Pi * 0.5f + Mathf.Tau * (_t / lay.Sword.Cycle);
+            float angle = -Mathf.Pi * 0.5f + Mathf.Tau * (_t / lay.Sword.Cycle);
             DrawSetTransform(center, angle, Vector2.One);
             DrawTextureRect(swordTex, new Rect2(new Vector2(-thick * 0.5f, -lay.Sword.Length * 0.5f),
                                                  new Vector2(thick, lay.Sword.Length)), false);

@@ -26,8 +26,8 @@
       "//": "logo 版式（CL-47 三方案对比开关，2026-12-02）：scheme=1 两行式（主名上行/「万象书」下行）/ 2 错落同行（副组降位缩小，随主名呼吸）/ 3 分色同行（副组固定橙金）。用户参数 --title-scheme=N 可覆盖 scheme（截图对比用），缺省走本表；baseline=DrawString 基线 y；ink=NES 调色板码（48=$30 白，39=$27 橙金）；用户裁定后瘦身为单一方案。",
       "scheme": 1,
       "sword": {
-        "//": "CL-48 旋转宝剑（替代原笔触横线，横置）：length=剑长 px（贴图长轴，粗细按 64:192 等比），cycle=每圈秒数，swordTop=剑中心 y；起始角=水平（剑尖朝右），绕自身中心匀速旋转",
-        "length": 240,
+        "//": "CL-49 旋转宝剑重设计·中式长剑（替代原笔触横线，横置）：length=剑长 px（贴图长轴 36:240，粗细=长×36/240=0.15×长），cycle=每圈秒数；起始角=水平（剑锋朝左、剑柄居右，CL-49 用户裁定），绕自身中心匀速旋转；swordTop=剑中心 y（各方案按 288/2=144 半长保持与原版等同的上下净空）",
+        "length": 288,
         "cycle": 3.0
       },
       "s1": {
@@ -35,7 +35,7 @@
         "mainBaseline": 268,
         "subSize": 76,
         "subBaseline": 388,
-        "swordTop": 520,
+        "swordTop": 544,
         "subInk": 48
       },
       "s2": {
@@ -43,14 +43,14 @@
         "segABaseline": 268,
         "segBSize": 96,
         "segBDrop": 28,
-        "swordTop": 410
+        "swordTop": 434
       },
       "s3": {
         "segASize": 132,
         "segABaseline": 268,
         "segBSize": 132,
         "segBDrop": 0,
-        "swordTop": 410,
+        "swordTop": 434,
         "subInk": 39
       }
     }

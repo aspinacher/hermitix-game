@@ -1659,15 +1659,16 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;
             if (Rules.BlinkHalfPeriod != 16f / 60f) return false;
             // CL-47：标题版式三方案参数与 rules.json 逐一相符（含合法域零违例由 Rules.Errors 侧拦截）
+            // CL-49：宝剑重设计——贴图 48:256 更细长、剑柄居右起始、length 288、swordTop 按半长 144 重算
             var tl = Rules.TitleLayout;
             if (tl.Scheme != 1) return false;
             if (tl.S1.MainSize != 120 || tl.S1.MainBaseline != 268 || tl.S1.SubSize != 76
-                || tl.S1.SubBaseline != 388 || tl.S1.SwordTop != 520 || tl.S1.SubInk != 0x30) return false;
-            if (tl.Sword.Length != 240f || tl.Sword.Cycle != 3f) return false;
+                || tl.S1.SubBaseline != 388 || tl.S1.SwordTop != 544 || tl.S1.SubInk != 0x30) return false;
+            if (tl.Sword.Length != 288f || tl.Sword.Cycle != 3f) return false;
             if (tl.S2.SegASize != 132 || tl.S2.SegABaseline != 268 || tl.S2.SegBSize != 96
-                || tl.S2.SegBDrop != 28 || tl.S2.SwordTop != 410 || tl.S2.SubInk != null) return false;
+                || tl.S2.SegBDrop != 28 || tl.S2.SwordTop != 434 || tl.S2.SubInk != null) return false;
             if (tl.S3.SegASize != 132 || tl.S3.SegABaseline != 268 || tl.S3.SegBSize != 132
-                || tl.S3.SegBDrop != 0 || tl.S3.SwordTop != 410 || tl.S3.SubInk != 0x27) return false;
+                || tl.S3.SegBDrop != 0 || tl.S3.SwordTop != 434 || tl.S3.SubInk != 0x27) return false;
             if (Rules.InnPrice != 10 || Rules.TrainingPrice != 100) return false;
             if (GameState.PartyMoveMax != 7 || GameState.PartyBattleMax != 5) return false;
             if (Rules.DefeatGoldDivisor != 2 || Rules.DefeatFallbackMap != "world1") return false;
