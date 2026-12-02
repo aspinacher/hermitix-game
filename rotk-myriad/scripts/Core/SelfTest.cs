@@ -1524,24 +1524,24 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-34 view.zoom 配置与相机： palace@1.5 只见局部(9.2%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
+Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
         {
-            // ① 真配置解析：宫殿 1.5（有效格 90=1440/16=原作每屏横向 16 格同比例）、城池/大地图 1.0 行为不变
+            // ① 真配置解析：宫殿 1.4（CL-40 用户指令「视角稍拉高」：有效格 84=60×1.4；原作每屏 16 格基准口径见界面取证_20261201 §3，此处为可读性调校值）、城池/大地图 1.0 行为不变
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
-            if (Math.Abs(palace.ViewZoom - 1.5f) > 1e-6f) return false;
+            if (Math.Abs(palace.ViewZoom - 1.4f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("xuzhou")!.ViewZoom - 1f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("world1")!.ViewZoom - 1f) > 1e-6f) return false;
-            // ② 局部可见：宫殿视口容纳 16×10/30×58 = 9.2% 面积——不见整个宫殿、更不见大部分（满足用户口径）
+            // ② 局部可见：宫殿视口容纳 17.1×10.7/30×58 = 10.6% 面积——不见整个宫殿、更不见大部分（满足用户口径）
             float cell = MapScene.Cell * palace.ViewZoom;
-            if (Math.Abs(cell - 90f) > 1e-6f) return false;
+            if (Math.Abs(cell - 84f) > 1e-6f) return false;
             float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
-            if (Math.Abs(visCols - 16f) > 1e-6f || Math.Abs(visRows - 10f) > 1e-6f) return false;   // 每屏 16 格宽=原作比例
-            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 9.2%<大部分
-// ③ 相机数学：CL-35 重建后出生点 (14,56) 入门即被钳在图幅南缘（52 行中只见 10 行）；北行至御座前 (14,13) 相机随之上移聚焦
+            if (Math.Abs(visCols - 120f / 7f) > 1e-6f || Math.Abs(visRows - 75f / 7f) > 1e-6f) return false;   // 每屏约 17.1×10.7 格（CL-40 调高校）
+            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 10.6%<大部分
+            // ③ 相机数学：CL-35 重建后出生点 (14,56) 入门即被钳在图幅南缘（58 行中只见 10.7 行）；北行至御座前 (14,13) 相机随之上移聚焦
             var atGate = MapScene.CameraOffset(palace, new Vector2(14 * cell, 56 * cell));
             var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
-            if (atGate.Y != 4320f || atDais.Y != 765f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
-            if (Math.Abs(atGate.X - atDais.X) > 1e-6f || atGate.X != 585f) return false;       // 同道推进 X 不动（中轴 col14）
+            if (atGate.Y != 3972f || atDais.Y != 684f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
+            if (Math.Abs(atGate.X - atDais.X) > 1e-6f || atGate.X != 498f) return false;       // 同道推进 X 不动（中轴 col14）
             // ④ 城池 24×15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
             var city = main.Db.GetMap("xuzhou")!;
             var c60 = MapScene.Cell;
@@ -1550,7 +1550,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             var world = main.Db.GetMap("world1")!;
             var offW = MapScene.CameraOffset(world, new Vector2(7 * c60, 8 * c60));
             if (offW.X != 0f || offW.Y != 60f) return false;
-            // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；1.5/1.0 合法放行；null View=1.0
+            // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；1.4/1.0 合法放行；null View=1.0
             static MapDef Mk(string id) => new MapDef
             {
                 Id = id, Name = id, W = 4, H = 2,
@@ -1563,7 +1563,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
                 return d.Errors.Count > 0;
             }
             if (!BadZoom(0.2f) || !BadZoom(8f) || !BadZoom(float.NaN) || !BadZoom(float.PositiveInfinity)) return false;
-            var ok = Mk("z"); ok.View = new MapViewDef { Zoom = 1.5f };
+            var ok = Mk("z"); ok.View = new MapViewDef { Zoom = 1.4f };
             var dOk = new Data(); dOk.Maps.Add(ok); dOk.Validate();
             if (dOk.Errors.Count > 0) return false;
             var noView = Mk("z");

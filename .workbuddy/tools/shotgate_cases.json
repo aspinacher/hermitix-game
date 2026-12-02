@@ -10,9 +10,14 @@
   "tolerance": { "changed_pct": 0.5, "mean_abs": 2.0 },
   "cases": [
     { "name": "title",        "map": "title",         "x": -1, "y": -1 },
+    { "name": "record_entry", "map": "record_entry",  "x": -1, "y": -1 },
+    { "name": "record_slot",  "map": "record_slot",   "x": -1, "y": -1 },
+    { "name": "record",       "map": "record",        "x": -1, "y": -1 },
     { "name": "city",         "map": "xuzhou",        "x": 8,  "y": 8 },
     { "name": "palace_spawn", "map": "xuzhou_palace", "x": 14, "y": 56 },
     { "name": "palace_throne","map": "xuzhou_palace", "x": 14, "y": 8 },
-    { "name": "palace_stripe","map": "xuzhou_palace", "x": 14, "y": 13 }
+    { "name": "palace_stripe","map": "xuzhou_palace", "x": 14, "y": 13 },
+    { "name": "palace_front", "map": "xuzhou_palace", "x": 14, "y": 7 },
+    { "name": "palace_front_e","map": "xuzhou_palace", "x": 29, "y": 7 }
   ]
 }
