@@ -7,10 +7,11 @@ def ck(name, cond):
     return cond
 
 good = True
-good &= ck('1 御座四切片 V/X/Y/Z rows6-9 cols14-15 + 前毯条纹毯 J rows12-15 cols12-17',
-           all(t[y][14] == t[y][15] == ch for y, ch in zip(range(6, 10), 'VXYZ'))
+good &= ck('1 御座八分 A/E I/L M/N O/Q rows6-9 cols14-15 + 前毯条纹毯 J rows12-15 cols12-17',
+           all(t[6+i][14] == p0 and t[6+i][15] == p1 for i, (p0, p1) in enumerate([('A','E'),('I','L'),('M','N'),('O','Q')]))
            and all(t[y][x] == 'J' for y in range(12, 16) for x in range(12, 18)))
 ka = [(y, 0, 'W', '.') for y in range(0, 26)]
+ka += [(6, 14, 'A', 'E'), (7, 14, 'I', 'L'), (8, 14, 'M', 'N'), (9, 14, 'O', 'Q')]   # T-5：御座中轴缝（FC 本体非对称，CL-38 八分直搬保留）
 ka += [(5, 8, 'W', 'B'), (6, 8, 'W', 'B'), (7, 8, 'W', 'B'), (8, 8, 'W', 'B'), (9, 8, 'W', 'B'), (10, 8, 'W', 'B'), (11, 8, 'W', 'B'),
        (8, 3, 'P', 'C'), (16, 6, 'C', 'P'), (22, 9, 'P', 'C'),
        (28, 4, 'C', 'P'), (28, 5, 'P', 'C'), (36, 4, 'C', 'P'), (36, 5, 'P', 'C'),

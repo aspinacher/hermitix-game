@@ -1,163 +1,163 @@
 {
- "id": "xuzhou_palace",
- "name": "徐州宫殿下",
- "isWorld": false,
- "view": {
-  "zoom": 1.5
- },
- "w": 30,
- "h": 58,
- "tiles": [
-  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
-  "WWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
-  "WWBBBBBBBBBBBBBBBBBBBBBBBBBBW.",
-  "WWBBBBBBBBBBBBBBBBBBBBBBBBBBW.",
-  "WWCCPPCC....RRRRRR....CCPPCCW.",
-  "WWCCPPCCWBKKRRRRRRKKBBCCPPCCW.",
-  "WWCCPPCCWBKKKKVVKKKKBBCCPPCCW.",
-  "WWCCPPCCWBKKKKXXKKKKBBCCPPCCW.",
-  "WWPPPPCCWBKKKKYYKKKKBBCCPPCPW.",
-  "WWPPPPCCWBKKKKZZKKKKBBCCPPPPW.",
-  "WWPPPPCCWBKKKKKKKKKKBBCCPPPPW.",
-  "WWPPPPCCWBKKKKKKKKKKBBCCPPPPW.",
-  "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
-  "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
-  "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
-  "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
-  "WWPPPPCPPPKKSSSSSSKKPPPPPPPPW.",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPW.",
-  "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
-  "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
-  "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
-  "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
-  "WWPPPPPPPPKKKKKKKKKKCPPPPPPPW.",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPW.",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPW.",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPW.",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
-  "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
-  "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
-  "WWWWWWWWWWWWKKKKKKWWWWWWWWWWWW",
-  "WWWWWWWWWWWWKKKKKKWWWWWWWWWWWW",
-  "WWWWWWWWWWWWSKKKKKWWWWWWWWWWWW",
-  "WWWWWWWWWWWWSKKKKKWWWWWWWWWWWW"
- ],
- "spawn": {
-  "x": 14,
-  "y": 56
- },
- "npcs": [
-  {
-   "x": 13,
-   "y": 17,
-   "name": "献帝",
-   "role": "plain",
-   "face": "xianDi",
-   "dialog": [
-    "（汉帝坐于御座，神色忧戚。）"
-   ]
+  "id": "xuzhou_palace",
+  "name": "徐州宫殿下",
+  "isWorld": false,
+  "view": {
+    "zoom": 1.5
   },
-  {
-   "x": 14,
-   "y": 17,
-   "name": "曹操",
-   "role": "plain",
-   "face": "caoCao",
-   "dialog": [
-    "（曹操侍立御侧，目光如电。）"
-   ]
-  }
- ],
- "exits": [
-  {
-   "x": 12,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
+  "w": 30,
+  "h": 58,
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
+    "WWBBBBBBBBBBBBBBBBBBBBBBBBBBW.",
+    "WWBBBBBBBBBBBBBBBBBBBBBBBBBBW.",
+    "WWCCPPCC....RRRRRR....CCPPCCW.",
+    "WWCCPPCCWBKKRRRRRRKKBBCCPPCCW.",
+    "WWCCPPCCWBKKKKAEKKKKBBCCPPCCW.",
+    "WWCCPPCCWBKKKKILKKKKBBCCPPCCW.",
+    "WWPPPPCCWBKKKKMNKKKKBBCCPPCPW.",
+    "WWPPPPCCWBKKKKOQKKKKBBCCPPPPW.",
+    "WWPPPPCCWBKKKKKKKKKKBBCCPPPPW.",
+    "WWPPPPCCWBKKKKKKKKKKBBCCPPPPW.",
+    "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
+    "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
+    "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
+    "WWPPPPCCBBBBJJJJJJBBBBCCPPPPW.",
+    "WWPPPPCPPPKKSSSSSSKKPPPPPPPPW.",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPW.",
+    "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
+    "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
+    "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
+    "WWWWWWWWWWKKKKKKKKKKWWWWWWWWW.",
+    "WWPPPPPPPPKKKKKKKKKKCPPPPPPPW.",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPW.",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPW.",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPW.",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCCPPPPKKKKKKKKKKPPPPCCPPWW",
+    "WWPPCPPPPPKKKKKKKKKKPPPPCPPPWW",
+    "WWPPPPPPPPKKKKKKKKKKPPPPPPPPWW",
+    "WWWWWWWWWWWWKKKKKKWWWWWWWWWWWW",
+    "WWWWWWWWWWWWKKKKKKWWWWWWWWWWWW",
+    "WWWWWWWWWWWWSKKKKKWWWWWWWWWWWW",
+    "WWWWWWWWWWWWSKKKKKWWWWWWWWWWWW"
+  ],
+  "spawn": {
+    "x": 14,
+    "y": 56
   },
-  {
-   "x": 13,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
-  },
-  {
-   "x": 14,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
-  },
-  {
-   "x": 15,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
-  },
-  {
-   "x": 16,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
-  },
-  {
-   "x": 17,
-   "y": 57,
-   "toMap": "xuzhou",
-   "toX": 8,
-   "toY": 8
-  }
- ],
- "triggers": [
-  {
-   "x": 10,
-   "y": 17,
-   "w": 10,
-   "h": 1,
-   "flag": "joinZhuLu",
-   "before": [
-    "（刘备趋前觐见，曹操低声吩咐。）",
-    "曹操：宫外有二壮士，朱灵、路昭，可召为前驱。"
-   ],
-   "after": [],
-   "joinIds": [
-    "zhuLing",
-    "luZhao"
-   ],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  }
- ],
- "encounters": []
+  "npcs": [
+    {
+      "x": 13,
+      "y": 17,
+      "name": "献帝",
+      "role": "plain",
+      "face": "xianDi",
+      "dialog": [
+        "（汉帝坐于御座，神色忧戚。）"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 17,
+      "name": "曹操",
+      "role": "plain",
+      "face": "caoCao",
+      "dialog": [
+        "（曹操侍立御侧，目光如电。）"
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "x": 12,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    },
+    {
+      "x": 13,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    },
+    {
+      "x": 14,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    },
+    {
+      "x": 15,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    },
+    {
+      "x": 16,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    },
+    {
+      "x": 17,
+      "y": 57,
+      "toMap": "xuzhou",
+      "toX": 8,
+      "toY": 8
+    }
+  ],
+  "triggers": [
+    {
+      "x": 10,
+      "y": 17,
+      "w": 10,
+      "h": 1,
+      "flag": "joinZhuLu",
+      "before": [
+        "（刘备趋前觐见，曹操低声吩咐。）",
+        "曹操：宫外有二壮士，朱灵、路昭，可召为前驱。"
+      ],
+      "after": [],
+      "joinIds": [
+        "zhuLing",
+        "luZhao"
+      ],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    }
+  ],
+  "encounters": []
 }

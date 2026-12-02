@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp4pc23rbftne"
-path="res://.godot/imported/throneTop.png-6a93239d73a6c383d4336aaf09449a05.ctex"
+uid="uid://dvkao6c38y5q6"
+path="res://.godot/imported/throneBackR.png-f73ffbcfeafbeef45ad34545d0494083.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/throneTop.png"
-dest_files=["res://.godot/imported/throneTop.png-6a93239d73a6c383d4336aaf09449a05.ctex"]
+source_file="res://assets/tiles/throneBackR.png"
+dest_files=["res://.godot/imported/throneBackR.png-f73ffbcfeafbeef45ad34545d0494083.ctex"]
 
 [params]
 

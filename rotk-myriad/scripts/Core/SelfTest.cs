@@ -830,27 +830,30 @@ public static class SelfTest
         });
         // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/匾额/廊柱/御座中轴/南墙通道）=====
         // 依据档案 v1.1 §7（58 行×30 列）：中轴缝=14.5=(W-1)/2，御座/红毯/台阶/南通道全部骑缝居中
-        Check("CL-28/36 宫殿形制：御座族居中轴（V/X/Y/Z 块 rows6-9 cols14-15）+ 前毯金纹毯 J（cols12-17 rows12-15）+ 全图镜像对称(46 格原作例外白名单) + 献帝御前", () =>
+        Check("CL-28/36/38 宫殿形制：御座八分居中轴（A/E/I/L/M/N/O/Q 块 rows6-9 cols14-15，FC 实证直搬）+ 前毯条纹毯 J（cols12-17 rows12-15）+ 全图镜像对称(50 格原作例外白名单) + 献帝御前", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            // ① 御座族（CL-36 方案A 四行切片）：rows6-9 × cols14-15 二列宽四行深，逐行 V/X/Y/Z（FC 御座 8C-9F@M8-11 cols14-15），骑中轴缝=14.5
-            var sliceRow = new[] { 6, 7, 8, 9 };
-            var sliceCh = new[] { 'V', 'X', 'Y', 'Z' };
+            // ① 御座八分（CL-38 方案甲 FC 实证 1:1 直搬）：rows6-9 × cols14-15 左右半分立
+            // （FC 8C-9F@M8-11 cols14-15 逐格转码；FC 左右非对称 64-86%，故每格一字符），骑中轴缝=14.5
+            var slicePair = new[] { ('A', 'E'), ('I', 'L'), ('M', 'N'), ('O', 'Q') };
             for (int i = 0; i < 4; i++)
-                if (t[sliceRow[i]][14] != sliceCh[i] || t[sliceRow[i]][15] != sliceCh[i]) return false;
-            if (!MapScene.Blocked(p, 14, 6) || !MapScene.Blocked(p, 14, 9)) return false;   // 御座阻断（贴图为四切片族平铺的一座整御座）
+            {
+                if (t[6 + i][14] != slicePair[i].Item1 || t[6 + i][15] != slicePair[i].Item2) return false;
+                if (!MapScene.Blocked(p, 14, 6 + i) || !MapScene.Blocked(p, 15, 6 + i)) return false;   // 御座阻断（贴图为八分平铺的一座整御座）
+            }
             // ①b 御前金纹红毯（CL-36：FC CB 条纹毯@M14-17）：cols12-17 × rows12-15 六格宽四行深皆 J，可走织物
             for (int y = 12; y <= 15; y++)
                 for (int x = 12; x <= 17; x++)
                     if (t[y][x] != 'J') return false;
             if (MapScene.Blocked(p, 14, 12)) return false;                                    // 毯面可走（blocked=false）
-            // ② 全图左右镜像对称（宏大对称=本形制第一判据），46 格为例外白名单=原作画像（档案 §7.3 T-1..T-4）
+            // ② 全图左右镜像对称（宏大对称=本形制第一判据），50 格为例外白名单=原作画像（档案 §7.3 T-1..T-5）
             var knownAsym = new List<(int y, int x, char west, char east)>();
             for (int y = 0; y <= 25; y++) knownAsym.Add((y, 0, 'W', '.'));       // T-1：北段 col29 虚空 26 行（FC h033：col28 实心白墙、col29 图外黑带）
             knownAsym.AddRange(new (int, int, char, char)[]
             {
+                (6,14,'A','E'),(7,14,'I','L'),(8,14,'M','N'),(9,14,'O','Q'),                                           // T-5：御座中轴缝 4 格（CL-38：FC 御座本体左右非对称 64-86%，八分直搬忠实保留）
                 (5,8,'W','B'),(6,8,'W','B'),(7,8,'W','B'),(8,8,'W','B'),(9,8,'W','B'),(10,8,'W','B'),(11,8,'W','B'),   // T-3：台体立面 7 格
                 (8,3,'P','C'),(16,6,'C','P'),(22,9,'P','C'),                                                          // T-3：单格 3 处
                 (28,4,'C','P'),(28,5,'P','C'),(36,4,'C','P'),(36,5,'P','C'),                                           // T-3：DC 错列（跨中轴单柱）
@@ -867,7 +870,7 @@ public static class SelfTest
                         || t[y][p.W - 1 - x] != knownAsym.First(a => a.y == y && a.x == x).east) return false;
                     asym++;
                 }
-            if (asym != knownAsym.Count) return false;               // 恰好 46 格，逐一与 FC 实证像素核对过，非缺陷
+            if (asym != knownAsym.Count) return false;               // 恰好 50 格，逐一与 FC 实证像素核对过，非缺陷
             // ③ 御前可走：献帝(13,17)/曹操(14,17)身下御道红毯；trigger row17 cols10-19（w10）整域红毯可踩，站位/触发不落阻断瓦
             if (t[17][13] != 'K' || t[17][14] != 'K') return false;
             for (int x = 10; x <= 19; x++) if (t[17][x] != 'K') return false;
@@ -1321,17 +1324,17 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#WBRCVXYZF' 阻断、'=bDPKJSG' 可走；未登记字符与界外一律阻断", () =>
+        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#WBRAEILMNOQF' 阻断、'=bDPKJSG' 可走；未登记字符与界外一律阻断", () =>
         {
-            foreach (char c in "~T^#WBRCVXYZF")
+            foreach (char c in "~T^#WBRAEILMNOQF")
                 if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
             foreach (char c in "=bDPKJSG")
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
             if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
-            // 实例走查：宫廷图御座格阻断 / 金纹毯可走 / 汉白玉格可走 / 界外阻断（CL-36 修复后几何：御座 (14,6) 骑中轴缝，毯面探针 (14,12)，大理石探针 (5,9)）
+            // 实例走查：宫廷图御座格阻断 / 条纹毯可走 / 汉白玉格可走 / 界外阻断（CL-38 后几何：御座 (14,6)='A' 骑中轴缝，毯面探针 (14,12)，大理石探针 (5,9)）
             var palace = main.Db.GetMap("xuzhou_palace");
             if (palace == null) return false;
-            if (palace.Tiles[6][14] != 'V' || !MapScene.Blocked(palace, 14, 6)) return false;
+            if (palace.Tiles[6][14] != 'A' || !MapScene.Blocked(palace, 14, 6)) return false;
             if (palace.Tiles[12][14] != 'J' || MapScene.Blocked(palace, 14, 12)) return false;
             if (palace.Tiles[9][5] != 'P' || MapScene.Blocked(palace, 5, 9)) return false;
             if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;

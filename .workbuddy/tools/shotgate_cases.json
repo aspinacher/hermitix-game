@@ -1,0 +1,18 @@
+{
+  "//": "CL-37 截图回归门禁用例配置：视点清单 + 容差 + 引擎路径（反硬编码，改用例只改此文件）",
+  "godot_exe": "D:/SoftWare/Godot/mono/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe",
+  "project_dir": "D:/workspace/hermitix-game/rotk-myriad",
+  "workspace": "D:/workspace/hermitix-game",
+  "shots_live": ".workbuddy/shots/gate",
+  "shots_ref": ".workbuddy/shots/ref",
+  "timeout_sec": 120,
+  "//tolerance": "回归判定：changed_pct（差异>16/通道的像素占比）与 mean_abs（平均通道差）；两次同shot实测 0 差异，故取严格容差防抖",
+  "tolerance": { "changed_pct": 0.5, "mean_abs": 2.0 },
+  "cases": [
+    { "name": "title",        "map": "title",         "x": -1, "y": -1 },
+    { "name": "city",         "map": "xuzhou",        "x": 8,  "y": 8 },
+    { "name": "palace_spawn", "map": "xuzhou_palace", "x": 14, "y": 56 },
+    { "name": "palace_throne","map": "xuzhou_palace", "x": 14, "y": 8 },
+    { "name": "palace_stripe","map": "xuzhou_palace", "x": 14, "y": 13 }
+  ]
+}

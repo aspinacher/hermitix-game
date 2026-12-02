@@ -1,5 +1,11 @@
 [
   {
+    "tile": "#",
+    "name": "城墙",
+    "path": "assets/tiles/wall.png",
+    "blocked": true
+  },
+  {
     "//": "瓦片贴图清单（CL-29 贴图化 / CL-30 通行配置化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）+ blocked 通行属性。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；blocked=true=阻断（不可走入，原 MapScene.Blocked() 硬编码集 '~T^#HWBRC'），缺省 false=可走；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
     "tile": ".",
     "name": "草原",
@@ -13,27 +19,9 @@
     "blocked": false
   },
   {
-    "tile": "b",
-    "name": "木桥",
-    "path": "assets/tiles/bridge.png",
-    "blocked": false
-  },
-  {
-    "tile": "D",
-    "name": "城门",
-    "path": "assets/tiles/door.png",
-    "blocked": false
-  },
-  {
-    "tile": "#",
-    "name": "城墙",
-    "path": "assets/tiles/wall.png",
-    "blocked": true
-  },
-  {
-    "tile": "W",
-    "name": "宫墙",
-    "path": "assets/tiles/palaceWall.png",
+    "tile": "A",
+    "name": "御座·华盖靠背顶·左半(FC直搬)",
+    "path": "assets/tiles/throneTopL.png",
     "blocked": true
   },
   {
@@ -43,45 +31,45 @@
     "blocked": true
   },
   {
-    "tile": "R",
-    "name": "重檐",
-    "path": "assets/tiles/eave.png",
-    "blocked": true
-  },
-  {
     "tile": "C",
     "name": "廊柱",
     "path": "assets/tiles/pillar.png",
     "blocked": true
   },
   {
-    "tile": "V",
-    "name": "御座·华盖靠背顶",
-    "path": "assets/tiles/throneTop.png",
+    "tile": "D",
+    "name": "城门",
+    "path": "assets/tiles/door.png",
+    "blocked": false
+  },
+  {
+    "tile": "E",
+    "name": "御座·华盖靠背顶·右半(FC直搬)",
+    "path": "assets/tiles/throneTopR.png",
     "blocked": true
   },
   {
-    "tile": "X",
-    "name": "御座·靠背中段",
-    "path": "assets/tiles/throneBack.png",
+    "tile": "F",
+    "name": "房舍",
+    "path": "assets/tiles/house.png",
     "blocked": true
   },
   {
-    "tile": "Y",
-    "name": "御座·扶手座面",
-    "path": "assets/tiles/throneSeat.png",
+    "tile": "G",
+    "name": "宫门",
+    "path": "assets/tiles/gate.png",
+    "blocked": false
+  },
+  {
+    "tile": "I",
+    "name": "御座·靠背中段·左半(FC直搬)",
+    "path": "assets/tiles/throneBackL.png",
     "blocked": true
   },
   {
-    "tile": "Z",
-    "name": "御座·基座足",
-    "path": "assets/tiles/throneBase.png",
-    "blocked": true
-  },
-  {
-    "tile": "P",
-    "name": "汉白玉大理石",
-    "path": "assets/tiles/marble.png",
+    "tile": "J",
+    "name": "御座前条纹毯(CB实证直搬)",
+    "path": "assets/tiles/stripeCarpet.png",
     "blocked": false
   },
   {
@@ -91,10 +79,46 @@
     "blocked": false
   },
   {
-    "tile": "J",
-    "name": "金纹红毯",
-    "path": "assets/tiles/stripeCarpet.png",
+    "tile": "L",
+    "name": "御座·靠背中段·右半(FC直搬)",
+    "path": "assets/tiles/throneBackR.png",
+    "blocked": true
+  },
+  {
+    "tile": "M",
+    "name": "御座·扶手座面·左半(FC直搬)",
+    "path": "assets/tiles/throneSeatL.png",
+    "blocked": true
+  },
+  {
+    "tile": "N",
+    "name": "御座·扶手座面·右半(FC直搬)",
+    "path": "assets/tiles/throneSeatR.png",
+    "blocked": true
+  },
+  {
+    "tile": "O",
+    "name": "御座·座面基座·左半(FC直搬)",
+    "path": "assets/tiles/throneBaseL.png",
+    "blocked": true
+  },
+  {
+    "tile": "P",
+    "name": "汉白玉大理石",
+    "path": "assets/tiles/marble.png",
     "blocked": false
+  },
+  {
+    "tile": "Q",
+    "name": "御座·座面基座·右半(FC直搬)",
+    "path": "assets/tiles/throneBaseR.png",
+    "blocked": true
+  },
+  {
+    "tile": "R",
+    "name": "重檐",
+    "path": "assets/tiles/eave.png",
+    "blocked": true
   },
   {
     "tile": "S",
@@ -103,21 +127,15 @@
     "blocked": false
   },
   {
-    "tile": "G",
-    "name": "宫门",
-    "path": "assets/tiles/gate.png",
-    "blocked": false
-  },
-  {
-    "tile": "F",
-    "name": "房舍",
-    "path": "assets/tiles/house.png",
-    "blocked": true
-  },
-  {
     "tile": "T",
     "name": "树木",
     "path": "assets/tiles/tree.png",
+    "blocked": true
+  },
+  {
+    "tile": "W",
+    "name": "宫墙",
+    "path": "assets/tiles/palaceWall.png",
     "blocked": true
   },
   {
@@ -125,6 +143,12 @@
     "name": "山",
     "path": "assets/tiles/mountain.png",
     "blocked": true
+  },
+  {
+    "tile": "b",
+    "name": "木桥",
+    "path": "assets/tiles/bridge.png",
+    "blocked": false
   },
   {
     "tile": "~",

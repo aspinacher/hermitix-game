@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmhlwma0px6yj"
-path="res://.godot/imported/throneSeat.png-03309491fbc85ea99449a7eb075c701f.ctex"
+uid="uid://27lpec6j2hs"
+path="res://.godot/imported/throneTopL.png-0197078ec4330de7e1e18e9dad21f5fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/throneSeat.png"
-dest_files=["res://.godot/imported/throneSeat.png-03309491fbc85ea99449a7eb075c701f.ctex"]
+source_file="res://assets/tiles/throneTopL.png"
+dest_files=["res://.godot/imported/throneTopL.png-0197078ec4330de7e1e18e9dad21f5fc.ctex"]
 
 [params]
 
