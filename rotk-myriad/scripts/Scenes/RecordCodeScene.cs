@@ -7,7 +7,7 @@ namespace Wanxiang.Scenes;
 
 /// <summary>
 /// 启动链路场景（FC 原作实证：界面取证_截图x二进制交叉验证_20261201.md §2/§3）：
-/// 「▶登记记录」→「登记哪个记录」▶1/2 → 记录码录入（四位码 + 0-9 网格 + 返回/继续/终止）
+/// 「▶登记记录」→「登记哪个记录」▶1/2 → 记录码录入（四位码 + 汉字阶梯网格 + 返回/继续/终止）
 /// → START/继续 → 记录管理菜单（开始游戏/登记记录/删除记录/复制记录）→「从哪个记录开始」
 /// （▶1 <码> L00）→ 速度（快/中/慢，默认中）→ 序章剧情。
 /// 逻辑全部在 Core.RecordFlow（纯逻辑，selftest 走查全链），本类只负责渲染与场景切换。
@@ -21,6 +21,28 @@ public partial class RecordCodeScene : Node2D
     private float _repeat;
 
     private bool Blink => Mathf.FloorToInt(_t / Rules.BlinkHalfPeriod) % 2 == 0;
+
+/// <summary>
+/// FC 式闪烁前缀槽：光标符（▶）与文本分两次绘制，前缀占固定全角槽宽。
+/// 根因（2026-12-02 用户报障「登记记录的文字依旧漂移」）：雅黑 ▶ 推进宽 23.7px ≠ 全角空格 34px，
+/// 「▶+文本」直接拼接使文本每闪周期（16 帧）横移约 10px；分槽绘制后文本坐标恒定，光标独立闪隐。
+/// </summary>
+private void DrawCursorItem(Font font, Vector2 pos, string text, int size, Color color, bool on, string mark = "▶")
+{
+    float slot = font.GetStringSize("　", HorizontalAlignment.Left, -1, size).X;
+    if (on) DrawString(font, pos, mark, HorizontalAlignment.Left, -1, size, color);
+    DrawString(font, pos + new Vector2(slot, 0), text, HorizontalAlignment.Left, -1, size, color);
+}
+
+/// <summary>
+/// 框内文字基线 y：按字体度量把整行（ascent+descent）垂直居中于框（CL-42 垂直偏移根因修复）。
+/// 根因（2026-12-02 用户报障「登记记录上下漂移」）：各框 y 偏移原为拍脑袋常量（+20/+52/+54），
+/// 而 Godot DrawString 的 position.y 是 baseline 而非字形顶部——34px 字号 ascent≈27px，
+/// 「▶登记记录」实测字形顶贴/越出框顶、框底空 36px（ASCII 亮度概览：文字 y288-336 vs 框 y288-384）。
+/// 垂直居中公式：baseline = 框顶 + (框高 - 行高)/2 + ascent；任何字号/字体下自动对称。
+/// </summary>
+private static float BoxTextBaseline(Font font, Rect2 box, int size)
+    => box.Position.Y + (box.Size.Y - font.GetHeight(size)) / 2f + font.GetAscent(size);
 
     public override void _Draw()
     {
@@ -83,14 +105,15 @@ public partial class RecordCodeScene : Node2D
     private void DrawRegisterBox(Font font)
     {
         string header = T2.T("record.header");
-        // 修正（文字溢出文本框）：框宽按「含 ▶ 前缀的完整绘制串」测量——
-        // 裸文本测量漏计一个全角色宽，闪烁态 ▶ 使绘制串压穿右框。
-        var sz = font.GetStringSize("▶" + header, HorizontalAlignment.Left, -1, 34);
+        // 修正（文字溢出文本框）：框宽按「含全角前缀的完整绘制串」测量——
+        // 裸文本测量漏计一个全角色宽，闪烁态 ▶ 使绘制串压穿右框；
+        // CL-42 补正：前缀位取全角空格（最宽态）测量，▶ 实际推进窄 10px 不再低估框宽。
+        var sz = font.GetStringSize("　" + header, HorizontalAlignment.Left, -1, 34);
         var box = new Rect2(new Vector2((Rules.ViewportW - sz.X) / 2f - 60, 300), new Vector2(sz.X + 120, 64));
         FcWin.Box(this, box);
-        string cur = Blink ? "▶" : "　";
-        DrawString(font, box.Position + new Vector2(24, 20), cur + header,
-            HorizontalAlignment.Left, -1, 34, Pal.TextMain);
+        // CL-42 垂直居中：y 取字体度量驱动（根因见 BoxTextBaseline 注释）——
+        // 原 +20 为拍脑袋常量，文字贴框顶、框底空 36px（ASCII 概览实测 y288-336 vs 框 y288-384）。
+        DrawCursorItem(font, box.Position + new Vector2((box.Size.X - sz.X) / 2f, BoxTextBaseline(font, box, 34) - box.Position.Y), header, 34, Pal.TextMain, Blink);
     }
 
     // ===== 画面：「登记哪个记录」+ ▶1/2 槽位框（§3.3）=====
@@ -102,9 +125,8 @@ public partial class RecordCodeScene : Node2D
         for (int i = 0; i < 2; i++)
         {
             bool sel = _flow.Slot == i + 1;
-            string cur = sel && Blink ? "▶" : "　";
-            DrawString(font, slotBox.Position + new Vector2(28, 52 + i * 56), cur + (i + 1).ToString(),
-                HorizontalAlignment.Left, -1, 34, sel ? Pal.TextMain : Pal.TextDim);
+            DrawCursorItem(font, slotBox.Position + new Vector2(28, 52 + i * 56), (i + 1).ToString(),
+                34, sel ? Pal.TextMain : Pal.TextDim, sel && Blink);
         }
 
         // 大框：「登记哪个记录」6 汉字
@@ -118,8 +140,8 @@ public partial class RecordCodeScene : Node2D
     }
 
     // ===== 画面：记录码录入「请输入你的记录码」（§3.4）=====
-    // 阶梯网格行宽 10,10,9,9,9,8,8,8,8,7（实证 B+S）；命令列贴右侧 rows2-4 缺列位；
-    // ▶ 光标紧贴当前格位左侧；码位=格位数字（下划线槽式，实证 row5/row6）。
+    // 阶梯网格行宽 10,10,9,9,9,8,8,8,8,7（实证 B+S，共 86 格）；命令列贴右侧 rows2-4 缺列位；
+    // ▶ 光标紧贴当前格位左侧；码位=格位汉字（CL-42：千字文前 86 字表，数字屏显为渲染错误已留痕）。
     private void DrawCodeEntry(Font font)
     {
         string prompt = T2.T("record.prompt");
@@ -127,7 +149,7 @@ public partial class RecordCodeScene : Node2D
         DrawString(font, new Vector2((Rules.ViewportW - pz.X) / 2f, 120), prompt,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
 
-        // 四位记录码：下划线槽 + 已录入位数字（实证：码位 row5 cols14-17、下划线 row6 同位）
+        // 四位记录码：下划线槽 + 已录入位汉字（实证：码位 row5 cols14-17、下划线 row6 同位）
         float cw = 54;
         var codeOrigin = new Vector2((Rules.ViewportW - cw * 4) / 2f, 180);
         for (int i = 0; i < 4; i++)
@@ -135,23 +157,24 @@ public partial class RecordCodeScene : Node2D
             var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, 70));
             bool filled = i < _flow.Code.Count;
             if (filled)
-                DrawString(font, cell.Position + new Vector2(cw * 0.28f, 50), _flow.Code[i].ToString(),
-                    HorizontalAlignment.Left, -1, 44, Pal.TextMain);
+                DrawString(font, cell.Position, RecordCodeGrid.CharAtFlat(_flow.Code[i]),
+                    HorizontalAlignment.Center, cw, 44, Pal.TextMain);
             DrawRect(new Rect2(cell.Position + new Vector2(6, 64), new Vector2(cw - 12, 4)), Pal.TextDim, true);
         }
 
-        // 阶梯数字网格（每行行宽=RowWidths[r]，格位数字 k=0..w-1）
+        // 阶梯汉字网格（每行格位数=RowWidths[r]，格位汉字=字表 CharAt(r,c)，格内居中）
         const int cellW = 60, cellH = 30;
         var grid = new Vector2(330, 320);
         for (int r = 0; r < RecordFlow.GridRows; r++)
         {
-            int w = _flow.RowWidth(r);
+            int w = RecordFlow.RowWidth(r);
             float rowY = grid.Y + r * cellH;
             for (int c = 0; c < w; c++)
             {
-                var p = grid + new Vector2(c * cellW, rowY);
+                var p = new Vector2(grid.X + c * cellW, rowY);   // rowY 已含 grid.Y（勿再 grid+ 双加下移）
                 bool on = _flow.CmdIndex < 0 && _flow.CurRow == r && _flow.CurCol == c;
-                DrawString(font, p, c.ToString(), HorizontalAlignment.Left, -1, 28, on ? Pal.White : Pal.TextDim);
+                DrawString(font, p, RecordCodeGrid.CharAt(r, c), HorizontalAlignment.Center, cellW, 28,
+                    on ? Pal.White : Pal.TextDim);
             }
         }
 
@@ -194,9 +217,8 @@ public partial class RecordCodeScene : Node2D
         for (int i = 0; i < keys.Length; i++)
         {
             bool sel = _flow.MenuIndex == i;
-            string cur = sel && Blink ? "▶" : "　";
-            DrawString(font, box.Position + new Vector2(30, 54 + i * 70), cur + T2.T(keys[i]),
-                HorizontalAlignment.Left, -1, 36, sel ? Pal.White : Pal.TextMain);
+            DrawCursorItem(font, box.Position + new Vector2(30, 54 + i * 70), T2.T(keys[i]),
+                36, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
         if (_flow.TodoU07)
         {
@@ -217,12 +239,10 @@ public partial class RecordCodeScene : Node2D
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
 
         // 槽位框：▶1 <四位码> L00（L00 语义 U-01，按常量后缀落）
-        string slot = T2.T("record.slot", _flow.Slot, _flow.CodeText(), 0);
+        string slot = T2.T("record.slot", _flow.Slot, _flow.CodeChars(), 0);
         var slotBox = new Rect2(new Vector2(360, 360), new Vector2(500, 76));
         FcWin.Box(this, slotBox);
-        string cur = Blink ? "▶" : "　";
-        DrawString(font, slotBox.Position + new Vector2(20, 52), cur + slot,
-            HorizontalAlignment.Left, 460, 32, Pal.TextMain);
+        DrawCursorItem(font, slotBox.Position + new Vector2(20, 52), slot, 32, Pal.TextMain, Blink);
     }
 
     // ===== 画面：速度选择 快/中/慢（§3.7，▶ 默认中）=====
@@ -234,9 +254,8 @@ public partial class RecordCodeScene : Node2D
         for (int i = 0; i < speeds.Length; i++)
         {
             bool sel = _flow.SpeedIndex == i;
-            string cur = sel && Blink ? "▶" : "　";
-            DrawString(font, speedBox.Position + new Vector2(20, 52 + i * 52), cur + speeds[i],
-                HorizontalAlignment.Left, -1, 32, sel ? Pal.White : Pal.TextMain);
+            DrawCursorItem(font, speedBox.Position + new Vector2(20, 52 + i * 52), speeds[i],
+                32, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
     }
 }

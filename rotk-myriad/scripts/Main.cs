@@ -33,6 +33,7 @@ public partial class Main : Node
         Assets.ReportMissing();   // CL-29：贴图缺失清单打印（不静默、不以代码自绘替代）
         Rules.Load();       // CL-30：规则表（data/rules.json：价格/节奏/上限/公式除数/开局设置）
         T2.Init();
+        RecordCodeGrid.Init();   // CL-42：记录码阶梯网格字表（千字文前 86 字，错误进 RecordCodeGrid.Errors 门禁可见）
         Db = Data.Load();
         Ui = new UiStack();
         AddChild(Ui);
@@ -55,7 +56,8 @@ public partial class Main : Node
                 ShotFlow(p.Length > 0 ? p[0] : "user://shot.png",
                          p.Length > 1 ? p[1] : null,
                          p.Length > 2 && int.TryParse(p[2], out var sx) ? sx : -1,
-                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : -1);
+                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : -1,
+                         p.Length > 4 && int.TryParse(p[4], out var sh) ? sh : 0);
                 return;
             }
         }
@@ -175,9 +177,9 @@ public partial class Main : Node
     }
 
     // ===== 自动视觉验收：--shot=<png>[,<mapId>[,<x>,<y>]] =====
-    private async void ShotFlow(string pngPath, string? mapId, int x, int y)
+    private async void ShotFlow(string pngPath, string? mapId, int x, int y, int holdMs = 0)
     {
-        try { await ShotFlowInner(pngPath, mapId, x, y); }
+        try { await ShotFlowInner(pngPath, mapId, x, y, holdMs); }
         catch (Exception ex)
         {
             GD.PrintErr("SHOTFLOW_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
@@ -185,7 +187,7 @@ public partial class Main : Node
         }
     }
 
-    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, int y)
+    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, int y, int holdMs = 0)
     {
         State.NewGame(Db);
         if (mapId == "title" || string.IsNullOrEmpty(mapId))
@@ -202,6 +204,8 @@ public partial class Main : Node
             // 「▶登记记录」首帧（2026-12-02 文字溢出修复的回归视点）
             ShowRecordCode();
             await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            // CL-42：holdMs=截图前额外等待（闪烁态对拍用：blink 半周期≈267ms，hold 0=亮相/250=暗相）
+            if (holdMs > 0) await ToSignal(GetTree().CreateTimer(holdMs / 1000f), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();

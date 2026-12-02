@@ -30,6 +30,13 @@
       "note": "数据表根目录（Data.Load：generals/items/tactics/formations/monsters/chapters/maps）"
     },
     {
+      "key": "record_code",
+      "type": "data",
+      "path": "data/assets/record_code.json",
+      "optional": false,
+      "note": "记录码阶梯网格字表（CL-42）：86 字=千字文前 86 字；RecordCodeGrid 加载"
+    },
+    {
       "key": "characters",
       "type": "characters",
       "path": "data/assets/characters.json",
