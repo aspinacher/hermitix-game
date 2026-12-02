@@ -44,6 +44,11 @@ private void DrawCursorItem(Font font, Vector2 pos, string text, int size, Color
 private static float BoxTextBaseline(Font font, Rect2 box, int size)
     => box.Position.Y + (box.Size.Y - font.GetHeight(size)) / 2f + font.GetAscent(size);
 
+/// <summary>多行列表首行基线：按「列表总高=(rows-1)*lineGap+行高」整体垂直居中（CL-43）。
+/// 单用 BoxTextBaseline 会把首行置于框中心、后续行溢出框底（实测 menu 新字底到 y592 > 框底 540）。</summary>
+private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineGap, int size)
+    => box.Position.Y + (box.Size.Y - ((rows - 1) * lineGap + font.GetHeight(size))) / 2f + font.GetAscent(size);
+
     public override void _Draw()
     {
         var font = FontService.Resolve();
@@ -125,7 +130,7 @@ private static float BoxTextBaseline(Font font, Rect2 box, int size)
         for (int i = 0; i < 2; i++)
         {
             bool sel = _flow.Slot == i + 1;
-            DrawCursorItem(font, slotBox.Position + new Vector2(28, 52 + i * 56), (i + 1).ToString(),
+            DrawCursorItem(font, slotBox.Position + new Vector2(28, BoxListBaseline(font, slotBox, 2, 56, 34) - slotBox.Position.Y + i * 56), (i + 1).ToString(),
                 34, sel ? Pal.TextMain : Pal.TextDim, sel && Blink);
         }
 
@@ -135,7 +140,7 @@ private static float BoxTextBaseline(Font font, Rect2 box, int size)
         var az = font.GetStringSize("▶" + ask, HorizontalAlignment.Left, -1, 40);
         var big = new Rect2(new Vector2((Rules.ViewportW - az.X) / 2f - 40, 520), new Vector2(az.X + 80, 96));
         FcWin.Box(this, big);
-        DrawString(font, big.Position + new Vector2(40, 60), ask,
+        DrawString(font, big.Position + new Vector2(40, BoxTextBaseline(font, big, 40) - big.Position.Y), ask,
             HorizontalAlignment.Left, -1, 40, Pal.TextMain);
     }
 
@@ -217,7 +222,7 @@ private static float BoxTextBaseline(Font font, Rect2 box, int size)
         for (int i = 0; i < keys.Length; i++)
         {
             bool sel = _flow.MenuIndex == i;
-            DrawCursorItem(font, box.Position + new Vector2(30, 54 + i * 70), T2.T(keys[i]),
+            DrawCursorItem(font, box.Position + new Vector2(30, BoxListBaseline(font, box, 4, 70, 36) - box.Position.Y + i * 70), T2.T(keys[i]),
                 36, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
         if (_flow.TodoU07)
@@ -242,7 +247,7 @@ private static float BoxTextBaseline(Font font, Rect2 box, int size)
         string slot = T2.T("record.slot", _flow.Slot, _flow.CodeChars(), 0);
         var slotBox = new Rect2(new Vector2(360, 360), new Vector2(500, 76));
         FcWin.Box(this, slotBox);
-        DrawCursorItem(font, slotBox.Position + new Vector2(20, 52), slot, 32, Pal.TextMain, Blink);
+        DrawCursorItem(font, slotBox.Position + new Vector2(20, BoxTextBaseline(font, slotBox, 32) - slotBox.Position.Y), slot, 32, Pal.TextMain, Blink);
     }
 
     // ===== 画面：速度选择 快/中/慢（§3.7，▶ 默认中）=====
@@ -254,7 +259,7 @@ private static float BoxTextBaseline(Font font, Rect2 box, int size)
         for (int i = 0; i < speeds.Length; i++)
         {
             bool sel = _flow.SpeedIndex == i;
-            DrawCursorItem(font, speedBox.Position + new Vector2(20, 52 + i * 52), speeds[i],
+            DrawCursorItem(font, speedBox.Position + new Vector2(20, BoxListBaseline(font, speedBox, 3, 52, 32) - speedBox.Position.Y + i * 52), speeds[i],
                 32, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
     }
