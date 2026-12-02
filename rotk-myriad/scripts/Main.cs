@@ -197,6 +197,28 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        if (mapId == "record_entry")
+        {
+            // 「▶登记记录」首帧（2026-12-02 文字溢出修复的回归视点）
+            ShowRecordCode();
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "record_slot")
+        {
+            // 「登记哪个记录」帧（同源缺陷的回归视点）
+            ShowRecordCode();
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // 「▶登记记录」→「登记哪个记录」
+            await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "record")
         {
             ShowRecordCode();

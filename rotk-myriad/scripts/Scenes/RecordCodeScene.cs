@@ -83,7 +83,9 @@ public partial class RecordCodeScene : Node2D
     private void DrawRegisterBox(Font font)
     {
         string header = T2.T("record.header");
-        var sz = font.GetStringSize(header, HorizontalAlignment.Left, -1, 34);
+        // 修正（文字溢出文本框）：框宽按「含 ▶ 前缀的完整绘制串」测量——
+        // 裸文本测量漏计一个全角色宽，闪烁态 ▶ 使绘制串压穿右框。
+        var sz = font.GetStringSize("▶" + header, HorizontalAlignment.Left, -1, 34);
         var box = new Rect2(new Vector2((Rules.ViewportW - sz.X) / 2f - 60, 300), new Vector2(sz.X + 120, 64));
         FcWin.Box(this, box);
         string cur = Blink ? "▶" : "　";
@@ -106,8 +108,9 @@ public partial class RecordCodeScene : Node2D
         }
 
         // 大框：「登记哪个记录」6 汉字
+        // 修正（文字溢出文本框）：同 RegisterBox——测量串须含全角前缀，否则右缘压框。
         string ask = T2.T("record.slotAsk");
-        var az = font.GetStringSize(ask, HorizontalAlignment.Left, -1, 40);
+        var az = font.GetStringSize("▶" + ask, HorizontalAlignment.Left, -1, 40);
         var big = new Rect2(new Vector2((Rules.ViewportW - az.X) / 2f - 40, 520), new Vector2(az.X + 80, 96));
         FcWin.Box(this, big);
         DrawString(font, big.Position + new Vector2(40, 60), ask,
@@ -196,8 +199,13 @@ public partial class RecordCodeScene : Node2D
                 HorizontalAlignment.Left, -1, 36, sel ? Pal.White : Pal.TextMain);
         }
         if (_flow.TodoU07)
-            DrawString(font, box.Position + new Vector2(-20, box.Size.Y + 44), T2.T("record.todoU07"),
-                HorizontalAlignment.Left, -1, 26, Pal.TextDim);
+        {
+            // 修正（文字溢出）：注记贴菜单框左下起排，无框保护——给显式右界（视口右缘留 24px），
+            // 超宽文案由 DrawString width 裁剪，不再冲出屏幕。
+            float noteX = box.Position.X - 20;
+            DrawString(font, new Vector2(noteX, box.Position.Y + box.Size.Y + 44), T2.T("record.todoU07"),
+                HorizontalAlignment.Left, Rules.ViewportW - noteX - 24, 26, Pal.TextDim);
+        }
     }
 
     // ===== 画面：「从哪个记录开始」+ 槽位框（§3.6）=====
