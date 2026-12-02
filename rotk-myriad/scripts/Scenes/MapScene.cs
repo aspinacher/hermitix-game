@@ -360,7 +360,9 @@ private void Formation()
             lines.Add(T2.T("formation.curStrategist", st.FindGeneral(st.StrategistId)?.Name ?? st.StrategistId));
         lines.Add(T2.T("formation.chooseStrategist"));
         var pool = st.Party.Concat(st.Reserve).ToList();
-        var opts = pool.ConvertAll(g => $"{(st.IsStrategist(g.Id) ? "★" : "　")}{g.Name}　Lv{g.Level}");
+        // CL-44：mark 移至行尾——雅黑 ★27.7/◆20.4px ≠ 全角空格 34px，行首 mark 使文本列参差
+        // （有标行比无标行前移 6.3/13.6px，PIL 四字体实测）；文本列由 MenuWindow 固定 76 恒定。
+        var opts = pool.ConvertAll(g => $"{g.Name}　Lv{g.Level}{(st.IsStrategist(g.Id) ? "　★" : "")}");
         opts.Add(T2.T("common.leave"));
         Main.I.Ui.ShowMessages(lines, () =>
             Main.I.Ui.ShowMenu(T2.T("formation.strategist"), opts, i =>
@@ -691,8 +693,9 @@ private void Formation()
         var opts = new List<string>();
         foreach (var f in formations)
         {
-            string mark = st.FormationId == f.Id ? "◆" : "　";
-            opts.Add($"{mark}{T2.T("battle.formationCost", f.Name, f.Sp)}");
+            // CL-44：◆ 移至行尾（行首 mark 宽度 20.4px≠34px 致文本列参差，同 strategist 菜单根因）
+            string mark = st.FormationId == f.Id ? "　◆" : "";
+            opts.Add($"{T2.T("battle.formationCost", f.Name, f.Sp)}{mark}");
         }
         opts.Add(T2.T("common.leave"));
         Main.I.Ui.ShowMenu(T2.T("battle.formation"), opts, i =>

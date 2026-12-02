@@ -147,8 +147,9 @@ public partial class BattleScene : Node2D
         var ids = new List<string>();
         foreach (var f in formations)
         {
-            string mark = st.FormationId == f.Id ? "◆" : "　";
-            opts.Add($"{mark}{T2.T("battle.formationCost", f.Name, f.Sp)}");
+            // CL-44：◆ 移至行尾（同 MapScene.FieldFormation——mark 行首致文本列参差）
+            string mark = st.FormationId == f.Id ? "　◆" : "";
+            opts.Add($"{T2.T("battle.formationCost", f.Name, f.Sp)}{mark}");
             ids.Add(f.Id);
         }
         var cmdPos = new Vector2(790f, 380f);
