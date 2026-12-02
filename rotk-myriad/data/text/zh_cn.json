@@ -3,6 +3,7 @@
  "map.noPass": "此处尚无法通行（{0}）。",
  "map.enterTown": "来到了{0}。",
  "msg.more": "▼",
+ "field.zoomHint": "视野 {0}×",
  "field.menu": "指令",
  "field.speak": "对话",
  "field.search": "调查",

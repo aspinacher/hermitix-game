@@ -3,8 +3,8 @@ using Godot;
 
 namespace Wanxiang.Core;
 
-/// <summary>游戏动作（与具体按键解耦）。默认键盘：WASD/方向键移动，Z/Enter/Space 确认，X/Esc 取消，C 菜单。</summary>
-public enum GAct { Up, Down, Left, Right, Confirm, Cancel, Menu }
+/// <summary>游戏动作（与具体按键解耦）。默认键盘：WASD/方向键移动，Z/Enter/Space 确认，X/Esc 取消，C 菜单；CL-41：[ ] 相机视野拉高/降低。</summary>
+public enum GAct { Up, Down, Left, Right, Confirm, Cancel, Menu, ZoomOut, ZoomIn }
 
 /// <summary>
 /// 动作输入层：每帧 _Process 轮询边沿。注入队列供调试服务驱动（不占用真实键盘）。
@@ -34,6 +34,8 @@ public static class Input
             GAct.Confirm => Godot.Input.IsKeyPressed(Key.Z) || Godot.Input.IsKeyPressed(Key.Enter) || Godot.Input.IsKeyPressed(Key.Space),
             GAct.Cancel => Godot.Input.IsKeyPressed(Key.X) || Godot.Input.IsKeyPressed(Key.Escape),
             GAct.Menu => Godot.Input.IsKeyPressed(Key.C),
+            GAct.ZoomOut => Godot.Input.IsKeyPressed(Key.Bracketleft),   // [ = 拉高视野（zoom↓，见更多）
+            GAct.ZoomIn => Godot.Input.IsKeyPressed(Key.Bracketright),   // ] = 降低视野（zoom↑，见更少）
             _ => false,
         };
     }

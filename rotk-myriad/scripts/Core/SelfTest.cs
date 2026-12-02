@@ -1571,6 +1571,42 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             return true;
         });
 
+        Check("CL-41 运行时视野调整：rules camera 五值 + ClampZoom 域钳制/步进链 + 相机随倍率即时重算 + 加载期域同源", () =>
+        {
+            // ① rules.json camera 分区（[ ] 调整的全部驱动值外置；合法域由 Rules.Validate 拦截）
+            if (Rules.Errors.Count > 0) return false;
+            if (Rules.CameraZoomMin != 0.5f || Rules.CameraZoomMax != 4f) return false;
+            if (Rules.CameraZoomStep != 0.1f) return false;
+            if (Rules.CameraZoomRepeatSec != 0.15f) return false;
+            if (Rules.CameraZoomHintSec != 1.5f) return false;
+            // ② 域钳制纯函数（MapScene.ClampZoom）：越界钳端值、域内恒等
+            if (MapScene.ClampZoom(0.1f) != Rules.CameraZoomMin) return false;   // [ 按住至底=0.5
+            if (MapScene.ClampZoom(9f) != Rules.CameraZoomMax) return false;     // ] 按住至顶=4.0
+            if (Math.Abs(MapScene.ClampZoom(1.4f) - 1.4f) > 1e-6f) return false;
+            // ③ 步进链：[ 一步 zoom−Step / ] 一步 zoom+Step，往返恒等（值全由 rules 驱动）
+            float z = 1.4f;
+            z = MapScene.ClampZoom(z - Rules.CameraZoomStep);
+            if (Math.Abs(z - 1.3f) > 1e-6f) return false;
+            z = MapScene.ClampZoom(z + Rules.CameraZoomStep);
+            if (Math.Abs(z - 1.4f) > 1e-6f) return false;
+            // ④ 加载期域与运行时域同源：域端值（0.5/4.0）配置合法、钳制函数端值与之一致
+            static MapDef Mb(string id) => new MapDef { Id = id, Name = id, W = 4, H = 2, Tiles = new List<string> { "....", "...." } };
+            foreach (float zz in new[] { Rules.CameraZoomMin, Rules.CameraZoomMax })
+            {
+                var m = Mb("b"); m.View = new MapViewDef { Zoom = zz };
+                var d = new Data(); d.Maps.Add(m); d.Validate();
+                if (d.Errors.Count > 0) return false;
+            }
+            // ⑤ 相机随倍率即时重算（运行时传当前倍率覆盖地图配置）： palace@配置1.4 → atDais(498,684)；
+            //    运行时调至 2.0（有效格 120）→ 同点相机 (1020,1170)，验证缩放不沿用旧 cell
+            var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
+            var offCfg = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 1.4f, 13 * MapScene.Cell * 1.4f));
+            if (offCfg.X != 498f || offCfg.Y != 684f) return false;               // 缺省读配置（与 CL-34/40 断言互证）
+            var offRun = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 2f, 13 * MapScene.Cell * 2f), 2f);
+            if (offRun.X != 1020f || offRun.Y != 1170f) return false;             // 运行时倍率即时生效
+            return offRun != offCfg;
+        });
+
         Check("CL-30 规则表外置：rules.json 值与搬家前代码字面量逐一相符且合法域零违例（价格/节奏/上限/除数/开局）", () =>
         {
             if (Rules.Errors.Count > 0) return false;

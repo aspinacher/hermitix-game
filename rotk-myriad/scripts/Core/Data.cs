@@ -300,9 +300,9 @@ public sealed class Data
             if (string.IsNullOrEmpty(m.Id) || string.IsNullOrEmpty(m.Name)) Errors.Add($"地图空 id/name");
             if (!mapIds.Add(m.Id)) Errors.Add($"地图 id 重复: {m.Id}");
             if (m.W <= 0 || m.H <= 0 || m.Tiles.Count != m.H) Errors.Add($"地图尺寸/网格不符: {m.Id}");
-            // CL-34 视野缩放：有限且 ∈ [0.5, 4]（NaN/∞ 显式拦，不落入兜底）
-            if (m.View != null && (!float.IsFinite(m.View.Zoom) || m.View.Zoom < 0.5f || m.View.Zoom > 4f))
-                Errors.Add($"地图 {m.Id} view.zoom 越界(须有限且 ∈[0.5,4]): {m.View.Zoom}");
+            // CL-34/41 视野缩放：有限且 ∈ [Rules.CameraZoomMin, Max]（域外置 rules.json；NaN/∞ 显式拦，不落入兜底）
+            if (m.View != null && (!float.IsFinite(m.View.Zoom) || m.View.Zoom < Rules.CameraZoomMin || m.View.Zoom > Rules.CameraZoomMax))
+                Errors.Add($"地图 {m.Id} view.zoom 越界(须有限且 ∈[{Rules.CameraZoomMin},{Rules.CameraZoomMax}]): {m.View.Zoom}");
             else
             {
                 foreach (var row in m.Tiles)

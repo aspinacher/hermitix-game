@@ -1,11 +1,18 @@
 {
-  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏 / text 文本节奏 / title 标题动画 / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
+  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏 / camera 相机视野（CL-41 运行时 [ ] 调整：域/步长/按住重复/提示时长） / text 文本节奏 / title 标题动画 / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
   "viewport": {
     "w": 1440,
     "h": 900
   },
   "map": {
     "moveTime": 0.15
+  },
+  "camera": {
+    "zoomMin": 0.5,
+    "zoomMax": 4.0,
+    "zoomStep": 0.1,
+    "zoomRepeatSec": 0.15,
+    "zoomHintSec": 1.5
   },
   "text": {
     "charsPerSecond": 42,

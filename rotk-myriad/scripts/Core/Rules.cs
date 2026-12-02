@@ -29,6 +29,7 @@ public static class Rules
     {
         public ViewportDef Viewport { get; set; } = new();
         public MapRuleDef Map { get; set; } = new();
+        public CameraRuleDef Camera { get; set; } = new();
         public TextRuleDef Text { get; set; } = new();
         public TitleRuleDef Title { get; set; } = new();
         public CursorRuleDef Cursor { get; set; } = new();
@@ -43,6 +44,15 @@ public static class Rules
 
     public sealed class ViewportDef { public int W { get; set; } = 1440; public int H { get; set; } = 900; }
     public sealed class MapRuleDef { public float MoveTime { get; set; } = 0.15f; }
+    /// <summary>相机视野（CL-41）：地图 view.zoom 合法域=运行时 [ ] 调整域；步长/按住重复/提示时长驱动 MapScene。</summary>
+    public sealed class CameraRuleDef
+    {
+        public float ZoomMin { get; set; } = 0.5f;
+        public float ZoomMax { get; set; } = 4f;
+        public float ZoomStep { get; set; } = 0.1f;
+        public float ZoomRepeatSec { get; set; } = 0.15f;
+        public float ZoomHintSec { get; set; } = 1.5f;
+    }
     public sealed class TextRuleDef
     {
         public float CharsPerSecond { get; set; } = 42f;
@@ -114,6 +124,10 @@ public static class Rules
     {
         if (r.Viewport.W <= 0 || r.Viewport.H <= 0) Errors.Add("规则 viewport 非正");
         if (r.Map.MoveTime <= 0) Errors.Add("规则 map.moveTime ≤0");
+        if (r.Camera.ZoomMin <= 0 || r.Camera.ZoomMax <= 0 || r.Camera.ZoomMin >= r.Camera.ZoomMax) Errors.Add("规则 camera.zoom 域非法（min 须 >0 且 < max）");
+        if (r.Camera.ZoomStep <= 0) Errors.Add("规则 camera.zoomStep ≤0");
+        if (r.Camera.ZoomRepeatSec <= 0) Errors.Add("规则 camera.zoomRepeatSec ≤0");
+        if (r.Camera.ZoomHintSec < 0) Errors.Add("规则 camera.zoomHintSec <0");
         if (r.Text.CharsPerSecond <= 0) Errors.Add("规则 text.charsPerSecond ≤0");
         if (r.Text.PageHold < 0) Errors.Add("规则 text.pageHold <0");
         if (r.Text.SpeedScale.Count == 0 || r.Text.SpeedScale.Exists(s => s <= 0)) Errors.Add("规则 text.speedScale 非法");
@@ -141,6 +155,11 @@ public static class Rules
     public static int ViewportW => Def().Viewport.W;
     public static int ViewportH => Def().Viewport.H;
     public static float MoveTime => Def().Map.MoveTime;
+        public static float CameraZoomMin => Def().Camera.ZoomMin;
+        public static float CameraZoomMax => Def().Camera.ZoomMax;
+        public static float CameraZoomStep => Def().Camera.ZoomStep;
+        public static float CameraZoomRepeatSec => Def().Camera.ZoomRepeatSec;
+        public static float CameraZoomHintSec => Def().Camera.ZoomHintSec;
     public static float CharsPerSecond => Def().Text.CharsPerSecond;
     public static float PageHold => Def().Text.PageHold;
     public static List<float> SpeedScale => Def().Text.SpeedScale;

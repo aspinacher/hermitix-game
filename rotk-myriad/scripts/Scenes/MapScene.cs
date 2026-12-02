@@ -32,6 +32,8 @@ public partial class MapScene : Node2D
     private int _fx, _fy;         // CL-11 M3 面向（最近一次移动方向；默认面朝下）
     private float _cell;          // CL-34 有效格边长 = Cell × view.zoom
     private float _zoom;          // CL-34 视野缩放倍率（地图 view.zoom，未配置=1.0）
+    private float _zoomHint;      // CL-41 视野调整瞬显剩余秒（>0 时绘制当前倍率）
+    private float _zoomHold;      // CL-41 按住连续调整的重复计时（≤0 时可再调）
 
     public override void _Ready()
     {
@@ -64,21 +66,29 @@ public partial class MapScene : Node2D
 
     private static float Ease(float t) => t * t * (3f - 2f * t);
 
-    private Vector2 CamOffset() => CameraOffset(_map, PlayerPixel());
+    private Vector2 CamOffset() => CameraOffset(_map, PlayerPixel(), _zoom);
 
     /// <summary>
     /// CL-34 相机偏移（静态纯函数，供 selftest 复用）：玩家世界像素位置 → 视口左上对应的世界偏移。
     /// 相机以玩家为中心，钳于 [0, 图幅-视口]；图幅≤视口（zoom=1 城镇）时钳为 0=整图适配，
     /// 图幅>视口（zoom>1 宫殿/大地图）时产生滚动=视口只见局部并跟随聚焦。
+    /// CL-41：zoom 缺省读地图配置（静态口径不变）；MapScene 运行时调整传当前倍率。
     /// </summary>
-    public static Vector2 CameraOffset(MapDef map, Vector2 playerWorldPx)
+    public static Vector2 CameraOffset(MapDef map, Vector2 playerWorldPx, float? zoom = null)
     {
-        float cell = Cell * map.ViewZoom;
+        float z = zoom ?? map.ViewZoom;
+        float cell = Cell * z;
         float mx = Mathf.Max(0, map.W * cell - Rules.ViewportW);
         float my = Mathf.Max(0, map.H * cell - Rules.ViewportH);
         return new Vector2(Mathf.Clamp(playerWorldPx.X + cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx),
                            Mathf.Clamp(playerWorldPx.Y + cell * 0.5f - Rules.ViewportH * 0.5f, 0, my));
     }
+
+    /// <summary>
+    /// CL-41 视野倍率钳制（静态纯函数，供 selftest 复用）：合法域 = rules.json camera.zoomMin/Max
+    /// （与 Data.Validate 同源——地图配置与运行时调整共用一域）。
+    /// </summary>
+    public static float ClampZoom(float z) => Mathf.Clamp(z, Rules.CameraZoomMin, Rules.CameraZoomMax);
 
     /// <summary>
     /// 通行判定（CL-30 配置化）：界外=阻断；格字符经 <see cref="Assets.TileBlocked"/> 读
@@ -99,6 +109,10 @@ public partial class MapScene : Node2D
         QueueRedraw();
         if (Main.I.Ui.IsBlocked) return;
 
+        // CL-41：相机视野实时调整（[ ] 拉高/降低，会话级；UI 模态时不响应）——移动中亦可调
+        HandleZoomInput((float)delta);
+        if (_zoomHint > 0f) _zoomHint = Mathf.Max(0f, _zoomHint - (float)delta);
+
         if (_moving)
         {
             // CL-15：步进耗时吃坐骑移动倍率（赤兎馬 2 倍=每步耗时减半；地图相机随插值跟随，无需另改）
@@ -116,6 +130,29 @@ public partial class MapScene : Node2D
         }
         if (Input.JustPressed(GAct.Confirm)) { Interact(); return; }
         if (Input.JustPressed(GAct.Menu)) OpenFieldMenu();
+    }
+
+    /// <summary>
+    /// CL-41 视野调整（[ 拉高 / ] 降低）：点按一步（rules camera.zoomStep），按住连续重复
+    /// （camera.zoomRepeatSec）。倍率钳于 <see cref="ClampZoom"/>（域与 Data.Validate 同源），
+    /// 命中域端即不跳变、不刷提示；同按双键取「拉高」优先。UI 模态时不响应（_Process 入口拦），
+    /// 移动插值中亦可调——_cell 同帧重算，绘制/相机/NPC 贴图偏移全部跟随。
+    /// </summary>
+    private void HandleZoomInput(float delta)
+    {
+        bool outHeld = Input.Down(GAct.ZoomOut);   // [ = zoom↓（见更多）
+        bool inHeld = Input.Down(GAct.ZoomIn);     // ] = zoom↑（见更少）
+        if (!outHeld && !inHeld) { _zoomHold = 0f; return; }   // 全松即复位：下次点按立即生效一步
+        _zoomHold -= delta;
+        bool tap = Input.JustPressed(GAct.ZoomOut) || Input.JustPressed(GAct.ZoomIn);
+        if (!tap && _zoomHold > 0f) return;                   // 按住未到重复周期
+        _zoomHold = Rules.CameraZoomRepeatSec;
+        float dir = outHeld ? -1f : 1f;
+        float z = ClampZoom(_zoom + dir * Rules.CameraZoomStep);
+        if (Math.Abs(z - _zoom) <= 1e-6f) return;             // 已抵域端（[0.5,4]）：不动不提示
+        _zoom = z;
+        _cell = Cell * _zoom;
+        _zoomHint = Rules.CameraZoomHintSec;
     }
 
     private void TryStep(int dx, int dy)
@@ -746,6 +783,11 @@ private void Formation()
         // 玩家（characters.json 贴图 48×48 → 有效格）
         var pp = PlayerPixel() - off;
         Sprites.Face(this, pp + new Vector2(0, -4), _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+
+        // CL-41：视野调整瞬显（[ ] 调整后 camera.zoomHintSec 内，顶端居中显示当前倍率；无 HUD 常驻）
+        if (_zoomHint > 0f)
+            DrawLabel(this, new Vector2(Rules.ViewportW * 0.5f, 28f),
+                T2.T("field.zoomHint", _zoom.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)), font);
     }
 
     /// <summary>居中标签（黑描边保可读）。</summary>
