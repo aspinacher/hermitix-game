@@ -145,7 +145,7 @@ public sealed class RecordFlow
             {
                 case CodeCmd.Back: ResetCodeEntry(); Cur = Phase.SlotSelect; break;   // 返回：回上一屏（E 假设）
                 case CodeCmd.Cont: if (CodeFull) { MenuIndex = 0; Cur = Phase.Menu; } break;  // 继续：四位满才推进
-                case CodeCmd.End: WantsQuit = true; break;               // 终止（旧口径：退出程序）
+                case CodeCmd.End: WantsTitle = true; break;             // 终止=放弃录入回标题（用户 2026-12-02 裁定：不应退出程序；与取消键同义）
             }
             return;
         }

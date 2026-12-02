@@ -67,7 +67,8 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
 
     public override void _Process(double delta)
     {
-        _t += (float)delta;
+        // CL-45：shot 验收模式下冻结 _t → ▶ 闪烁相位恒定（亮相），消除 blink 半周期相位翻转导致的截图不确定
+        _t += Main.I.ShotMode ? 0f : (float)delta;
         QueueRedraw();
         if (Main.I.Ui.IsBlocked) return;
 
@@ -161,9 +162,13 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
         {
             var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, 70));
             bool filled = i < _flow.Code.Count;
+            // CL-45：字底贴下划线槽。槽承载字位——ink 底距 baseline 实测≈descent/2（雅黑44px：descent12/ink距5.5，
+            // PIL 五天取样 5/5/5/6/6），故基线=槽线-GetDescent/2；量级随字体缩放，无字级硬编码。
+            float codeSize = 44f;
+            float underY = cell.Position.Y + 64;
             if (filled)
-                DrawString(font, cell.Position, RecordCodeGrid.CharAtFlat(_flow.Code[i]),
-                    HorizontalAlignment.Center, cw, 44, Pal.TextMain);
+                DrawString(font, new Vector2(cell.Position.X, underY - font.GetDescent((int)codeSize) / 2f), RecordCodeGrid.CharAtFlat(_flow.Code[i]),
+                    HorizontalAlignment.Center, cw, (int)codeSize, Pal.TextMain);
             DrawRect(new Rect2(cell.Position + new Vector2(6, 64), new Vector2(cw - 12, 4)), Pal.TextDim, true);
         }
 

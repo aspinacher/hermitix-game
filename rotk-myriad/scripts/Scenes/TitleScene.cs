@@ -38,12 +38,6 @@ public partial class TitleScene : Node2D
         float lineY = logoPos.Y + 118;
         Sprites.Key(this, new Rect2(new Vector2(268, lineY), new Vector2(904, 12)), "title.brush");
 
-        // ===== 副题「三国外传」=====
-        string sub = T2.T("title.sub");
-        var subSz = font.GetStringSize(sub, HorizontalAlignment.Left, -1, 52);
-        DrawString(font, new Vector2((Rules.ViewportW - subSz.X) / 2f, lineY + 56), sub,
-            HorizontalAlignment.Left, -1, 52, Pal.Nes(0x30));
-
         // ===== PUSH START BUTTON（闪烁）=====
         if (Mathf.FloorToInt(_t / Rules.PushCycle) % 2 == 0)
         {

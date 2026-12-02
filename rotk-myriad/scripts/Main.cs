@@ -15,6 +15,10 @@ namespace Wanxiang;
 public partial class Main : Node
 {
     public static Main I = null!;
+
+    /// <summary>shot 验收模式（--shot 入口置 true）：冻结记录码 ▶ 闪烁相位，保证含 blink 的视点跨运行确定
+    /// （CL-45：record_slot 曾因场景切换时序抖动使 _t 跨越 blink 半周期 → --ref/--check 两次相位翻转 FAIL 9%）。</summary>
+    public bool ShotMode { get; set; }
     public Data Db = null!;
     public GameState State = null!;
     public UiStack Ui = null!;
@@ -52,6 +56,7 @@ public partial class Main : Node
         {
             if (a.StartsWith("--shot="))
             {
+                ShotMode = true;                                  // CL-45：shot 验收模式冻结 blink 相位
                 var p = a.Substring(7).Split(',');
                 ShotFlow(p.Length > 0 ? p[0] : "user://shot.png",
                          p.Length > 1 ? p[1] : null,
@@ -231,6 +236,25 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.4), "timeout");
             Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 记录码录入界面
             await ToSignal(GetTree().CreateTimer(1.2), "timeout");
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
+        if (mapId == "record_full")                                 // CL-45：满码态回归视点（字坐线下划线槽）
+        {
+            ShowRecordCode();
+            await ToSignal(GetTree().CreateTimer(0.6), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // →「登记哪个记录」
+            await ToSignal(GetTree().CreateTimer(0.4), "timeout");
+            Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // → 记录码录入界面
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            for (int k = 0; k < 4; k++)                             // 从初始格 (0,0) 起：Right→Confirm 取 row0 col0-3
+            {
+                if (k > 0) Wanxiang.Core.Input.InjectPress(GAct.Right);
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+                await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+            }
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();

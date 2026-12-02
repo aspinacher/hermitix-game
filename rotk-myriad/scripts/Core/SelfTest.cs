@@ -1019,9 +1019,8 @@ public static class SelfTest
             }
             return true;
         });
-        Check("FC 原作标题画面五要素（实证 boot2/menu1）", () =>
-            T2.T("title.logo") == "吞食天地"
-            && T2.T("title.sub") == "三国外传"
+        Check("标题画面四要素（实证 boot2/menu1；logo=项目名「三国演义·万象书」；副题 2026-12-02 用户裁定多余移除）", () =>
+            T2.T("title.logo") == "三国演义·万象书"
             && T2.T("title.push") == "PUSH START BUTTON"
             && T2.T("title.ver") == "豪华中文版"
             && T2.T("title.year") == "1994");
