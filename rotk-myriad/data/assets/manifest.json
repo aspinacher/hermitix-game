@@ -93,11 +93,11 @@
       "note": "序章插图三·董卓与吕布特写（940×500；实证：左董卓虬髯右吕布束发盔）"
     },
     {
-      "key": "title.brush",
+      "key": "title.sword",
       "type": "image",
-      "path": "assets/title/brush.png",
+      "path": "assets/title/sword.png",
       "optional": true,
-      "note": "标题画面毛笔笔触横线（904×12；logo 下方贯穿，两端尖细）"
+      "note": "标题画面旋转宝剑装饰（CL-48，64×192 垂直剑：剑尖/剑身/剑格/缠柄/宝石剑首，绕自身中心匀速旋转替代原笔触横线）"
     }
   ]
 }

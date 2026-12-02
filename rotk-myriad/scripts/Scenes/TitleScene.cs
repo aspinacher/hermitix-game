@@ -5,15 +5,17 @@ using Input = Wanxiang.Core.Input;
 namespace Wanxiang.Scenes;
 
 /// <summary>
-/// 标题画面（FC 原作实证，boot2/menu1）：黑底 + logo（绿/黄交替呼吸）+ 毛笔笔触横线贴图
+/// 标题画面（FC 原作实证，boot2/menu1）：黑底 + logo（绿/黄交替呼吸）+ 旋转宝剑装饰（CL-48）
 /// +「PUSH START BUTTON」闪烁 +「豪华中文版」/「1994」。副题「三国外传」2026-12-02 用户裁定多余移除。
 /// CL-47：logo 版式三方案开关（参数外置 rules.json title.layout；用户参数 --title-scheme=1..3 可覆盖，
 /// 供截图对比，用户裁定后瘦身为单一方案）：
 ///   1=两行式：主名「三国演义」上行呼吸 +「万象书」下行静态；
 ///   2=错落同行：「·万象书」降位缩小、随主名同相呼吸；
 ///   3=分色同行：「·万象书」同行同位、固定橙金（NES $27）不随呼吸。
-/// 笔触横线=独立贴图（manifest key=title.brush）；logo 文字走字体渲染，非自绘素材。
-/// 原作无主菜单：按 START 直接进入登记记录 → 记录码环节。布局基准=Rules.ViewportW×H（CL-30）。
+/// CL-48：原毛笔笔触横线（title.brush）改为**横置旋转宝剑**（title.sword，64×192 垂直剑贴图横置，
+/// 起始角=水平剑尖朝右，绕自身中心匀速旋转，周期走 rules title.layout.sword），替代原横线槽位。
+/// logo 文字走字体渲染，非自绘素材。原作无主菜单：按 START 直接进入登记记录 → 记录码环节。
+/// 布局基准=Rules.ViewportW×H（CL-30）。
 /// </summary>
 public partial class TitleScene : Node2D
 {
@@ -41,7 +43,7 @@ public partial class TitleScene : Node2D
         // 段清单：先全部描边、后全部填充（两遍遍历，避免段间描边互相覆盖填充）
         var strokes = new System.Collections.Generic.List<(Vector2 pos, string text, int size, Color ink)>();
         var fills = new System.Collections.Generic.List<(Vector2 pos, string text, int size, Color ink)>();
-        int brushTop;
+        int swordTop;
 
         if (scheme == 1)
         {
@@ -53,7 +55,7 @@ public partial class TitleScene : Node2D
             strokes.Add((mPos, main, s1.MainSize, edge));
             fills.Add((mPos, main, s1.MainSize, ink));
             fills.Add((sPos, sub, s1.SubSize, Pal.Nes(s1.SubInk)));   // 副行静态（NES 色码外置）
-            brushTop = s1.BrushTop;
+            swordTop = s1.SwordTop;
         }
         else
         {
@@ -69,7 +71,7 @@ public partial class TitleScene : Node2D
             strokes.Add((bPos, sepSub, seg.SegBSize, bEdge));
             fills.Add((aPos, main, seg.SegASize, ink));
             fills.Add((bPos, sepSub, seg.SegBSize, seg.SubInk.HasValue ? Pal.Nes(seg.SubInk.Value) : ink));
-            brushTop = seg.BrushTop;
+            swordTop = seg.SwordTop;
         }
 
         foreach (var s in strokes)
@@ -78,8 +80,20 @@ public partial class TitleScene : Node2D
         foreach (var f in fills)
             DrawString(font, f.pos, f.text, HorizontalAlignment.Left, -1, f.size, f.ink);
 
-        // ===== 毛笔笔触横线（CL-29：贴图资产 assets/title/brush.png，904×12；代码只加载/显示，缺失记 Assets.Missing 不代码自绘）=====
-        Sprites.Key(this, new Rect2(new Vector2(268, brushTop), new Vector2(904, 12)), "title.brush");
+        // ===== 旋转宝剑（CL-48，横置替代原笔触横线；manifest key=title.sword，缺失记 Assets.Missing 不代码自绘）=====
+        var swordTex = Assets.Texture(Assets.Path("title.sword"));
+        if (swordTex != null)
+        {
+            // 贴图 64:192（竖剑）→ 横置：局部矩形=（粗×长），经 90° 旋转后长轴落屏幕 X 轴（水平）、粗细落 Y 轴
+            // 剑尖朝右（+90°：贴图顶朝向 +x）；粗细=长×宽高比 64/192
+            float thick = lay.Sword.Length * swordTex.GetWidth() / (float)swordTex.GetHeight();
+            var center = new Vector2(Rules.ViewportW * 0.5f, swordTop);
+            float angle = Mathf.Pi * 0.5f + Mathf.Tau * (_t / lay.Sword.Cycle);
+            DrawSetTransform(center, angle, Vector2.One);
+            DrawTextureRect(swordTex, new Rect2(new Vector2(-thick * 0.5f, -lay.Sword.Length * 0.5f),
+                                                 new Vector2(thick, lay.Sword.Length)), false);
+            DrawSetTransform(Vector2.Zero, 0f, Vector2.One);   // 复位，后续 PUSH/版本行不受变换影响
+        }
 
         // ===== PUSH START BUTTON（闪烁）=====
         if (Mathf.FloorToInt(_t / Rules.PushCycle) % 2 == 0)

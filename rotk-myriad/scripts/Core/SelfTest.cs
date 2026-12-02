@@ -1363,10 +1363,10 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
         Check("素材清单零违例（manifest 登记：key 唯一/type 白名单/路径无穿越/非 optional 数据文件存在/清单结构合法）", () =>
             Assets.Errors.Count == 0);
 
-        Check("素材 key 解析：font/text/icon/data.root/characters/npc_roles/tiles/palette + intro×3/title.brush 全部可解析且为 res:// 形态；未登记 key 抛错", () =>
+        Check("素材 key 解析：font/text/icon/data.root/characters/npc_roles/tiles/palette + intro×3/title.sword 全部可解析且为 res:// 形态；未登记 key 抛错", () =>
         {
             foreach (var k in new[] { "font.cjk", "text.zh_cn", "icon.app", "data.root", "characters", "npc_roles", "tiles", "palette.nes",
-                                  "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu", "title.brush" })
+                                  "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu", "title.sword" })
                 if (!Assets.Path(k).StartsWith("res://")) return false;
             try { Assets.Path("no.such.key"); return false; } catch (KeyNotFoundException) { return true; }
         });
@@ -1662,11 +1662,12 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             var tl = Rules.TitleLayout;
             if (tl.Scheme != 1) return false;
             if (tl.S1.MainSize != 120 || tl.S1.MainBaseline != 268 || tl.S1.SubSize != 76
-                || tl.S1.SubBaseline != 388 || tl.S1.BrushTop != 450 || tl.S1.SubInk != 0x30) return false;
+                || tl.S1.SubBaseline != 388 || tl.S1.SwordTop != 520 || tl.S1.SubInk != 0x30) return false;
+            if (tl.Sword.Length != 240f || tl.Sword.Cycle != 3f) return false;
             if (tl.S2.SegASize != 132 || tl.S2.SegABaseline != 268 || tl.S2.SegBSize != 96
-                || tl.S2.SegBDrop != 28 || tl.S2.BrushTop != 386 || tl.S2.SubInk != null) return false;
+                || tl.S2.SegBDrop != 28 || tl.S2.SwordTop != 410 || tl.S2.SubInk != null) return false;
             if (tl.S3.SegASize != 132 || tl.S3.SegABaseline != 268 || tl.S3.SegBSize != 132
-                || tl.S3.SegBDrop != 0 || tl.S3.BrushTop != 386 || tl.S3.SubInk != 0x27) return false;
+                || tl.S3.SegBDrop != 0 || tl.S3.SwordTop != 410 || tl.S3.SubInk != 0x27) return false;
             if (Rules.InnPrice != 10 || Rules.TrainingPrice != 100) return false;
             if (GameState.PartyMoveMax != 7 || GameState.PartyBattleMax != 5) return false;
             if (Rules.DefeatGoldDivisor != 2 || Rules.DefeatFallbackMap != "world1") return false;
