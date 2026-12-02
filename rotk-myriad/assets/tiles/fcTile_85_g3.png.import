@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btxupypawivjm"
-path="res://.godot/imported/eave.png-e52648e01eafb18b9c151ff24f5c0f36.ctex"
+uid="uid://cevk1uflc7841"
+path="res://.godot/imported/fcTile_85_g3.png-7cd61cc386274918df7ff916800a3371.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/eave.png"
-dest_files=["res://.godot/imported/eave.png-e52648e01eafb18b9c151ff24f5c0f36.ctex"]
+source_file="res://assets/tiles/fcTile_85_g3.png"
+dest_files=["res://.godot/imported/fcTile_85_g3.png-7cd61cc386274918df7ff916800a3371.ctex"]
 
 [params]
 

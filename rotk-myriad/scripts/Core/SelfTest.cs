@@ -830,12 +830,14 @@ public static class SelfTest
         });
         // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/匾额/廊柱/御座中轴/南墙通道）=====
         // 依据档案 v1.1 §7（58 行×30 列）：中轴缝=14.5=(W-1)/2，御座/红毯/台阶/南通道全部骑缝居中
-        Check("CL-28/36/38 宫殿形制：御座八分居中轴（A/E/I/L/M/N/O/Q 块 rows6-9 cols14-15，FC 实证直搬）+ 前毯条纹毯 J（cols12-17 rows12-15）+ 全图镜像对称(50 格原作例外白名单) + 献帝御前", () =>
+        // CL-39 期一（建筑正脸 R/C/B = 46 字符 FC 实证直搬）：rows2-16 正脸 256 格逐格比对普查网格；
+        // 南段镜像白名单按直搬数据重生成（FC 原作东西异色/错列=实证非缺陷）。
+        Check("CL-28/36/38/39 宫殿形制：御座八分居中轴（A/E/I/L/M/N/O/Q rows6-9 cols14-15）+ 前毯 J（cols12-17 rows12-15）+ 建筑正脸 FC 直搬逐格（rows2-16 256 格 census 网格）+ 南段镜像(白名单=FC 实证不对称) + 献帝御前", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            // ① 御座八分（CL-38 方案甲 FC 实证 1:1 直搬）：rows6-9 × cols14-15 左右半分立
+            // ① 御座八分（CL-38 FC 实证 1:1 直搬）：rows6-9 × cols14-15 左右半分立
             // （FC 8C-9F@M8-11 cols14-15 逐格转码；FC 左右非对称 64-86%，故每格一字符），骑中轴缝=14.5
             var slicePair = new[] { ('A', 'E'), ('I', 'L'), ('M', 'N'), ('O', 'Q') };
             for (int i = 0; i < 4; i++)
@@ -848,21 +850,55 @@ public static class SelfTest
                 for (int x = 12; x <= 17; x++)
                     if (t[y][x] != 'J') return false;
             if (MapScene.Blocked(p, 14, 12)) return false;                                    // 毯面可走（blocked=false）
-            // ② 全图左右镜像对称（宏大对称=本形制第一判据），50 格为例外白名单=原作画像（档案 §7.3 T-1..T-5）
-            var knownAsym = new List<(int y, int x, char west, char east)>();
-            for (int y = 0; y <= 25; y++) knownAsym.Add((y, 0, 'W', '.'));       // T-1：北段 col29 虚空 26 行（FC h033：col28 实心白墙、col29 图外黑带）
-            knownAsym.AddRange(new (int, int, char, char)[]
+            // ② 建筑正脸 FC 实证直搬逐格比对（CL-39 期一：256 格 = 46 块「FC 值×色组」）
+            //    网格来源 census.json（全帧 NT 逐格匹配+多源共识；跨帧 xcheck 与全格保真 mean_abs=0.0000 双过）
+            var front = new[]
             {
-                (6,14,'A','E'),(7,14,'I','L'),(8,14,'M','N'),(9,14,'O','Q'),                                           // T-5：御座中轴缝 4 格（CL-38：FC 御座本体左右非对称 64-86%，八分直搬忠实保留）
-                (5,8,'W','B'),(6,8,'W','B'),(7,8,'W','B'),(8,8,'W','B'),(9,8,'W','B'),(10,8,'W','B'),(11,8,'W','B'),   // T-3：台体立面 7 格
-                (8,3,'P','C'),(16,6,'C','P'),(22,9,'P','C'),                                                          // T-3：单格 3 处
-                (28,4,'C','P'),(28,5,'P','C'),(36,4,'C','P'),(36,5,'P','C'),                                           // T-3：DC 错列（跨中轴单柱）
-                (44,4,'C','P'),(44,5,'P','C'),(52,4,'C','P'),(52,5,'P','C'),
-                (56,12,'S','K'),(57,12,'S','K'),                                                                        // T-4：南通道西阶 S/东侧红毯 K
-            });
+                "WWrpoqoqoqoqoqoqoqoqoqoqoqoqW.",   // row2 华带（上檐）
+                "WWvtsusususususususususususuW.",   // row3 华带（下檐）
+                "WWXUPP$%....acdefg....$%PPHVW.",   // row4 匾额上排 a-f
+                "WW24PP$%WnKKhijklmKKnn$%PP35W.",   // row5 匾额下排 h-m
+                "WWY0PP$%WnKKKKAEKKKKnn$%PPZ1W.",   // row6 御座上排
+                "WW68PP$%WnKKKKILKKKKnn$%PP79W.",   // row7 御座中排
+                "WWPPPP$%WnKKKKMNKKKKnn$%PP!PW.",   // row8 御座下排
+                "WWPPPP$%WnKKKKOQKKKKnn$%PPPPW.",   // row9 御座底排
+                "WWPPPP$%WnKKKKKKKKKKnn$%PPPPW.",   // row10-11 御座周匝红毯
+                "WWPPPP$%WnKKKKKKKKKKnn$%PPPPW.",
+                "WWPPPP$%zywxJJJJJJwxyy$%PPPPW.",   // row12-13 前毯+两侧横带
+                "WWPPPP$%zywxJJJJJJwxyy$%PPPPW.",
+                "WWPPPP&-zywxJJJJJJwxyy&-PPPPW.",   // row14-15 前毯+两侧横带（F4/F5 段）
+                "WWPPPP&-zywxJJJJJJwxyy&-PPPPW.",
+                "WWPPPP!PPPKKSSSSSSKKPPPPPPPPW.",   // row16 台基前阶
+            };
+            for (int i = 0; i < front.Length; i++)
+                if (t[2 + i] != front[i]) return false;
+            // ②b 全图左右镜像（宏大对称=本形制第一判据）：建筑正脸 rows2-16 由上面普查网格逐格覆盖，
+            //     不参与镜像判定；其余行（rows0-1/17-57）镜像例外白名单=FC 原作实证不对称（CL-39 期一直搬后字符已更新）
+            var knownAsym = new List<(int y, int x, char west, char east)>
+            {
+                (0,0,'W','.'), (1,0,'W','.'), (17,0,'W','.'),                    // 北/南段 col29 虚空（FC：col28 实心白墙、col29 图外黑带）
+            };
+            for (int y = 18; y <= 25; y++) knownAsym.Add((y, 0, 'W', '.'));
+            knownAsym.Add((22, 9, 'P', '!'));                                    // 跨中轴单柱（原作 DC 错列）
+            // 廊柱四跨：rows24-27/32-35/40-43/48-51 的 cols4/5 与 cols24/25 成对朱柱，
+            // FC 同图异色组直搬（西侧 g3 字符 / 东侧同字符镜像错位=原作实证：H~9 值内颜色组东西相反）
+            var pillarPair = new[] { ('H', 'V'), ('3', '5'), ('Z', '1'), ('7', '9') };
+            foreach (int b in new[] { 24, 32, 40, 48 })
+                for (int i = 0; i < 4; i++)
+                {
+                    knownAsym.Add((b + i, 4, pillarPair[i].Item1, pillarPair[i].Item2));
+                    knownAsym.Add((b + i, 5, pillarPair[i].Item2, pillarPair[i].Item1));
+                }
+            foreach (int b in new[] { 28, 36, 44, 52 })
+            {
+                knownAsym.Add((b, 4, '!', 'P'));                                 // 跨中轴单柱（原作 DC 错列）
+                knownAsym.Add((b, 5, 'P', '!'));
+            }
+            knownAsym.Add((56, 12, 'S', 'K'));                                   // 南通道西阶 S/东侧红毯 K
+            knownAsym.Add((57, 12, 'S', 'K'));
             var white = new HashSet<(int, int)>(knownAsym.Select(a => (a.y, a.x)));
             int asym = 0;
-            for (int y = 0; y < p.H; y++)
+            foreach (int y in new[] { 0, 1 }.Concat(Enumerable.Range(17, 41)))
                 for (int x = 0; x < p.W / 2; x++)
                 {
                     if (t[y][x] == t[y][p.W - 1 - x]) continue;
@@ -870,28 +906,56 @@ public static class SelfTest
                         || t[y][p.W - 1 - x] != knownAsym.First(a => a.y == y && a.x == x).east) return false;
                     asym++;
                 }
-            if (asym != knownAsym.Count) return false;               // 恰好 50 格，逐一与 FC 实证像素核对过，非缺陷
+            if (asym != knownAsym.Count) return false;               // 逐一与 FC 实证像素核对过，非缺陷
             // ③ 御前可走：献帝(13,17)/曹操(14,17)身下御道红毯；trigger row17 cols10-19（w10）整域红毯可踩，站位/触发不落阻断瓦
             if (t[17][13] != 'K' || t[17][14] != 'K') return false;
             for (int x = 10; x <= 19; x++) if (t[17][x] != 'K') return false;
-            // ④ 廊柱対列：rows24-27/32-35/40-43/48-51 四跨，cols4,5 与 cols24,25 成对朱柱（跨间 DC 错列=原作细节）
+            // ④ 廊柱対列（CL-39 期一：FC 立柱 83/93/85/86/95/96 异色组直搬）：rows24-27/32-35/40-43/48-51 四跨，
+            //    cols4,5 与 cols24,25 成对朱柱；跨间 rows28/36/44/52 cols4,5 单柱错列（原作细节）
             foreach (int b in new[] { 24, 32, 40, 48 })
-                for (int y = b; y <= b + 3; y++)
-                    if (t[y][4] != 'C' || t[y][5] != 'C' || t[y][24] != 'C' || t[y][25] != 'C') return false;
-            // ⑤ 匾额带檐柱：rows4-7，cols2,3 与 cols26,27 成对朱柱；匾额重檐 R cols12-17 rows4-5 骑中轴缝
+                for (int i = 0; i < 4; i++)
+                {
+                    if (t[b + i][4] != pillarPair[i].Item1 || t[b + i][5] != pillarPair[i].Item2) return false;
+                    if (t[b + i][24] != pillarPair[i].Item1 || t[b + i][25] != pillarPair[i].Item2) return false;
+                    if (!MapScene.Blocked(p, 4, b + i) || !MapScene.Blocked(p, 25, b + i)) return false;
+                }
+            foreach (int b in new[] { 28, 36, 44, 52 })
+            {
+                if (t[b][4] != '!' || t[b][5] != 'P') return false;
+                if (!MapScene.Blocked(p, 4, b)) return false;
+            }
+            // ⑤ 匾额重檐（CL-39 期一：FC C0-C5/D0-D5 各 1 格直搬）：cols12-17 rows4-5 骑中轴缝，12 字符逐一互异（原作每格异图）
+            var eave = new[] { "acdefg", "hijklm" };
+            for (int i = 0; i < 2; i++)
+                for (int x = 12; x <= 17; x++)
+                {
+                    if (t[4 + i][x] != eave[i][x - 12]) return false;
+                    if (!MapScene.Blocked(p, x, 4 + i)) return false;                       // 匾额阻断
+                }
+            // 檐柱対（CL-39 期一：FC 83/93/85/86 同图异色组，西 g0 / 东 g3）：rows4-7 cols2,3 与 cols26,27 成对
+            var eavePair = new[] { ('X', 'H'), ('U', 'V'), ('2', '3'), ('4', '5'), ('Y', 'Z'), ('0', '1'), ('6', '7'), ('8', '9') };
             for (int y = 4; y <= 7; y++)
-                if (t[y][2] != 'C' || t[y][3] != 'C' || t[y][26] != 'C' || t[y][27] != 'C') return false;
-            for (int x = 12; x <= 17; x++)
-                if (t[4][x] != 'R' || t[5][x] != 'R') return false;
-            // ⑥ 御座两侧竖柱：rows4-15，cols6,7 与 cols22,23 全朱柱（夹御座的东西廊柱）
-            for (int y = 4; y <= 15; y++)
-                if (t[y][6] != 'C' || t[y][7] != 'C' || t[y][22] != 'C' || t[y][23] != 'C') return false;
-            // ⑦ 后部层次（自北而南）：宫墙 W rows0-1 → 华带 B rows2-3（cols2-27 内槽，cols0,1/28 为墙）→ 匾额 R rows4-5
-            //    → 御座族 V/X/Y/Z rows6-9 cols14-15（周匝红毯 K）→ 前毯金纹毯 J rows12-15 → 台基前阶 S row16 → 御前红毯 K row17 → 侧墙 W 起 row18（cols0-9/20-28），
+            {
+                if (t[y][2] != eavePair[2 * (y - 4)].Item1 || t[y][3] != eavePair[2 * (y - 4) + 1].Item1) return false;
+                if (t[y][26] != eavePair[2 * (y - 4)].Item2 || t[y][27] != eavePair[2 * (y - 4) + 1].Item2) return false;
+                if (!MapScene.Blocked(p, 2, y) || !MapScene.Blocked(p, 27, y)) return false; // 檐柱阻断
+            }
+            // ⑥ 御座两侧竖柱（CL-39 期一：FC E4/E5 与 F4/F5 直搬）：rows4-13 cols6,7/22,23 = $,%；rows14-15 = &,-（柱身分段异色=原作）
+            for (int y = 4; y <= 13; y++)
+                if (t[y][6] != '$' || t[y][7] != '%' || t[y][22] != '$' || t[y][23] != '%') return false;
+            for (int y = 14; y <= 15; y++)
+                if (t[y][6] != '&' || t[y][7] != '-' || t[y][22] != '&' || t[y][23] != '-') return false;
+            if (!MapScene.Blocked(p, 6, 4) || !MapScene.Blocked(p, 23, 15)) return false;    // 竖柱阻断
+            // ⑦ 后部层次（自北而南）：宫墙 W rows0-1 → 华带 rows2-3（CL-39 期一：FC A5-A8/B6-B8 直搬，带内主体 A6g2/A7g2、B6g2/B7g2 交替）
+            //    → 匾额 rows4-5 → 御座 rows6-9 cols14-15（周匝红毯 K）→ 前毯金纹毯 J rows12-15 → 台基前阶 S row16 → 御前红毯 K row17 → 侧墙 W 起 row18（cols0-9/20-28），
             //    中廊 cols10-19 红毯贯通 rows19-53 → 收窄 cols12-17 rows54-55 → 南通道 col12=S cols13-17=K rows56-57
             if (t[0][13] != 'W' || t[1][13] != 'W') return false;
-            for (int x = 2; x <= 27; x++)
-                if (t[2][x] != 'B' || t[3][x] != 'B') return false;
+            if (t[2][2] != 'r' || t[2][3] != 'p' || t[3][2] != 'v' || t[3][3] != 't') return false;   // 华带两端单格侧（g0）
+            for (int x = 4; x <= 25; x++)
+            {
+                if (t[2][x] != (x % 2 == 0 ? 'o' : 'q')) return false;                      // 上檐主体 A6g2/A7g2 交替
+                if (t[3][x] != (x % 2 == 0 ? 's' : 'u')) return false;                      // 下檐主体 B6g2/B7g2 交替
+            }
             if (t[2][0] != 'W' || t[2][28] != 'W') return false;   // 华带内槽两侧为宫墙
             if (t[16][15] != 'S') return false;
             if (t[17][14] != 'K') return false;
@@ -1324,9 +1388,11 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#WBRAEILMNOQF' 阻断、'=bDPKJSG' 可走；未登记字符与界外一律阻断", () =>
+        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#WAEILMNOQF'+46 FC 直搬字符 阻断、'=bDPKJSG' 可走；未登记字符与界外一律阻断", () =>
         {
-            foreach (char c in "~T^#WBRAEILMNOQF")
+            foreach (char c in "~T^#WAEILMNOQF")
+                if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
+            foreach (char c in "acdefghijklmnopqrstuvwxyz0123456789XHUVYZ!$%&-")   // CL-39 期一 46 个直搬字符（B/C/R 死资已删）
                 if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
             foreach (char c in "=bDPKJSG")
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
@@ -1414,7 +1480,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             // ⑩ 遇敌率越界 / ⑪ 遇敌地形字符未登记 / ⑫ 遇敌敌将死链 / ⑬ 合法遇敌放行
             var e1 = Mk("a"); e1.Encounters.Add(new EncounterDef { Name = "x", Rate = 120, Chars = "=", Enemies = new List<string>() });
             if (!Bad(e1)) return false;
-            var e2 = Mk("a"); e2.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "H", Enemies = new List<string>() });   // 'H' 已于 CL-36 废止（御座四切片族 V/X/Y/Z 取代），选作未登记字符样本
+            var e2 = Mk("a"); e2.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "@", Enemies = new List<string>() });   // '@' 未登记 tiles.json（CL-39 期一后全 ASCII 占用再收紧，选此恒未占位字符作样本）
             if (!Bad(e2)) return false;
             var e3 = Mk("a"); e3.Encounters.Add(new EncounterDef { Name = "x", Rate = 10, Chars = "=", Enemies = new List<string> { "noMon" } });
             if (!Bad(e3)) return false;

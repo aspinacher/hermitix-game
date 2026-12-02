@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qfx8fx857pim"
-path="res://.godot/imported/beam.png-ccfc7fb3ea2ada72f8a56bee27e81c73.ctex"
+uid="uid://der07mxfhh1am"
+path="res://.godot/imported/fcTile_A8_g0.png-953e653b91128b470b7d5293ad2ac1a6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/beam.png"
-dest_files=["res://.godot/imported/beam.png-ccfc7fb3ea2ada72f8a56bee27e81c73.ctex"]
+source_file="res://assets/tiles/fcTile_A8_g0.png"
+dest_files=["res://.godot/imported/fcTile_A8_g0.png-953e653b91128b470b7d5293ad2ac1a6.ctex"]
 
 [params]
 

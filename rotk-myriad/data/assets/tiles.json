@@ -25,18 +25,6 @@
     "blocked": true
   },
   {
-    "tile": "B",
-    "name": "华带",
-    "path": "assets/tiles/beam.png",
-    "blocked": true
-  },
-  {
-    "tile": "C",
-    "name": "廊柱",
-    "path": "assets/tiles/pillar.png",
-    "blocked": true
-  },
-  {
     "tile": "D",
     "name": "城门",
     "path": "assets/tiles/door.png",
@@ -115,12 +103,6 @@
     "blocked": true
   },
   {
-    "tile": "R",
-    "name": "重檐",
-    "path": "assets/tiles/eave.png",
-    "blocked": true
-  },
-  {
     "tile": "S",
     "name": "台阶",
     "path": "assets/tiles/steps.png",
@@ -154,6 +136,282 @@
     "tile": "~",
     "name": "水",
     "path": "assets/tiles/water.png",
+    "blocked": true
+  },
+  {
+    "tile": "n",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A5(色组g0)",
+    "path": "assets/tiles/fcTile_A5_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "o",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A6(色组g2)",
+    "path": "assets/tiles/fcTile_A6_g2.png",
+    "blocked": true
+  },
+  {
+    "tile": "p",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g0)",
+    "path": "assets/tiles/fcTile_A7_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "q",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g2)",
+    "path": "assets/tiles/fcTile_A7_g2.png",
+    "blocked": true
+  },
+  {
+    "tile": "r",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A8(色组g0)",
+    "path": "assets/tiles/fcTile_A8_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "s",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B6(色组g2)",
+    "path": "assets/tiles/fcTile_B6_g2.png",
+    "blocked": true
+  },
+  {
+    "tile": "t",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g0)",
+    "path": "assets/tiles/fcTile_B7_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "u",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g2)",
+    "path": "assets/tiles/fcTile_B7_g2.png",
+    "blocked": true
+  },
+  {
+    "tile": "v",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B8(色组g0)",
+    "path": "assets/tiles/fcTile_B8_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "w",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CE(色组g0)",
+    "path": "assets/tiles/fcTile_CE_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "x",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CF(色组g0)",
+    "path": "assets/tiles/fcTile_CF_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "y",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DB(色组g0)",
+    "path": "assets/tiles/fcTile_DB_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "z",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DF(色组g0)",
+    "path": "assets/tiles/fcTile_DF_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "X",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g0)",
+    "path": "assets/tiles/fcTile_83_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "H",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g3)",
+    "path": "assets/tiles/fcTile_83_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "U",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g0)",
+    "path": "assets/tiles/fcTile_84_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "V",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g3)",
+    "path": "assets/tiles/fcTile_84_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "Y",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g0)",
+    "path": "assets/tiles/fcTile_85_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "Z",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g3)",
+    "path": "assets/tiles/fcTile_85_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "0",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g0)",
+    "path": "assets/tiles/fcTile_86_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "1",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g3)",
+    "path": "assets/tiles/fcTile_86_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "2",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g0)",
+    "path": "assets/tiles/fcTile_93_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "3",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g3)",
+    "path": "assets/tiles/fcTile_93_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "4",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g0)",
+    "path": "assets/tiles/fcTile_94_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "5",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g3)",
+    "path": "assets/tiles/fcTile_94_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "6",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g0)",
+    "path": "assets/tiles/fcTile_95_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "7",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g3)",
+    "path": "assets/tiles/fcTile_95_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "8",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g0)",
+    "path": "assets/tiles/fcTile_96_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "9",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g3)",
+    "path": "assets/tiles/fcTile_96_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "!",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片DC(色组g1)",
+    "path": "assets/tiles/fcTile_DC_g1.png",
+    "blocked": true
+  },
+  {
+    "tile": "$",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片E4(色组g3)",
+    "path": "assets/tiles/fcTile_E4_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "%",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片E5(色组g3)",
+    "path": "assets/tiles/fcTile_E5_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "&",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片F4(色组g3)",
+    "path": "assets/tiles/fcTile_F4_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "-",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片F5(色组g3)",
+    "path": "assets/tiles/fcTile_F5_g3.png",
+    "blocked": true
+  },
+  {
+    "tile": "a",
+    "name": "FC直搬·匾额横幅·瓦片C0(色组g0)",
+    "path": "assets/tiles/fcTile_C0_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "c",
+    "name": "FC直搬·匾额横幅·瓦片C1(色组g0)",
+    "path": "assets/tiles/fcTile_C1_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "d",
+    "name": "FC直搬·匾额横幅·瓦片C2(色组g0)",
+    "path": "assets/tiles/fcTile_C2_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "e",
+    "name": "FC直搬·匾额横幅·瓦片C3(色组g0)",
+    "path": "assets/tiles/fcTile_C3_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "f",
+    "name": "FC直搬·匾额横幅·瓦片C4(色组g0)",
+    "path": "assets/tiles/fcTile_C4_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "g",
+    "name": "FC直搬·匾额横幅·瓦片C5(色组g0)",
+    "path": "assets/tiles/fcTile_C5_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "h",
+    "name": "FC直搬·匾额横幅·瓦片D0(色组g0)",
+    "path": "assets/tiles/fcTile_D0_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "i",
+    "name": "FC直搬·匾额横幅·瓦片D1(色组g0)",
+    "path": "assets/tiles/fcTile_D1_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "j",
+    "name": "FC直搬·匾额横幅·瓦片D2(色组g0)",
+    "path": "assets/tiles/fcTile_D2_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "k",
+    "name": "FC直搬·匾额横幅·瓦片D3(色组g0)",
+    "path": "assets/tiles/fcTile_D3_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "l",
+    "name": "FC直搬·匾额横幅·瓦片D4(色组g0)",
+    "path": "assets/tiles/fcTile_D4_g0.png",
+    "blocked": true
+  },
+  {
+    "tile": "m",
+    "name": "FC直搬·匾额横幅·瓦片D5(色组g0)",
+    "path": "assets/tiles/fcTile_D5_g0.png",
     "blocked": true
   }
 ]
