@@ -577,5 +577,11 @@
     "path": "assets/tiles/fcTile_DE_g0.png",
     "group": "W",
     "blocked": true
+  },
+  {
+    "tile": "虚",
+    "name": "FC虚空·黑底·0A原作空格（匾额/图外黑带；CL-52 修复 T-1 替代草原映射，色=palette NES 0F 黑）",
+    "path": "assets/tiles/void.png",
+    "blocked": false
   }
 ]

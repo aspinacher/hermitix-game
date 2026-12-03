@@ -870,7 +870,7 @@ public static class SelfTest
             {
                 "墙墀rpoqoqoqoqoqoqoqoqoqoqoqoq垣.",   // row2 华带（上檐）
                 "墙墀vtsusususususususususususu垣.",   // row3 华带（下檐）
-                "墙墀XU瑾瑾$%....acdefg....$%瑾瑾HV垣.",   // row4 匾额上排 a-f
+                "墙墀XU瑾瑾$%虚虚虚虚acdefg虚虚虚虚$%瑾瑾HV垣.",   // row4 匾额上排 a-f；两侧 8 格=FC 0A 虚空黑底（CL-52 修复 T-1：替代草原映射，防「王座背后画面割裂」）
                 "墙墀24瑾璞$%陛n缂绒hijklm缂绒nn$%瑾璞35垣.",   // row5 匾额下排 h-m
                 "墙墀Y0瑾璞$%陛n绢缎锦锦AE锦锦绢缎nn$%瑾璞Z1垣.",   // row6 御座上排
                 "墙墀68瑾璞$%陛n缂绒锦锦IL锦锦缂绒nn$%瑾璞79垣.",   // row7 御座中排
@@ -1437,7 +1437,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#AEILMNOQF'+46 FC 直搬字符+期二 W 族 10 汉字 阻断、'=bDJSG'+期二 K 族 12 / P 族 4 汉字 可走；未登记字符与界外一律阻断", () =>
+        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#AEILMNOQF'+46 FC 直搬字符+期二 W 族 10 汉字 阻断、'=bDJSG'+期二 K 族 12 / P 族 4 汉字+CL-52 虚空 1 字 可走；未登记字符与界外一律阻断", () =>
         {
             foreach (char c in "~T^#AEILMNOQF")
                 if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
@@ -1451,12 +1451,15 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
             foreach (char c in "瑜瑾璟璞")                                           // CL-39 期二 P 族汉白玉大理石 4 汉字（CC/CD 两值×双色组直搬，blocked=false）
                 if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
+            foreach (char c in "虚")                                                 // CL-52：FC 0A 虚空黑底（匾额两侧，替代草原；通行=可走同 FC 空格）
+                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
             if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
             // 实例走查：宫廷图御座格阻断 / 条纹毯可走 / 汉白玉格可走 / 界外阻断（CL-38 后几何：御座 (14,6)='A' 骑中轴缝，毯面探针 (14,12)，大理石探针 (5,9)）
             var palace = main.Db.GetMap("xuzhou_palace");
             if (palace == null) return false;
             if (palace.Tiles[6][14] != 'A' || !MapScene.Blocked(palace, 14, 6)) return false;
             if (palace.Tiles[12][14] != 'J' || MapScene.Blocked(palace, 14, 12)) return false;
+            if (palace.Tiles[4][9] != '虚' || MapScene.Blocked(palace, 9, 4)) return false;   // CL-52：匾额两侧虚空黑底可走（替代草原，防画面割裂）
             if (palace.Tiles[9][5] != '璞' || MapScene.Blocked(palace, 5, 9)) return false;   // 期二 P 族汉白玉（CC/CD 直搬）
             if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;
             return true;
