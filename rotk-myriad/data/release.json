@@ -1,0 +1,12 @@
+{
+  "_doc": "发版链元数据配置（外部事实源）。读取方：scripts/release.sh、scripts/build_msi.sh、scripts/gen_msi_wxs.py。版本号与产品名不在本文件维护：版本=project.godot config/version（唯一事实源），产品名=project.godot config/name。",
+  "manufacturer": "hermitix-game",
+  "productDescription": "FC《吞食天地2 诸葛孔明传》Q 版风格复刻：玩法规则忠实 / 数值原创 / 剧情文案重写 / 素材原创",
+  "installDirName": "RotkMyriad",
+  "msi": {
+    "upgradeCode": "8865d129-2dfb-4d3e-a33a-6a3ebee56ec8",
+    "platform": "x64",
+    "language": 2052,
+    "downgradeErrorMessage": "检测到已安装更新版本，请先卸载后再安装。"
+  }
+}
