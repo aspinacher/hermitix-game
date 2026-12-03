@@ -120,8 +120,8 @@ public static class Assets
         _tiles = new Dictionary<char, TileDef>();
         _palette = null;
 
-        string manifestFile = ProjectSettings.GlobalizePath("res://data/assets/manifest.json");
-        if (!File.Exists(manifestFile))
+        string manifestFile = "res://data/assets/manifest.json";   // CL-53：res:// 直读（Io 层），勿回退裸盘 System.IO
+        if (!Io.FileExists(manifestFile))
         {
             Errors.Add("素材注册表缺失: res://data/assets/manifest.json");
             Loaded = true;
@@ -129,7 +129,7 @@ public static class Assets
         }
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(manifestFile), DocOpt);
+            using var doc = JsonDocument.Parse(Io.ReadAllText(manifestFile), DocOpt);
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("assets", out var arr)
                 || arr.ValueKind != JsonValueKind.Array)
@@ -168,18 +168,17 @@ public static class Assets
         {
             if (!e.Optional)
             {
-                string abs = ProjectSettings.GlobalizePath("res://" + e.Path);
-                if (!File.Exists(abs) && !Directory.Exists(abs))
+                if (!Io.AnyExists("res://" + e.Path))
                     Errors.Add($"素材缺失（非 optional）: {e.Key} → res://{e.Path}");
             }
         }
         else
         {
             // 美术类（image/audio/animation）：缺失记入 Missing 报告（docs/素材需求清单.md），不算违例
-            string abs = ProjectSettings.GlobalizePath("res://" + e.Path);
-            if (!File.Exists(abs) && !Directory.Exists(abs))
-                AddMissing("res://" + e.Path);
-            else ReferencedArtPaths.Add("res://" + e.Path);
+            string res = "res://" + e.Path;
+            if (!Io.AnyExists(res))
+                AddMissing(res);
+            else ReferencedArtPaths.Add(res);
         }
     }
 
@@ -198,11 +197,11 @@ public static class Assets
 
     private static void LoadCharacters(AssetEntry e)
     {
-        string file = ProjectSettings.GlobalizePath("res://" + e.Path);
-        if (!File.Exists(file)) { Errors.Add($"人物清单缺失: {e.Path}"); return; }
+        string file = "res://" + e.Path;
+        if (!Io.FileExists(file)) { Errors.Add($"人物清单缺失: {e.Path}"); return; }
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
+            using var doc = JsonDocument.Parse(Io.ReadAllText(file), DocOpt);
             if (doc.RootElement.ValueKind != JsonValueKind.Array) { Errors.Add("characters.json 顶层须为数组"); return; }
             foreach (var el in doc.RootElement.EnumerateArray())
             {
@@ -224,11 +223,11 @@ public static class Assets
 
     private static void LoadRoles(AssetEntry e)
     {
-        string file = ProjectSettings.GlobalizePath("res://" + e.Path);
-        if (!File.Exists(file)) { Errors.Add($"NPC 外观清单缺失: {e.Path}"); return; }
+        string file = "res://" + e.Path;
+        if (!Io.FileExists(file)) { Errors.Add($"NPC 外观清单缺失: {e.Path}"); return; }
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
+            using var doc = JsonDocument.Parse(Io.ReadAllText(file), DocOpt);
             if (doc.RootElement.ValueKind != JsonValueKind.Array) { Errors.Add("npc_roles.json 顶层须为数组"); return; }
             foreach (var el in doc.RootElement.EnumerateArray())
             {
@@ -247,11 +246,11 @@ public static class Assets
 
     private static void LoadTiles(AssetEntry e)
     {
-        string file = ProjectSettings.GlobalizePath("res://" + e.Path);
-        if (!File.Exists(file)) { Errors.Add($"瓦片清单缺失: {e.Path}"); return; }
+        string file = "res://" + e.Path;
+        if (!Io.FileExists(file)) { Errors.Add($"瓦片清单缺失: {e.Path}"); return; }
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
+            using var doc = JsonDocument.Parse(Io.ReadAllText(file), DocOpt);
             if (doc.RootElement.ValueKind != JsonValueKind.Array) { Errors.Add("tiles.json 顶层须为数组"); return; }
             foreach (var el in doc.RootElement.EnumerateArray())
             {
@@ -270,11 +269,11 @@ public static class Assets
 
     private static void LoadPalette(AssetEntry e)
     {
-        string file = ProjectSettings.GlobalizePath("res://" + e.Path);
-        if (!File.Exists(file)) { Errors.Add("NES 色表缺失: " + e.Path); return; }
+        string file = "res://" + e.Path;
+        if (!Io.FileExists(file)) { Errors.Add("NES 色表缺失: " + e.Path); return; }
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOpt);
+            using var doc = JsonDocument.Parse(Io.ReadAllText(file), DocOpt);
             if (!doc.RootElement.TryGetProperty("raw", out var raw) || raw.ValueKind != JsonValueKind.Array)
             { Errors.Add("palette.json 缺 raw 数组"); return; }
             var table = new List<Color>();
@@ -303,7 +302,7 @@ public static class Assets
         if (mustAssetsDir && !path.StartsWith("assets/"))
         { Errors.Add($"{what} 贴图路径须位于 assets/ 目录（替换便利约定）: {path}"); return; }
         string res = Res(path);
-        if (File.Exists(ProjectSettings.GlobalizePath(res)))
+        if (Io.FileExists(res))
         {
             if (!ReferencedArtPaths.Contains(res)) ReferencedArtPaths.Add(res);
         }

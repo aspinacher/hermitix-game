@@ -245,20 +245,19 @@ public sealed class Data
     public static Data Load()
     {
         var d = new Data();
-        string root = ProjectSettings.GlobalizePath(Assets.Path("data.root"));
-        d.Generals.AddRange(LoadList<GeneralDef>(Path.Combine(root, "generals.json"), d, "武将"));
-        d.Items.AddRange(LoadList<ItemDef>(Path.Combine(root, "items.json"), d, "道具"));
-        d.Tactics.AddRange(LoadList<TacticDef>(Path.Combine(root, "tactics.json"), d, "兵法"));
-        d.Formations.AddRange(LoadList<FormationDef>(Path.Combine(root, "formations.json"), d, "阵型"));
-        d.Monsters.AddRange(LoadList<MonsterDef>(Path.Combine(root, "monsters.json"), d, "敌将"));
-        d.Chapters.AddRange(LoadList<ChapterDef>(Path.Combine(root, "chapters.json"), d, "章节"));
-        string mapDir = Path.Combine(root, "maps");
-        if (Directory.Exists(mapDir))
-            foreach (var f in Directory.GetFiles(mapDir, "*.json"))
+        string root = Assets.Path("data.root");   // CL-53：res:// 目录（Io 层列目录/直读）
+        d.Generals.AddRange(LoadList<GeneralDef>(root + "/generals.json", d, "武将"));
+        d.Items.AddRange(LoadList<ItemDef>(root + "/items.json", d, "道具"));
+        d.Tactics.AddRange(LoadList<TacticDef>(root + "/tactics.json", d, "兵法"));
+        d.Formations.AddRange(LoadList<FormationDef>(root + "/formations.json", d, "阵型"));
+        d.Monsters.AddRange(LoadList<MonsterDef>(root + "/monsters.json", d, "敌将"));
+        d.Chapters.AddRange(LoadList<ChapterDef>(root + "/chapters.json", d, "章节"));
+        string mapDir = root + "/maps";   // CL-53：Io 层列目录（.pck 内可枚举）
+        foreach (var f in Io.ListFiles(mapDir, ".json"))
+        {
+            try
             {
-                try
-                {
-                    var m = JsonSerializer.Deserialize<MapDef>(File.ReadAllText(f), Opt);
+                var m = JsonSerializer.Deserialize<MapDef>(Io.ReadAllText(f), Opt);
                     if (m != null) d.Maps.Add(m);
                 }
                 catch (Exception e) { d.Errors.Add("地图 " + Path.GetFileName(f) + ": " + e.Message); }
@@ -278,8 +277,8 @@ public sealed class Data
         var list = new List<T>();
         try
         {
-            if (File.Exists(path))
-                list.AddRange(JsonSerializer.Deserialize<List<T>>(File.ReadAllText(path), Opt) ?? new List<T>());
+            if (Io.FileExists(path))
+                list.AddRange(JsonSerializer.Deserialize<List<T>>(Io.ReadAllText(path), Opt) ?? new List<T>());
         }
         catch (Exception e) { d.Errors.Add(label + "表: " + e.Message); }
         return list;

@@ -46,6 +46,30 @@ public partial class Main : Node
         T2.Init();
         RecordCodeGrid.Init();   // CL-42：记录码阶梯网格字表（千字文前 86 字，错误进 RecordCodeGrid.Errors 门禁可见）
         Db = Data.Load();
+        // CL-53：--smoke 发版链冒烟（用户参数，`--` 后）。启动链跑完后自检全部错误清单并退出，
+        // 导出 exe 亦可执行（`exe --headless -- --smoke`），rc=0=数据/素材链在 .pck 内完整可用。
+        if (args != null && Array.IndexOf(args, "--smoke") >= 0)
+        {
+            var errs = new List<string>();
+            foreach (var e in Assets.Errors) errs.Add("assets:" + e);
+            foreach (var e in Rules.Errors) errs.Add("rules:" + e);
+            foreach (var e in RecordCodeGrid.Errors) errs.Add("record_code:" + e);
+            foreach (var e in Db.Errors) errs.Add("data:" + e);
+            if (T2.MissingCount > 0) errs.Add($"text:缺失键 {T2.MissingCount}");
+            GD.Print($"SMOKE_SUMMARY maps={Db.Maps.Count} generals={Db.Generals.Count} items={Db.Items.Count} "
+                     + $"tactics={Db.Tactics.Count} formations={Db.Formations.Count} monsters={Db.Monsters.Count} "
+                     + $"chapters={Db.Chapters.Count} recordChars={RecordCodeGrid.Chars.Count} "
+                     + $"textKeys={T2.Keys.Count} artReport={Assets.Missing.Count}");
+            if (errs.Count > 0)
+            {
+                foreach (var e in errs) GD.PrintErr("SMOKE_FAIL " + e);
+                GetTree().Quit(1);
+                return;
+            }
+            GD.Print("SMOKE_OK");
+            GetTree().Quit(0);
+            return;
+        }
         Ui = new UiStack();
         AddChild(Ui);
         State = new GameState();

@@ -134,13 +134,13 @@ public static class Rules
         _def = null;
         try
         {
-            string file = ProjectSettings.GlobalizePath(Assets.Path("rules"));
-            if (!File.Exists(file))
+            string file = Assets.Path("rules");   // CL-53：res:// 直读（Io 层）
+            if (!Io.FileExists(file))
             {
                 Errors.Add("规则表缺失: data/rules.json（内置缺省兜底；请落盘后复跑）");
                 return;
             }
-            var def = JsonSerializer.Deserialize<RulesDef>(File.ReadAllText(file), Opt);
+            var def = JsonSerializer.Deserialize<RulesDef>(Io.ReadAllText(file), Opt);
             if (def == null) { Errors.Add("rules.json 解析为空"); return; }
             Validate(def);
             _def = def;

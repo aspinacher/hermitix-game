@@ -52,12 +52,12 @@ public static class T2
     {
         _missing.Clear();
         _zh = new Dictionary<string, string>();
-        string path = ProjectSettings.GlobalizePath(Assets.Path("text.zh_cn"));
+        string path = Assets.Path("text.zh_cn");   // CL-53：res:// 直读（Io 层）
         try
         {
-            if (File.Exists(path))
+            if (Io.FileExists(path))
             {
-                var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path));
+                var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(Io.ReadAllText(path));
                 if (dict != null)
                     foreach (var kv in dict)
                         if (!kv.Key.StartsWith("//")) _zh[kv.Key] = kv.Value;

@@ -34,9 +34,9 @@ public static class RecordCodeGrid
         Chars = new();
         try
         {
-            string path = ProjectSettings.GlobalizePath(Assets.Path("record_code"));
-            if (!File.Exists(path)) { Errors.Add("记录码字表缺失: " + path); return; }
-            var def = JsonSerializer.Deserialize<RecordCodeDef>(File.ReadAllText(path), Opt);
+            string path = Assets.Path("record_code");   // CL-53：res:// 直读（Io 层）
+            if (!Io.FileExists(path)) { Errors.Add("记录码字表缺失: " + path); return; }
+            var def = JsonSerializer.Deserialize<RecordCodeDef>(Io.ReadAllText(path), Opt);
             if (def == null) { Errors.Add("记录码字表解析失败: " + path); return; }
             Source = def.Source;
             First = def.First;
