@@ -1,0 +1,4300 @@
+{
+ "schema": "asset-generation-registry/v1",
+ "updated": "2026-12-03",
+ "//": "资产生成登记表（SSOT · 反硬编码）：全部在用/历史素材的生成提示词、参数、后处理与来历的唯一受版本管理落点。生图管道（.workbuddy/tools/comfy_gen.py / cl56_post.py）只读本表——新增/重生成素材=追加条目，零脚本改动。人读表格=本文件生成物 docs/素材生成登记表.md（禁手改）。字段与追加规范见 conventions。",
+ "defaults": {
+  "comfy": {
+   "base_url": "http://127.0.0.1:8188",
+   "checkpoint": "anything-v5-PrtRE.safetensors",
+   "width": 768,
+   "height": 768,
+   "batch_size": 1,
+   "steps": 28,
+   "cfg": 7.0,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "base_seed": 20261220,
+   "input_dir": "D:/SoftWare/ComfyUI-aki-v3/ComfyUI/input",
+   "negative_prompt": "red hat, red headwear, beige background, tan background, brown background, warm background, colored background, gradient background, animal ears, cat ears, fox ears, elf ears, pointy ears, horns, headless, mannequin, clothes hanger, doll, empty clothes, floating objects, extra head, floating head, reference sheet, character sheet, inset, small portrait, floating portrait, multiple views, cropped head, fire, flames, special effects, aura, glowing, 2boys, multiple boys, multiple girls, crowd, group, scenery, background, blue sky, outdoors, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, worst quality, low quality, normal quality, jpeg artifacts",
+   "raw_dir": "D:/workspace/hermitix-game/.workbuddy/shots/cl56_raw/"
+  },
+  "post": {
+   "bg_tol": 12,
+   "margin_pct": 12,
+   "palette_colors": 18
+  },
+  "final_size": [
+   140,
+   140
+  ]
+ },
+ "conventions": {
+  "append": "新增素材=向 entries 追加一个条目（id 小驼峰，与 characters.json/npc_roles.json/tiles.json 登记一致）；复生成/修订=追加 history 记录并更新 updated；禁止改写既有 prompt/seed 历史值",
+  "status": "active=当前在用；superseded=被新条目取代（保留备查）；archived=仅历史",
+  "origin": "comfyui_local=本地 ComfyUI（2026-12-04 起唯一生图通道）；imagegen_cloud=云端 ImageGen（已禁用，仅历史）；procedural=程序化直搬（FC CHR 实证/PIL 绘制，无提示词）",
+  "negative": "\"defaults.comfy.negative_prompt\"=用 defaults 共享负面词",
+  "post": "null=用 defaults.post；显式对象=覆盖",
+  "ref": "generation.ref=img2img 参考图：文件路径（相对仓库根或绝对路径）或 \"self\"（用该 id 最新 raw 自举）；缺省=txt2img。denoise 随 entry（txt2img=1.0，img2img<1.0），无全局 ref_denoise",
+  "view": "docs/素材生成登记表.md 由本 JSON 生成（.workbuddy/tools/registry_view.py），改表只改 JSON 后重生成视图"
+ },
+ "entries": [
+  {
+   "id": "liuBei",
+   "name": "刘备",
+   "category": "character_general",
+   "path": "assets/characters/liuBei.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, handsome, gentle eyes, black hair, white robe, wide sleeves, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261216,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "liuBei_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "guanYu",
+   "name": "关羽",
+   "category": "character_general",
+   "path": "assets/characters/guanYu.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, red face, red skin, long black beard, mustache, narrow eyes, green robe, green headscarf, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261217,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "guanYu_raw_00010.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "zhangFei",
+   "name": "张飞",
+   "category": "character_general",
+   "path": "assets/characters/zhangFei.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, black skin, round eyes, rough beard, mustache, muscular, brown robe, wide stance, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261218,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "zhangFei_raw_00005.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "dongZhuo",
+   "name": "董卓",
+   "category": "character_general",
+   "path": "assets/characters/dongZhuo.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, fat, plump, beard, mustache, wide face, dark red robe, wide sleeves, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261219,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "dongZhuo_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "luBu",
+   "name": "吕布",
+   "category": "character_general",
+   "path": "assets/characters/luBu.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, three-pronged golden crown, red floral robe, armor, halberd, athletic, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261220,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "luBu_raw_00005.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "xianDi",
+   "name": "献帝",
+   "category": "character_general",
+   "path": "assets/characters/xianDi.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, young, black hair, black imperial crown, hanging bead strings, yellow robe, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261221,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "xianDi_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "caoCao",
+   "name": "曹操",
+   "category": "character_general",
+   "path": "assets/characters/caoCao.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, narrow eyes, black hair, beard, mustache, blue robe, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261222,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "caoCao_raw_00005.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "zhuLing",
+   "name": "朱灵",
+   "category": "character_general",
+   "path": "assets/characters/zhuLing.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, black hair, general, blue robe, belt, standing at attention, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261223,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "zhuLing_raw_00005.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "luZhao",
+   "name": "路昭",
+   "category": "character_general",
+   "path": "assets/characters/luZhao.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "comfyui_local",
+   "generation": {
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "1boy, male, black hair, general, blue robe, belt, standing at attention, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
+    "negative": "defaults.comfy.negative_prompt",
+    "seed": 20261223,
+    "width": 768,
+    "height": 768,
+    "steps": 28,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 1.0,
+    "raw": "luZhao_raw_00013.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "初版 48×48 胸像（云端 ImageGen）"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "caoCao_head48",
+   "name": "曹操",
+   "category": "character_enemy",
+   "path": "assets/characters/caoCao.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, short beard, wearing a lord headcloth with two ear flaps, blue robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-09-26.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "cheZhou",
+   "name": "车胄",
+   "category": "character_enemy",
+   "path": "assets/characters/cheZhou.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, escort captain with winged helmet and cross collar armor, sword at waist, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-19-32.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "chenLan",
+   "name": "陈兰",
+   "category": "character_enemy",
+   "path": "assets/characters/chenLan.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, bandit leader with wild hair and scar, leopard skin vest, holding a crescent blade, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-17-35.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "dongZhuo_head48",
+   "name": "董卓",
+   "category": "character_enemy",
+   "path": "assets/characters/dongZhuo.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, bulky curly beard, wearing a lord headcloth with two ear flaps, dark robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-07-49.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "guanYu_head48",
+   "name": "关羽",
+   "category": "character_enemy",
+   "path": "assets/characters/guanYu.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, red-brown face, very long beard, wearing a lord headcloth with two ear flaps, green robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-07-14.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "huangJinZei",
+   "name": "黄巾贼",
+   "category": "character_enemy",
+   "path": "assets/characters/huangJinZei.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, yellow turban rebel soldier with yellow headband and ragged cloth armor, holding a hoe, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-19-49.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "jiLing",
+   "name": "纪灵",
+   "category": "character_enemy",
+   "path": "assets/characters/jiLing.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, ancient Chinese warlord general with black beard and horned helmet, red cape, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-16-44.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "leJiu",
+   "name": "乐就",
+   "category": "character_enemy",
+   "path": "assets/characters/leJiu.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, mountain bandit with headscarf and ragged clothes, holding a club, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-17-54.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "leiBo",
+   "name": "雷薄",
+   "category": "character_enemy",
+   "path": "assets/characters/leiBo.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, burly warrior with thick eyebrows and heavy moustache, green battle robe, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-18-29.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "liuBei_head48",
+   "name": "刘备",
+   "category": "character_enemy",
+   "path": "assets/characters/liuBei.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, simple plain face, wearing a lord headcloth with two ear flaps and cloth edge pressing over hair, green robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-06-56.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "luBu_head48",
+   "name": "吕布",
+   "category": "character_enemy",
+   "path": "assets/characters/luBu.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, angry slanted eyebrows, fierce expression, wearing a warrior helmet with hair tied up, armor collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-08-09.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "luZhao_head48",
+   "name": "路昭",
+   "category": "character_enemy",
+   "path": "assets/characters/luZhao.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, plain face with cloth headband, simple brown robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-10-04.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "lvFeng",
+   "name": "吕丰",
+   "category": "character_enemy",
+   "path": "assets/characters/lvFeng.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, stout ancient Chinese officer with round helmet and crossbelt armor, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-17-17.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "shanZei",
+   "name": "山贼",
+   "category": "character_enemy",
+   "path": "assets/characters/shanZei.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, small mountain bandit with wild hair and rope belt, holding a dagger, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-21-03.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "shuiZei",
+   "name": "水贼",
+   "category": "character_enemy",
+   "path": "assets/characters/shuiZei.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, river water bandit with blue headscarf and wet ragged clothes, holding a trident, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-20-22.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "touMu",
+   "name": "黄巾头目",
+   "category": "character_enemy",
+   "path": "assets/characters/touMu.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, yellow turban bandit chief with two horned helmet, big beard, purple robe, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-20-43.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "xianDi_head48",
+   "name": "献帝",
+   "category": "character_enemy",
+   "path": "assets/characters/xianDi.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, calm face, wearing an emperor coronet with flat black lacquer crown board, pearl tassels hanging front and back, golden temple seam, bright yellow imperial robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-09-07.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "yuanShu",
+   "name": "袁术",
+   "category": "character_enemy",
+   "path": "assets/characters/yuanShu.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, fat greedy ancient Chinese lord with thin beard, luxurious golden patterned robe, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-19-12.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "yuanYin",
+   "name": "袁胤",
+   "category": "character_enemy",
+   "path": "assets/characters/yuanYin.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, cunning ancient Chinese strategist with thin mustache, gray robe and scholar hat, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-17-00.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "zhangFei_head48",
+   "name": "张飞",
+   "category": "character_enemy",
+   "path": "assets/characters/zhangFei.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, angry slanted eyebrows, curly beard, black face, wearing a cloth headband, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-07-37.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "zhangXun",
+   "name": "张勋",
+   "category": "character_enemy",
+   "path": "assets/characters/zhangXun.png",
+   "size": [
+    140,
+    140
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art, exactly ONE single character full body sprite, one character only, no duplication, chibi style, big round head, round plump body, beady dot eyes, stern officer with topknot helmet and armor, spear on shoulder, standing pose, transparent background, flat colors, thick dark outline, NES palette, no text, no anti-aliasing",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art__exactly_O_2026-12-01T05-18-51.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "zhuLing_head48",
+   "name": "朱灵",
+   "category": "character_enemy",
+   "path": "assets/characters/zhuLing.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "size": [
+    48,
+    48
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art bust portrait, chibi two-heads-proportioned upper body portrait, big round head occupying two thirds of frame, beady dot eyes, plain face with cloth headband, simple gray-blue robe collar, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_bust_portr_2026-12-01T05-09-45.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-56",
+     "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "depot",
+   "name": "役所",
+   "category": "npc",
+   "path": "assets/npc/depot.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, government office clerk with scroll and brush, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-04-32.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "formation",
+   "name": "编成所",
+   "category": "npc",
+   "path": "assets/npc/formation.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, army formation strategist with feather fan, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-04-57.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "inn",
+   "name": "宿屋",
+   "category": "npc",
+   "path": "assets/npc/inn.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, inn keeper with towel on shoulder and welcoming gesture, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-03-30.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "item",
+   "name": "道具店",
+   "category": "npc",
+   "path": "assets/npc/item.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, item shop merchant holding a small potion bottle, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-04-01.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "plain",
+   "name": "路人",
+   "category": "npc",
+   "path": "assets/npc/plain.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, ordinary passerby villager in simple blue robe, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-05-10.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "training",
+   "name": "训练所",
+   "category": "npc",
+   "path": "assets/npc/training.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, training hall drill sergeant with headband and wooden practice sword, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-04-15.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "weapon",
+   "name": "武器店",
+   "category": "npc",
+   "path": "assets/npc/weapon.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art sprite, single tiny chibi character, two heads tall, big round head, beady dot eyes, weapon shop blacksmith with apron and hammer, standing full body, front view, transparent background, flat color blocks, thick dark outline, NES 64 color palette, no anti-aliasing, no gradients, no text",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_sprite__si_2026-12-01T05-03-48.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "beam",
+   "name": "beam",
+   "category": "tile",
+   "path": "assets/tiles/beam.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, deep blue painted beam with golden decorative band, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-54-47.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "bridge",
+   "name": "桥",
+   "category": "tile",
+   "path": "assets/tiles/bridge.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, wooden bridge, red-brown wood planks with horizontal beams top and bottom edges, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-46-33.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "carpet",
+   "name": "carpet",
+   "category": "tile",
+   "path": "assets/tiles/carpet.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, red carpet with golden diamond lattice border pattern, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-57-49.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "door",
+   "name": "门",
+   "category": "tile",
+   "path": "assets/tiles/door.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, city gate, light gray stone wall with a wooden double door and golden round door knockers, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-46-55.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "eave",
+   "name": "eave",
+   "category": "tile",
+   "path": "assets/tiles/eave.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, double-layer eaves with glazed roof tiles rows and drip tiles at the eave edge, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-55-08.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "gate",
+   "name": "城门",
+   "category": "tile",
+   "path": "assets/tiles/gate.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, palace gate, vermilion red double doors with golden studs and door lintel, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-58-32.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "grass",
+   "name": "草原",
+   "category": "tile",
+   "path": "assets/tiles/grass.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, grassland with two-tone green checkerboard patches and small grass tufts, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-45-53.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "marble",
+   "name": "marble",
+   "category": "tile",
+   "path": "assets/tiles/marble.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, white marble stone slab with gray seams and faint cyan stone veins, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-57-28.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "mountain",
+   "name": "山",
+   "category": "tile",
+   "path": "assets/tiles/mountain.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, limestone mountain, rocky mountain body with white snow cap on top, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T05-00-23.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "palaceWall",
+   "name": "palaceWall",
+   "category": "tile",
+   "path": "assets/tiles/palaceWall.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, palace wall, vermilion red wall body with golden cap stone on top and light limestone base with gold studs, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-54-31.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "pillar",
+   "name": "pillar",
+   "category": "tile",
+   "path": "assets/tiles/pillar.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, vermilion red corridor pillar with highlight, golden column head and stone base, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-55-27.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "road",
+   "name": "道路",
+   "category": "tile",
+   "path": "assets/tiles/road.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, dirt road, brown-orange earthy ground with small gravel stones and pebbles, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-46-15.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "steps",
+   "name": "台阶",
+   "category": "tile",
+   "path": "assets/tiles/steps.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, white stone steps with step lines and golden edge trim, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-58-10.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "throne",
+   "name": "throne",
+   "category": "tile",
+   "path": "assets/tiles/throne.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, golden imperial throne with canopy, red velvet backrest and golden legs, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-57-09.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "tree",
+   "name": "树",
+   "category": "tile",
+   "path": "assets/tiles/tree.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, grassland base with a tree, brown trunk and round green leafy crown, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T05-00-02.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "wall",
+   "name": "城墙",
+   "category": "tile",
+   "path": "assets/tiles/wall.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, light gray city wall bricks with dark grout lines between bricks, flat color blocks, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-54-13.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "water",
+   "name": "水源",
+   "category": "tile",
+   "path": "assets/tiles/water.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art game tile, seamless tileable texture, calm water surface, water blue flat color blocks with lighter blue wave sparkles and small ripples, hard-edged crisp pixels, NES 64 color palette, no anti-aliasing, no gradients, no text, no characters",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_NES_pixel_art_game_tile__2026-12-01T04-40-45.png",
+    "post_pipeline": "cl32_post.py 两步缩放（LANCZOS×4 → NEAREST 至目标）",
+    "note": "CL-29 期云端 ImageGen 生成；2026-12-04 起生图一律本地 ComfyUI（用户规则）——重生本条须追加 comfyui 参数并写 history"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "trio",
+   "name": "桃园三兄弟插图",
+   "category": "intro",
+   "path": "assets/intro/trio.png",
+   "size": [
+    840,
+    500
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene, three chibi sworn brothers half-body portraits on light background, left black-faced angry zhangFei with headband, middle calm liuBei with lord headcloth, right red-faced guanYu with long beard, standing on a stone platform, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no text",
+    "requested_size": "1536x1024",
+    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-22-37.png",
+    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
+    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "zhangFeiBattle",
+   "name": "张飞战斗插图",
+   "category": "intro",
+   "path": "assets/intro/zhangFeiBattle.png",
+   "size": [
+    1140,
+    500
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene battle scene, a giant chibi zhangFei with black face and headband roaring in the center, small soldiers around, a war banner with a big Chinese character Zhang painted on it, blue sky and ground, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no other text",
+    "requested_size": "1536x1024",
+    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-23-15.png",
+    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
+    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "dongZhuoLuBu",
+   "name": "董卓吕布插图",
+   "category": "intro",
+   "path": "assets/intro/dongZhuoLuBu.png",
+   "size": [
+    940,
+    500
+   ],
+   "status": "active",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene close-up, on the left a fat chibi dongZhuo with bulky curly beard and lord headcloth, on the right a chibi luBu with warrior helmet and hair tied up, dark background frame, standing on a stone platform, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no text",
+    "requested_size": "1536x1024",
+    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-23-31.png",
+    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
+    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+   },
+   "post": null,
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-01"
+  },
+  {
+   "id": "brush",
+   "name": "标题笔触",
+   "category": "title",
+   "path": "assets/title/brush.png（已移除）",
+   "size": [
+    904,
+    12
+   ],
+   "status": "superseded",
+   "origin": "imagegen_cloud",
+   "generation": {
+    "engine": "imagegen_cloud",
+    "prompt": "8-bit pixel art calligraphy brush stroke, a single horizontal brush line running across the full width in the vertical center of the image, tapered pointed ends, darker red core with lighter golden-yellow edge sheen, isolated on plain solid background, flat colors, no text, no other elements",
+    "requested_size": "1024x1024",
+    "raw": "8_bit_pixel_art_calligraphy_br_2026-12-01T05-24-04.png",
+    "post_pipeline": "cl32_post.py 两步缩放"
+   },
+   "history": [
+    {
+     "date": "2026-12-01",
+     "cl": "CL-29/32",
+     "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-48",
+     "change": "宝剑重设计定稿：中式长剑取代笔触横线，assets/title/sword.png 上位"
+    }
+   ],
+   "created": "2026-12-01",
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "fcTile_80_g0",
+   "name": "FC 实证瓦片 80-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_80_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_80_g3",
+   "name": "FC 实证瓦片 80-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_80_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_81_g0",
+   "name": "FC 实证瓦片 81-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_81_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_81_g3",
+   "name": "FC 实证瓦片 81-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_81_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_82_g0",
+   "name": "FC 实证瓦片 82-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_82_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_83_g0",
+   "name": "FC 实证瓦片 83-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_83_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_83_g3",
+   "name": "FC 实证瓦片 83-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_83_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_84_g0",
+   "name": "FC 实证瓦片 84-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_84_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_84_g3",
+   "name": "FC 实证瓦片 84-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_84_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_85_g0",
+   "name": "FC 实证瓦片 85-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_85_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_85_g3",
+   "name": "FC 实证瓦片 85-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_85_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_86_g0",
+   "name": "FC 实证瓦片 86-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_86_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_86_g3",
+   "name": "FC 实证瓦片 86-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_86_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_87_g0",
+   "name": "FC 实证瓦片 87-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_87_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_88_g2",
+   "name": "FC 实证瓦片 88-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_88_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_89_g2",
+   "name": "FC 实证瓦片 89-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_89_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_90_g0",
+   "name": "FC 实证瓦片 90-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_90_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_90_g3",
+   "name": "FC 实证瓦片 90-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_90_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_91_g3",
+   "name": "FC 实证瓦片 91-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_91_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_92_g0",
+   "name": "FC 实证瓦片 92-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_92_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_93_g0",
+   "name": "FC 实证瓦片 93-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_93_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_93_g3",
+   "name": "FC 实证瓦片 93-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_93_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_94_g0",
+   "name": "FC 实证瓦片 94-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_94_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_94_g3",
+   "name": "FC 实证瓦片 94-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_94_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_95_g0",
+   "name": "FC 实证瓦片 95-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_95_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_95_g3",
+   "name": "FC 实证瓦片 95-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_95_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_96_g0",
+   "name": "FC 实证瓦片 96-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_96_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_96_g3",
+   "name": "FC 实证瓦片 96-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_96_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_98_g2",
+   "name": "FC 实证瓦片 98-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_98_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_99_g2",
+   "name": "FC 实证瓦片 99-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_99_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A0_g0",
+   "name": "FC 实证瓦片 A0-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A0_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A1_g0",
+   "name": "FC 实证瓦片 A1-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A1_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A2_g0",
+   "name": "FC 实证瓦片 A2-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A2_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A3_g0",
+   "name": "FC 实证瓦片 A3-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A3_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A5_g0",
+   "name": "FC 实证瓦片 A5-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A5_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A6_g2",
+   "name": "FC 实证瓦片 A6-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A6_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A7_g0",
+   "name": "FC 实证瓦片 A7-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A7_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A7_g2",
+   "name": "FC 实证瓦片 A7-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A7_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_A8_g0",
+   "name": "FC 实证瓦片 A8-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_A8_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B0_g0",
+   "name": "FC 实证瓦片 B0-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B0_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B1_g0",
+   "name": "FC 实证瓦片 B1-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B1_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B2_g0",
+   "name": "FC 实证瓦片 B2-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B2_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B6_g2",
+   "name": "FC 实证瓦片 B6-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B6_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B7_g0",
+   "name": "FC 实证瓦片 B7-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B7_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B7_g2",
+   "name": "FC 实证瓦片 B7-g2",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B7_g2.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_B8_g0",
+   "name": "FC 实证瓦片 B8-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_B8_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C0_g0",
+   "name": "FC 实证瓦片 C0-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C0_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C1_g0",
+   "name": "FC 实证瓦片 C1-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C1_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C2_g0",
+   "name": "FC 实证瓦片 C2-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C2_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C3_g0",
+   "name": "FC 实证瓦片 C3-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C3_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C4_g0",
+   "name": "FC 实证瓦片 C4-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C4_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_C5_g0",
+   "name": "FC 实证瓦片 C5-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_C5_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CC_g0",
+   "name": "FC 实证瓦片 CC-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CC_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CC_g1",
+   "name": "FC 实证瓦片 CC-g1",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CC_g1.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CD_g0",
+   "name": "FC 实证瓦片 CD-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CD_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CD_g1",
+   "name": "FC 实证瓦片 CD-g1",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CD_g1.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CE_g0",
+   "name": "FC 实证瓦片 CE-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CE_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_CF_g0",
+   "name": "FC 实证瓦片 CF-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_CF_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D0_g0",
+   "name": "FC 实证瓦片 D0-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D0_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D1_g0",
+   "name": "FC 实证瓦片 D1-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D1_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D2_g0",
+   "name": "FC 实证瓦片 D2-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D2_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D3_g0",
+   "name": "FC 实证瓦片 D3-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D3_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D4_g0",
+   "name": "FC 实证瓦片 D4-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D4_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_D5_g0",
+   "name": "FC 实证瓦片 D5-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_D5_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_DB_g0",
+   "name": "FC 实证瓦片 DB-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_DB_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_DC_g1",
+   "name": "FC 实证瓦片 DC-g1",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_DC_g1.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_DE_g0",
+   "name": "FC 实证瓦片 DE-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_DE_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期二"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期二",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_DF_g0",
+   "name": "FC 实证瓦片 DF-g0",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_DF_g0.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_E4_g3",
+   "name": "FC 实证瓦片 E4-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_E4_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_E5_g3",
+   "name": "FC 实证瓦片 E5-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_E5_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_F4_g3",
+   "name": "FC 实证瓦片 F4-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_F4_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "fcTile_F5_g3",
+   "name": "FC 实证瓦片 F5-g3",
+   "category": "tile",
+   "path": "assets/tiles/fcTile_F5_g3.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 mean_abs=0）",
+    "cl": "CL-39 期一"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-39 期一",
+     "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "stripeCarpet",
+   "name": "条纹毯",
+   "category": "tile",
+   "path": "assets/tiles/stripeCarpet.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneTopL",
+   "name": "御座华盖顶·左",
+   "category": "tile",
+   "path": "assets/tiles/throneTopL.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneTopR",
+   "name": "御座华盖顶·右",
+   "category": "tile",
+   "path": "assets/tiles/throneTopR.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneBackL",
+   "name": "御座靠背中·左",
+   "category": "tile",
+   "path": "assets/tiles/throneBackL.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneBackR",
+   "name": "御座靠背中·右",
+   "category": "tile",
+   "path": "assets/tiles/throneBackR.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneSeatL",
+   "name": "御座扶手座面·左",
+   "category": "tile",
+   "path": "assets/tiles/throneSeatL.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneSeatR",
+   "name": "御座扶手座面·右",
+   "category": "tile",
+   "path": "assets/tiles/throneSeatR.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneBaseL",
+   "name": "御座座面基座·左",
+   "category": "tile",
+   "path": "assets/tiles/throneBaseL.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "throneBaseR",
+   "name": "御座座面基座·右",
+   "category": "tile",
+   "path": "assets/tiles/throneBaseR.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_fc_direct_tiles.py",
+    "data": "御座八分/条纹毯 FC 实证 1:1 直搬（CL-36 手绘四切片被覆盖）；游戏内端到端 excl-char 13.197/255 + shotgate PASS",
+    "cl": "CL-38"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "宫殿瓦片语义修复初版（御座四切片族/条纹毯/房舍）"
+    },
+    {
+     "date": "2026-12-02",
+     "cl": "CL-38",
+     "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "house",
+   "name": "房舍",
+   "category": "tile",
+   "path": "assets/tiles/house.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_palace_tiles.py",
+    "data": "城图房舍 FC 实证直搬（CL-36 宫殿瓦片语义修复同批：取代「一大堆王座」误映射）",
+    "cl": "CL-36"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-36",
+     "change": "城图房舍 FC 实证直搬（CL-36 宫殿瓦片语义修复同批：取代「一大堆王座」误映射）"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "void",
+   "name": "虚空",
+   "category": "tile",
+   "path": "assets/tiles/void.png",
+   "size": [
+    60,
+    60
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_void_tile.py",
+    "data": "FC 虚空（0A 原作空格）黑底直搬；实证=宫殿布局全链实证 §Z4 + full_map.csv M6 行；用户报障「王座背后画面割裂」修复",
+    "cl": "CL-52"
+   },
+   "history": [
+    {
+     "date": "2026-12-02",
+     "cl": "CL-52",
+     "change": "FC 虚空（0A 原作空格）黑底直搬；实证=宫殿布局全链实证 §Z4 + full_map.csv M6 行；用户报障「"
+    }
+   ],
+   "created": "2026-12-02",
+   "updated": "2026-12-02"
+  },
+  {
+   "id": "sword",
+   "name": "标题宝剑",
+   "category": "title",
+   "path": "assets/title/sword.png",
+   "size": [
+    36,
+    240
+   ],
+   "status": "active",
+   "origin": "procedural",
+   "generation": {
+    "engine": "procedural",
+    "script": "gen_sword.py",
+    "data": "参考图特征→NES 色表映射（palette.json 64 色零硬编码 RGB）：白炽刃线+冰蓝侧平面+锻纹+金透雕翼镡+菱格缠柄+金环首；CL-51 改绕自身中心往复摆动（swayDeg 15）",
+    "cl": "CL-48/49/51"
+   },
+   "history": [
+    {
+     "date": "2026-12-03",
+     "cl": "CL-48",
+     "change": "中式长剑重设计（剑柄居右）替代原笔触横线"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-49",
+     "change": "重设计定稿：36×240 替代 64×192；rules title.layout.sword.length=288 重算"
+    },
+    {
+     "date": "2026-12-03",
+     "cl": "CL-51",
+     "change": "旋转方式改绕自身中心有限幅度往复摆动（swayDeg=15），静止位姿水平横置"
+    }
+   ],
+   "created": "2026-12-03",
+   "updated": "2026-12-03"
+  }
+ ]
+}
