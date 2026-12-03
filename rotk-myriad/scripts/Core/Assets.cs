@@ -175,8 +175,11 @@ public static class Assets
         else
         {
             // 美术类（image/audio/animation）：缺失记入 Missing 报告（docs/素材需求清单.md），不算违例
+            // CL-54：art=导入型资源，存在性检查须用导入感知通道 ResourceLoader.Exists——
+            // 裸盘 IO.FileExists 在编辑器有效但导出 pck 内失效（FileAccess 不见导入型资源，
+            // 会全量误报缺失：编辑器 artReport=0 vs 导出 artReport=126 实证）。
             string res = "res://" + e.Path;
-            if (!Io.AnyExists(res))
+            if (!ResourceLoader.Exists(res))
                 AddMissing(res);
             else ReferencedArtPaths.Add(res);
         }
@@ -301,8 +304,11 @@ public static class Assets
         { Errors.Add($"{what} 贴图路径非法（禁绝对/穿越）: {path}"); return; }
         if (mustAssetsDir && !path.StartsWith("assets/"))
         { Errors.Add($"{what} 贴图路径须位于 assets/ 目录（替换便利约定）: {path}"); return; }
+        // CL-54：art=导入型资源，存在性检查须用导入感知通道 ResourceLoader.Exists
+        // （与 Texture() 同一通道；Io.FileExists 对导出 pck 内导入型资源失效，见上注）。
+        // 纯数据文件（.json/.ttf）不经导入系统，仍走 Io.FileExists。
         string res = Res(path);
-        if (Io.FileExists(res))
+        if (ResourceLoader.Exists(res))
         {
             if (!ReferencedArtPaths.Contains(res)) ReferencedArtPaths.Add(res);
         }
