@@ -13,7 +13,9 @@
 - 截图回归门禁仍阻塞（headless Godot GL 初始化后挂起，根因未定位）。
 - 缺陷经验库（CL-50 起建，`rotk-myriad/docs/缺陷经验库.md`）：七类 A–G，新卡开工前对照 §9 防线 + §10 检查清单。
 - **CL-51 教训（2026-12-03）**：冻结相位截图（_t=0）对运动方式变更有结构性盲区（sin(0)=0 恰同旧实现起步角 → 0.0000% 零差异）；运动/姿态类变更须多帧定量（PCA 主轴角+中心）或动态核对，有意 UI 变更一律 --ref 重建；各输入屏「确认键」语义须与 START 等价逐屏核对（P-07）。
-- 提交纪律：精确 `git add` 具体文件；`.workbuddy/` 不入库；发版链产物（project.godot/RotkMyriad.sln/export_presets.cfg）勿混入功能提交。
+- **发版链已上线（2026-12-03）**：`rotk-myriad/scripts/release.sh` 一键链（GODOT_BIN/GITEE_TOKEN/SEVENZIP_BIN 三环境变量，缺显式失败；BUMP=none|patch|minor|major；`--dry-run` 彩排）。Gitee v5 附件端点=`POST /repos/{o}/{r}/releases/{id}/attach_files`（multipart `file`+`access_token`），**单文件硬限 100MB**（exe ~109MB 不可直传）→ MSI+7z 双制品；v0.1.0 已上线 Release 1400866（main=cb7fc70）。
+- **CL-55 教训（P-15）**：暂存 exe 曾在 wix 构建完成窗口（~130ms）被外部因素删除（实跑 2/2、受控 0/2，Defender 无事件，根因未定位）→ 发版链对暂存区不信任：中间产物即用即固化 stash（`.workbuddy/release-portable-src/`），下游一律取固化源，异常留痕（WARN + `release-logs/anomaly.txt`）不阻断。
+- 提交纪律：精确 `git add` 具体文件；`.workbuddy/` 既有跟踪文件（如 memory/MEMORY.md）随更随提、新文件不入库；发版链产物（project.godot/RotkMyriad.sln/export_presets.cfg）勿混入功能提交。
 
 ## 复刻基准
 
