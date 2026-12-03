@@ -11,8 +11,10 @@
 #                       不提交、不推送、不创建 Release
 #
 # 环境（缺必填显式失败，不兜底默认）：
-#   GODOT_BIN    Godot mono console 可执行绝对路径（PATH 中无 godot 时必需）
-#   GITEE_TOKEN  gitee 个人访问令牌（Release 创建/上传/删除必需；--dry-run 除外；
+#   GODOT_BIN     Godot mono console 可执行绝对路径（PATH 中无 godot 时必需）
+#   SEVENZIP_BIN  7z.exe 可执行路径（便携整包打包；Gitee 附件单文件限 100MB，
+#                 exe 105MB 不可直传，故 7z 整包上传）
+#   GITEE_TOKEN   gitee 个人访问令牌（Release 创建/上传/删除必需；--dry-run 除外；
 #                亦兼容 GITEE_ACCESS_TOKEN）
 #
 # 纪律：
@@ -67,6 +69,10 @@ if [ -n "${GODOT_BIN:-}" ]; then GODOT="$GODOT_BIN"
 elif command -v godot >/dev/null 2>&1; then GODOT="godot"
 else die "GODOT_BIN 未设置且 PATH 中无 godot（需 Godot mono console 可执行）"; fi
 "$GODOT" --version >/dev/null 2>&1 || die "GODOT 不可执行: $GODOT"
+if [ -n "${SEVENZIP_BIN:-}" ]; then SEVENZIP="$SEVENZIP_BIN"
+elif command -v 7z >/dev/null 2>&1; then SEVENZIP="7z"
+else die "SEVENZIP_BIN 未设置且 PATH 中无 7z（便携整包打包必需）"; fi
+"$SEVENZIP" i >/dev/null 2>&1 || die "SEVENZIP 不可执行: $SEVENZIP"
 PY="$(command -v python || command -v python3 || true)"
 for t in dotnet curl git wix; do
   command -v "$t" >/dev/null 2>&1 || die "缺少工具: $t"
@@ -97,6 +103,7 @@ esac
 log "版本: $CUR → $NEW（BUMP=$BUMP）"
 EXE_NAME="rotk-myriad-${NEW}-win64.exe"
 MSI_NAME="rotk-myriad-${NEW}-win64.msi"
+PORTABLE_NAME="rotk-myriad-${NEW}-win64.7z"
 TAG="v${NEW}"
 
 # ---- 元数据（外部事实源）------------------------------------------------------
@@ -165,6 +172,24 @@ bash "$PROJ/scripts/build_msi.sh" --staged "$STAGE" --exe "$STAGE/$EXE_NAME" \
 [ -f "$STAGE/$MSI_NAME" ] || die "MSI 不存在"
 log "MSI 完成（$(du -h "$STAGE/$MSI_NAME" | cut -f1)）"
 
+# ---- 便携整包（7z：Gitee 附件单文件 100MB 硬限，exe ~105MB 不可直传）--------------
+# MSI 已建（安装布局=暂存根布局）；此处把 exe+pck+数据目录收进单层文件夹再整包，
+# 用户解压即得完整可运行目录。
+log "打包便携整包 → $PORTABLE_NAME"
+PKG_DIR="$STAGE/rotk-myriad-${NEW}-win64"
+rm -rf "$PKG_DIR"; mkdir -p "$PKG_DIR"
+mv "$STAGE/$EXE_NAME" "$PKG_DIR/"
+PCK_FILE="$(ls "$STAGE"/"${EXE_NAME%.exe}.pck" 2>/dev/null | head -1 || true)"
+[ -n "$PCK_FILE" ] && [ -f "$PCK_FILE" ] || die "未发现导出的 .pck 文件"
+mv "$PCK_FILE" "$PKG_DIR/"
+for d in "$STAGE"/data_*; do
+  [ -d "$d" ] && mv "$d" "$PKG_DIR/"
+done
+( cd "$STAGE" && "$SEVENZIP" a -t7z -mx=7 "$PORTABLE_NAME" "$(basename "$PKG_DIR")" ) \
+  >"$LOGS/7z.log" 2>&1 || { tail -20 "$LOGS/7z.log"; die "7z 整包失败"; }
+[ -f "$STAGE/$PORTABLE_NAME" ] || die "便携整包不存在"
+log "便携整包完成（$(du -h "$STAGE/$PORTABLE_NAME" | cut -f1)）"
+
 # ---- 本地链路终点（--dry-run）----------------------------------------------------
 if [ "$DRY" = "1" ]; then
   log "--dry-run：本地全链完成（四门禁/导出/冒烟/MSI），未提交、未推送、未发 Release"
@@ -202,9 +227,9 @@ REPO="${O_R##*/}"
 
 BODY="${PRODUCT_DESC}
 
-版本 ${NEW} · 制品：
-- ${EXE_NAME}（Windows x64 独立运行版，pck 内嵌）
-- ${MSI_NAME}（安装包，升级码 ${UPGRADE_CODE}）
+版本 ${NEW} · 制品（Windows x64）：
+- ${MSI_NAME}（安装包，升级码 ${UPGRADE_CODE}，安装后含开始菜单级程序）
+- ${PORTABLE_NAME}（绿色便携整包：exe + pck + 数据目录，解压即玩；Gitee 附件限 100MB，exe 直传超限故 7z 整包）
 
 数据链冒烟：${SMOKE_LINE}
 ${CHANGELOG_TOP:+最新变更：${CHANGELOG_TOP}}
@@ -238,12 +263,17 @@ except Exception:
 upload_asset() {
   local f="$1"
   log "上传制品 $(basename "$f")（$(du -h "$f" | cut -f1)）"
+  # Gitee v5 附件端点=attach_files（非 GitHub 风格 assets）；access_token 作表单字段；
+  # 单文件硬限 100MB（超限返回 400「文件大小已超出限制」）
+  local sz
+  sz="$(stat -c %s "$f" 2>/dev/null || stat -f %z "$f")"
+  [ "$sz" -le 104857600 ] || die "制品超 Gitee 单文件 100MB 硬限（$sz 字节）: $f"
   # Gitee v5 附件端点=attach_files（非 GitHub 风格 assets）；access_token 作表单字段
   curl -fsS -X POST "$API/repos/$OWNER/$REPO/releases/$RID/attach_files" \
     -F "access_token=$TOKEN" -F "file=@$f" >/dev/null || die "制品上传失败: $f"
 }
-upload_asset "$STAGE/$EXE_NAME"
 upload_asset "$STAGE/$MSI_NAME"
+upload_asset "$STAGE/$PORTABLE_NAME"
 
 # ---- 只保留最新版：删旧 Release + 旧 tag -----------------------------------------
 log "清理旧 Release（只保留最新版）"
@@ -274,7 +304,7 @@ fi
 log "完成 v${NEW}"
 cat <<EOF
   Release: https://gitee.com/$OWNER/$REPO/releases/$TAG
-  制品：  $EXE_NAME / $MSI_NAME
+  制品：  $MSI_NAME（安装包）/ $PORTABLE_NAME（便携整包）
   暂存：  $STAGE（日志 $LOGS）
   冒烟：  $SMOKE_LINE
   提交：  $(git -C "$ROOT" rev-parse --short HEAD)（已推送 gitee main）
