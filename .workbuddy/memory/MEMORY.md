@@ -15,7 +15,10 @@
 - **CL-51 教训（2026-12-03）**：冻结相位截图（_t=0）对运动方式变更有结构性盲区（sin(0)=0 恰同旧实现起步角 → 0.0000% 零差异）；运动/姿态类变更须多帧定量（PCA 主轴角+中心）或动态核对，有意 UI 变更一律 --ref 重建；各输入屏「确认键」语义须与 START 等价逐屏核对（P-07）。
 - **发版链已上线（2026-12-03）**：`rotk-myriad/scripts/release.sh` 一键链（GODOT_BIN/GITEE_TOKEN/SEVENZIP_BIN 三环境变量，缺显式失败；BUMP=none|patch|minor|major；`--dry-run` 彩排）。Gitee v5 附件端点=`POST /repos/{o}/{r}/releases/{id}/attach_files`（multipart `file`+`access_token`），**单文件硬限 100MB**（exe ~109MB 不可直传）→ MSI+7z 双制品；v0.1.0 已上线 Release 1400866（main=cb7fc70）。
 - **CL-55 教训（P-15）**：暂存 exe 曾在 wix 构建完成窗口（~130ms）被外部因素删除（实跑 2/2、受控 0/2，Defender 无事件，根因未定位）→ 发版链对暂存区不信任：中间产物即用即固化 stash（`.workbuddy/release-portable-src/`），下游一律取固化源，异常留痕（WARN + `release-logs/anomaly.txt`）不阻断。
+- **CL-58 教训（P-16，2026-12-04）**：工程结构变更（扁平化/目录更名/外部交付件迁移）必须同步跑 `tools/pathlint.py` 路径引用静态检查——死路径漏到运行期才炸。ROM 等外部交付件须归档进 `.rom-research/roms/`（gitignore 既有约定不入库），rom_config.json 一律引用 vault 副本，Desktop 路径只许出现在 provenance 注记。已接入 doc gate D7 项。
 - 提交纪律：精确 `git add` 具体文件；`.workbuddy/` 既有跟踪文件（如 memory/MEMORY.md）随更随提、新文件不入库；发版链产物（project.godot/RotkMyriad.sln/export_presets.cfg）勿混入功能提交。
+- **Python 侧读 rotk-myriad/data JSON 两坑（2026-12-04 census_gt.py 实证）**：① 引擎 ReadCommentHandling=Skip 容忍数据文件头 `// 注释行`，Python json 不容忍 → 自定义 load 剥离；② 数据表为 camelCase 键（引擎 PropertyNameCaseInsensitive 兼容），分析工具按 PascalCase 口径需转换。
+- **shell heredoc/内联 python 传中文正则易被转义损坏**（CL-58 迁移脚本踩坑两次）：中文正则一律用 ASCII 锚点+`[^'"]+` 通配；中文精确匹配用子串替换而非正则。
 
 ## 复刻基准
 
