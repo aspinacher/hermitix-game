@@ -7,5 +7,5 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ROOT="$(pwd)"
 ENGINE="/d/SoftWare/Godot_v4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe"
 
-tools/dev_env.sh dotnet build "$ROOT/rotk-myriad/game/RotkMyriad.csproj" | tail -3
-tools/dev_env.sh "$ENGINE" --headless --path "$ROOT/rotk-myriad/game" -- --selftest 2>&1 | tail -2
+tools/dev_env.sh dotnet build "$ROOT/rotk-myriad/RotkMyriad.csproj" | tail -3
+tools/dev_env.sh "$ENGINE" --headless --path "$ROOT/rotk-myriad" -- --selftest 2>&1 | tail -2
