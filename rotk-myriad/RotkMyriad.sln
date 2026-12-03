@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-32A7-9A6E-4B2A3B1E2C3D}") = "RotkMyriad", "RotkMyriad.csproj", "{75CD3003-DE7E-57A3-85B5-F681995114ED}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{75CD3003-DE7E-57A3-85B5-F681995114ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{75CD3003-DE7E-57A3-85B5-F681995114ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{75CD3003-DE7E-57A3-85B5-F681995114ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{75CD3003-DE7E-57A3-85B5-F681995114ED}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
