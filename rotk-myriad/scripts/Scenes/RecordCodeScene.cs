@@ -211,7 +211,11 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
         }
 
         // 键位提示（E：PC 移植必需；原作无键鼠，显示当前键位映射便于操作）
-        string hint = T2.T("input.confirm") + " 确认　" + T2.T("input.cancel") + " 取消　"
+        // CL-51：四位满后切换为「确认进入」提示——满码态 Confirm 已与 START 同效推进管理菜单，
+        // 明示可用键，避免用户不知按何键而卡在本屏（2026-12-03 报障的次生修复）。
+        string hint = _flow.CodeFull
+            ? T2.T("input.confirm") + " 确认进入　" + T2.T("input.menu") + " 菜单"
+            : T2.T("input.confirm") + " 确认　" + T2.T("input.cancel") + " 取消　"
                     + T2.T("input.menu") + " 菜单";
         var hz = font.GetStringSize(hint, HorizontalAlignment.Left, -1, 24);
         DrawString(font, new Vector2((Rules.ViewportW - hz.X) / 2f, 850), hint,

@@ -828,6 +828,19 @@ public static class SelfTest
             f.Press(GAct.Menu);
             return f.Cur == RecordFlow.Phase.Done && f.WantsNewGame;
         });
+        Check("CL-51 码录入满码后确认键与 START 同效推进（用户报障「输入记录码之后无法进入序章」复健）", () =>
+        {
+            // ① 四位取格中 Confirm 仍=取格（未满不提前推进）
+            var f = new RecordFlow();
+            f.Press(GAct.Confirm); f.Press(GAct.Confirm);          // → CodeEntry
+            for (int i = 0; i < 3; i++) f.Press(GAct.Confirm);     // 取 3 位
+            if (f.Cur != RecordFlow.Phase.CodeEntry || f.Code.Count != 3) return false;
+            // ② 第 4 位 Confirm = 取格（本次不推进）；满码态 Confirm = 推进管理菜单
+            f.Press(GAct.Confirm);
+            if (f.Cur != RecordFlow.Phase.CodeEntry || !f.CodeFull) return false;
+            f.Press(GAct.Confirm);
+            return f.Cur == RecordFlow.Phase.Menu && f.MenuIndex == 0;
+        });
         // ===== CL-28 宫殿形制：一眼可辨的宫殿（宏大对称/重檐/匾额/廊柱/御座中轴/南墙通道）=====
         // 依据档案 v1.1 §7（58 行×30 列）：中轴缝=14.5=(W-1)/2，御座/红毯/台阶/南通道全部骑缝居中
         // CL-39 期一（建筑正脸 R/C/B = 46 字符 FC 实证直搬）：rows2-16 正脸 256 格逐格比对普查网格；
@@ -1659,12 +1672,13 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;
             if (Rules.BlinkHalfPeriod != 16f / 60f) return false;
             // CL-47：标题版式三方案参数与 rules.json 逐一相符（含合法域零违例由 Rules.Errors 侧拦截）
-            // CL-49：宝剑重设计——贴图 48:256 更细长、剑柄居右起始、length 288、swordTop 按半长 144 重算
+            // CL-49：宝剑重设计——贴图 36:240 更细长、剑柄居右起始、length 288、swordTop 按半长 144 重算
+            // CL-51：旋转方式=绕自身中心有限幅度往复摆动（swayDeg），静止位姿水平横置、位置恒不动
             var tl = Rules.TitleLayout;
             if (tl.Scheme != 1) return false;
             if (tl.S1.MainSize != 120 || tl.S1.MainBaseline != 268 || tl.S1.SubSize != 76
                 || tl.S1.SubBaseline != 388 || tl.S1.SwordTop != 544 || tl.S1.SubInk != 0x30) return false;
-            if (tl.Sword.Length != 288f || tl.Sword.Cycle != 3f) return false;
+            if (tl.Sword.Length != 288f || tl.Sword.Cycle != 3f || tl.Sword.SwayDeg != 15f) return false;
             if (tl.S2.SegASize != 132 || tl.S2.SegABaseline != 268 || tl.S2.SegBSize != 96
                 || tl.S2.SegBDrop != 28 || tl.S2.SwordTop != 434 || tl.S2.SubInk != null) return false;
             if (tl.S3.SegASize != 132 || tl.S3.SegABaseline != 268 || tl.S3.SegBSize != 132

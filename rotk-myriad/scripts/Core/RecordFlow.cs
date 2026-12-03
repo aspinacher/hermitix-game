@@ -94,7 +94,14 @@ public sealed class RecordFlow
                     case GAct.Down: MoveCursor(0, 1); break;
                     case GAct.Left: MoveCursor(-1, 0); break;
                     case GAct.Right: MoveCursor(1, 0); break;
-                    case GAct.Confirm: PickCell(); break;
+                    case GAct.Confirm:
+                        // CL-51：四位满后确认键（A/Enter/Space）与 START 同效推进管理菜单。
+                        // 根因（2026-12-03 用户报障「输入记录码之后无法进入序章」）：本屏满码后仅 GAct.Menu(C)
+                        // 有响应，Confirm 在 PickCell 内被 CodeFull 静默吸收——PC 用户按 Enter 习惯推进即卡死，
+                        // 且与 P-07「START≡确认」在其余五确认屏已落地的口径不对称。未满时 Confirm 仍=取格。
+                        if (CodeFull) { MenuIndex = 0; Cur = Phase.Menu; }
+                        else PickCell();
+                        break;
                     case GAct.Cancel:
                         if (Code.Count > 0) Code.RemoveAt(Code.Count - 1);   // B=退格（E 假设，U-04 登记）
                         break;

@@ -12,9 +12,9 @@ namespace Wanxiang.Scenes;
 ///   1=两行式：主名「三国演义」上行呼吸 +「万象书」下行静态；
 ///   2=错落同行：「·万象书」降位缩小、随主名同相呼吸；
 ///   3=分色同行：「·万象书」同行同位、固定橙金（NES $27）不随呼吸。
-/// CL-48→CL-49：原毛笔笔触横线（title.brush）改为**横置旋转宝剑**（title.sword，CL-49 经用户两轮反馈定稿为
-/// 36×240 中式长剑贴图横置——细长直身/中央剑脊/椭圆扁镡/缠绳长茎/圆盘剑首，起始角=水平剑锋朝左、
-/// 剑柄居右，绕自身中心匀速旋转，周期走 rules title.layout.sword），替代原横线槽位。
+/// CL-48→CL-51：原毛笔笔触横线（title.brush）改为**横置宝剑**（title.sword，CL-49 经用户两轮反馈定稿为
+/// 36×240 中式长剑贴图横置——细长直身/中央剑脊/椭圆扁镡/缠绳长茎/圆盘剑首，静止位姿=水平剑锋朝左、
+/// 剑柄居右，替代原横线槽位；CL-51 旋转方式改为绕自身中心的有限幅度往复摆动——保持横线位姿、位置不动）。
 /// logo 文字走字体渲染，非自绘素材。原作无主菜单：按 START 直接进入登记记录 → 记录码环节。
 /// 布局基准=Rules.ViewportW×H（CL-30）。
 /// </summary>
@@ -89,7 +89,12 @@ public partial class TitleScene : Node2D
             // 剑柄（剑首）居右（-90°：贴图底朝向 +x）、剑锋朝左；粗细=长×宽高比 36/240
             float thick = lay.Sword.Length * swordTex.GetWidth() / (float)swordTex.GetHeight();
             var center = new Vector2(Rules.ViewportW * 0.5f, swordTop);
-            float angle = -Mathf.Pi * 0.5f + Mathf.Tau * (_t / lay.Sword.Cycle);
+            // CL-51：用户报「旋转方向错误，应该是剑在原地横线的方式不动，旋转」——多帧实测（PCA 主轴角）
+            // 旧实现为持续 360° 翻滚：剑身周期性竖起（帧间 -164°/60°/106°/151°），横置线状姿态不成立。
+            // 定稿口径：以水平横置（剑锋朝左/剑柄居右）为静止位姿，绕自身中心做**有限幅度往复旋转**
+            // （±swayDeg 正弦摆动）——位置恒不动、姿态始终近水平线（原横线笔触的替代语义不失）。
+            float angle = -Mathf.Pi * 0.5f
+                         + Mathf.DegToRad(lay.Sword.SwayDeg) * Mathf.Sin(Mathf.Tau * _t / lay.Sword.Cycle);
             DrawSetTransform(center, angle, Vector2.One);
             DrawTextureRect(swordTex, new Rect2(new Vector2(-thick * 0.5f, -lay.Sword.Length * 0.5f),
                                                  new Vector2(thick, lay.Sword.Length)), false);
