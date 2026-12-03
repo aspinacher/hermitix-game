@@ -11,6 +11,9 @@
 - 四重门禁：dotnet build → mono `--import`（引擎参数须在 `--` 前）→ selftest（`-- --selftest`，用户参数在 `--` 后）→ doc gate；全绿方可提交。
 - 门禁命令与既往坑见 `.workbuddy/交接说明_2026-11-30.md` §7.2 与 `.workbuddy/memory/2026-12-01.md` 环境备注。
 - 截图回归门禁仍阻塞（headless Godot GL 初始化后挂起，根因未定位）。
+- 缺陷经验库（CL-50 起建，`rotk-myriad/docs/缺陷经验库.md`）：七类 A–G，新卡开工前对照 §9 防线 + §10 检查清单。
+- **CL-51 教训（2026-12-03）**：冻结相位截图（_t=0）对运动方式变更有结构性盲区（sin(0)=0 恰同旧实现起步角 → 0.0000% 零差异）；运动/姿态类变更须多帧定量（PCA 主轴角+中心）或动态核对，有意 UI 变更一律 --ref 重建；各输入屏「确认键」语义须与 START 等价逐屏核对（P-07）。
+- 提交纪律：精确 `git add` 具体文件；`.workbuddy/` 不入库；发版链产物（project.godot/RotkMyriad.sln/export_presets.cfg）勿混入功能提交。
 
 ## 复刻基准
 
