@@ -13,7 +13,8 @@ public static class Sprites
 {
     /// <summary>
     /// 贴图原生尺寸约定（CL-29：贴图文件按此制作；绘制时由调用方传入目标边长，本类只拉伸显示）：
-    /// 角色头像 48×48、敌军立绘 140×140、瓦片/NPC 小人 60×60（=MapScene.Cell 原生格）。
+    /// 角色立绘 140×140（CL-56：九将由 48×48 胸像升为全身立绘，与敌军立绘同尺寸同口径）、
+    /// 瓦片/NPC 小人 60×60（=MapScene.Cell 原生格）。
     /// </summary>
 
     // ===== manifest key 贴图（intro.* / title.* 等 image 类登记项）=====
@@ -29,7 +30,8 @@ public static class Sprites
 
     // ===== 清单贴图（characters / npc_roles / tiles 内 path）=====
 
-    /// <summary>角色头像：48×48 原生 → size 边长正方形，topLeft=左上角。缺失返回 false。</summary>
+    /// <summary>角色立绘缩略呈像：size 边长正方形，topLeft=左上角。CL-56 前角色资产=48×48 头像；
+    /// CL-56 起=140×140 全身立绘（战斗界面按 120×120 缩略，名牌/兵力条叠在腰部，沿用 cl34_battle 实证版式）。缺失返回 false。</summary>
     public static bool Face(Node2D d, Vector2 topLeft, float size, string id)
     {
         var c = Assets.Character(id);
@@ -37,6 +39,22 @@ public static class Sprites
         var tex = Assets.Texture(Assets.Res(c.Path));
         if (tex == null) return false;
         d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(size, size)), false);
+        return true;
+    }
+
+    /// <summary>有名角色全身立绘（CL-56）：140×140 原生 → 以 cellTopLeft 所指瓦片格为基准，
+    /// 绘制高=Rules.FigureCells×cell（默认 1.25≈身体实高 1 格，内容占高 0.78-0.81×1.25≈0.98-1.01），
+    /// **底边对齐格底**（脚踩所在格）、**水平居中格心**（头探格顶 0.25 格）——FC 原作地图人物「一格高」风貌。
+    /// 缺失返回 false。</summary>
+    public static bool Figure(Node2D d, Vector2 cellTopLeft, float cell, string id)
+    {
+        var c = Assets.Character(id);
+        if (c == null) return false;
+        var tex = Assets.Texture(Assets.Res(c.Path));
+        if (tex == null) return false;
+        float side = Rules.FigureCells * cell;
+        var topLeft = new Vector2(cellTopLeft.X + (cell - side) * 0.5f, cellTopLeft.Y + cell - side);
+        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(side, side)), false);
         return true;
     }
 

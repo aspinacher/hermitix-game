@@ -1,6 +1,6 @@
 {
  "schema": "asset-generation-registry/v1",
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "//": "资产生成登记表（SSOT · 反硬编码）：全部在用/历史素材的生成提示词、参数、后处理与来历的唯一受版本管理落点。生图管道（.workbuddy/tools/comfy_gen.py / cl56_post.py）只读本表——新增/重生成素材=追加条目，零脚本改动。人读表格=本文件生成物 docs/素材生成登记表.md（禁手改）。字段与追加规范见 conventions。",
  "defaults": {
   "comfy": {
@@ -429,7 +429,7 @@
    "id": "caoCao_head48",
    "name": "曹操",
    "category": "character_enemy",
-   "path": "assets/characters/caoCao.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/caoCao.png",
    "size": [
     48,
     48
@@ -455,10 +455,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "cheZhou",
@@ -524,7 +529,7 @@
    "id": "dongZhuo_head48",
    "name": "董卓",
    "category": "character_enemy",
-   "path": "assets/characters/dongZhuo.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/dongZhuo.png",
    "size": [
     48,
     48
@@ -550,16 +555,21 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "guanYu_head48",
    "name": "关羽",
    "category": "character_enemy",
-   "path": "assets/characters/guanYu.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/guanYu.png",
    "size": [
     48,
     48
@@ -585,10 +595,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "huangJinZei",
@@ -714,7 +729,7 @@
    "id": "liuBei_head48",
    "name": "刘备",
    "category": "character_enemy",
-   "path": "assets/characters/liuBei.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/liuBei.png",
    "size": [
     48,
     48
@@ -740,16 +755,21 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "luBu_head48",
    "name": "吕布",
    "category": "character_enemy",
-   "path": "assets/characters/luBu.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/luBu.png",
    "size": [
     48,
     48
@@ -775,16 +795,21 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "luZhao_head48",
    "name": "路昭",
    "category": "character_enemy",
-   "path": "assets/characters/luZhao.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/luZhao.png",
    "size": [
     48,
     48
@@ -810,10 +835,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "lvFeng",
@@ -939,7 +969,7 @@
    "id": "xianDi_head48",
    "name": "献帝",
    "category": "character_enemy",
-   "path": "assets/characters/xianDi.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/xianDi.png",
    "size": [
     48,
     48
@@ -965,10 +995,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "yuanShu",
@@ -1034,7 +1069,7 @@
    "id": "zhangFei_head48",
    "name": "张飞",
    "category": "character_enemy",
-   "path": "assets/characters/zhangFei.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/zhangFei.png",
    "size": [
     48,
     48
@@ -1060,10 +1095,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "zhangXun",
@@ -1099,7 +1139,7 @@
    "id": "zhuLing_head48",
    "name": "朱灵",
    "category": "character_enemy",
-   "path": "assets/characters/zhuLing.png（文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw）",
+   "path": "assets/characters/zhuLing.png",
    "size": [
     48,
     48
@@ -1125,10 +1165,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "48×48 胸像被 140×140 全身立绘（本地 ComfyUI）取代，文件中 asset 被覆盖"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "depot",
@@ -1349,7 +1394,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1365,10 +1410,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "bridge",
@@ -1409,7 +1459,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1425,10 +1475,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "door",
@@ -1469,7 +1524,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1485,10 +1540,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "gate",
@@ -1559,7 +1619,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1575,10 +1635,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "mountain",
@@ -1619,7 +1684,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1635,10 +1700,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "pillar",
@@ -1649,7 +1719,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1665,10 +1735,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "road",
@@ -1739,7 +1814,7 @@
     60,
     60
    ],
-   "status": "active",
+   "status": "superseded",
    "origin": "imagegen_cloud",
    "generation": {
     "engine": "imagegen_cloud",
@@ -1755,10 +1830,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-39 期二",
+     "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "tree",
@@ -1944,7 +2024,7 @@
    "id": "brush",
    "name": "标题笔触",
    "category": "title",
-   "path": "assets/title/brush.png（已移除）",
+   "path": "assets/title/brush.png",
    "size": [
     904,
     12
@@ -1968,10 +2048,15 @@
      "date": "2026-12-03",
      "cl": "CL-48",
      "change": "宝剑重设计定稿：中式长剑取代笔触横线，assets/title/sword.png 上位"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-58",
+     "change": "已移除"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-04"
   },
   {
    "id": "fcTile_80_g0",

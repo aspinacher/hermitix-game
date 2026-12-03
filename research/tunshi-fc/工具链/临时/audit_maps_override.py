@@ -1,7 +1,11 @@
 # audit_maps override check: tile_bank=0x36 cells vs $6320 override table (PRG 0x65330)
 import csv
 base = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps/'
-rom = open('D:/Desktop/吞食天地2 诸葛孔明传.nes', 'rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), 'rb').read()
 
 cells36 = [(int(r['col_0D']), int(r['row_0F']), int(r['block_index']))
            for r in csv.DictReader(open(base + 'world-grid.csv', encoding='utf-8'))

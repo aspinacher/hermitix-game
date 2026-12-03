@@ -82,3 +82,14 @@ _backup/**/tools/vendor/
 
 # ROM 渲染裁剪（原版提取物，同跑测规则不入库）
 research/tunshi-fc/工具链/临时/crops/
+
+# ===== 核查中间产物（可复现，不入库）：统计脚本输出的 json/bin 数据落盘 =====
+research/tunshi-fc/调查档案/临时/*.json
+research/tunshi-fc/调查档案/临时/*.bin
+research/tunshi-fc/调查档案/临时/fixed-cover.txt
+
+# 跑测输出（核查中间产物：txt/glob 帧序列，可复现不入库）
+research/tunshi-fc/调查档案/跑测/*.txt
+
+# ===== 作废方向遗留（修仙版 xiuxian-reference，用户裁决 2026-11-29 保留备查）=====
+# 注意：目录仍受版本管理（历史快照），默认路径检查面不含它；勿加 ignore 规则（无效且误导）

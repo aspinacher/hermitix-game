@@ -30,7 +30,11 @@
 """
 import csv, os, collections
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/工具链/临时/repro_out'
 
 raw = open(ROM, 'rb').read()

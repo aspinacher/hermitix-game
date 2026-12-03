@@ -22,7 +22,7 @@ public sealed class AssetEntry
 
 /// <summary>
 /// 人物素材条目（characters.json）：贴图驱动（CL-29 起不再有程序化配方）。
-/// path=贴图相对路径（约定 assets/characters/<id>.png，头像 48×48 / 立绘 140×140 原生）。
+/// path=贴图相对路径（约定 assets/characters/<id>.png，CL-56 起角色资产统一 140×140 全身立绘原生）。
 /// category=general|monster|npc（语义分类，不影响渲染）。
 /// </summary>
 public sealed class CharacterDef

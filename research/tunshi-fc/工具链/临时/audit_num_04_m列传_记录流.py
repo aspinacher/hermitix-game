@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 # audit_num_04: 名将列传 + 页36/37 记录流 + 初始阵容名字槽 + BanG1NIN& 定位
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 d=open(ROM,'rb').read()
 # ---------- 字形号 -> 汉字 ----------
 import csv

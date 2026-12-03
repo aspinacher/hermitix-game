@@ -22,9 +22,9 @@ romtool.py — FC《吞食天地2 诸葛孔明传》ROM 结构层取证工具（
 """
 import argparse, csv, json, collections, os
 
-ROM_DEFAULT = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-DATA_DIR_DEFAULT = r'D:/workspace/hermitix-game/吞食复刻/数据表'
-DOC_DIR_DEFAULT = r'D:/workspace/hermitix-game/吞食复刻/调查档案'
+import romcfg
+DATA_DIR_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '数据表')  # 自定位：工具链/../数据表（旧 吞食复刻/数据表 死路径）
+DOC_DIR_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '调查档案')  # 自定位：工具链/../调查档案（旧 吞食复刻/调查档案 死路径）
 
 PRG_BANK = 0x4000
 FIX_LO = 0xC000
@@ -301,13 +301,14 @@ def classify(m):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--rom', default=ROM_DEFAULT)
+    ap.add_argument('--rom', default=None, help='ROM 键名(replica/original)或完整路径；缺省用 rom_config.json 默认')
     ap.add_argument('--datadir', default=DATA_DIR_DEFAULT)
     ap.add_argument('--docdir', default=DOC_DIR_DEFAULT)
     args = ap.parse_args()
     os.makedirs(args.datadir, exist_ok=True)
     os.makedirs(args.docdir, exist_ok=True)
 
+    args.rom = romcfg.resolve_rom(args.rom)
     raw = open(args.rom, 'rb').read()
     size = len(raw)
     sha = __import__('hashlib').sha256(raw).hexdigest()

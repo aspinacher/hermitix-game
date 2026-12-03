@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 # audit_num_03: page 0x22 (十进制34, 16KB bank17 后半) 区域核对：兵法表 + 四段默认数据 + 6 码
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 d=open(ROM,'rb').read()
 def show(name,off,n=48):
     b=d[off:off+n]

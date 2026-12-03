@@ -2,8 +2,12 @@
 """生成 数据表/角色/fontB-identity.csv —— 字库B(页66) 跨库精确匹配 + 位图判读"""
 import csv, os, collections
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT = r'D:/workspace/hermitix-game/吞食复刻/数据表/角色/fontB-identity.csv'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/数据表/角色/fontB-identity.csv'
 data = open(ROM, 'rb').read()
 
 FB_BASE = 0x84210      # 字库B 记录块起点（页66 + 0x210）

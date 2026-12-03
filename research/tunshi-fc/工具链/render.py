@@ -92,10 +92,30 @@ def render_nt(nes, page, scale=1):
                  lambda ci, pi=pal_idx: _pal_color(nes, pi, ci), scale)
     return W, H, bytes(dst)
 
-def compose_screen(nes, scale=1):
-    """合成 32x30 可见画面：scroll_x/scroll_y + 镜像模式决定窗口位置。"""
+def _put_ci(dst, ci_buf, dw, dh, ox, oy, tile_rows, color_fn, scale=1):
+    """背景瓦片上屏：rgb 写 dst（已缩放坐标），同时把 8x8 色号按未缩放坐标记入 ci_buf。
+    ci_buf 供精灵优先级/透明判定（值与像素位置 = py*256+px 对齐）。"""
+    for r in range(8):
+        y0 = oy + r * scale
+        if y0 < 0 or y0 + scale > dh:
+            continue
+        for c in range(8):
+            x0 = ox + c * scale
+            if x0 < 0 or x0 + scale > dw:
+                continue
+            ci = tile_rows[r][c]
+            rgb = bytes(color_fn(ci))
+            for yy in range(scale):
+                p = ((y0 + yy) * dw + x0) * 3
+                dst[p:p + scale * 3] = rgb * scale
+            # 整个 scale 块 = 同一个未缩放像素，只记一条色号
+            ci_buf[(y0 // scale) * 256 + (x0 // scale)] = ci
+
+def compose_screen(nes, scale=1, sprites=True):
+    """合成 32x30 可见画面：scroll_x/scroll_y + 镜像模式决定窗口位置；默认含 OAM 精灵。"""
     W, H = 32 * 8 * scale, 30 * 8 * scale
     dst = bytearray(W * H * 3)
+    bgci = bytearray(256 * 240)   # 未缩放背景色号（0=底色/透明），精灵 behind-bg 判定用
     pt = 0x1000 if (nes.ctrl & 0x10) else 0x0000   # 背景图案表（$2000 bit4）
     sx, sy = nes.scroll_x, nes.scroll_y
     for ty in range(30):
@@ -118,9 +138,62 @@ def compose_screen(nes, scale=1):
             shift = (4 if (nty & 2) else 0) + (2 if (ntx & 2) else 0)
             pal_idx = (attr_b >> shift) & 3
             rows = tile_pixels(nes.chrram, t, pt)
-            _put(dst, W, H, tx * 8 * scale, ty * 8 * scale, rows,
-                 lambda ci, pi=pal_idx: _pal_color(nes, pi, ci), scale)
+            _put_ci(dst, bgci, W, H, tx * 8 * scale, ty * 8 * scale, rows,
+                    lambda ci, pi=pal_idx: _pal_color(nes, pi, ci), scale)
+    if sprites:
+        _compose_sprites(nes, dst, bgci, W, H, scale)
     return W, H, bytes(dst)
+
+def _compose_sprites(nes, dst, bgci, W, H, scale=1):
+    """按 2C02 规则合成 64 个 OAM 精灵：
+    - 8x8 / 8x16（ctrl bit5）尺寸；8x16 图案表由 tile 低位选（t&1）
+    - 调色板 4+(at&3)；at bit6/7 = 水平/垂直翻转；at bit5 = 位于背景下之后
+    - ci==0 透明跳过（不污染背景）；y>=0xEF 视为隐藏；低 OAM 序号优先
+    """
+    sp_solid = bytearray(256 * 240)   # 精灵已占像素（低序号优先）
+    big = bool(nes.ctrl & 0x20)
+    ph = 16 if big else 8
+    st = 0x1000 if (nes.ctrl & 0x08) else 0x0000   # 8x8 图案表（$2000 bit3）
+    for i in range(64):
+        sy = nes.oam[i * 4]; t = nes.oam[i * 4 + 1]
+        at = nes.oam[i * 4 + 2]; sx = nes.oam[i * 4 + 3]
+        if sy >= 0xEF:
+            continue
+        pal_idx = (at & 3) + 4
+        behind = bool(at & 0x20)
+        hf = bool(at & 0x40); vf = bool(at & 0x80)
+        if big:
+            pt = 0x1000 if (t & 1) else 0x0000
+            top = tile_pixels(nes.chrram, t & 0xFE, pt)
+            bot = tile_pixels(nes.chrram, (t & 0xFE) | 1, pt)
+        else:
+            top = tile_pixels(nes.chrram, t, st)
+            bot = None
+        for vis_r in range(ph):
+            src_r = (ph - 1 - vis_r) if vf else vis_r
+            rows = bot if (src_r >= 8) else top
+            r = src_r & 7
+            py = sy + 1 + vis_r          # OAM Y 有 +1 偏移（硬件行为）
+            if py >= 240:
+                continue
+            for c in range(8):
+                src_c = (7 - c) if hf else c
+                ci = rows[r][src_c]
+                if ci == 0:
+                    continue
+                px = sx + c
+                if px >= 256:
+                    continue
+                if behind and bgci[py * 256 + px] != 0:
+                    continue
+                if sp_solid[py * 256 + px]:
+                    continue
+                sp_solid[py * 256 + px] = 1
+                rgb = bytes(_pal_color(nes, pal_idx, ci))
+                x0, y0 = px * scale, py * scale
+                for yy in range(scale):
+                    p = ((y0 + yy) * W + x0) * 3
+                    dst[p:p + scale * 3] = rgb * scale
 
 def chr_tilesheet(nes, scale=1):
     """256 个 8x8 瓦片 → 16 列 x 16 行（128*scale x 128*scale）"""

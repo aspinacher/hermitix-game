@@ -771,8 +771,8 @@ private void Formation()
             if (p.X < -_cell || p.Y < -_cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
             if (npc.Face.Length > 0)
             {
-                // CL-29：有名有姓角色=characters.json 贴图（48×48 → 有效格）
-                Sprites.Face(this, p + new Vector2(6 * _zoom, -26 * _zoom), _cell, npc.Face);
+                // CL-56：有名角色=characters.json 全身立绘（140×140；Figure 底部锚定：脚踩本格、头探格顶 0.25 格）
+                Sprites.Figure(this, p, _cell, npc.Face);
             }
             else
             {
@@ -783,9 +783,9 @@ private void Formation()
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(_cell * 0.5f, -6f), tag, font);
         }
 
-        // 玩家（characters.json 贴图 48×48 → 有效格）
+        // 玩家（CL-56：characters.json 全身立绘 140×140 → Figure 底部锚定，脚踩所在格）
         var pp = PlayerPixel() - off;
-        Sprites.Face(this, pp + new Vector2(0, -4), _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+        Sprites.Figure(this, pp, _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
 
         // CL-41：视野调整瞬显（[ ] 调整后 camera.zoomHintSec 内，顶端居中显示当前倍率；无 HUD 常驻）
         if (_zoomHint > 0f)

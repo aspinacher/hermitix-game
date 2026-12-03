@@ -1,7 +1,11 @@
 # B9 收口：0x36 格 → bank0x38 运行时视图缺口确认（哪些 (0x38,block) 行在 CSV 缺失）
 import csv
 base = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps/'
-rom = open('D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'),'rb').read()
 cells36 = [(int(r['col_0D']),int(r['row_0F']),int(r['block_index']))
            for r in csv.DictReader(open(base+'world-grid.csv',encoding='utf-8'))
            if int(r['tile_bank_8kb'])==0x36]

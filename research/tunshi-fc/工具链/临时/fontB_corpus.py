@@ -2,8 +2,12 @@
 """字库记录语料库构建 + 字库B 跨库精确匹配 (只读 ROM，只写输出 CSV/MD)"""
 import csv, os, json, hashlib, collections
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT_DIR = r'D:/workspace/hermitix-game/吞食复刻'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+OUT_DIR = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))  # research/tunshi-fc/（旧项目根已更名 research/tunshi-fc，自定位防再断）
 data = open(ROM, 'rb').read()
 assert len(data) == 16 + 640 * 1024, len(data)
 print('ROM size', len(data), 'PRG', hex(16))

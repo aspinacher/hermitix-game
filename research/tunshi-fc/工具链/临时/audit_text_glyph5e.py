@@ -1,5 +1,9 @@
 # B4 收口：0x5E 字形位图重渲（TL/BL/TR/BR 四象限 2bpp ASCII 化）供目视终裁
-raw = open(r"D:/Desktop/吞食天地2 诸葛孔明传.nes","rb").read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),"rb").read()
 base = 0x1D810 + 0x5E*32   # 主字库 PRG 偏移；文件偏移 = PRG+0x10
 def render(b):
     out=[]

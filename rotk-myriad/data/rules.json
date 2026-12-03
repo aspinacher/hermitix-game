@@ -1,11 +1,13 @@
 {
-  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏 / camera 相机视野（CL-41 运行时 [ ] 调整：域/步长/按住重复/提示时长） / text 文本节奏 / title 标题动画与版式（CL-47 三方案：scheme 1 两行式 / 2 错落同行 / 3 分色同行，--title-scheme=N 用户参数可覆盖，裁定后瘦身为单一方案） / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
+  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏与图元（CL-56 figureCells=有名角色全身立绘占格高度倍率，底边对齐格底） / camera 相机视野（CL-41 运行时 [ ] 调整：域/步长/按住重复/提示时长） / text 文本节奏 / title 标题动画与版式（CL-47 三方案：scheme 1 两行式 / 2 错落同行 / 3 分色同行，--title-scheme=N 用户参数可覆盖，裁定后瘦身为单一方案） / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
   "viewport": {
     "w": 1440,
     "h": 900
   },
   "map": {
-    "moveTime": 0.15
+    "moveTime": 0.15,
+    "//": "CL-56：figureCells=有名角色全身立绘（140×140 资产，内容占高约 0.78-0.81）占格高度倍率——绘制高=figureCells×有效格、底边对齐格底（脚踩所格）、水平居中格心；1.25≈身体实高 1 格（头探格顶 0.25 格，御座/大殿自然构图，原作地图人物「一格高」风貌）",
+    "figureCells": 1.25
   },
   "camera": {
     "zoomMin": 0.5,

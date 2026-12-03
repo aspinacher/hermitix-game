@@ -2,7 +2,7 @@
 """cl38_final_cmp.py — CL-38 御座 FC 直搬端到端保真定格测定（v3 定版）。
 
 口径（CL-38 定版，2026-12-02）：
-  - 基准：tools/out/cl38_map/direct_throne_block.png（120x240，FC 御座 16x32 逐格 7.5x NEAREST 直搬）
+  - 基准：.workbuddy/tools/out/cl38_map/direct_throne_block.png（120x240，FC 御座 16x32 逐格 7.5x NEAREST 直搬）
   - 对象：.workbuddy/shots/cl36/palace_throne.png（CL-38 资产重拍截图，1409x881）
   - 几何：宫殿 view.zoom=1.5 → 有效格 90px（MapScene.Cell 60 x zoom）；视口 1440x900，
           截图 1409x881 = x0.9785；御座 cols14-15 rows6-9 世界 rect (1260,540)-(1440,900)，

@@ -11,6 +11,7 @@ script 条目: frame:buttons[:hold帧]，省略 hold=常按；同帧多键用 + 
 import argparse, os, sys, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nesemu import NES, load_rom
+import romcfg
 
 BTN = {'A':1,'B':2,'SELECT':4,'START':8,'UP':16,'DOWN':32,'LEFT':64,'RIGHT':128}
 
@@ -37,7 +38,7 @@ def parse_script(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+    ap.add_argument('--rom', default=None, help='ROM 键名(replica/original)或完整路径；缺省用 rom_config.json 默认')
     ap.add_argument('--frames', type=int, default=120)
     ap.add_argument('--script', default='')
     ap.add_argument('--outdir', required=True)
@@ -48,6 +49,7 @@ def main():
 
     import render
     os.makedirs(args.outdir, exist_ok=True)
+    args.rom = romcfg.resolve_rom(args.rom)
     raw = open(args.rom, 'rb').read()
 
     snaps = set()

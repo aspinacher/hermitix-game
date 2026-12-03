@@ -390,7 +390,8 @@ public partial class BattleScene : Node2D
             return;
         }
 
-        // 立绘（CL-29：贴图文件驱动——我军头像 48×48、敌军立绘 140×140；缺失记 Assets.Missing 不代码自绘）
+        // 立绘（CL-56：贴图文件驱动——我军/敌军角色资产统一 140×140 全身立绘；我军按 120×120 缩略呈像，
+// 名牌/兵力条叠在腰部（cl34_battle 实证版式延续）；敌军 140×140 全尺寸。缺失记 Assets.Missing 不代码自绘）
         if (b.IsPlayer)
         {
             Sprites.Face(d, new Vector2(c.X - 60f, c.Y - 74f), 120f, b.Id);

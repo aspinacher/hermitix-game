@@ -1,7 +1,11 @@
 # audit_maps final checks: read-only
 import csv, struct, os
 base = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps/'
-rom = open('D:/Desktop/吞食天地2 诸葛孔明传.nes', 'rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), 'rb').read()
 
 cells = {(int(r['tile_bank_8kb']), int(r['block_index'])) for r in csv.DictReader(open(base + 'world-grid.csv', encoding='utf-8'))}
 print('grid cells: 4096 distinct (tile_bank,block_index):', len(cells))

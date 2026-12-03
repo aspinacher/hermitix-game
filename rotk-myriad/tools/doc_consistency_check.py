@@ -14,6 +14,8 @@
   D5  i18n 对称：存在多语言 json 时键集必须一致（当前仅 zh_cn，Q-15 裁决后启用）
   D6  占位符元数一致（CL-19）：T("k", 实参...) 实参个数与键值 {n} 占位符个数相同，
       且占位符索引从 0 连续；不一致即 FAIL（string.Format 错参/花括号泄漏防线）
+  D7  路径引用活路（CL-58）：外置 pathlint.py 扫活跃面所有 D:/... 与顶层目录相对引用，
+      断裂即 FAIL（防"文件不存在/目录输出错了"复发；写出目标/通配/待建/历史归档已抑制误报）
 
 退出码 0 = 全绿。用法：python tools/doc_consistency_check.py（cwd=rotk-myriad）
 """
@@ -154,7 +156,26 @@ def load_langs():
     return langs
 
 
+def run_pathlint():
+    """D7：路径引用静态检查（外置 tools/pathlint.py，CL-58）。
+    失败返回 (ok, output) 由调用方登记。"""
+    ws_root = os.path.dirname(ROOT)                             # rotk-myriad/ → 工作区根
+    pl = os.path.join(ws_root, 'tools', 'pathlint.py')
+    if not os.path.isfile(pl):
+        return False, 'D7 pathlint 缺失：%s' % pl
+    import subprocess
+    r = subprocess.run([sys.executable, pl, '--root', ws_root],
+                       capture_output=True, text=True, encoding='utf-8')
+    head = chr(10).join(l for l in r.stdout.splitlines() if l.strip())[:1500]
+    return r.returncode == 0, head
+
+
 def main():
+    # D7 路径引用活路（先于文档检查跑：结构类断裂 FAIL 时其余项仍照常评估）
+    ok, out = run_pathlint()
+    if not ok:
+        fail('D7 路径引用断裂（详见下）:' + chr(10) + out)
+
     # D1 文档骨架
     for name in ('游戏总纲.md', '文档地图.md', '06-变更日志.md'):
         p = os.path.join(DOCS, name)

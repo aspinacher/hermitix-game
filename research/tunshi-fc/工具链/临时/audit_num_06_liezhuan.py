@@ -2,8 +2,12 @@
 import csv
 import io
 
-ROM = 'D:/Desktop/吞食地层2 诸葛孔明传.nes'
-ROM = 'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+ROM = romcfg.resolve_rom('original')
 ROOT = 'D:/workspace/hermitix-game/research/tunshi-fc'
 d = open(ROM, 'rb').read()
 

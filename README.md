@@ -10,5 +10,5 @@
 
 - 公共要求：[docs/00-公共游戏开发要求.md](docs/00-公共游戏开发要求.md)
 - 取证工程总纲：[research/tunshi-fc/README.md](research/tunshi-fc/README.md)
-- 游戏发版：**v0.1.0 已上线**（2026-12-03，main=3e0b703）——[gitee Release v0.1.0](https://gitee.com/aspinacher/hermitix-game/releases/v0.1.0) 提供 MSI 安装包 + 7z 便携整包双制品（Windows x64）；一键发版链见 `rotk-myriad/scripts/release.sh`
-- 仓库：gitee.com/aspinacher/hermitix-game（主分支 main；可运行节点即时提交，见 rotk-myriad/docs/运营/开发流程.md）
+- 游戏发版：**v0.1.0 已上线**（2026-12-03，main=636e1c6）——[gitee Release v0.1.0](https://gitee.com/aspinacher/hermitix-game/releases/v0.1.0) 提供 MSI 安装包 + 7z 便携整包双制品（Windows x64）；一键发版链见 `rotk-myriad/scripts/release.sh`
+- 仓库：gitee.com/aspinacher/hermitix-game（主分支 main；可运行节点即时提交，见 rotk-myriad/docs/07-研发流程与信息沉淀规范.md）

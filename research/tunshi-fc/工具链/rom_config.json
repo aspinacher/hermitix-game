@@ -1,0 +1,19 @@
+{
+  "schema": "toolchain-rom-config/v2",
+  "default_rom": "replica",
+  "vault_dir": "D:/workspace/hermitix-game/.rom-research/roms",
+  "roms": {
+    "replica": {
+      "path": "D:/workspace/hermitix-game/.rom-research/roms/吞食天地2 诸葛孔明传复刻版.nes",
+      "md5": "246c7d749a5ca16649656bccdda71b38",
+      "source": "D:/Desktop/吞食天地2 诸葛孔明传复刻版.nes",
+      "note": "复刻基准 ROM（hack by issimoer，用户 2026-12-03 指定为复刻参考）。2026-12-03 由 Desktop 归档至 vault_dir——Desktop 交付件曾丢失过一次（原版），配置一律引用工作区内 vault 副本，md5 为漂移闸门：用户若在 Desktop 更新复刻版，重归档并更新本 md5。"
+    },
+    "original": {
+      "path": "D:/workspace/hermitix-game/.rom-research/roms/吞食天地2 诸葛孔明传.nes",
+      "md5": "5291eb7b442ad74c5c4955e1e3f99bd4",
+      "source": "Desktop 同名交付件（2026-12-03 已从 Desktop 消失，本副本抢救自 Trae 附件临时目录，md5 校验一致后归档）",
+      "note": "未 hack 的原版 FC ROM（终极实证源，机制考据优先）"
+    }
+  }
+}

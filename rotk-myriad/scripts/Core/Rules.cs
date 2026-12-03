@@ -43,7 +43,11 @@ public static class Rules
     }
 
     public sealed class ViewportDef { public int W { get; set; } = 1440; public int H { get; set; } = 900; }
-    public sealed class MapRuleDef { public float MoveTime { get; set; } = 0.15f; }
+    /// <summary>地图节奏与图元（CL-30 搬家 / CL-56 图元外置）。<para/>
+    /// FigureCells=有名角色全身立绘占格高度倍率（CL-56）：140×140 立绘内容占高约 0.78-0.81，
+    /// 取 1.25 使身体实高≈1 格（脚踩格底、头探格顶 0.25 格）——原作地图人物「一格高」风貌，
+    /// 御座/大殿立绘探入上方格亦成自然构图（Sprites.Figure 消费本键）。</summary>
+    public sealed class MapRuleDef { public float MoveTime { get; set; } = 0.15f; public float FigureCells { get; set; } = 1.25f; }
     /// <summary>相机视野（CL-41）：地图 view.zoom 合法域=运行时 [ ] 调整域；步长/按住重复/提示时长驱动 MapScene。</summary>
     public sealed class CameraRuleDef
     {
@@ -162,6 +166,7 @@ public static class Rules
     {
         if (r.Viewport.W <= 0 || r.Viewport.H <= 0) Errors.Add("规则 viewport 非正");
         if (r.Map.MoveTime <= 0) Errors.Add("规则 map.moveTime ≤0");
+        if (r.Map.FigureCells <= 0) Errors.Add("规则 map.figureCells ≤0");
         if (r.Camera.ZoomMin <= 0 || r.Camera.ZoomMax <= 0 || r.Camera.ZoomMin >= r.Camera.ZoomMax) Errors.Add("规则 camera.zoom 域非法（min 须 >0 且 < max）");
         if (r.Camera.ZoomStep <= 0) Errors.Add("规则 camera.zoomStep ≤0");
         if (r.Camera.ZoomRepeatSec <= 0) Errors.Add("规则 camera.zoomRepeatSec ≤0");
@@ -216,6 +221,7 @@ public static class Rules
     public static int ViewportW => Def().Viewport.W;
     public static int ViewportH => Def().Viewport.H;
     public static float MoveTime => Def().Map.MoveTime;
+    public static float FigureCells => Def().Map.FigureCells;
         public static float CameraZoomMin => Def().Camera.ZoomMin;
         public static float CameraZoomMax => Def().Camera.ZoomMax;
         public static float CameraZoomStep => Def().Camera.ZoomStep;

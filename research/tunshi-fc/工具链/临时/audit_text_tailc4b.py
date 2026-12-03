@@ -1,5 +1,9 @@
 # C4 收口（二）：467 的原始口径复算 —— 复核 pg36_37_records.py 的 rec_ranges 计数规则
-raw = open(r"D:/Desktop/吞食天地2 诸葛孔明传.nes","rb").read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),"rb").read()
 cov = raw[0x6E0F0:0x6FD25]      # 原脚本口径 stream（STREAM_CPU_HI=0x9D15）
 full = raw[0x6E0F0:0x6FD60]     # lead 口径整段
 def parts(buf):

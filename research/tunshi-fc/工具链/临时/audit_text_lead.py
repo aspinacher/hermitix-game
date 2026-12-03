@@ -7,7 +7,11 @@ import os
 import sys
 from collections import Counter
 
-ROM = "D:/Desktop/吞食天地2 诸葛孔明传.nes"
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # research/tunshi-fc
 OUT = os.path.join(ROOT, "工具链", "临时", "audit_text_lead_report.txt")
 

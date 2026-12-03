@@ -18,7 +18,11 @@ from nesemu import NES
 from play import parse_script
 import render
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 STATES = os.path.join(os.path.dirname(_HERE), '调查档案', '跑测', 'states')
 os.makedirs(STATES, exist_ok=True)
 

@@ -11,12 +11,13 @@
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nesemu import NES
+import romcfg
 import render
 from play import parse_script
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+    ap.add_argument('--rom', default=None, help='ROM 键名(replica/original)或完整路径；缺省用 rom_config.json 默认')
     ap.add_argument('--frames', type=int, required=True)
     ap.add_argument('--script', default='')
     ap.add_argument('--rows', default='all', help='行对列表: "10-11,20-21" 或 all')
@@ -25,6 +26,7 @@ def main():
     ap.add_argument('--blank', type=int, default=0x0A)
     args = ap.parse_args()
 
+    args.rom = romcfg.resolve_rom(args.rom)
     raw = open(args.rom, 'rb').read()
     nes = NES(raw, trace=False)
     nes.btn_script = parse_script(args.script)

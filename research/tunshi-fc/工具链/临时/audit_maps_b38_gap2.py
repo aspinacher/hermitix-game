@@ -2,7 +2,11 @@
 import csv
 
 base = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps/'
-rom = open('D:/Desktop/吞食天地2 诸葛孔明传.nes', 'rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), 'rb').read()
 
 
 def blk_bytes(bank, idx, n=128):

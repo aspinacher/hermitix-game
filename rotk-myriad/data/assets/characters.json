@@ -1,6 +1,6 @@
 [
   {
-    "//": "人物素材清单（CL-29 贴图化）：id/分类/贴图路径。渲染=加载贴图（assets/characters/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。头像 48×48 原生（我军/有名 NPC），立绘 140×140 原生（敌军）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。",
+    "//": "人物素材清单（CL-29 贴图化 → CL-56 全身立绘化）：id/分类/贴图路径。渲染=加载贴图（assets/characters/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。CL-56：九将由 48×48 头像升为 140×140 全身立绘（与敌军同尺寸同口径；地图 Figure 底部锚定，figureCells=1.25）。生成提示词/种子/参数见 data/assets/generation_registry.json（SSOT）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。",
     "id": "liuBei",
     "name": "刘备",
     "category": "general",

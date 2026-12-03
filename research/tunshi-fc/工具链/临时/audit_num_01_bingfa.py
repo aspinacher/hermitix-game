@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 # audit_num_01: 兵法表回验（角色方案 §4：bank17 $9BA2（60-127）+ $9D32（60-79）共60条）
 import sys
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # 工具链/
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 d=open(ROM,'rb').read()
 def f8(page, cpu):   # 8KB 页 page 映射 CPU $8000-$9FFF
     return page*0x2000 + (cpu-0x8000) + 0x10

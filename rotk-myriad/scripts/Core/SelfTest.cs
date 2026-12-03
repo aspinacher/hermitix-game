@@ -1670,6 +1670,8 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             if (Rules.Errors.Count > 0) return false;
             if (Rules.ViewportW != 1440 || Rules.ViewportH != 900) return false;
             if (Rules.MoveTime != 0.15f) return false;
+            // CL-56：有名角色全身立绘占格高度倍率（140×140 资产内容占高 0.78-0.81 × 1.25 ≈ 身体实高 1 格）
+            if (Rules.FigureCells != 1.25f) return false;
             if (Rules.CharsPerSecond != 42f || Rules.PageHold != 1.1f) return false;
             if (Rules.SpeedScale.Count != 3 || Rules.SpeedScale[0] != 0.5f || Rules.SpeedScale[1] != 1f || Rules.SpeedScale[2] != 1.8f) return false;
             if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;

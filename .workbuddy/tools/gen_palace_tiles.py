@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """gen_palace_tiles.py — 宫殿修复新增瓦片贴图生成器（CL-36，决策方案A/CB/房舍同批落地）。
 
-产出（rotk-myriad/data/assets/tiles/，60x60 原生，横向无缝可平铺；色码全部取自
+产出（rotk-myriad/assets/tiles/，60x60 原生，横向无缝可平铺；色码全部取自
 data/assets/palette.json —— 全绘制色唯一事实源，零硬编码 RGB）：
 
 御座四切片族（方案A：引擎 rows6-9 cols14-15 平铺 = 120x240 一座连续御座，与 FC 御座 2x4 格同构）：
