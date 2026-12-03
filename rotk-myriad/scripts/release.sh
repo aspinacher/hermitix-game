@@ -238,8 +238,9 @@ except Exception:
 upload_asset() {
   local f="$1"
   log "上传制品 $(basename "$f")（$(du -h "$f" | cut -f1)）"
-  curl -fsS -X POST "$API/repos/$OWNER/$REPO/releases/$RID/assets?access_token=$TOKEN" \
-    -F "file=@$f" >/dev/null || die "制品上传失败: $f"
+  # Gitee v5 附件端点=attach_files（非 GitHub 风格 assets）；access_token 作表单字段
+  curl -fsS -X POST "$API/repos/$OWNER/$REPO/releases/$RID/attach_files" \
+    -F "access_token=$TOKEN" -F "file=@$f" >/dev/null || die "制品上传失败: $f"
 }
 upload_asset "$STAGE/$EXE_NAME"
 upload_asset "$STAGE/$MSI_NAME"
