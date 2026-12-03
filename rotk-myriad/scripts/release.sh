@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
 # 一键发版链 · rotk-myriad
-#   门禁四绿 → BUMP 版本 → 导出 → 导出冒烟 --smoke → MSI 打包 → 提交推送
-#   → gitee Release 上传双制品 → 只保留最新版（删旧 Release + 旧 tag）。
+#   门禁四绿 → BUMP 版本 → 导出 → 导出冒烟 --smoke → 便携源固化 → MSI 打包
+#   → 便携整包（取固化源）→ 提交推送 → gitee Release 上传双制品
+#   → 只保留最新版（删旧 Release + 旧 tag）。
 #
 # 用法：release.sh <none|patch|minor|major> [--dry-run]
 #   BUMP=none           当前 project.godot 版本直接发（首版 0.1.0 用）
@@ -34,6 +35,7 @@ EXPORT_CFG="$PROJ/export_presets.cfg"
 SLN="$PROJ/RotkMyriad.sln"
 STAGE="$ROOT/.workbuddy/release"
 LOGS="$ROOT/.workbuddy/release-logs"
+PORTABLE_SRC="$ROOT/.workbuddy/release-portable-src"  # 便携整包源固化区（兜底暂存区异常）
 
 log() { echo "[release] $*"; }
 die() { echo "[release][ERR] $*" >&2; exit 1; }
@@ -157,6 +159,19 @@ DATA_DIR="$(ls -d "$STAGE"/data_* 2>/dev/null | head -1 || true)"
 [ -n "$DATA_DIR" ] && [ -d "$DATA_DIR" ] || die "未发现 data_* 运行时目录"
 log "导出完成（exe=$(du -h "$STAGE/$EXE_NAME" | cut -f1)，数据目录 $(basename "$DATA_DIR")）"
 
+# ---- 便携源固化（暂存区曾观测到 exe 在 wix 构建窗口被外部因素删除；固化区兜底）---
+rm -rf "$PORTABLE_SRC"; mkdir -p "$PORTABLE_SRC"
+PCK_FILE="$(ls "$STAGE"/"${EXE_NAME%.exe}.pck" 2>/dev/null | head -1 || true)"
+[ -n "$PCK_FILE" ] && [ -f "$PCK_FILE" ] || die "未发现导出的 .pck 文件"
+cp -p "$STAGE/$EXE_NAME" "$PORTABLE_SRC/$EXE_NAME"
+cp -p "$PCK_FILE" "$PORTABLE_SRC/"
+for d in "$STAGE"/data_*; do
+  [ -d "$d" ] && cp -r "$d" "$PORTABLE_SRC/"
+done
+[ -f "$PORTABLE_SRC/$EXE_NAME" ] || die "便携源固化失败（缺 exe）"
+[ -n "$(ls -d "$PORTABLE_SRC"/data_* 2>/dev/null | head -1)" ] || die "便携源固化失败（缺 data_* 目录）"
+log "便携源已固化 → $PORTABLE_SRC"
+
 # ---- 导出冒烟（CL-53：编辑器门禁不覆盖导出通道，必须对产物跑 --smoke）------------
 log "导出冒烟 --smoke"
 "$STAGE/$EXE_NAME" --headless -- --smoke >"$LOGS/smoke.log" 2>&1 || { cat "$LOGS/smoke.log"; die "smoke 进程失败"; }
@@ -174,16 +189,22 @@ log "MSI 完成（$(du -h "$STAGE/$MSI_NAME" | cut -f1)）"
 
 # ---- 便携整包（7z：Gitee 附件单文件 100MB 硬限，exe ~105MB 不可直传）--------------
 # MSI 已建（安装布局=暂存根布局）；此处把 exe+pck+数据目录收进单层文件夹再整包，
-# 用户解压即得完整可运行目录。
+# 用户解压即得完整可运行目录。源取 PORTABLE_SRC 固化区（非暂存区）：实跑曾观测到
+# 暂存 exe 在 wix 构建窗口内被外部因素删除一次（两次受控复现未再现），以固化兜底，
+# 若异常复现则留痕（$LOGS/anomaly.txt）供后续定位。
 log "打包便携整包 → $PORTABLE_NAME"
 PKG_DIR="$STAGE/rotk-myriad-${NEW}-win64"
 rm -rf "$PKG_DIR"; mkdir -p "$PKG_DIR"
-mv "$STAGE/$EXE_NAME" "$PKG_DIR/"
-PCK_FILE="$(ls "$STAGE"/"${EXE_NAME%.exe}.pck" 2>/dev/null | head -1 || true)"
-[ -n "$PCK_FILE" ] && [ -f "$PCK_FILE" ] || die "未发现导出的 .pck 文件"
-mv "$PCK_FILE" "$PKG_DIR/"
-for d in "$STAGE"/data_*; do
-  [ -d "$d" ] && mv "$d" "$PKG_DIR/"
+if [ ! -f "$STAGE/$EXE_NAME" ] && [ -f "$PORTABLE_SRC/$EXE_NAME" ]; then
+  log "[WARN] 暂存区 exe 已被删除（stash 兜底；详见 $LOGS/anomaly.txt）"
+  echo "$(date '+%F %T') stage-exe-missing at 7z block; stash protected" >> "$LOGS/anomaly.txt"
+fi
+[ -f "$PORTABLE_SRC/$EXE_NAME" ] || { ls -la "$STAGE" "$PORTABLE_SRC" >&2; die "便携源缺 exe"; }
+[ -f "$PORTABLE_SRC/${EXE_NAME%.exe}.pck" ] || { ls -la "$PORTABLE_SRC" >&2; die "便携源缺 pck"; }
+cp -p "$PORTABLE_SRC/$EXE_NAME" "$PKG_DIR/"
+cp -p "$PORTABLE_SRC/${EXE_NAME%.exe}.pck" "$PKG_DIR/"
+for d in "$PORTABLE_SRC"/data_*; do
+  [ -d "$d" ] && cp -r "$d" "$PKG_DIR/"
 done
 ( cd "$STAGE" && "$SEVENZIP" a -t7z -mx=7 "$PORTABLE_NAME" "$(basename "$PKG_DIR")" ) \
   >"$LOGS/7z.log" 2>&1 || { tail -20 "$LOGS/7z.log"; die "7z 整包失败"; }
@@ -192,7 +213,7 @@ log "便携整包完成（$(du -h "$STAGE/$PORTABLE_NAME" | cut -f1)）"
 
 # ---- 本地链路终点（--dry-run）----------------------------------------------------
 if [ "$DRY" = "1" ]; then
-  log "--dry-run：本地全链完成（四门禁/导出/冒烟/MSI），未提交、未推送、未发 Release"
+  log "--dry-run：本地全链完成（四门禁/导出/冒烟/固化/MSI/整包），未提交、未推送、未发 Release"
   ls -la "$STAGE"
   exit 0
 fi
