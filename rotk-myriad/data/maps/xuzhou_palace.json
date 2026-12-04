@@ -79,7 +79,8 @@
       "role": "plain",
       "face": "xianDi",
       "dialog": [
-        "（汉帝坐于御座，神色忧戚。）"
+        "（汉帝坐于御座，神色忧戚。）",
+        "献帝：刘皇叔，淮南袁术十恶不赦，请皇叔去讨伐袁术。"
       ]
     },
     {
@@ -137,27 +138,6 @@
       "toY": 8
     }
   ],
-  "triggers": [
-    {
-      "x": 10,
-      "y": 17,
-      "w": 10,
-      "h": 1,
-      "flag": "joinZhuLu",
-      "before": [
-        "（刘备趋前觐见，曹操低声吩咐。）",
-        "曹操：宫外有二壮士，朱灵、路昭，可召为前驱。"
-      ],
-      "after": [],
-      "joinIds": [
-        "zhuLing",
-        "luZhao"
-      ],
-      "giveGold": 0,
-      "giveItems": [],
-      "battle": null,
-      "warp": null
-    }
-  ],
+  "triggers": [],
   "encounters": []
 }

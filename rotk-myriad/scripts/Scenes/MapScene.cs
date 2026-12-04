@@ -510,13 +510,13 @@ private void Formation()
         var st = Main.I.State;
         if (t.GiveGold > 0) st.Gold += t.GiveGold;
         foreach (var id in t.GiveItems) st.AddItem(id, 1);
-        // 入队（原作流程：徐州城朱灵+路昭、宫门关羽、桥头张飞）
+        // 入队（复刻版实证流程：宫门关羽、桥头张飞；御前朱灵+路昭入队经 E-01 定案删除——实测无此入队）
         foreach (var id in t.JoinIds)
         {
             st.AddGeneral(Main.I.Db, id);
             t.After.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
         }
-        // 离队（CL-04：袁术军战后回城朱灵+路昭离队；Q-05 取证后由 CL-17 剧情链落触发器数据）
+        // 离队（CL-04 机制层保留为通用能力；原「回城朱灵+路昭离队」剧情触发器作废——E-01 定案复刻版无御前入队，无从离队）
         foreach (var id in t.LeaveIds)
         {
             if (st.RemoveGeneral(id))

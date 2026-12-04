@@ -64,52 +64,54 @@ public static class SelfTest
             if (tg == null || tg.X != 20 || tg.Y != 15) return false;
             return tg.JoinIds.Contains("zhangFei");
         });
-        Check("徐州城链入队要素齐备（朱灵/路昭/关羽/张飞 + 宫殿/城/桥数据）", () =>
+        Check("徐州城链入队要素齐备（御前献帝对话 + 宫门关羽/桥头张飞 + 朱灵路昭为路人武将）", () =>
         {
             var palace = main.Db.GetMap("xuzhou_palace");
             var city = main.Db.GetMap("xuzhou");
             var world = main.Db.GetMap("world1");
             if (palace == null || city == null || world == null) return false;
-            if (palace.Triggers.All(t => !t.JoinIds.Contains("zhuLing") || !t.JoinIds.Contains("luZhao"))) return false;
+            // E-01（2026-12-04 复刻版实证定案）：御前不入队——宫殿不得再有 join 触发器；
+            // 御前遭遇=献帝 NPC 对话（袁术令，实测文本），朱灵/路昭仅路人（方案③落 NPC 对话）。
+            if (palace.Triggers.Any(t => t.JoinIds.Count > 0)) return false;
+            var xianDi = palace.Npcs.FirstOrDefault(n => n.Name == "献帝");
+            if (xianDi == null || xianDi.Dialog.Count < 2) return false;   // 叙述 + 袁术令各一页
             if (city.Triggers.All(t => !t.JoinIds.Contains("guanYu"))) return false;
             if (world.Triggers.All(t => !t.JoinIds.Contains("zhangFei"))) return false;
+            // 朱灵/路昭武将数据保留（第一章前路人/后备武将；离队触发器随 E-01 不再需要）
             return main.Db.GetGeneral("zhuLing") != null && main.Db.GetGeneral("luZhao") != null
                 && main.Db.GetGeneral("guanYu") != null && main.Db.GetGeneral("zhangFei") != null;
         });
-        Check("CL-03 加入链顺序：刘备→朱灵→路昭→关羽→张飞（追加且重复入队幂等）", () =>
+        Check("CL-03 加入链顺序：刘备→关羽→张飞（追加且重复入队幂等；朱灵路昭改路人后不再自动入链）", () =>
         {
-            // 注：CL-06 后移动上限=7（M4），五人全入 Party；Reserve 溢出需 8 员才会发生
-            // （generals.json 现仅 5 员，Q-08/CL-15 扩员前不触发）。Party≤4 旧 WIP 口径已废止。
+            // 注：CL-06 后移动上限=7（M4）。E-01（2026-12-04）：复刻版实测御前无朱灵+路昭入队
+            // （侧侍对话前后 WRAM diff=0、开局命令菜单仅刘备），链条改为刘备→关羽→张飞。
             var st = new GameState();
             st.NewGame(main.Db);
-            foreach (var id in new[] { "zhuLing", "luZhao", "guanYu", "zhangFei" })
+            foreach (var id in new[] { "guanYu", "zhangFei" })
             {
                 st.AddGeneral(main.Db, id);
                 st.AddGeneral(main.Db, id);          // 重复入队须幂等（防重入）
             }
             var ids = st.Party.Select(g => g.Id).Concat(st.Reserve.Select(g => g.Id)).ToList();
-            return st.Party.Count == 5
-                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "zhuLing" && st.Party[2].Id == "luZhao"
-                && st.Party[3].Id == "guanYu" && st.Party[4].Id == "zhangFei"
+            return st.Party.Count == 3
+                && st.Party[0].Id == "liuBei" && st.Party[1].Id == "guanYu" && st.Party[2].Id == "zhangFei"
                 && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
-        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) + 曹操御侧 (14,17) + 触发区 (10,17,w10,h1) 带 before 文案", () =>
+        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) 带袁术令对话 + 曹操御侧 (14,17)（E-01 后无御前触发区）", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var xianDi = p.Npcs.FirstOrDefault(n => n.Name == "献帝");
             var caoCao = p.Npcs.FirstOrDefault(n => n.Name == "曹操");
-            var tg = p.Triggers.FirstOrDefault(t => t.Flag == "joinZhuLu");
-            if (xianDi == null || caoCao == null || tg == null) return false;
-            // CL-35：御座 H 块 cols12-17 rows12-15（中轴 14.5）；NPC=御座列[1..2]、触发区=御前红毯纵轴 cols10-19（CL-30 区域触发，北进必经）
+            if (xianDi == null || caoCao == null) return false;
             if (xianDi.X != 13 || xianDi.Y != 17) return false;               // 御座（cols12-17 第 2 列）正前方一阁
             if (caoCao.X != 14 || caoCao.Y != 17) return false;               // 御侧
-            if (tg.X != 10 || tg.Y != 17 || tg.W != 10 || tg.H != 1) return false;   // 御前红毯带 cols10-19：北进御座必经（区域踩格触发，旗标一次性）
-            if (tg.Before.Count < 1) return false;                          // CL-03 ② before 文案必填
-            foreach (var (px, py) in new[] { (13, 17), (14, 17), (10, 17), (17, 17) })
-                if (MapScene.Blocked(p, px, py)) return false;               // 站位/触发区可走（通行判定走配置）
-            return tg.JoinIds.Contains("zhuLing") && tg.JoinIds.Contains("luZhao");
+            if (p.Triggers.Any(t => t.Flag == "joinZhuLu")) return false;     // E-01：御前入队触发器已删
+            if (!xianDi.Dialog.Any(line => line.Contains("袁术"))) return false;   // 袁术令对话必填（实测文本）
+            foreach (var (px, py) in new[] { (13, 17), (14, 17) })
+                if (MapScene.Blocked(p, px, py)) return false;               // 站位可走（通行判定走配置）
+            return true;
         });
         Check("CL-03 宫门关羽：宫殿门 (9,7) 近旁站位 + 触发格可走（出宫即入链）", () =>
         {

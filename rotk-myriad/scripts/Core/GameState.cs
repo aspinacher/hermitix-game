@@ -312,7 +312,8 @@ public sealed class GameState
         }
         TownReturnMap = ""; TownReturnX = 0; TownReturnY = 0;
         Equip.Clear();
-        // 原作实证开局：宫殿内仅刘备（rules.newGame.partyIds；朱灵+路昭（对话曹操后）、关羽（宫门口）、张飞（桥头）依次由触发器加入）
+        // 复刻版实证开局（E-01 定案 2026-12-04）：宫殿内仅刘备（rules.newGame.partyIds）；关羽（宫门口）、张飞（桥头）依次由触发器加入；
+        // 御前无朱灵+路昭入队（复刻版实测：御前仅献帝袁术令 1 页，侧侍仅路人对话，WRAM 零变化；朱灵/路昭为路人武将）
         foreach (var id in Rules.NewGamePartyIds) AddGeneral(db, id);
         foreach (var kv in Rules.NewGameBag) Bag[kv.Key] = kv.Value;   // CL-15：初始行囊（旧 huiYao 退役为 chiXinDan，规则值见 rules.json）
         foreach (var tid in Rules.NewGameTactics) LearnTactic(tid);    // 刘备初始兵法：练火计（M6 练火，SP2；威力 N-01 占位）
