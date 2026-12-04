@@ -5,7 +5,11 @@
 对 RPG 数值表（等级/HP/EXP/索引列）这是强特征。
 复杂度 O(N) per L，用前缀和。"""
 import sys, collections
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 N = len(prg)
 MINR = 12          # 最少记录数

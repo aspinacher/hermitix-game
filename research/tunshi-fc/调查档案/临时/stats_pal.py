@@ -1,5 +1,9 @@
 import io
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 boot=[0x00,0x27,0x38,0x02,0x0F,0x17,0x27,0x02,0x0F,0x20,0x32,0x22,0x0F,0x00,0x10,0x20,0x0F,0x00,0x00,0x00]
 pat=bytes(boot)
 i=0x10

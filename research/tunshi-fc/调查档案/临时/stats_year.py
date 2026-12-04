@@ -1,5 +1,9 @@
 import io,collections
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 # find increasing runs of u16 LE in [0,400] with >=20 entries and distinct>=15
 runs=[]; run=[]
 for i in range(0x10,len(raw)-2,1):

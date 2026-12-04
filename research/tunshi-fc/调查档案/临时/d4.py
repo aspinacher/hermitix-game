@@ -1,7 +1,11 @@
 import io,sys
 sys.path.insert(0,'工具链')
 import romtool as R
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 # RAM map: RAM $5100-X = f 0x80010+X  -> cpu mirrored
 def show(cpu,endcpu):
     f0=0x80010+(cpu-0x5100)

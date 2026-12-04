@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import os, numpy as np
 
-D='D:/workspace/hermitix-game/吞食复刻/调查档案/临时'
+D='D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时'
 FONTS={
  'mingliub':'C:/Windows/Fonts/mingliub.ttc',
  'simsun':'C:/Windows/Fonts/simsun.ttc',

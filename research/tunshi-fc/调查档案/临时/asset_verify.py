@@ -4,14 +4,18 @@
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '工具链'))
 import romtool as R
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read(); prg = raw[0x10:]
 FIXED_BASE = len(prg) - 0x4000
 
 # ---- 标题 CHR-RAM vs boot 源 ----
 BOOT_OFF, BOOT_LEN = 0x37210, 0xE00
 boot = raw[BOOT_OFF:BOOT_OFF+BOOT_LEN]
-chrram = open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/dmp_title/chrram.bin','rb').read()
+chrram = open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/dmp_title/chrram.bin','rb').read()
 mism = []
 def cmp(seg_name, chr_range, src_start):
     ci = chrram[chr_range[0]:chr_range[1]+1]

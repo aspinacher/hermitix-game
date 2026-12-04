@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """B2 三表逐件比对（generals/items/tactics × 设计文档+正本CSV+ROM锚点）→ 结构化结论源
-输出：逐条 对/错/挂起 分类 + 统计，供 rotk-myriad/docs/数据字典/数值表重校报告_20261129.md 引用。
+输出：逐条 对/错/挂起 分类 + 统计，供 rotk-myriad/docs/数值表重校报告_20261129.md（待建）引用。
 """
 import json, re
 from pathlib import Path
 
-GAME = Path(r"D:/workspace/hermitix-game/rotk-myriad/game/data")
+GAME = Path(r"D:/workspace/hermitix-game/rotk-myriad/data")
 generals = json.loads((GAME / "generals.json").read_text(encoding="utf-8"))
 items = json.loads((GAME / "items.json").read_text(encoding="utf-8"))
 tactics = json.loads((GAME / "tactics.json").read_text(encoding="utf-8"))

@@ -20,17 +20,20 @@
         --mark 95,300,1205,1500,1950,2400,2900
 """
 import argparse, sys, os
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+ap.add_argument('--rom', default=romcfg.resolve_rom('original'))
 ap.add_argument('--script', default='')
 ap.add_argument('--frames', type=int, default=3000)
 ap.add_argument('--mark', default='')
 ap.add_argument('--watch20', action='store_true')
-ap.add_argument('--out', default=r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/tasktrace.txt')
+ap.add_argument('--out', default=r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/tasktrace.txt')
 args = ap.parse_args()
 marks = sorted(int(x) for x in args.mark.split(',') if x.strip())
 

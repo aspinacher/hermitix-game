@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 import sys, glob
-path = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+path = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(path,'rb').read()
 PGSZ=0x2000
 BASE = 0x10 + 14*PGSZ + 0x1800

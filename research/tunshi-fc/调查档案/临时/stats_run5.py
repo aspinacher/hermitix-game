@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 # U-05 step12: 试玩截图（多帧），供目视判读屏幕文字
 import sys, glob
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 import render
 from play import parse_script
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 raw = open(ROM, 'rb').read()
 FR = int(sys.argv[1]); SCRIPT = sys.argv[2] if len(sys.argv) > 2 else ''
-OUT = sys.argv[3] if len(sys.argv) > 3 else 'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/u05_'
+OUT = sys.argv[3] if len(sys.argv) > 3 else 'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/u05_'
 marks = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else []
 nes = NES(raw, trace=False)
 nes.btn_script = parse_script(SCRIPT)

@@ -1,5 +1,9 @@
 import io,collections
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 # find 8..16 consecutive u16 LE pointers, all in [$8000,$BFFF], pointing into the SAME bank as the table
 found=[]
 for off in range(0x10,len(raw)-32,1):

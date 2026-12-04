@@ -1,12 +1,16 @@
 import csv, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_glyph import glyph16b, CORRECT, MSB
-rom = open(r"D:/Desktop/吞食天地2 诸葛孔明传.nes", "rb").read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), "rb").read()
 FA, FB = 0x1D820, 0x84210
 
 # fontB 身份表
 bmap = {}
-with open(r"D:/workspace/hermitix-game/吞食复刻/数据表/角色/fontB-identity.csv", encoding="utf-8") as f:
+with open(r"D:/workspace/hermitix-game/research/tunshi-fc/数据表/角色/fontB-identity.csv", encoding="utf-8") as f:
     for r in csv.DictReader(f):
         gid = int(r["fontB_id_hex"], 16)
         h = r["hanzi_final"] if r["hanzi_final"] not in ("无","") else (r["inferred_hanzi"] if r["inferred_hanzi"] not in ("无","") else r["visual_hanzi"])

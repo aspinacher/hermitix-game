@@ -4,8 +4,12 @@
 import os, sys, csv
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '工具链'))
 import render
-DATA = r'D:/workspace/hermitix-game/吞食复刻/数据表'
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+DATA = r'D:/workspace/hermitix-game/research/tunshi-fc/数据表'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 
 def rgb(byte):
@@ -51,8 +55,8 @@ def load_pal(path):
     if s.startswith('pal='): s = s[4:].strip()
     return [int(x, 16) for x in s.split()]
 pal_screens = [
-    ('标题title(稳定)', r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/dmp_title/pal.hex'),
-    ('主菜单mainmenu(START后)', r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/dmp_menu/pal.hex'),
+    ('标题title(稳定)', r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/dmp_title/pal.hex'),
+    ('主菜单mainmenu(START后)', r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/dmp_menu/pal.hex'),
 ]
 profiles = ['bg0','bg1','bg2','bg3','spr0','spr1','spr2','spr3']
 out = []

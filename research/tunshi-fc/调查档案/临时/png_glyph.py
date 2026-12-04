@@ -11,8 +11,12 @@ import os
 import struct
 import zlib
 
-BASE = r"D:/workspace/hermitix-game/吞食复刻"
-ROM = r"D:/Desktop/吞食天地2 诸葛孔明传.nes"
+BASE = r"D:/workspace/hermitix-game/research/tunshi-fc"
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 OUTDIR = os.path.join(BASE, "调查档案", "临时")
 
 rom = open(ROM, "rb").read()

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """只读扫描：定长记录「阶梯列」检测（修正：全窗口滑动）。"""
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 N = len(prg)
 MINR = 12

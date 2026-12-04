@@ -3,7 +3,11 @@
 """只读扫描：定长记录结构探测。
 度量：stride-L 自匹配密度（data[i]==data[i+L]）。高密度 = 存在周期 L 的记录/瓦片结构。
 对每个 L，取窗口 256B，用前缀和 O(1) 求密度，输出高密度区间。"""
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 N = len(prg)
 WIN = 256

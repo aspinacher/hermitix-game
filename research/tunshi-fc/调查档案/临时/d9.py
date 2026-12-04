@@ -3,7 +3,11 @@
 import io,sys,json
 sys.path.insert(0,'工具链')
 import romtool as R
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 FIX=0x9C010
 def foff(cpu): return FIX+(cpu-0xC000)
 VB=0xA000A
@@ -44,9 +48,9 @@ for c,d in insns.items():
     t=d.get('target')
     if t is not None and 0xC000<=t<=0xFFFF:
         refs.setdefault(t,[]).append((c,d['mnemonic']))
-json.dump({str(k):v for k,v in refs.items()},io.open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/临时/fixrefs.json','w'))
+json.dump({str(k):v for k,v in refs.items()},io.open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/fixrefs.json','w'))
 json.dump({str(c):[d['mnemonic'],d['length'],d.get('target'),list(d['bytes'])] for c,d in insns.items()},
-          io.open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/临时/fixinsns.json','w'))
+          io.open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/fixinsns.json','w'))
 
 print()
 print('===== 指令对齐的引用: 目标 $C000-$C1FF =====')

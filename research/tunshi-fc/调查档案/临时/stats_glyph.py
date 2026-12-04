@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 # U-05 step8: 字库渲染（font1 f 0x1D810 / font2 f 0x1F810）+ 2bpp 统计核验
 import sys, glob
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 PGSZ = 0x2000
 

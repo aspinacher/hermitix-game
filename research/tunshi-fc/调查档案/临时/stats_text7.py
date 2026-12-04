@@ -1,5 +1,9 @@
 import io, collections
-p=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+p=romcfg.resolve_rom('original')
 raw=io.open(p,'rb').read()
 def f(off,n): return raw[off:off+n]
 # page54 = f 0x6C010..0x6E00F ; page55 = f 0x6E010..0x7000F

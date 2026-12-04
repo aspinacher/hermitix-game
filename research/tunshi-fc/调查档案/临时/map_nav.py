@@ -4,15 +4,18 @@
 用法: python map_nav.py --frames 1200 --script "60:8:6" [--outfile ...]
 """
 import argparse, os, sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+ap.add_argument('--rom', default=romcfg.resolve_rom('original'))
 ap.add_argument('--frames', type=int, default=1200)
 ap.add_argument('--script', default='')
-ap.add_argument('--out', default=r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/map_nav.txt')
+ap.add_argument('--out', default=r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/map_nav.txt')
 ap.add_argument('--fixed', default='A', choices=['A', 'B'])
 args = ap.parse_args()
 

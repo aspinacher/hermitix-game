@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 # U-05 step10: page54/55 记录区带注释 dump（已知字形号→汉字）
 import glob
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 LO = 0x6DE10; HI = 0x6DF10; B55 = 0x6E010
 lo = data[LO:LO+256]; hi = data[HI:HI+256]

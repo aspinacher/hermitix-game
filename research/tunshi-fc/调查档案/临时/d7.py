@@ -4,7 +4,11 @@
 import io,sys
 sys.path.insert(0,'工具链')
 import romtool as R
-ROM=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=io.open(ROM,'rb').read()
 FIX=0x9C010
 def foff(cpu): return FIX+(cpu-0xC000)

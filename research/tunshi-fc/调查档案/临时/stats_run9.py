@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 # U-05 step16: 记录码屏 NT + 字形反查 + hook $C000
 import sys, glob
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 raw = open(ROM, 'rb').read()
 data = raw
 FONT = 0x1D810

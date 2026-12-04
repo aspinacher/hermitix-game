@@ -2,9 +2,12 @@
 # -*- coding: utf-8 -*-
 """只读：对候选数据表地址做 dump + 定长记录（stride 4/6/8/10/12/16）解译。"""
 import sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 

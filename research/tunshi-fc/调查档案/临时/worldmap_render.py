@@ -5,14 +5,17 @@
 链路: 网格格(D,F) → block(128B) → 64 tile 索引(8x8) → tile 表(4B: TL/BL/TR/BR)
       → 8x8 CHR 瓦片位图(16B) → 16x16 像素
 group 选择: D<80 → group 0 ($D944: $0D<80 且 $48==0); D>=80 → group 7 ($D94C 强制)
-CHR 源: 运行时 dump (D:/tmp/chr_code.chr) 优先, ROM 正本 prg 0x37200 兜底
+CHR 源: 运行时 dump (跑测/chr_code.chr) 优先, ROM 正本 prg 0x37200 兜底
 """
 import sys, os
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT = r'D:/workspace/hermitix-game/吞食复刻/素材库/maps'
-DATA = r'D:/workspace/hermitix-game/吞食复刻/数据表/maps'
+
+ROM = romcfg.resolve_rom('original')
+OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/素材库/maps'
+DATA = r'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps'
 
 raw = open(ROM, 'rb').read()
 PRG = raw[0x10:]
@@ -20,7 +23,7 @@ PRG = raw[0x10:]
 # ---------- CHR 源：运行时 + ROM 正本合并 ----------
 def load_chr():
     chrarr = bytearray(PRG[0x37200:0x37200 + 0x2000])
-    for cand in (r'D:/tmp/chr_code.chr', r'D:/tmp/chr_title.chr'):
+    for cand in (_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '跑测', 'chr_code.chr'), _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '跑测', 'chr_title.chr')):
         if os.path.exists(cand):
             rt = bytearray(open(cand, 'rb').read())
             merged = bytearray(chrarr)

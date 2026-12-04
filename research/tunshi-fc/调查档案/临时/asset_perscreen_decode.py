@@ -4,10 +4,14 @@
 import os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '工具链'))
 import render
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT = r'D:/workspace/hermitix-game/吞食复刻/素材库/boot-chr'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/素材库/boot-chr'
 raw = open(ROM, 'rb').read()
-trace = open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/dmp_font3/upload-ft.txt').read()
+trace = open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/dmp_font3/upload-ft.txt').read()
 
 # 抓 writer_pc=5343 的每段 (dest_lo, src_lo, bytes)
 segs = []

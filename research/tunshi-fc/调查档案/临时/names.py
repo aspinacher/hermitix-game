@@ -6,7 +6,7 @@
 输出每个 bank 的 (len,gap) 组合排行 + 区间。"""
 import csv, collections
 
-rows = list(csv.DictReader(open(r'D:/workspace/hermitix-game/吞食复刻/数据表/text-runs.csv', encoding='utf-8')))
+rows = list(csv.DictReader(open(r'D:/workspace/hermitix-game/research/tunshi-fc/数据表/text-runs.csv', encoding='utf-8')))
 by = collections.defaultdict(list)
 for r in rows:
     by[int(r['bank'])].append((int(r['bank_off'], 16), int(r['length']), int(r['file_off'], 16)))

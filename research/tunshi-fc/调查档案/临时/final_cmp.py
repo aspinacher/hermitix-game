@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import os, numpy as np, sys
 
-D='D:/workspace/hermitix-game/吞食复刻/调查档案/临时'
+D='D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时'
 F='C:/Windows/Fonts/msjh.ttc'
 
 def glyph_from_atlas(gid):

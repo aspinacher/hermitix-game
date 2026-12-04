@@ -4,7 +4,11 @@ import io,sys
 sys.path.insert(0,'工具链')
 import romtool as R
 import nesemu
-ROM=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=io.open(ROM,'rb').read()
 nes=nesemu.NES(bytearray(raw),fixed_mode='A',trace=False)
 nes.reset()
@@ -43,7 +47,7 @@ sram=bytes(nes.sram5)
 nonzero=sum(1 for b in sram if b)
 print()
 print('=== 最终 RAM $5000-$5FFF: 非零字节 %d / 4096 ==='%nonzero)
-io.open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/临时/sram5.bin','wb').write(sram)
+io.open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/sram5.bin','wb').write(sram)
 
 # 与 ROM 各页比对, 找拷贝源
 best=[]

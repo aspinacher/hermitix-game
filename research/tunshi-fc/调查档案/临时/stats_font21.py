@@ -105,7 +105,7 @@ NMI 侧（$EF65-$EFD9）：
 | 名字表刷新队列 | WRAM `$0400`，消费例程 f 0x9DAE5 `$DAD5` | `[hi,lo,cnt,data…]` RLE |
 | MMC3 请求式切页 | f 0x9C6E1(→$43) / f 0x9C6E5(→$44) | 延迟切换，下一 NMI 生效 |
 """
-p = 'D:/workspace/hermitix-game/吞食复刻/调查档案/analysis-4-数值.md'
+p = 'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/analysis-4-数值.md'
 s = open(p, encoding='utf-8').read()
 if '## 9. 字形表定位' not in s:
     open(p,'w',encoding='utf-8').write(s + sec)

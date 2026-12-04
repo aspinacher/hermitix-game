@@ -2,9 +2,12 @@
 # -*- coding: utf-8 -*-
 """只读：列出所有 abs/abx/aby/izy/izx 数据引用 + 目标块画像。"""
 import sys, pickle, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 NB = len(prg) // 0x4000

@@ -6,7 +6,11 @@ per-cell 表: CPU $9000 + (row*32 + col)*2, 每 cell 2 字节 (b0=block index, b
 tile-block : 8KB page b1 内 CPU $8000 + b0*72, 72 字节/块
 """
 import sys, collections
-RAW = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+RAW = romcfg.resolve_rom('original')
 raw = open(RAW, 'rb').read()
 prg = raw[0x10:]
 

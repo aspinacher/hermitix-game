@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 # Deliverable: 数据表/文本/text-records.csv + text-control-codes.csv
 import io,csv,collections
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 LO=0x6DE10; HI=0x6DF10; B37=0x6E010
 START=0x6E0F0; END=0x6FD25
 ptr=[(raw[HI+i]<<8)|raw[LO+i] for i in range(256)]

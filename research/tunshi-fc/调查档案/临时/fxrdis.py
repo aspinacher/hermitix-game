@@ -3,10 +3,13 @@
 """只读：固定 bank（CPU $C000-$FFFF, 文件 0x9C010-0xA000F）清扫+分支跟踪反汇编，
 抽取数据引用（目标在 $C000-$FFFF）。"""
 import sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
 
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 BASE = len(prg)-0x4000      # prg offset of $C000
 CPU0 = 0xC000
@@ -70,7 +73,7 @@ for t, c in cnt.most_common(60):
     print(' C:%04X file 0x%05X x%d  %s' % (t, 0x10+c2o(t), c, '; '.join('C:%04X %s'%e for e in ex[t])))
 
 # 输出带标记的反汇编
-with open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/临时/fixed-cover.txt','w',encoding='utf-8') as f:
+with open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/fixed-cover.txt','w',encoding='utf-8') as f:
     for o in sorted(cover):
         d = cover[o]
         bs = ' '.join('%02X'%x for x in d['bytes'])

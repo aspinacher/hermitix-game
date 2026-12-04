@@ -4,10 +4,13 @@
 用途: 读nametable瓦片号 -> 字形id -> 反推字表基址
 """
 import sys, os
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 nes = NES(raw, fixed_mode='A', trace=False)
 
@@ -42,8 +45,8 @@ for row in range(16, 25):
     print('r%02d: %s' % (row, ' '.join('%02X' % t for t in tiles)))
 
 chrram = bytes(nes.chrram)
-open('D:/tmp/rec2400.chr', 'wb').write(chrram)
-print('chrram -> D:/tmp/rec2400.chr')
+open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '跑测', 'rec2400.chr'), 'wb').write(chrram)
+print('chrram -> 跑测/rec2400.chr')
 
 # CHR tile 0x100+ 非零计数 (字形上传区)
 nz = sum(1 for i in range(0x100, 0x200) if any(chrram[i*16:(i+1)*16]))

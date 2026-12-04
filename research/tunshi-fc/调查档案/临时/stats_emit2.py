@@ -1,9 +1,13 @@
 # 只读生成器：menu-strings.csv（bank12 记录码界面）+ 三个域 CSV（characters/monsters/items）
 import glob, hashlib, csv, os
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 assert len(data) == 655376
-OUT = 'D:/workspace/hermitix-game/吞食复刻/数据表/数值'
+OUT = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/数值'
 
 # ---------- 1. bank12 菜单字符串表：按 8 瓦片(=2 汉字)定长记录 + 00 终止切分 ----------
 def split_menustrings(start, end):

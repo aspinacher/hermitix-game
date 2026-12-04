@@ -1,5 +1,9 @@
 import io, collections
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 LO=0x6DE10   # page54 $9E00
 HI=0x6E010   # page54 $9F00
 B55=0x6E010  # page55 $A000 -> cpu A000

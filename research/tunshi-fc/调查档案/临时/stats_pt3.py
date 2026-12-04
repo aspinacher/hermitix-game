@@ -1,5 +1,9 @@
 import io,collections
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 A=0x6DE10  # cpu $9E00 page36
 vals=[raw[A+2*i]|(raw[A+2*i+1]<<8) for i in range(256)]
 inr=[v for v in vals if 0xA000<=v<=0xBFFF]

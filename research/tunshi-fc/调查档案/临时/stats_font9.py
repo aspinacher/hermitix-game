@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 import sys, glob
-sys.path.insert(0,'D:/workspace/hermitix-game/吞食复刻/工具链')
-path = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+path = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(path,'rb').read()
 prg = data[0x10:]
 def hx(b, base=0, n=16):

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from PIL import Image, ImageDraw
 import os
-D='D:/workspace/hermitix-game/吞食复刻/调查档案/临时'
+D='D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时'
 OUT=D+'/big'
 os.makedirs(OUT,exist_ok=True)
 files=['AT_072_083.png','AT_084_095.png','AT_096_107.png','AT_108_119.png','AT_120_131.png','AT_132_143.png']

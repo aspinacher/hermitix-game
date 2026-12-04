@@ -6,7 +6,11 @@
 import csv, sys
 from pathlib import Path
 
-ROM = Path(r"D:/Desktop/吞食天地2 诸葛孔明传.nes")
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = Path(romcfg.resolve_rom('original'))
 data = ROM.read_bytes()
 PRG = 0x10
 

@@ -1,5 +1,9 @@
 import io
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 BASE=0x10+17*0x4000
 def f(cpu): return BASE+(cpu-0x8000)
 for i in range(0x9CA0,0x9D60,16):

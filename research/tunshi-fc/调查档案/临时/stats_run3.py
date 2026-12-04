@@ -2,9 +2,12 @@
 # U-05 step7: hook CHR 上传引擎入口 $C5B2/$C5BB/$C5C4，抓所有上传的源/目标/长度
 import sys, glob, json
 from collections import Counter, OrderedDict
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 raw = open(ROM, 'rb').read()
 nes = NES(raw, trace=False)
 
@@ -56,4 +59,4 @@ print('=== $C000-$C0C0 / $C0C0-$C400 是否被执行 ===')
 for lo, hi in ((0xC000, 0xC0C0), (0xC0C0, 0xC400), (0xC400, 0xC600), (0xC600, 0xC680)):
     tot = sum(v for k, v in pc_c.items() if lo <= k < hi)
     print('  $%04X-$%04X : %d' % (lo, hi, tot))
-json.dump(uploads, open('D:/workspace/hermitix-game/吞食复刻/调查档案/临时/run3_uploads.json', 'w'))
+json.dump(uploads, open('D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/run3_uploads.json', 'w'))

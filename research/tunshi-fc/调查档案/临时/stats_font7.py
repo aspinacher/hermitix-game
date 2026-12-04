@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 import sys, glob
-sys.path.insert(0,'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
-path = glob.glob('D:/Desktop/*.nes')[0]
+path = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(path,'rb').read()
 prg = data[0x10:]
 # vectors: file 0x10 + 0x3FFA - 0x10 ... actually iNES vectors at file 0x3FFA-0x3FFFF -> prg 0x3FEA-0x3FEF

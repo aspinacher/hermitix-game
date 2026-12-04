@@ -12,8 +12,12 @@
 """
 import os, csv, collections
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT = r'D:/workspace/hermitix-game/吞食复刻/数据表/maps'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps'
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 

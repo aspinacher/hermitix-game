@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 import sys, glob, csv
-path = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+path = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(path,'rb').read()
 PGSZ=0x2000
 def pg(page, cpu): return 0x10 + page*PGSZ + (cpu-0x8000)
@@ -41,7 +45,7 @@ for r in rows:
     for a,b in dups:
         if i==a: r['备注'] = '与0x%02X 字形完全相同(重复表项)' % b
     if i in zeros: r['备注'] = '全零(未定义字形)'
-out='D:/workspace/hermitix-game/吞食复刻/数据表/数值/font-map.csv'
+out='D:/workspace/hermitix-game/research/tunshi-fc/数据表/数值/font-map.csv'
 with open(out,'w',newline='',encoding='utf-8-sig') as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
     w.writeheader(); w.writerows(rows)

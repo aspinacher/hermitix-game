@@ -10,7 +10,7 @@
 """
 import csv, io, os
 
-ROOT = r'D:/workspace/hermitix-game/吞食复刻'
+ROOT = r'D:/workspace/hermitix-game/research/tunshi-fc'
 
 # (glyph_id, 汉字, 置信) —— 多轮视觉复核汇总
 READ = [

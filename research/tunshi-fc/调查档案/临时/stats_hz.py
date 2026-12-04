@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 # 全 PRG 汉字游程扫描 (font-map 反查) —— 找章节名/关卡名/剧情文本
 import csv, io
-ROOT='D:/workspace/hermitix-game/吞食复刻/'
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROOT='D:/workspace/hermitix-game/research/tunshi-fc/'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=open(ROM,'rb').read()
 prg=raw[0x10:]
 fm=list(csv.DictReader(io.open(ROOT+'数据表/数值/font-map.csv',encoding='utf-8-sig')))

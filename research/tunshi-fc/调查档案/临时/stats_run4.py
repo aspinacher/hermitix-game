@@ -2,10 +2,13 @@
 # U-05 step11: 试玩 + hook 文本渲染，抓剧情文本记录
 import sys, glob, json
 from collections import Counter, OrderedDict
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 raw = open(ROM, 'rb').read()
 
 FR = int(sys.argv[1]) if len(sys.argv) > 1 else 900
@@ -65,4 +68,4 @@ print(' '.join('%02X' % b for b in nes.ram[0x6621-0x0:0x6621+48]) if False else
       ' '.join('%02X' % nes.read(0x6621+i) for i in range(48)))
 print('=== $4A/$4B/$4C/$AA/$F3/$F4 ===', [nes.read(z) for z in (0x4A, 0x4B, 0x4C, 0xAA, 0xF3, 0xF4)])
 json.dump({'idx': idx_calls[:600], 'glyph': glyph_ev[:800], 'latin': latin_ev[:400]},
-          open('D:/workspace/hermitix-game/吞食复刻/调查档案/临时/run4.json', 'w'))
+          open('D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/run4.json', 'w'))

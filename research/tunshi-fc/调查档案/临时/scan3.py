@@ -4,7 +4,11 @@
 每块输出：小值(<0x80)占比、唯一值数、最长同值游程、疑似代码字节占比、
          >=0x80 且 !=FF 的占比(文本特征)、块内熵近似。
 用单字符码打印，便于目视扫表。"""
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 N = len(prg)
 BLK = 256

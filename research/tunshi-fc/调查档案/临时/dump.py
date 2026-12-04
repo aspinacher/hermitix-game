@@ -5,12 +5,15 @@
 区域按零页/RAM($0000-$1FFF)/sram5($5000-$5FFF)/wram($6000-$7FFF)/vram 自动选源
 """
 import argparse, sys
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+ap.add_argument('--rom', default=romcfg.resolve_rom('original'))
 ap.add_argument('--script', default='')
 ap.add_argument('--at', type=int, required=True)
 ap.add_argument('--addrs', required=True, help='逗号分隔, 如 0000-00FF,6000-60FF,vram:0000-0040')

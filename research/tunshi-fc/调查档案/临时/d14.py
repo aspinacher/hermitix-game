@@ -4,7 +4,11 @@ import io,sys
 sys.path.insert(0,'工具链')
 import romtool as R
 import nesemu
-ROM=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=io.open(ROM,'rb').read()
 nes=nesemu.NES(bytearray(raw),fixed_mode='A',trace=False)
 nes.reset()
@@ -34,7 +38,7 @@ print()
 print('拷贝源文件偏移 f0 =', hex(nes.prg_off(rs[0][1])) if rs else '?')
 srcpage=nes.prg_off(rs[0][1])
 sram=bytes(nes.sram5)
-io.open(r'D:/workspace/hermitix-game/吞食复刻/调查档案/临时/sram5.bin','wb').write(sram)
+io.open(r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/sram5.bin','wb').write(sram)
 romsrc=raw[srcpage:srcpage+0x400]
 m=sum(1 for i in range(0x400) if romsrc[i]==sram[i])
 print('ROM f0x%06X 起 1KB 与 RAM $5100-$54FF 相同字节: %d/1024'%(srcpage,m))

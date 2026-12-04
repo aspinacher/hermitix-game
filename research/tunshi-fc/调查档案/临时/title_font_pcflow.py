@@ -18,7 +18,11 @@ ap.add_argument('--lo', type=lambda s: int(s, 16), default=0xC4A0)
 ap.add_argument('--hi', type=lambda s: int(s, 16), default=0xC690)
 args = ap.parse_args()
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 FB = (len(prg) // 0x4000 - 1) * 0x4000

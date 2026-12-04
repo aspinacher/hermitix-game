@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 # U-05 step1: 复核 page54/55 记录结构与 $C000 渲染例程
 import sys, glob, json
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 assert len(data) == 655376
 prg = data[0x10:]
@@ -71,4 +74,4 @@ print('distinct glyph ids=%d' % len(allg))
 print('top40: ' + ' '.join('%02X:%d'%(k,v) for k,v in allg.most_common(40)))
 print('sorted ids: ' + ' '.join('%02X'%k for k in sorted(allg)))
 json.dump([{'idx':i,'ptr':p,'file':f,'len':ln,'bytes':list(b)} for i,p,f,ln,b in recs],
-          open('D:/workspace/hermitix-game/吞食复刻/调查档案/临时/text_recs54.json','w'))
+          open('D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/text_recs54.json','w'))

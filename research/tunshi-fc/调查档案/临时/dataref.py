@@ -3,10 +3,13 @@
 """只读：把候选代码 bank 线性清扫反汇编（映射到 $8000 窗口），抽取所有绝对操作数引用。
 用于定位数值表基址。"""
 import sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
 
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 
 def sweep(b):

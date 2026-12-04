@@ -14,8 +14,12 @@
 import csv
 import os
 
-BASE = r"D:/workspace/hermitix-game/吞食复刻"
-ROM = r"D:/Desktop/吞食天地2 诸葛孔明传.nes"
+BASE = r"D:/workspace/hermitix-game/research/tunshi-fc"
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 OUT = os.path.join(BASE, "数据表", "文本", "page33-index-table.csv")
 
 PRG_FILE = 0x67BFA          # 真相位

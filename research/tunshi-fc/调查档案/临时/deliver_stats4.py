@@ -2,8 +2,12 @@
 import csv, io, collections, sys
 sys.path.insert(0,'工具链')
 import romtool as R
-ROOT='D:/workspace/hermitix-game/吞食复刻/'
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROOT='D:/workspace/hermitix-game/research/tunshi-fc/'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=open(ROM,'rb').read()
 B17=0x10+17*0x4000; B14=0x10+14*0x4000
 # 1) 页36/37 记录里的控制码统计

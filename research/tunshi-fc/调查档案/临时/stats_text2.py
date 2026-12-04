@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 # U-05 step2: 修正 page55 基址（$A000 起），重做记录切分
 import sys, glob, json
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 PGSZ = 0x2000
 
@@ -75,4 +78,4 @@ print('glyph/rec min=%d max=%d' % (min(lens), max(lens)))
 print('distinct=%d' % len(gl))
 print('ids: ' + ' '.join('%02X' % k for k in sorted(gl)))
 json.dump([{'idx': i, 'ptr': p, 'file': f, 'len': ln, 'bytes': list(b)} for i, p, f, ln, b in recs],
-          open('D:/workspace/hermitix-game/吞食复刻/调查档案/临时/text_recs54.json', 'w'))
+          open('D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/text_recs54.json', 'w'))

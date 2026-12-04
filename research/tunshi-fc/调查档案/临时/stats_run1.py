@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 # U-05 step5: 运行时仪表——hook $C000 文本渲染例程，抓记录索引/指针/字形流
 import sys, glob, json
-sys.path.insert(0, 'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 raw = open(ROM, 'rb').read()
 nes = NES(raw, trace=False)
 
@@ -81,4 +84,4 @@ for f, y, lo, hi, r6, r7, aa in glyphs:
     print('f%-4d Y=%3d ptr=$%04X (page r6=%d r7=%d) foff=0x%05X' % (f, y, ptr, r6, r7, foff or -1))
     print('   %s' % ' '.join('%02X' % x for x in b[:0x20]))
 json.dump({'rec_idx': rec_idx[:200], 'glyphs': glyphs[:400], 'snap': {str(k): v for k, v in snap.items()}},
-          open('D:/workspace/hermitix-game/吞食复刻/调查档案/临时/run1.json', 'w'))
+          open('D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时/run1.json', 'w'))

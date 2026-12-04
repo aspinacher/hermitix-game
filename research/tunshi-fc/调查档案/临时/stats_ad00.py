@@ -1,7 +1,10 @@
 import glob, sys
-sys.path.insert(0,'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM,'rb').read(); prg = data[0x10:]
 B = 0x10 + 20*0x4000
 def d(cpu, ln):

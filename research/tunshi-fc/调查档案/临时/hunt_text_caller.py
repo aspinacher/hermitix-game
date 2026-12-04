@@ -4,9 +4,12 @@
 输入脚本同 play.py 格式: frame:buttons[:hold]
 """
 import sys, os, collections
-sys.path.insert(0,'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES, load_rom
-ROM=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROM=romcfg.resolve_rom('original')
 BTN={'A':1,'B':2,'SELECT':4,'START':8,'UP':16,'DOWN':32,'LEFT':64,'RIGHT':128}
 def parse(s):
     out=[]

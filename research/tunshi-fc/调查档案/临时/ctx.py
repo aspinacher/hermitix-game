@@ -6,10 +6,13 @@
       python ctx.py --run                        # 跑全 bank 递归下降并缓存到 cover.json
 """
 import sys, os, json, pickle
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 NB = len(prg) // 0x4000

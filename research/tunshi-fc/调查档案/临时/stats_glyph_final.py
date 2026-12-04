@@ -2,7 +2,11 @@
 # Deliverable: 数据表/文本/glyph-table.csv + 调查档案/跑测/glyph-table.png
 import io,sys,csv,os
 sys.path.insert(0,'工具链')
-ROM=r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=io.open(ROM,'rb').read()
 FONT=0x1D810            # bank14 CPU $9800 (page 0x0E)
 assert raw[FONT:FONT+32][0:2]!=b'\x00\x00' or True

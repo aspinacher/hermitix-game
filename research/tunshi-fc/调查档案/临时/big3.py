@@ -1,7 +1,11 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_glyph import glyph16b, CORRECT, MSB, write_png
-rom = open(r"D:/Desktop/吞食天地2 诸葛孔明传.nes", "rb").read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), "rb").read()
 for gid, off in [(0xDC, 0x1F3A0), (0xE6, 0x1F4E0), (0xEF, 0x1F600)]:
     m = glyph16b(rom[off:off+32], CORRECT, MSB)
     s = 14

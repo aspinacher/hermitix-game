@@ -2,7 +2,11 @@
 # U-05 step9: 用已知字形号做"文本特征"扫描，定位剧情文本 bank
 import glob, math
 from collections import Counter
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 PGSZ = 0x2000
 NP = len(data) - 0x10           # PRG 640KB = 80 个 8KB page

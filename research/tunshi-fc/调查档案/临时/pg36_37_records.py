@@ -42,9 +42,13 @@ import csv
 import os
 import json
 
-ROM = 'D:/Desktop/吞食天地2 诸葛孔明传.nes'
-OUT = 'D:/workspace/hermitix-game/吞食复刻/数据表/文本/pg36-37-records.csv'
-GLYPH_TABLE = 'D:/workspace/hermitix-game/吞食复刻/数据表/角色/glyph-table.csv'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
+OUT = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/文本/pg36-37-records.csv'
+GLYPH_TABLE = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/角色/glyph-table.csv'
 
 BANK36_LO = 0x6DE10   # 页36 CPU $9E00
 BANK36_HI = 0x6DF10   # 页36 CPU $9F00

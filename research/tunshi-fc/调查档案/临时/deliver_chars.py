@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 import csv, io, collections
-ROOT='D:/workspace/hermitix-game/吞食复刻/'
-ROM='D:/Desktop/吞食天地2 诸葛孔明传.nes'
+ROOT='D:/workspace/hermitix-game/research/tunshi-fc/'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM=romcfg.resolve_rom('original')
 raw=open(ROM,'rb').read(); prg=raw[0x10:]
 fm=list(csv.DictReader(io.open(ROOT+'数据表/数值/font-map.csv',encoding='utf-8-sig')))
 HZ={int(r['tile号dec']):(r['推测汉字'],r['汉字证据']) for r in fm}

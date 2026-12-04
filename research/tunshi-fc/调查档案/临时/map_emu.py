@@ -7,11 +7,14 @@
   py map_emu.py bank32 A      # 把 reg6/reg7 设为 0x32/0x33 后转储 $8000-$9FFF 的实际来源文件偏移
 """
 import sys
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
 from nesemu import NES, load_rom
 
-RAW = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+RAW = romcfg.resolve_rom('original')
 raw = open(RAW, 'rb').read()
 prg = raw[0x10:]
 

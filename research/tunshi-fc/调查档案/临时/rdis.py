@@ -10,10 +10,13 @@ bank 视为映射到 CPU $8000-$BFFF（16KB）。
   - (zp),Y / (zp,X) 零页指针基址（如果能从紧邻的 LDA #imm 推出）
 """
 import sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 import romtool as R
 
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 
 def analyze(b):

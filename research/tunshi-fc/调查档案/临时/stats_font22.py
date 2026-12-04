@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 import sys, glob, csv
-path = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+path = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(path,'rb').read()
 PGSZ=0x2000
 BASE = 0x10 + 14*PGSZ + 0x1800     # f 0x1D810
@@ -21,7 +25,7 @@ for i in range(256):
         CHR目标='PT1 tile 0x%X-0x%X' % (tile_base, tile_base+3),
         字形证据='O',
         推测汉字=ch, 汉字证据=ev, 依据=basis))
-out='D:/workspace/hermitix-game/吞食复刻/数据表/数值/font-map.csv'
+out='D:/workspace/hermitix-game/research/tunshi-fc/数据表/数值/font-map.csv'
 with open(out,'w',newline='',encoding='utf-8-sig') as fh:
     w=csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 print('wrote', out, len(rows), 'rows; base f 0x%X' % BASE)

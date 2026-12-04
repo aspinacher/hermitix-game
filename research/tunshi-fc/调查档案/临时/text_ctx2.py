@@ -1,7 +1,11 @@
 import csv, os, sys
-rom = open(r"D:/Desktop/吞食天地2 诸葛孔明传.nes", "rb").read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+rom = open(romcfg.resolve_rom('original'), "rb").read()
 tbl = {}
-with open(r"D:/workspace/hermitix-game/吞食复刻/数据表/角色/glyph-table.csv", encoding="utf-8") as f:
+with open(r"D:/workspace/hermitix-game/research/tunshi-fc/数据表/角色/glyph-table.csv", encoding="utf-8") as f:
     for r in csv.DictReader(f):
         tbl[int(r["glyph_id_hex"],16)] = (r["hanzi_myread"] or r["hanzi_worker"] or r["hanzi_old_fontmap"] or "", r["confidence"])
 

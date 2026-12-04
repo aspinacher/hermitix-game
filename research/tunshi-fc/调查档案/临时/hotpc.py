@@ -5,12 +5,15 @@
 输出: 执行次数 top 的 PC（含文件偏移与 bank 上下文）
 """
 import argparse, sys, collections
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--rom', default=r'D:/Desktop/吞食天地2 诸葛孔明传.nes')
+ap.add_argument('--rom', default=romcfg.resolve_rom('original'))
 ap.add_argument('--script', default='')
 ap.add_argument('--from', dest='fr', type=int, default=0)
 ap.add_argument('--to', type=int, default=1000)

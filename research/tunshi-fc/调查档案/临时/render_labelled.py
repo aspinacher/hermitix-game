@@ -10,7 +10,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_glyph import write_png, glyph16b, CORRECT, MSB, PRG
 
-OUT = r"D:/workspace/hermitix-game/吞食复刻/调查档案/临时"
+OUT = r"D:/workspace/hermitix-game/research/tunshi-fc/调查档案/临时"
 LIB = 0x1D810
 
 D5 = {

@@ -5,7 +5,11 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '工具链'))
 import romtool as R
 
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]                 # PRG 数据（romtool main 用法）
 FIXED_BASE = len(prg) - 0x4000   # bank39 文件内偏移(相对 prg)

@@ -2,7 +2,11 @@
 # -*- coding: utf-8 -*-
 """只读扫描：1) BCD 密度块扫描  2) 定长记录（常数列/等差列）结构扫描"""
 import sys
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw = open(romcfg.resolve_rom('original'),'rb').read()
 prg = raw[0x10:]
 N = len(prg)
 def isbcd(b): return (b>>4) <= 9 and (b & 0x0F) <= 9

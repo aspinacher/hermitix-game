@@ -1,6 +1,10 @@
 # 只读：对全部已定位表做磁盘核验 dump，输出 hex + 结构化解译
 import glob, hashlib
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 assert hashlib.sha256(open(ROM, 'rb').read()).hexdigest().startswith('5277e958')
 prg = open(ROM, 'rb').read()
 

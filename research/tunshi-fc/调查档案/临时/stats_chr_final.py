@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 # Deliverable: 数据表/角色/characters.csv + growth-notes.md
 import io,csv
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 BASE=0x10+17*0x4000
 def f(cpu): return BASE+(cpu-0x8000)
 SRCS=[(0x9CBE,0x60D8,30),(0x9CDC,0x612C,30),(0x9CA5,0x6078,7),(0x9CAC,0x6012,18)]

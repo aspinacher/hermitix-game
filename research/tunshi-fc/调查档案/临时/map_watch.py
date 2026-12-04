@@ -7,7 +7,10 @@
 用法: python map_watch.py --frames 2400 --script "60:8:6" --call 8512
 """
 import argparse, collections, sys
-sys.path.insert(0, r'D:/workspace/hermitix-game/吞食复刻/工具链')
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
 from nesemu import NES
 from play import parse_script
 
@@ -15,12 +18,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--frames', type=int, default=2400)
 ap.add_argument('--script', default='')
 ap.add_argument('--call', default='8512')
-ap.add_argument('--out', default=r'D:/workspace/hermitix-game/吞食复刻/调查档案/跑测/map_watch.txt')
+ap.add_argument('--out', default=r'D:/workspace/hermitix-game/research/tunshi-fc/调查档案/跑测/map_watch.txt')
 ap.add_argument('--maxhits', type=int, default=3000)
 args = ap.parse_args()
 
 calls = set(int(x, 16) for x in args.call.split(','))
-raw = open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes', 'rb').read()
+raw = open(romcfg.resolve_rom('original'), 'rb').read()
 nes = NES(raw, fixed_mode='A', trace=False)
 nes.btn_script = parse_script(args.script)
 

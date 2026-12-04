@@ -11,7 +11,11 @@ NES 瓦片占 16B: plane1 = 前 8B, plane2 = 后 8B。
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROM = r'D:/Desktop/吞食天地2 诸葛孔明传.nes'
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = romcfg.resolve_rom('original')
 raw = open(ROM, 'rb').read()
 prg = raw[0x10:]
 OUT = []

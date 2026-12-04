@@ -1,6 +1,10 @@
 # 只读：汇总"已排除区间"证据 —— 每 bank 的代码覆盖/文本/长u16 run/未分类占比
 import glob, hashlib, pickle, csv, sys, os
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 assert hashlib.sha256(open(ROM, 'rb').read()).hexdigest().startswith('5277e958')
 prg = bytearray(open(ROM, 'rb').read()[0x10:])
 NP = len(prg)
@@ -18,7 +22,7 @@ for b, d in cover.items():
 print('banks with <30 disassembled insns (coverage unknown):', sorted(notcov))
 
 txt = bytearray(NP)
-with open('D:/workspace/hermitix-game/吞食复刻/数据表/text-runs.csv', newline='', encoding='utf-8') as f:
+with open('D:/workspace/hermitix-game/research/tunshi-fc/数据表/text-runs.csv', newline='', encoding='utf-8') as f:
     for row in csv.DictReader(f):
         foff = int(row['file_off'], 16) + 0x10
         ln = int(row['length'])

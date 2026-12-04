@@ -2,12 +2,16 @@
 # 所有 hex_bytes / hex_sample 字段均由本脚本从 ROM 读出，不由人工转录。
 import glob, hashlib, csv, os
 
-ROM = glob.glob('D:/Desktop/*.nes')[0]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+ROM = glob.glob(romcfg.resolve_rom('original'))[0]
 data = open(ROM, 'rb').read()
 assert len(data) == 655376
 assert hashlib.sha256(data).hexdigest() == '5277e958cc01246efa67cb2ad071713a8fcef8c4138b8ea17c459086bcfbd7da'
 prg = data[0x10:]
-OUT = 'D:/workspace/hermitix-game/吞食复刻/数据表/数值'
+OUT = 'D:/workspace/hermitix-game/research/tunshi-fc/数据表/数值'
 
 def bank_of(foff):
     return (foff - 0x10) // 0x4000

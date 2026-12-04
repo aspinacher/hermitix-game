@@ -5,7 +5,11 @@
 import io,sys
 sys.path.insert(0,'工具链')
 import romtool as R
-raw=io.open(r'D:/Desktop/吞食天地2 诸葛孔明传.nes','rb').read()
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), '工具链'))
+import romcfg
+
+raw=io.open(romcfg.resolve_rom('original'),'rb').read()
 def foff_page(p,cpu): return 0x10+p*0x2000+(cpu-0xA000 if cpu>=0xA000 else cpu-0x8000)
 def show_page(p,cpu0,cpu1,label=''):
     print('===== %s page=%d $%04X-$%04X ====='%(label,p,cpu0,cpu1))
