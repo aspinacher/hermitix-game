@@ -1947,19 +1947,21 @@
     "prompt": "three sworn brothers half-body portrait standing side by side, left zhangFei with white headwrap and black beard angry expression, middle liuBei wearing helmet with red plume calm face, right guanYu with tied topknot and brow beard, plain light background, 8-bit NES pixel art illustration, Capcom FC style cutscene, detailed faces, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
     "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
     "seed": 20261231,
-    "width": 840,
-    "height": 504,
-    "steps": 28,
+    "width": 640,
+    "height": 384,
+    "steps": 30,
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 0.4,
+    "denoise": 0.25,
     "ref": ".workbuddy/tools/out/rom_refs/intro_trio_rom.png",
     "ref_mode": "stretch",
-    "note": "序章插图（页9-10）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_04640 裁切（ref 字段指向 rom_refs；全员顺序=左张飞/中刘备/右关羽，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
-    "raw": "trio_v00_raw.png"
+    "note": "序章插图（页9-10）；CL-42-R2 重生成：img2img denoise0.25 + steps30 + 小尺寸生成 + 18 色量化无抖动后处理（intro_regen.py 全批重生，R2 版被用户否掉） 参考 ROM 原作帧 screen_04640 裁切（ref 字段指向 rom_refs；全员顺序=左张飞/中刘备/右关羽，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "trio_d0.25_s0_raw.png"
    },
-   "post": null,
+   "post": {
+    "note": "intro_regen.py NES 后处理：非黑 bbox 裁切→纵横比黑底补齐→LANCZOS 2×显示→18 色 MEDIANCUT 无抖动→NEAREST 到显示尺寸"
+   },
    "history": [
     {
      "date": "2026-12-01",
@@ -1980,6 +1982,11 @@
      "date": "2026-12-04",
      "cl": "CL-42-R2",
      "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261231（trio_v00_raw.png）"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R5",
+     "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
     }
    ],
    "created": "2026-12-01",
@@ -2001,20 +2008,22 @@
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "zhangFei muscular man in blue robe close-up throwing a punch, huge raised fist, soldiers with spears and bows behind him, red war flag with zhang character, yellow turban rebellion battlefield, 8-bit NES pixel art illustration, Capcom FC style cutscene, dynamic pose, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
     "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
-    "seed": 20261233,
-    "width": 1144,
-    "height": 504,
-    "steps": 28,
+    "seed": 20261232,
+    "width": 864,
+    "height": 384,
+    "steps": 30,
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 0.4,
+    "denoise": 0.25,
     "ref": ".workbuddy/tools/out/rom_refs/intro_zhangfei_rom.png",
     "ref_mode": "stretch",
-    "note": "序章插图（页11-13）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_05090 裁切（ref 字段指向 rom_refs）（张飞蓝袍挥拳特写+士兵旗帜背景，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
-    "raw": "zhangFeiBattle_v01_raw.png"
+    "note": "序章插图（页11-13）；CL-42-R2 重生成：img2img denoise0.25 + steps30 + 小尺寸生成 + 18 色量化无抖动后处理（intro_regen.py 全批重生，R2 版被用户否掉） 参考 ROM 原作帧 screen_05090 裁切（ref 字段指向 rom_refs）（张飞蓝袍挥拳特写+士兵旗帜背景，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "zhangFeiBattle_d0.25_s0_raw.png"
    },
-   "post": null,
+   "post": {
+    "note": "intro_regen.py NES 后处理：非黑 bbox 裁切→纵横比黑底补齐→LANCZOS 2×显示→18 色 MEDIANCUT 无抖动→NEAREST 到显示尺寸"
+   },
    "history": [
     {
      "date": "2026-12-01",
@@ -2035,6 +2044,11 @@
      "date": "2026-12-04",
      "cl": "CL-42-R2",
      "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261233（zhangFeiBattle_v01_raw.png）"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R5",
+     "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
     }
    ],
    "created": "2026-12-01",
@@ -2057,19 +2071,21 @@
     "prompt": "two men close-up half body, left dongZhuo fat tyrant with helmet and long black beard cunning smile, right luBu young warrior with winged headdress and red plume handsome face, plain background, 8-bit NES pixel art illustration, Capcom FC style cutscene, detailed faces, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
     "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
     "seed": 20261234,
-    "width": 944,
-    "height": 504,
-    "steps": 28,
+    "width": 720,
+    "height": 384,
+    "steps": 30,
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 0.4,
+    "denoise": 0.25,
     "ref": ".workbuddy/tools/out/rom_refs/intro_dongzhuo_rom.png",
     "ref_mode": "stretch",
-    "note": "序章插图（页14+）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_05780 裁切（ref 字段指向 rom_refs）（左董卓虬髯+右吕布束发盔，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
-    "raw": "dongZhuoLuBu_v01_raw.png"
+    "note": "序章插图（页14+）；CL-42-R2 重生成：img2img denoise0.25 + steps30 + 小尺寸生成 + 18 色量化无抖动后处理（intro_regen.py 全批重生，R2 版被用户否掉） 参考 ROM 原作帧 screen_05780 裁切（ref 字段指向 rom_refs）（左董卓虬髯+右吕布束发盔，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "dongZhuoLuBu_d0.25_s50_raw.png"
    },
-   "post": null,
+   "post": {
+    "note": "intro_regen.py NES 后处理：非黑 bbox 裁切→纵横比黑底补齐→LANCZOS 2×显示→18 色 MEDIANCUT 无抖动→NEAREST 到显示尺寸"
+   },
    "history": [
     {
      "date": "2026-12-01",
@@ -2090,6 +2106,11 @@
      "date": "2026-12-04",
      "cl": "CL-42-R2",
      "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261234（dongZhuoLuBu_v01_raw.png）"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R5",
+     "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
     }
    ],
    "created": "2026-12-01",

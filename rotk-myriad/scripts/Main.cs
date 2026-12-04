@@ -92,7 +92,9 @@ public partial class Main : Node
                 ShotFlow(p.Length > 0 ? p[0] : "user://shot.png",
                          p.Length > 1 ? p[1] : null,
                          p.Length > 2 && int.TryParse(p[2], out var sx) ? sx : -1,
-                         p.Length > 3 && int.TryParse(p[3], out var sy) ? sy : -1,
+                         // CL-42-R4：第 4 参改浮点（宝剑滚转相位秒，edge-on 在半秒处）
+                         p.Length > 3 && float.TryParse(p[3], System.Globalization.NumberStyles.Float,
+                             System.Globalization.CultureInfo.InvariantCulture, out var sy) ? sy : -1f,
                          p.Length > 4 && int.TryParse(p[4], out var sh) ? sh : 0);
                 return;
             }
@@ -213,7 +215,7 @@ public partial class Main : Node
     }
 
     // ===== 自动视觉验收：--shot=<png>[,<mapId>[,<x>,<y>]] =====
-    private async void ShotFlow(string pngPath, string? mapId, int x, int y, int holdMs = 0)
+    private async void ShotFlow(string pngPath, string? mapId, int x, float y, int holdMs = 0)
     {
         try { await ShotFlowInner(pngPath, mapId, x, y, holdMs); }
         catch (Exception ex)
@@ -223,13 +225,14 @@ public partial class Main : Node
         }
     }
 
-    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, int y, int holdMs = 0)
+    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, float y, int holdMs = 0)
     {
         State.NewGame(Db);
         if (mapId == "title" || string.IsNullOrEmpty(mapId))
         {
             ShowTitle();
-            await ToSignal(GetTree().CreateTimer(1.5), "timeout");
+            if (y > 0 && _scene is Wanxiang.Scenes.TitleScene ts) ts.ShotTime = y;   // CL-42-R4：y=宝剑动画相位秒
+            await ToSignal(GetTree().CreateTimer(0.5), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();
@@ -392,7 +395,7 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
-        EnterMap(mapId!, x, y);
+        EnterMap(mapId!, x, (int)y);   // CL-42-R4：y 浮点相位参仅 title 用；地图坐标取整
         await ToSignal(GetTree().CreateTimer(0.6), "timeout");
         for (int i = 0; i < 3; i++)   // 注入确认键跳过「来到了X。」窗并进入地图
         {

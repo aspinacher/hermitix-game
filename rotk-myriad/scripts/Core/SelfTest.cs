@@ -1709,12 +1709,12 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             if (Rules.BlinkHalfPeriod != 16f / 60f) return false;
             // CL-47：标题版式三方案参数与 rules.json 逐一相符（含合法域零违例由 Rules.Errors 侧拦截）
             // CL-49：宝剑重设计——贴图 36:240 更细长、剑柄居右起始、length 288、swordTop 按半长 144 重算
-            // CL-51：旋转方式=绕自身中心有限幅度往复摆动（swayDeg），静止位姿水平横置、位置恒不动
+            // CL-42-R4：旋转方式=holdSec 横置静止 + spinSec 匀速旋转一周（用户指令），静止位姿水平横置、位置恒不动
             var tl = Rules.TitleLayout;
             if (tl.Scheme != 1) return false;
             if (tl.S1.MainSize != 120 || tl.S1.MainBaseline != 268 || tl.S1.SubSize != 76
                 || tl.S1.SubBaseline != 388 || tl.S1.SwordTop != 544 || tl.S1.SubInk != 0x30) return false;
-            if (tl.Sword.Length != 288f || tl.Sword.Cycle != 3f || tl.Sword.SwayDeg != 15f) return false;
+            if (tl.Sword.Length != 288f || tl.Sword.HoldSec != 2f || tl.Sword.SpinSec != 2f) return false;   // CL-42-R4：横置静止+旋转一周
             if (tl.S2.SegASize != 132 || tl.S2.SegABaseline != 268 || tl.S2.SegBSize != 96
                 || tl.S2.SegBDrop != 28 || tl.S2.SwordTop != 434 || tl.S2.SubInk != null) return false;
             if (tl.S3.SegASize != 132 || tl.S3.SegABaseline != 268 || tl.S3.SegBSize != 132

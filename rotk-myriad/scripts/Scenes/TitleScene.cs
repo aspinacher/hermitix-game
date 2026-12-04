@@ -89,13 +89,21 @@ public partial class TitleScene : Node2D
             // 剑柄（剑首）居右（-90°：贴图底朝向 +x）、剑锋朝左；粗细=长×宽高比 36/240
             float thick = lay.Sword.Length * swordTex.GetWidth() / (float)swordTex.GetHeight();
             var center = new Vector2(Rules.ViewportW * 0.5f, swordTop);
-            // CL-51：用户报「旋转方向错误，应该是剑在原地横线的方式不动，旋转」——多帧实测（PCA 主轴角）
-            // 旧实现为持续 360° 翻滚：剑身周期性竖起（帧间 -164°/60°/106°/151°），横置线状姿态不成立。
-            // 定稿口径：以水平横置（剑锋朝左/剑柄居右）为静止位姿，绕自身中心做**有限幅度往复旋转**
-            // （±swayDeg 正弦摆动）——位置恒不动、姿态始终近水平线（原横线笔触的替代语义不失）。
-            float angle = -Mathf.Pi * 0.5f
-                         + Mathf.DegToRad(lay.Sword.SwayDeg) * Mathf.Sin(Mathf.Tau * _t / lay.Sword.Cycle);
-            DrawSetTransform(center, angle, Vector2.One);
+            // CL-42-R4（用户指令「横着不动 然后剑旋转」+「以剑身为轴心的原地旋转」，替代 CL-51 往复摆动）：
+            // 相位机 = holdSec 横置静止（姿态恒 -90°=水平，剑锋朝左/剑柄居右，位置不动）
+            //        + spinSec **绕剑身纵轴滚转**（不是平面翻转）：姿态角恒 -90° 不动，贴图 X（厚度向）按
+            //          |cos(2π·进度)| 收缩——满厚度→侧锋一线→满厚度（背面）→侧锋→满厚度，一周两次侧锋，
+            //          即剑身原地横向滚动、位置与朝向始终不变。
+            float period = lay.Sword.HoldSec + lay.Sword.SpinSec;
+            float ph = _t % period;
+            float angle = -Mathf.Pi * 0.5f;
+            float sx = 1f;
+            if (ph >= lay.Sword.HoldSec)
+            {
+                float th = (ph - lay.Sword.HoldSec) / lay.Sword.SpinSec;      // 0..1 = 一周
+                sx = 0.08f + 0.92f * Mathf.Abs(Mathf.Cos(Mathf.Tau * th));     // 厚度余弦收缩（保 8% 不灭）
+            }
+            DrawSetTransform(center, angle, new Vector2(sx, 1f));
             DrawTextureRect(swordTex, new Rect2(new Vector2(-thick * 0.5f, -lay.Sword.Length * 0.5f),
                                                  new Vector2(thick, lay.Sword.Length)), false);
             DrawSetTransform(Vector2.Zero, 0f, Vector2.One);   // 复位，后续 PUSH/版本行不受变换影响
@@ -119,10 +127,14 @@ public partial class TitleScene : Node2D
         DrawString(font, new Vector2((Rules.ViewportW - yearSz.X) / 2f, 842), year, HorizontalAlignment.Left, -1, 26, Pal.TextDim);
     }
 
+    /// CL-42-R4：shot 验收相位覆盖（>0=把动画时钟冻结到该秒）——宝剑「横置静止→旋转」相位机分帧验证用。</summary>
+    public float ShotTime = -1f;
+
     public override void _Process(double delta)
     {
         // CL-45/47：shot 验收模式冻结时间相位（呼吸/blink 确定化），保证跨运行截图逐像素可复现
         _t += Main.I.ShotMode ? 0f : (float)delta;
+        if (Main.I.ShotMode && ShotTime >= 0f) _t = ShotTime;   // CL-42-R4：冻结到指定相位
         QueueRedraw();
         if (Main.I.Ui.IsBlocked) return;
         // 原作：标题画面按 START 即进入记录码环节（无主菜单）；本作 START 角色映射 GAct.Menu，A 键兼容

@@ -80,8 +80,9 @@ public static class Rules
         public TitleSameLineDef S3 { get; set; } = new();
     }
     /// <summary>横置宝剑（CL-48，横置替代原笔触横线）：length=剑长 px（贴图长轴，粗细按 64:192 等比），cycle=摆动周期秒。<para/>
-    /// CL-51：swayDeg=绕自身中心的往复摆动幅度（度）——静止位姿=水平横置，位置恒不动（替代原 360° 翻滚）。</summary>
-    public sealed class TitleSwordDef { public float Length { get; set; } = 240f; public float Cycle { get; set; } = 3f; public float SwayDeg { get; set; } = 15f; }
+    /// CL-42-R4：HoldSec=横置静止时长（秒）、SpinSec=旋转一周时长（秒）——静止位姿=水平横置、位置恒不动，
+    /// 静止结束后绕自身中心匀速旋转一周回到横置（用户指令「横着不动 然后剑旋转」；替代 CL-51 往复摆动）。</summary>
+    public sealed class TitleSwordDef { public float Length { get; set; } = 240f; public float HoldSec { get; set; } = 2f; public float SpinSec { get; set; } = 2f; }
     /// <summary>方案 1 两行式：主名上行呼吸 + 「万象书」下行静态（ink=NES 码）。</summary>
     public sealed class TitleTwoLineDef
     {
@@ -199,8 +200,8 @@ public static class Rules
     private static void ValidateTitleLayout(TitleLayoutDef t, int viewportH)
     {
         if (t.Scheme is < 1 or > 3) { Errors.Add("规则 title.layout.scheme 须为 1..3"); return; }
-        if (t.Sword.Length <= 0 || t.Sword.Cycle <= 0) Errors.Add("规则 title.layout.sword 剑长/周期 ≤0");
-        if (t.Sword.SwayDeg < 0 || t.Sword.SwayDeg > 90) Errors.Add("规则 title.layout.sword.swayDeg 越界（0..90 度，CL-51 往复摆动幅度）");
+        if (t.Sword.Length <= 0) Errors.Add("规则 title.layout.sword 剑长 ≤0");
+        if (t.Sword.HoldSec < 0 || t.Sword.SpinSec <= 0) Errors.Add("规则 title.layout.sword holdSec/spinSec 非法（hold≥0 且 spin>0）");
         if (t.S1.MainSize <= 0 || t.S1.SubSize <= 0) Errors.Add("规则 title.layout.s1 字号 ≤0");
         if (t.S1.MainBaseline < 0 || t.S1.MainBaseline > viewportH) Errors.Add("规则 title.layout.s1.mainBaseline 越界");
         if (t.S1.SubBaseline < 0 || t.S1.SubBaseline > viewportH) Errors.Add("规则 title.layout.s1.subBaseline 越界");
