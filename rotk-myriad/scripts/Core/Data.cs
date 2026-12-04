@@ -114,11 +114,18 @@ public sealed class ExitDef
     public int ToY { get; set; }
 }
 
-/// <summary>地图出生点（CL-30）：本地图默认落点（入图未指定落点时落此；界内且可走，Validate 强校验）。</summary>
+/// <summary>地图出生点（CL-30）：本地图默认落点（入图未指定落点时落此；界内且可走，Validate 强校验）。
+/// CL-42-R1：fx/fy=出生朝向（单位向量，缺省 (0,1) 面南=CL-11 既有默认行为不变）——原作序章终即御前、
+/// 玩家面北正对献帝（复刻实证档 §4.3：玩家 sprite M11.5-13.5 面北），宫殿 spawn 据此配朝北。</summary>
 public sealed class SpawnDef
 {
     public int X { get; set; }
     public int Y { get; set; }
+    public int Fx { get; set; }
+    public int Fy { get; set; } = 1;
+    /// <summary>合法朝向四向（单位向量）；非法值由 Data.Validate 拦截。</summary>
+    public static bool ValidFacing(int fx, int fy) =>
+        (fx == 0 && fy == -1) || (fx == 0 && fy == 1) || (fx == -1 && fy == 0) || (fx == 1 && fy == 0);
 }
 
 /// <summary>
@@ -319,6 +326,8 @@ public sealed class Data
                     Errors.Add($"地图 {m.Id} 出生点越界: ({m.Spawn.X},{m.Spawn.Y}) 越出 {m.W}x{m.H}");
                 else if (Assets.TileBlocked(m.Tiles[m.Spawn.Y][m.Spawn.X]))
                     Errors.Add($"地图 {m.Id} 出生点落阻断格: ({m.Spawn.X},{m.Spawn.Y})'{m.Tiles[m.Spawn.Y][m.Spawn.X]}'");
+                if (!SpawnDef.ValidFacing(m.Spawn.Fx, m.Spawn.Fy))
+                    Errors.Add($"地图 {m.Id} 出生点朝向非法: ({m.Spawn.Fx},{m.Spawn.Fy}) 非单位四向");
             }
             foreach (var e in m.Exits) ValidateLanding(m, $"出口({e.X},{e.Y})", e.ToMap, e.ToX, e.ToY);
             foreach (var n in m.Npcs)
@@ -368,9 +377,11 @@ public sealed class Data
                 var sm = Maps.First(x => x.Id == c.StartMap);
                 if (sm.W > 0 && sm.H > 0)
                 {
-                    if (c.StartX < 0 || c.StartY < 0 || c.StartX >= sm.W || c.StartY >= sm.H)
+                    // CL-42-R1：StartX/Y=-1=未指定 → 落起始图 spawn（与 ExitDef ToX/ToY=-1 同语义；
+                    // ch1 据此以宫殿 spawn=御前为唯一事实源，ROM 序章终即御前）
+                    if (c.StartX < -1 || c.StartY < -1 || c.StartX >= sm.W || c.StartY >= sm.H)
                         Errors.Add($"章节 {c.Id} 起始坐标越界: ({c.StartX},{c.StartY}) 越出 {sm.W}x{sm.H}");
-                    else if (Assets.TileBlocked(sm.Tiles[c.StartY][c.StartX]))
+                    else if (c.StartX >= 0 && c.StartY >= 0 && Assets.TileBlocked(sm.Tiles[c.StartY][c.StartX]))
                         Errors.Add($"章节 {c.Id} 起始落阻断格: ({c.StartX},{c.StartY})'{sm.Tiles[c.StartY][c.StartX]}'");
                 }
             }

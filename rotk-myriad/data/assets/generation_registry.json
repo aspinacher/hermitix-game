@@ -10,7 +10,7 @@
    "height": 768,
    "batch_size": 1,
    "steps": 28,
-   "cfg": 7.0,
+   "cfg": 7,
    "sampler_name": "dpmpp_2m",
    "scheduler": "karras",
    "base_seed": 20261220,
@@ -58,10 +58,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "liuBei_raw_00006.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -101,10 +101,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "guanYu_raw_00010.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -144,10 +144,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "zhangFei_raw_00005.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -187,10 +187,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "dongZhuo_raw_00006.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -230,10 +230,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "luBu_raw_00005.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -273,10 +273,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "xianDi_raw_00006.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -316,10 +316,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "caoCao_raw_00005.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -359,10 +359,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "zhuLing_raw_00005.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -402,10 +402,10 @@
     "width": 768,
     "height": 768,
     "steps": 28,
-    "cfg": 7.0,
+    "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1.0,
+    "denoise": 1,
     "raw": "luZhao_raw_00013.png",
     "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
    },
@@ -1937,17 +1937,27 @@
    "path": "assets/intro/trio.png",
    "size": [
     840,
-    500
+    504
    ],
    "status": "active",
-   "origin": "imagegen_cloud",
+   "origin": "comfyui_local",
    "generation": {
-    "engine": "imagegen_cloud",
-    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene, three chibi sworn brothers half-body portraits on light background, left black-faced angry zhangFei with headband, middle calm liuBei with lord headcloth, right red-faced guanYu with long beard, standing on a stone platform, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no text",
-    "requested_size": "1536x1024",
-    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-22-37.png",
-    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
-    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "three sworn brothers half-body portrait standing side by side, left zhangFei with white headwrap and black beard angry expression, middle liuBei wearing helmet with red plume calm face, right guanYu with tied topknot and brow beard, plain light background, 8-bit NES pixel art illustration, Capcom FC style cutscene, detailed faces, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
+    "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
+    "seed": 20261231,
+    "width": 840,
+    "height": 504,
+    "steps": 28,
+    "cfg": 7,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 0.4,
+    "ref": ".workbuddy/tools/out/rom_refs/intro_trio_rom.png",
+    "ref_mode": "stretch",
+    "note": "序章插图（页9-10）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_04640 裁切（ref 字段指向 rom_refs；全员顺序=左张飞/中刘备/右关羽，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "trio_v00_raw.png"
    },
    "post": null,
    "history": [
@@ -1955,10 +1965,25 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户指令「素材贴图有问题，从序章开始参考原作重新生成，用本地 ComfyUI」：云端 ImageGen 自由发挥版（角色顺序/造型偏离 ROM）废止，改本地 ComfyUI img2img 参考 ROM 原作帧裁切重生"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "6 种子变体扫射（comfy_sweep.py）择优：ROM 参照 mean_abs 接近度最优解 seed=20261234（trio_v03_raw.png）；择优纪律=像素接近度排序+人工目检联络图"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261231（trio_v00_raw.png）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "zhangFeiBattle",
@@ -1966,18 +1991,28 @@
    "category": "intro",
    "path": "assets/intro/zhangFeiBattle.png",
    "size": [
-    1140,
-    500
+    1144,
+    504
    ],
    "status": "active",
-   "origin": "imagegen_cloud",
+   "origin": "comfyui_local",
    "generation": {
-    "engine": "imagegen_cloud",
-    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene battle scene, a giant chibi zhangFei with black face and headband roaring in the center, small soldiers around, a war banner with a big Chinese character Zhang painted on it, blue sky and ground, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no other text",
-    "requested_size": "1536x1024",
-    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-23-15.png",
-    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
-    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "zhangFei muscular man in blue robe close-up throwing a punch, huge raised fist, soldiers with spears and bows behind him, red war flag with zhang character, yellow turban rebellion battlefield, 8-bit NES pixel art illustration, Capcom FC style cutscene, dynamic pose, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
+    "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
+    "seed": 20261233,
+    "width": 1144,
+    "height": 504,
+    "steps": 28,
+    "cfg": 7,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 0.4,
+    "ref": ".workbuddy/tools/out/rom_refs/intro_zhangfei_rom.png",
+    "ref_mode": "stretch",
+    "note": "序章插图（页11-13）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_05090 裁切（ref 字段指向 rom_refs）（张飞蓝袍挥拳特写+士兵旗帜背景，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "zhangFeiBattle_v01_raw.png"
    },
    "post": null,
    "history": [
@@ -1985,10 +2020,25 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户指令「素材贴图有问题，从序章开始参考原作重新生成，用本地 ComfyUI」：云端 ImageGen 自由发挥版（角色顺序/造型偏离 ROM）废止，改本地 ComfyUI img2img 参考 ROM 原作帧裁切重生"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "6 种子变体扫射（comfy_sweep.py）择优：ROM 参照 mean_abs 接近度最优解 seed=20261234（zhangFeiBattle_v02_raw.png）；择优纪律=像素接近度排序+人工目检联络图"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261233（zhangFeiBattle_v01_raw.png）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "dongZhuoLuBu",
@@ -1996,18 +2046,28 @@
    "category": "intro",
    "path": "assets/intro/dongZhuoLuBu.png",
    "size": [
-    940,
-    500
+    944,
+    504
    ],
    "status": "active",
-   "origin": "imagegen_cloud",
+   "origin": "comfyui_local",
    "generation": {
-    "engine": "imagegen_cloud",
-    "prompt": "8-bit NES pixel art illustration, Capcom NES style cutscene close-up, on the left a fat chibi dongZhuo with bulky curly beard and lord headcloth, on the right a chibi luBu with warrior helmet and hair tied up, dark background frame, standing on a stone platform, flat color blocks, thick outlines, NES 64 color palette, no anti-aliasing, no text",
-    "requested_size": "1536x1024",
-    "raw": "8_bit_NES_pixel_art_illustrati_2026-12-01T05-23-31.png",
-    "post_pipeline": "cl32_post.py 两步缩放至目标尺寸",
-    "note": "序章剧情插图（FC 原版 ill_04640/05090/5990 帧实证构图可作重生参考）"
+    "engine": "comfyui",
+    "checkpoint": "anything-v5-PrtRE.safetensors",
+    "prompt": "two men close-up half body, left dongZhuo fat tyrant with helmet and long black beard cunning smile, right luBu young warrior with winged headdress and red plume handsome face, plain background, 8-bit NES pixel art illustration, Capcom FC style cutscene, detailed faces, flat color blocks, thick dark outlines, NES 64 color palette, no anti-aliasing, no text",
+    "negative": "lowres, worst quality, low quality, normal quality, jpeg artifacts, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, extra limbs, bad anatomy, deformed, mutated, duplicate",
+    "seed": 20261234,
+    "width": 944,
+    "height": 504,
+    "steps": 28,
+    "cfg": 7,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "denoise": 0.4,
+    "ref": ".workbuddy/tools/out/rom_refs/intro_dongzhuo_rom.png",
+    "ref_mode": "stretch",
+    "note": "序章插图（页14+）；CL-42-R2 重生成：img2img denoise0.40 参考 ROM 原作帧 screen_05780 裁切（ref 字段指向 rom_refs）（左董卓虬髯+右吕布束发盔，ROM 实证构图），本地 ComfyUI anything-v5-PrtRE",
+    "raw": "dongZhuoLuBu_v01_raw.png"
    },
    "post": null,
    "history": [
@@ -2015,10 +2075,25 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户指令「素材贴图有问题，从序章开始参考原作重新生成，用本地 ComfyUI」：云端 ImageGen 自由发挥版（角色顺序/造型偏离 ROM）废止，改本地 ComfyUI img2img 参考 ROM 原作帧裁切重生"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "6 种子变体扫射（comfy_sweep.py）择优：ROM 参照 mean_abs 接近度最优解 seed=20261233（dongZhuoLuBu_v00_raw.png）；择优纪律=像素接近度排序+人工目检联络图"
+    },
+    {
+     "date": "2026-12-04",
+     "cl": "CL-42-R2",
+     "change": "用户反馈「人物不像人」：LANCZOS→NEAREST 保像素硬边 + denoise 0.55→0.40 重扫 6 变体，ROM 接近度 27.8→12.4/23→8.3/29→11.6；择优 seed=20261234（dongZhuoLuBu_v01_raw.png）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-04"
   },
   {
    "id": "brush",

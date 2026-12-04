@@ -291,6 +291,23 @@ public partial class Main : Node
             GetTree().Quit();
             return;
         }
+        // CL-42-R2：introseq<N> = 翻到序章第 N 页截图（验证插图资产在引擎内的实际呈现）
+        var pg = System.Text.RegularExpressions.Regex.Match(mapId ?? "", "^introseq(\\d+)$");
+        if (pg.Success)
+        {
+            int page = int.Parse(pg.Groups[1].Value);
+            SwitchScene(new IntroSequence(() => { }));
+            await ToSignal(GetTree().CreateTimer(1.5), "timeout");
+            for (int i = 1; i < page; i++)
+            {
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // ▼ 等待页推进；无 ▼ 页自动接续（ Confirm 只提前）
+                await ToSignal(GetTree().CreateTimer(1.4), "timeout");  // 打字机 ~42 字/秒，留足整页时间
+            }
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            GetTree().Quit();
+            return;
+        }
         if (mapId == "introseq")
         {
             SwitchScene(new IntroSequence(() => { }));

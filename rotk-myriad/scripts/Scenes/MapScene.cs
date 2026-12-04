@@ -44,7 +44,10 @@ public partial class MapScene : Node2D
         _zoom = _map.ViewZoom;
         _cell = Cell * _zoom;
         _fromPx = new Vector2(st.X, st.Y);
-        _fx = 0; _fy = 1;   // CL-11：默认面朝下（M3 はなす 面向人说话）
+        // CL-11：默认面朝下（M3 はなす 面向人说话）；CL-42-R1：地图 spawn 配 fx/fy 时按出生朝向初始化
+        // （宫殿 spawn 朝北=序章终即御前面北正对献帝，ROM 同构；未配置的地图行为不变）
+        _fx = _map.Spawn?.Fx ?? 0;
+        _fy = _map.Spawn?.Fy ?? 1;
     }
 
     // ===== 坐标工具 =====
@@ -80,7 +83,12 @@ public partial class MapScene : Node2D
         float cell = Cell * z;
         float mx = Mathf.Max(0, map.W * cell - Rules.ViewportW);
         float my = Mathf.Max(0, map.H * cell - Rules.ViewportH);
-        return new Vector2(Mathf.Clamp(playerWorldPx.X + cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx),
+        // CL-42-R1：图幅窄于视口（mx=0，如宫殿@0.5=900px<1440）时横向居中——ROM 神殿横向恒定居中构图
+        // （复刻实证 scroll_x 恒 240 无横滚；clean00_ref_labeled 大堂占满屏宽居中），杜绝大堂贴左缘+右侧黑边
+        float ox = mx > 0f
+            ? Mathf.Clamp(playerWorldPx.X + cell * 0.5f - Rules.ViewportW * 0.5f, 0, mx)
+            : (map.W * cell - Rules.ViewportW) * 0.5f;   // 负偏移：图幅左缘由负 half-gap 起，大堂居中于视口
+        return new Vector2(ox,
                            Mathf.Clamp(playerWorldPx.Y + cell * 0.5f - Rules.ViewportH * 0.5f, 0, my));
     }
 

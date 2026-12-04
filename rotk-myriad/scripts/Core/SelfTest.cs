@@ -25,13 +25,23 @@ public static class SelfTest
         });
 
         Check("数据加载零违例", () => main.Db.Errors.Count == 0);
-        Check("开局按原作实证：徐州宫殿下 + 仅刘备（rules.newGame 驱动：金 100/赤心丹 3/练火计）", () => main.State.Party.Count == 1
+        Check("开局按原作实证：徐州宫殿下 + 仅刘备（rules.newGame 驱动：金 100/赤心丹 3/练火计；落点=御前见 CL-42-R1 断言）", () => main.State.Party.Count == 1
             && main.State.Party[0].Id == "liuBei"
             && main.State.Map == "xuzhou_palace"
-            && main.State.X == 14 && main.State.Y == 55
             && main.State.Gold == 100
             && main.State.Bag.TryGetValue("chiXinDan", out var c) && c == 3
             && main.State.LearnedTactics.Contains("lianHuo"));
+        Check("CL-42-R1 开局落点=御前：chapters startX/Y=-1 → palace spawn (14,11) 朝北（fx=0,fy=-1）；序章终即御前面北正对献帝，ROM 同构", () =>
+        {
+            var p = main.Db.GetMap("xuzhou_palace");
+            if (p == null || p.Spawn == null) return false;
+            if (p.Spawn.X != 14 || p.Spawn.Y != 11) return false;               // 御前（御座基座 row9 南二阁，玩家面北位）
+            if (p.Spawn.Fx != 0 || p.Spawn.Fy != -1) return false;              // 出生朝北=正对献帝（邻接可对话）
+            var ch = main.Db.Chapters.Find(c => c.Id == "ch1");
+            if (ch == null || ch.StartX != -1 || ch.StartY != -1) return false;// 章首落点=本图 spawn 哨兵（SSOT=宫殿 spawn）
+            var (rx, ry) = p.ResolveLanding(ch.StartX, ch.StartY);
+            return rx == 14 && ry == 11;                                       // 解析落点=御前
+        });
         Check("全部地图 NPC/触发器坐标界内（CL-01：越界即加载期拦死）", () =>
         {
             foreach (var m in main.Db.Maps)
@@ -98,7 +108,7 @@ public static class SelfTest
                 && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
-        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) 带袁术令对话 + 曹操御侧 (14,17) + 侧侍朱灵/路昭东侧 (18,16)/(18,17)（E-01 后无御前触发区）", () =>
+        Check("CL-03 宫殿站位：献帝贴御座带 (14,10) 带袁术令对话 + 曹操御座东侧 (16,10) + 侧侍朱灵/路昭东侧 (18,16)/(18,17)（E-01 后无御前触发区；CL-42-R1 对齐 ROM 首帧构图）", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
@@ -107,8 +117,11 @@ public static class SelfTest
             var zhuLing = p.Npcs.FirstOrDefault(n => n.Name == "朱灵");
             var luZhao = p.Npcs.FirstOrDefault(n => n.Name == "路昭");
             if (xianDi == null || caoCao == null || zhuLing == null || luZhao == null) return false;
-            if (xianDi.X != 13 || xianDi.Y != 17) return false;               // 御座（cols12-17 第 2 列）正前方一阁
-            if (caoCao.X != 14 || caoCao.Y != 17) return false;               // 御侧
+            // CL-42-R1（W-01 方案②）：ROM 首帧献帝 sprite 5C-5F c14-15 M9.5-11.5 坐御座、曹操（推定）74-77 c16-17 同带御座东侧
+            // （复刻实证档 §4.3）；引擎御座基座 O/Q row9，NPC 脚踩格贴基座南一阁（row10 御道红毯可走），1.25 格立绘上探
+            // row8-9 与基座叠合=坐御座构图；玩家开局 (14,11) 面北正对献帝（邻接可对话）。
+            if (xianDi.X != 14 || xianDi.Y != 10) return false;               // 御座中轴（cols12-17 中心列）贴基座
+            if (caoCao.X != 16 || caoCao.Y != 10) return false;               // 御座东侧（ROM c16-17 东 flanking）
             // E-01 方案③（2026-12-04）：侧侍路人 NPC——复刻版实测侧侍落位 c18-19（御座东侧毯带）、
             // 侧侍A（朱灵，北）/侧侍B（路昭，南）相邻纵列；对话=路人自报名号，不入队。
             if (zhuLing.X != 18 || zhuLing.Y != 16) return false;             // 侧侍A 北（朱灵）
@@ -118,7 +131,7 @@ public static class SelfTest
             if (!zhuLing.Dialog.Any(line => line.Contains("朱灵"))) return false;     // 朱灵台词=CL-19 文案纪律新拟（与侧侍B对称句式）
             if (p.Triggers.Any(t => t.Flag == "joinZhuLu")) return false;     // E-01：御前入队触发器已删
             if (!xianDi.Dialog.Any(line => line.Contains("袁术"))) return false;   // 袁术令对话必填（实测文本）
-            foreach (var (px, py) in new[] { (13, 17), (14, 17), (18, 16), (18, 17) })
+            foreach (var (px, py) in new[] { (14, 10), (16, 10), (18, 16), (18, 17) })
                 if (MapScene.Blocked(p, px, py)) return false;               // 站位可走（通行判定走配置）
             return true;
         });
@@ -936,7 +949,7 @@ public static class SelfTest
                     asym++;
                 }
             if (asym != knownAsym.Count) return false;               // 例外白名单逐条与 FC 实证像素核对过（族级不对称），非缺陷
-            // ③ 御前可走：献帝(13,17)/曹操(14,17)身下御道红毯；trigger row17 cols10-19（w10）整域红毯可踩，站位/触发不落阻断瓦
+            // ③ 御前可走：御道红毯（row17 cols10-19）整域可踩；献帝(14,10)/曹操(16,10) 贴御座基座 row9 南一阁同落红毯带（CL-42-R1）
             //    CL-39 期二：K 族红毯=FC 88/89/98/99/A0-A3/B0-B2 直搬 census 汉字（blocked=false）
             var royal = "缂绒锦锦锦锦锦锦缂绒";               // row17 cols10-19 御前红毯
             for (int x = 10; x <= 19; x++)
@@ -1000,18 +1013,20 @@ public static class SelfTest
             if (t[9][5] != '璞' || t[37][21] != '璞') return false;   // 期二 P 族汉白玉（FC CDg1）
             return true;
         });
-        Check("CL-28 宫殿入口：无 G 宫门（原作未实证）→ 南墙通道 row56/57 col12=西阶 S + cols13-17 御道红毯（K 族汉字）骑中轴缝；出生点与 6 出口对齐，双向连通徐州城", () =>
+        Check("CL-28 宫殿入口：无 G 宫门（原作未实证）→ 南墙通道 row56/57 col12=西阶 S + cols13-17 御道红毯（K 族汉字）骑中轴缝；出生点=御前 (14,11) 朝北（CL-42-R1）+ 6 出口对齐，双向连通徐州城", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var t = p.Tiles;
-            // 南通道双行同构：col12=台阶(S)、cols13-17=御道红毯(K 族汉字)，row56(出生行)/row57(城图出入口行)
+            // 南通道双行同构：col12=台阶(S)、cols13-17=御道红毯(K 族汉字)，row56(入宫落点行)/row57(城图出入口行)
             if (t[56][12] != 'S' || t[57][12] != 'S') return false;
             for (int x = 13; x <= 17; x++)
                 if (t[56][x] != '锦' || t[57][x] != '锦') return false;
-            // 出生点 (14,56) 落通道中、可走；章节起点 (14,55) 同为红毯可走（CL-30 spawn 表同步）
-            if (p.Spawn!.X != 14 || p.Spawn.Y != 56 || MapScene.Blocked(p, 14, 56)) return false;
-            if (t[55][14] != '锦' || MapScene.Blocked(p, 14, 55)) return false;
+            // CL-42-R1：出生点=御前 (14,11)（序章终即御前，ROM 同构）落御道红毯、可走、朝北正对献帝；
+            // 宫门内通道 (14,56) 保持可走（徐州城回宫的显式落点）
+            if (p.Spawn!.X != 14 || p.Spawn.Y != 11 || MapScene.Blocked(p, 14, 11)) return false;
+            if (p.Spawn.Fx != 0 || p.Spawn.Fy != -1) return false;
+            if (t[11][14] != '锦' || t[56][14] != '锦' || MapScene.Blocked(p, 14, 56)) return false;
             // 出口 6 格与通道 cols12-17 逐格同位，全部落徐州城宫门外 (8,8)
             var ex = p.Exits.Where(e => e.Y == 57).OrderBy(e => e.X).ToList();
             if (ex.Count != 6) return false;
@@ -1480,7 +1495,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
         {
             var expect = new Dictionary<string, (int x, int y)>
             {
-                ["xuzhou_palace"] = (14, 56),
+                ["xuzhou_palace"] = (14, 11),
                 ["xuzhou"] = (8, 8),
                 ["world1"] = (7, 8),
             };
@@ -1593,24 +1608,27 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积<大部分)+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
+Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity（镜头调高，用户指令）+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
         {
-            // ① 真配置解析：宫殿 1.4（CL-40 用户指令「视角稍拉高」：有效格 84=60×1.4；原作每屏 16 格基准口径见界面取证_20261201 §3，此处为可读性调校值）、城池/大地图 1.0 行为不变
+            // ① 真配置解析：宫殿 0.5（CL-42-R1：FC 屏幕 256×240=32×30 瓦片/屏、玩家恒居屏内 13-15 行（复刻实证 §2.3 相机模型）——
+            //    有效格 30=60×0.5、每屏 48×30 格；堂宽 30≤48 → 横向整堂恒显、相机仅纵跟随，与 ROM 相机模型同构；
+            //    CL-40 的 1.4（每屏 10.7 行）调校不足，用户 2026-12-04 指令「镜头调高也没有处理」据此废止）。城池/大地图 1.0 行为不变
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
-            if (Math.Abs(palace.ViewZoom - 1.4f) > 1e-6f) return false;
+            if (Math.Abs(palace.ViewZoom - 0.5f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("xuzhou")!.ViewZoom - 1f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("world1")!.ViewZoom - 1f) > 1e-6f) return false;
-            // ② 局部可见：宫殿视口容纳 17.1×10.7/30×58 = 10.6% 面积——不见整个宫殿、更不见大部分（满足用户口径）
+            // ② ROM parity 视界：每屏 48×30 格；纵 30 行=FC 每屏行数 parity；横 48>堂宽 30 → 整堂恒显（X 恒 0）
             float cell = MapScene.Cell * palace.ViewZoom;
-            if (Math.Abs(cell - 84f) > 1e-6f) return false;
+            if (Math.Abs(cell - 30f) > 1e-6f) return false;
             float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
-            if (Math.Abs(visCols - 120f / 7f) > 1e-6f || Math.Abs(visRows - 75f / 7f) > 1e-6f) return false;   // 每屏约 17.1×10.7 格（CL-40 调高校）
-            if ((visCols * visRows) / (palace.W * palace.H) >= 0.5f) return false;                   // 10.6%<大部分
-            // ③ 相机数学：CL-35 重建后出生点 (14,56) 入门即被钳在图幅南缘（58 行中只见 10.7 行）；北行至御座前 (14,13) 相机随之上移聚焦
+            if (Math.Abs(visCols - 48f) > 1e-6f || Math.Abs(visRows - 30f) > 1e-6f) return false;          // FC 每屏 30 行 parity
+            if (visCols < palace.W) return false;                                                          // 大堂窄于视口→居中恒显
+            // ③ 相机数学：spawn (14,11) 御前即位在图幅北缘（相机 (270,0)）；入门 (14,56) 钳南缘 (270,840)；北行只上不下
+            //    横向恒 270=(1440-30×30)/2=大堂居中（图幅窄于视口时居中，ROM scroll_x 恒定构图；城池/大地图不受影响）
             var atGate = MapScene.CameraOffset(palace, new Vector2(14 * cell, 56 * cell));
             var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
-            if (atGate.Y != 3972f || atDais.Y != 684f || atDais.Y >= atGate.Y) return false;   // 跟随且只上不下
-            if (Math.Abs(atGate.X - atDais.X) > 1e-6f || atGate.X != 498f) return false;       // 同道推进 X 不动（中轴 col14）
+            if (atGate.Y != 840f || atDais.Y != 0f || atDais.Y >= atGate.Y) return false;      // 跟随且只上不下
+            if (atGate.X != -270f || atDais.X != -270f) return false;                           // 大堂横向恒居中（负偏移=图幅窄于视口）
             // ④ 城池 24×15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
             var city = main.Db.GetMap("xuzhou")!;
             var c60 = MapScene.Cell;
@@ -1619,7 +1637,7 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             var world = main.Db.GetMap("world1")!;
             var offW = MapScene.CameraOffset(world, new Vector2(7 * c60, 8 * c60));
             if (offW.X != 0f || offW.Y != 60f) return false;
-            // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；1.4/1.0 合法放行；null View=1.0
+            // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；0.5/1.0 合法放行；null View=1.0
             static MapDef Mk(string id) => new MapDef
             {
                 Id = id, Name = id, W = 4, H = 2,
@@ -1632,7 +1650,7 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
                 return d.Errors.Count > 0;
             }
             if (!BadZoom(0.2f) || !BadZoom(8f) || !BadZoom(float.NaN) || !BadZoom(float.PositiveInfinity)) return false;
-            var ok = Mk("z"); ok.View = new MapViewDef { Zoom = 1.4f };
+            var ok = Mk("z"); ok.View = new MapViewDef { Zoom = 0.5f };
             var dOk = new Data(); dOk.Maps.Add(ok); dOk.Validate();
             if (dOk.Errors.Count > 0) return false;
             var noView = Mk("z");
@@ -1652,12 +1670,14 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
             if (MapScene.ClampZoom(0.1f) != Rules.CameraZoomMin) return false;   // [ 按住至底=0.5
             if (MapScene.ClampZoom(9f) != Rules.CameraZoomMax) return false;     // ] 按住至顶=4.0
             if (Math.Abs(MapScene.ClampZoom(1.4f) - 1.4f) > 1e-6f) return false;
-            // ③ 步进链：[ 一步 zoom−Step / ] 一步 zoom+Step，往返恒等（值全由 rules 驱动）
-            float z = 1.4f;
+            // ③ 步进链：[ 一步 zoom−Step / ] 一步 zoom+Step，往返恒等（值全由 rules 驱动；链起点须在域内——
+            //    0.5 即域底，减一步会被钳回 0.5，故取 1.0 验往返）；另证域端粘滞（与 HandleZoomInput 抵域端不动同语义）
+            float z = 1.0f;
             z = MapScene.ClampZoom(z - Rules.CameraZoomStep);
-            if (Math.Abs(z - 1.3f) > 1e-6f) return false;
+            if (Math.Abs(z - 0.9f) > 1e-6f) return false;
             z = MapScene.ClampZoom(z + Rules.CameraZoomStep);
-            if (Math.Abs(z - 1.4f) > 1e-6f) return false;
+            if (Math.Abs(z - 1.0f) > 1e-6f) return false;
+            if (Math.Abs(MapScene.ClampZoom(Rules.CameraZoomMin - Rules.CameraZoomStep) - Rules.CameraZoomMin) > 1e-6f) return false;
             // ④ 加载期域与运行时域同源：域端值（0.5/4.0）配置合法、钳制函数端值与之一致
             static MapDef Mb(string id) => new MapDef { Id = id, Name = id, W = 4, H = 2, Tiles = new List<string> { "....", "...." } };
             foreach (float zz in new[] { Rules.CameraZoomMin, Rules.CameraZoomMax })
@@ -1666,11 +1686,11 @@ Check("CL-34/40 view.zoom 配置与相机： palace@1.4 只见局部(10.6%面积
                 var d = new Data(); d.Maps.Add(m); d.Validate();
                 if (d.Errors.Count > 0) return false;
             }
-            // ⑤ 相机随倍率即时重算（运行时传当前倍率覆盖地图配置）： palace@配置1.4 → atDais(498,684)；
+            // ⑤ 相机随倍率即时重算（运行时传当前倍率覆盖地图配置）： palace@配置0.5 → atDais(0,0)（整堂恒显北缘）；
             //    运行时调至 2.0（有效格 120）→ 同点相机 (1020,1170)，验证缩放不沿用旧 cell
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
-            var offCfg = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 1.4f, 13 * MapScene.Cell * 1.4f));
-            if (offCfg.X != 498f || offCfg.Y != 684f) return false;               // 缺省读配置（与 CL-34/40 断言互证）
+            var offCfg = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 0.5f, 13 * MapScene.Cell * 0.5f));
+            if (offCfg.X != -270f || offCfg.Y != 0f) return false;                 // 缺省读配置（与 CL-42-R1 断言互证）
             var offRun = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 2f, 13 * MapScene.Cell * 2f), 2f);
             if (offRun.X != 1020f || offRun.Y != 1170f) return false;             // 运行时倍率即时生效
             return offRun != offCfg;

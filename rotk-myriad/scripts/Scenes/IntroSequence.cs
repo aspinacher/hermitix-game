@@ -121,9 +121,9 @@ public partial class IntroSequence : Node2D
     {
         switch (kind)
         {
-            case 1: Sprites.Key(this, new Rect2(new Vector2(300, 90), new Vector2(840, 500)), "intro.trio"); break;
-            case 2: Sprites.Key(this, new Rect2(new Vector2(150, 90), new Vector2(1140, 500)), "intro.zhangFeiBattle"); break;
-            case 3: Sprites.Key(this, new Rect2(new Vector2(250, 90), new Vector2(940, 500)), "intro.dongZhuoLuBu"); break;
+            case 1: Sprites.Key(this, new Rect2(new Vector2(300, 90), new Vector2(840, 504)), "intro.trio"); break;
+            case 2: Sprites.Key(this, new Rect2(new Vector2(150, 90), new Vector2(1144, 504)), "intro.zhangFeiBattle"); break;
+            case 3: Sprites.Key(this, new Rect2(new Vector2(250, 90), new Vector2(944, 504)), "intro.dongZhuoLuBu"); break;
         }
     }
 }
