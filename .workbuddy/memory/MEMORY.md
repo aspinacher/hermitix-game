@@ -10,12 +10,14 @@
 - 定位：一周目 = FC《吞食天地2 诸葛孔明传》Q 版风格忠实复刻（玩法规则忠实/数值原创/剧情文案重写/素材原创）；旧实现已归档 `_backup/rotk-myriad_旧实现_20261130`，从零重建中（469d4f2 WIP 基线）。
 - 四重门禁：dotnet build → mono `--import`（引擎参数须在 `--` 前）→ selftest（`-- --selftest`，用户参数在 `--` 后）→ doc gate；全绿方可提交。
 - 门禁命令与既往坑见 `.workbuddy/交接说明_2026-11-30.md` §7.2 与 `.workbuddy/memory/2026-12-01.md` 环境备注。
-- 截图回归门禁仍阻塞（headless Godot GL 初始化后挂起，根因未定位）。
+- 截图回归门禁已上线（CL-37/CL-38，`py .workbuddy/tools/shotgate.py --check|--ref`，11 视点；窗口模式实跑，PIL 须 `py` launcher）：既往「headless GL 挂起 exit 124」为误判——headless 下 SaveShot 显式守卫静默 exit 0 无产物；渲染确定性实测逐像素 0 差异（容差 strict 0.5%/2.0 防抖）。冻结相位截图对运动变更有盲区（见 CL-51）。
 - 缺陷经验库（CL-50 起建，`rotk-myriad/docs/缺陷经验库.md`）：七类 A–G，新卡开工前对照 §9 防线 + §10 检查清单。
 - **CL-51 教训（2026-12-03）**：冻结相位截图（_t=0）对运动方式变更有结构性盲区（sin(0)=0 恰同旧实现起步角 → 0.0000% 零差异）；运动/姿态类变更须多帧定量（PCA 主轴角+中心）或动态核对，有意 UI 变更一律 --ref 重建；各输入屏「确认键」语义须与 START 等价逐屏核对（P-07）。
 - **发版链已上线（2026-12-03）**：`rotk-myriad/scripts/release.sh` 一键链（GODOT_BIN/GITEE_TOKEN/SEVENZIP_BIN 三环境变量，缺显式失败；BUMP=none|patch|minor|major；`--dry-run` 彩排）。Gitee v5 附件端点=`POST /repos/{o}/{r}/releases/{id}/attach_files`（multipart `file`+`access_token`），**单文件硬限 100MB**（exe ~109MB 不可直传）→ MSI+7z 双制品；v0.1.0 已上线 Release 1400866（main=cb7fc70）。
 - **CL-55 教训（P-15）**：暂存 exe 曾在 wix 构建完成窗口（~130ms）被外部因素删除（实跑 2/2、受控 0/2，Defender 无事件，根因未定位）→ 发版链对暂存区不信任：中间产物即用即固化 stash（`.workbuddy/release-portable-src/`），下游一律取固化源，异常留痕（WARN + `release-logs/anomaly.txt`）不阻断。
 - **CL-58 教训（P-16，2026-12-04）**：工程结构变更（扁平化/目录更名/外部交付件迁移）必须同步跑 `tools/pathlint.py` 路径引用静态检查——死路径漏到运行期才炸。ROM 等外部交付件须归档进 `.rom-research/roms/`（gitignore 既有约定不入库），rom_config.json 一律引用 vault 副本，Desktop 路径只许出现在 provenance 注记。已接入 doc gate D7 项。
+- **复刻保真比对纪律（2026-12-04 用户指令，强制）**：后续所有「复刻程度」结论必须分维度量化——① 逐维度差异度+评分（双口径：FC 原版/复刻参照版分别比对，现行基准档 `research/tunshi-fc/调查档案/原版vs引擎差异度比对_20261204.md`，基线 vs 原版 6.1 / vs 复刻参照版 6.5）；② <7 分必须修复或有意注记；③ 门禁 PASS 只能称「自一致性 PASS」，禁止表述为「复刻通过」——四门禁全部自指（selftest=我方断言、shotgate=当前渲染 vs 自身 ref、doc gate=文档键），**无一测原作保真度**（D-11 在案）；④ 双源皆无 oracle 的维度须显式标注未验证；⑤ 防假绿（mono 引擎+输出特征串）；⑥ 滚动更新。W-01（引擎献帝/曹操落位在御座基座以南 8 行 vs FC 首帧坐御座）三方案已评分待用户拍板，确认前不动引擎。
+- **C-16 门禁假绿教训（2026-12-04，C-3 复犯）**：`/d/SoftWare/Godot/godot.exe` 是 **standard 非 mono 构建**——mono 项目场景加载全失败、游戏未启动而 rc 仍=0（受控实验实证）。mono 引擎在 `/d/SoftWare/Godot/mono/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe`（shotgate_cases.json 本就配此路径）。纪律：手工门禁一律固定 mono console 引擎 + rc 之外校验输出特征串（`SELFTEST PASS=/FAIL=`、`SHOTGATE_PASS`、`SMOKE_OK`）。另：渲染形态变更（立绘升级等）必须触发 shotgate ref 重建，否则旧 ref 掩盖变更（CL-56 实证 5 视点 ~0.85% FAIL）。
 - 提交纪律：精确 `git add` 具体文件；`.workbuddy/` 既有跟踪文件（如 memory/MEMORY.md）随更随提、新文件不入库；发版链产物（project.godot/RotkMyriad.sln/export_presets.cfg）勿混入功能提交。
 - **Python 侧读 rotk-myriad/data JSON 两坑（2026-12-04 census_gt.py 实证）**：① 引擎 ReadCommentHandling=Skip 容忍数据文件头 `// 注释行`，Python json 不容忍 → 自定义 load 剥离；② 数据表为 camelCase 键（引擎 PropertyNameCaseInsensitive 兼容），分析工具按 PascalCase 口径需转换。
 - **shell heredoc/内联 python 传中文正则易被转义损坏**（CL-58 迁移脚本踩坑两次）：中文正则一律用 ASCII 锚点+`[^'"]+` 通配；中文精确匹配用子串替换而非正则。

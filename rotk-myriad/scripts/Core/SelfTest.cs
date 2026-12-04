@@ -98,18 +98,27 @@ public static class SelfTest
                 && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
-        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) 带袁术令对话 + 曹操御侧 (14,17)（E-01 后无御前触发区）", () =>
+        Check("CL-03 宫殿站位：献帝御前中轴 (13,17) 带袁术令对话 + 曹操御侧 (14,17) + 侧侍朱灵/路昭东侧 (18,16)/(18,17)（E-01 后无御前触发区）", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
             var xianDi = p.Npcs.FirstOrDefault(n => n.Name == "献帝");
             var caoCao = p.Npcs.FirstOrDefault(n => n.Name == "曹操");
-            if (xianDi == null || caoCao == null) return false;
+            var zhuLing = p.Npcs.FirstOrDefault(n => n.Name == "朱灵");
+            var luZhao = p.Npcs.FirstOrDefault(n => n.Name == "路昭");
+            if (xianDi == null || caoCao == null || zhuLing == null || luZhao == null) return false;
             if (xianDi.X != 13 || xianDi.Y != 17) return false;               // 御座（cols12-17 第 2 列）正前方一阁
             if (caoCao.X != 14 || caoCao.Y != 17) return false;               // 御侧
+            // E-01 方案③（2026-12-04）：侧侍路人 NPC——复刻版实测侧侍落位 c18-19（御座东侧毯带）、
+            // 侧侍A（朱灵，北）/侧侍B（路昭，南）相邻纵列；对话=路人自报名号，不入队。
+            if (zhuLing.X != 18 || zhuLing.Y != 16) return false;             // 侧侍A 北（朱灵）
+            if (luZhao.X != 18 || luZhao.Y != 17) return false;               // 侧侍B 南（路昭）
+            if (zhuLing.Face != "zhuLing" || luZhao.Face != "luZhao") return false;   // 全身立绘资产（characters.json 登记）
+            if (!luZhao.Dialog.Any(line => line.Contains("露昭"))) return false;      // 路昭台词=复刻版实测文本（异写「露昭」保留）
+            if (!zhuLing.Dialog.Any(line => line.Contains("朱灵"))) return false;     // 朱灵台词=CL-19 文案纪律新拟（与侧侍B对称句式）
             if (p.Triggers.Any(t => t.Flag == "joinZhuLu")) return false;     // E-01：御前入队触发器已删
             if (!xianDi.Dialog.Any(line => line.Contains("袁术"))) return false;   // 袁术令对话必填（实测文本）
-            foreach (var (px, py) in new[] { (13, 17), (14, 17) })
+            foreach (var (px, py) in new[] { (13, 17), (14, 17), (18, 16), (18, 17) })
                 if (MapScene.Blocked(p, px, py)) return false;               // 站位可走（通行判定走配置）
             return true;
         });
