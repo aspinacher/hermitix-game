@@ -14,7 +14,7 @@
    "sampler_name": "dpmpp_2m",
    "scheduler": "karras",
    "base_seed": 20261220,
-   "input_dir": "D:/SoftWare/ComfyUI-aki-v3/ComfyUI/input",
+   "input_dir": "D:/SoftWare/ComfyUI/ComfyUI/input",
    "negative_prompt": "red hat, red headwear, beige background, tan background, brown background, warm background, colored background, gradient background, animal ears, cat ears, fox ears, elf ears, pointy ears, horns, headless, mannequin, clothes hanger, doll, empty clothes, floating objects, extra head, floating head, reference sheet, character sheet, inset, small portrait, floating portrait, multiple views, cropped head, fire, flames, special effects, aura, glowing, 2boys, multiple boys, multiple girls, crowd, group, scenery, background, blue sky, outdoors, blurry, photo, realistic, 3d render, gradient, anti-aliasing, text, watermark, signature, logo, border, frame, cropped, cut off, worst quality, low quality, normal quality, jpeg artifacts",
    "raw_dir": "D:/workspace/hermitix-game/.workbuddy/shots/cl56_raw/"
   },

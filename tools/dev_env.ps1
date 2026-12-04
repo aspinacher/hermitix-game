@@ -33,6 +33,25 @@ $env:TMP  = $Resolved
 $env:TMPDIR = $Resolved
 $env:GODOT_DISABLE_CRASH_HANDLER = "1"
 
+# --- toolchain PATH injection (2026-12-05; tools installed under D:\SoftWare) ---
+$ToolPaths = @(
+    "D:\SoftWare\dotnet",
+    "D:\SoftWare\Godot_v4.7.2",
+    "D:\SoftWare\Python",
+    "D:\SoftWare\Python\Scripts",
+    "D:\SoftWare\Go\bin",
+    "D:\SoftWare\Rust\cargo\bin",
+    "D:\SoftWare\jdk\jdk-27.0.1.1+4\bin",
+    "D:\SoftWare\MSYS2\msys64\ucrt64\bin"
+)
+foreach ($tp in $ToolPaths) {
+    if ((Test-Path $tp) -and ($env:Path -notlike "*" + $tp + ";*")) {
+        $env:Path = $env:Path + ";" + $tp
+    }
+}
+if (Test-Path "D:\SoftWare\dotnet") { $env:DOTNET_ROOT = "D:\SoftWare\dotnet" }
+
+
 if ($args.Count -gt 0) {
     # subcommand mode: dev_env.ps1 <command> [args...]
     & $args[0] @($args | Select-Object -Skip 1)

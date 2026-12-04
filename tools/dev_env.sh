@@ -38,6 +38,13 @@ export TEMP="$WIN_TMP"             # Windows CRT / MSBuild
 export TMP="$WIN_TMP"              # Windows 通用
 export GODOT_DISABLE_CRASH_HANDLER=1  # 崩溃转储不写系统临时目录
 
+
+# --- toolchain PATH injection (2026-12-05; tools installed under D:\SoftWare) ---
+# Godot/Godot mono/ComfyUI/python 一律从 user PATH 或本注入解析；DOTNET_ROOT 必须显式导出
+#（Godot mono 启动时执行 dotnet --list-sdks，PATH 不可达会 hostfxr 加载失败并 0xC0000005 崩）。
+TOOLCHAIN_PATHS="C:/Program Files/Git/cmd;D:/SoftWare/dotnet;D:/SoftWare/Godot_v4.7.2;D:/SoftWare/Python;D:/SoftWare/Python/Scripts;D:/SoftWare/Go/bin;D:/SoftWare/Rust/cargo/bin;D:/SoftWare/jdk/jdk-27.0.1.1+4/bin;D:/SoftWare/MSYS2/msys64/ucrt64/bin"
+if [ -n "$PATH" ]; then export PATH="$TOOLCHAIN_PATHS:$PATH"; else export PATH="$TOOLCHAIN_PATHS"; fi
+export DOTNET_ROOT="D:/SoftWare/dotnet"
 if [ "${1-}" = "" ]; then
     # source 模式
     echo "[dev_env] TEMP/TMP/TMPDIR -> $RESOLVED"

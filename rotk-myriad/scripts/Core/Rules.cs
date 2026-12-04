@@ -63,6 +63,42 @@ public static class Rules
         public float PageHold { get; set; } = 1.1f;
         /// <summary>「快/中/慢」三档速度倍率（记录码界面 SpeedIndex 下标）。</summary>
         public List<float> SpeedScale { get; set; } = new() { 0.5f, 1f, 1.8f };
+        /// <summary>序章版式（CL-42-R6）：插图带/文字框几何外置；改版式只动 JSON。</summary>
+        public IntroRuleDef Intro { get; set; } = new();
+    }
+
+    /// <summary>序章文字框几何（CL-42-R6）：FC 实证 768×720 屏 x≈153-614 / y≈441-662 等比放大到 1440×900）。</summary>
+    public sealed class IntroBoxDef
+    {
+        public float X { get; set; } = 287f;
+        public float Y { get; set; } = 551f;
+        public float W { get; set; } = 864f;
+        public float H { get; set; } = 277f;
+    }
+    /// <summary>▼ 续页标记：框内右下偏移（负值）与闪烁半周期（CL-42-R6 外置）。</summary>
+    public sealed class IntroMarkerDef
+    {
+        public float Dx { get; set; } = -60f;
+        public float Dy { get; set; } = -28f;
+        public float FlashMs { get; set; } = 400f;
+        public float Size { get; set; } = 34f;
+    }
+    /// <summary>
+    /// 序章版式（CL-42-R6，用户 2026-12-05 报障「文字框与插图重合 + 换行别扭」重构）：
+    /// 插图带居中置于顶部 [IllusTop,IllusBottom]，与底部文字框恒不重叠；
+    /// 文本块按字体度量垂直居中（RecordCodeScene.BoxListBaseline 同公式），
+    /// 首行缩进一格=代码按全角槽宽实测（ROM 实证「每页至三行，首行缩进一格」）。
+    /// </summary>
+    public sealed class IntroRuleDef
+    {
+        public float IllusTop { get; set; } = 40f;
+        public float IllusBottom { get; set; } = 520f;
+        public float IllusMaxW { get; set; } = 1344f;
+        public float PadX { get; set; } = 40f;
+        public IntroBoxDef Box { get; set; } = new();
+        public float LinePitch { get; set; } = 64f;
+        public float FontSize { get; set; } = 40f;
+        public IntroMarkerDef Marker { get; set; } = new();
     }
     public sealed class TitleRuleDef
     {
@@ -175,6 +211,13 @@ public static class Rules
         if (r.Text.CharsPerSecond <= 0) Errors.Add("规则 text.charsPerSecond ≤0");
         if (r.Text.PageHold < 0) Errors.Add("规则 text.pageHold <0");
         if (r.Text.SpeedScale.Count == 0 || r.Text.SpeedScale.Exists(s => s <= 0)) Errors.Add("规则 text.speedScale 非法");
+        var it = r.Text.Intro;
+        if (it.IllusTop < 0 || it.IllusBottom <= it.IllusTop) Errors.Add("规则 text.intro 插图带非法（top≥0 且 bottom>top）");
+        if (it.IllusBottom > it.Box.Y) Errors.Add("规则 text.intro 插图带底越过文字框顶（CL-42-R6：插图与文字框必须恒不重叠）");
+        if (it.IllusMaxW <= 0 || it.IllusMaxW > r.Viewport.W) Errors.Add("规则 text.intro.illusMaxW 非法");
+        if (it.Box.X < 0 || it.Box.Y < 0 || it.Box.X + it.Box.W > r.Viewport.W || it.Box.Y + it.Box.H > r.Viewport.H) Errors.Add("规则 text.intro.box 越界");
+        if (it.LinePitch <= 0 || it.FontSize <= 0 || it.PadX < 0) Errors.Add("规则 text.intro 行距/字号/padX 非法");
+        if (it.Marker.Dx >= 0 || it.Marker.Dy >= 0 || it.Marker.FlashMs <= 0 || it.Marker.Size <= 0) Errors.Add("规则 text.intro.marker 非法（dx/dy 须为框内负偏移）");
         if (r.Title.LogoCycle <= 0 || r.Title.PushCycle <= 0) Errors.Add("规则 title 周期 ≤0");
         ValidateTitleLayout(r.Title.Layout, r.Viewport.H);
         if (r.Cursor.BlinkHalfPeriod <= 0) Errors.Add("规则 cursor.blinkHalfPeriod ≤0");
@@ -231,6 +274,7 @@ public static class Rules
     public static float CharsPerSecond => Def().Text.CharsPerSecond;
     public static float PageHold => Def().Text.PageHold;
     public static List<float> SpeedScale => Def().Text.SpeedScale;
+    public static IntroRuleDef Intro => Def().Text.Intro;
     public static float LogoCycle => Def().Title.LogoCycle;
     public static float PushCycle => Def().Title.PushCycle;
     public static TitleLayoutDef TitleLayout => Def().Title.Layout;

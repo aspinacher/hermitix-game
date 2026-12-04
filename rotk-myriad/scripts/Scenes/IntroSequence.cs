@@ -10,6 +10,8 @@ namespace Wanxiang.Scenes;
 /// 序章剧情（FC 原作实证：story4 帧 02030-07010 + game1 互证，共 21 页逐字原文）。
 /// 形态：黑底 + NES 风插图贴图（桃园三兄弟 / 张飞激战 / 董卓吕布）+ 底部横幅对话框 + 打字机逐字。
 /// CL-29：三组插图=独立贴图资产（manifest intro.*，代码只加载/显示；缺失记 Assets.Missing 不代码自绘）。
+/// CL-42-R6：版式几何外置 rules.text.intro——插图等比居中于顶部插图带、与文字框恒不重叠
+///（修复用户报障「文字框与插图重合」）；文本块按字体度量垂直居中 + 首行缩进一格（修复「换行别扭」）。
 /// 页末 ▼ = 等待确认续页；无 ▼ = 打完自动接下一页。完播进入徐州城宫殿开局。
 /// </summary>
 public partial class IntroSequence : Node2D
@@ -99,31 +101,49 @@ public partial class IntroSequence : Node2D
 
         if (page.Illus > 0) DrawIllustration(page.Illus);
 
-        // ===== 底部横幅对话框（实证：x≈153-614/768、y≈441-662/720 等比放大 → 287-1151×551-828）=====
-        var box = new Rect2(new Vector2(287, 551), new Vector2(864, 277));
+        // ===== 底部横幅对话框（CL-42-R6：几何外置 rules.text.intro；FC 实证 768×720 屏 x153-614/y441-662 等比）=====
+        var intro = Rules.Intro;
+        var box = new Rect2(new Vector2(intro.Box.X, intro.Box.Y), new Vector2(intro.Box.W, intro.Box.H));
         DrawRect(box, Pal.Black, true);
         DrawRect(box, Pal.White, false, 4f);
 
-        float y = 630;
-        foreach (var line in page.Lines)
+        // 多行文本块按字体度量垂直居中（CL-42-R6；公式同 RecordCodeScene.BoxListBaseline：
+        // DrawString 的 position.y 是 baseline 而非字形顶部，拍脑袋常量必然漂移）
+        int size = (int)intro.FontSize;
+        int rows = page.Lines.Count;
+        float blockH = (rows - 1) * intro.LinePitch + font.GetHeight(size);
+        float firstBaseline = box.Position.Y + (box.Size.Y - blockH) / 2f + font.GetAscent(size);
+        // 首行缩进一格（ROM 实证「每页至三行，首行缩进一格」；槽宽按字体实测，不硬编码）
+        float indent = font.GetStringSize("　", HorizontalAlignment.Left, -1, size).X;
+        for (int li = 0; li < rows; li++)
         {
-            DrawString(font, new Vector2(327, y), line, HorizontalAlignment.Left, 784, 40, Pal.White);
-            y += 64;
+            float y = firstBaseline + li * intro.LinePitch;
+            float x = box.Position.X + intro.PadX + (li == 0 ? indent : 0f);
+            DrawString(font, new Vector2(x, y), page.Lines[li], HorizontalAlignment.Left, -1, size, Pal.White);
         }
-        // ▼ 续页标记（闪烁）
-        if (page.Wait && Mathf.FloorToInt((float)Time.GetTicksMsec() / 400f) % 2 == 0)
-            DrawString(font, new Vector2(1091, 800), "▼", HorizontalAlignment.Left, -1, 34, Pal.White);
+        // ▼ 续页标记（闪烁；位置=框内右下，偏移随 box 外置联动）
+        var mk = intro.Marker;
+        if (page.Wait && Mathf.FloorToInt((float)Time.GetTicksMsec() / mk.FlashMs) % 2 == 0)
+            DrawString(font, new Vector2(box.Position.X + box.Size.X + mk.Dx, box.Position.Y + box.Size.Y + mk.Dy), "▼", HorizontalAlignment.Left, -1, (int)mk.Size, Pal.White);
     }
 
     // ===== 三组 NES 风插图（CL-29：改为贴图资产，代码只加载/显示；缺失记 Assets.Missing 不代码自绘）=====
 
     private void DrawIllustration(int kind)
     {
-        switch (kind)
-        {
-            case 1: Sprites.Key(this, new Rect2(new Vector2(300, 90), new Vector2(840, 504)), "intro.trio"); break;
-            case 2: Sprites.Key(this, new Rect2(new Vector2(150, 90), new Vector2(1144, 504)), "intro.zhangFeiBattle"); break;
-            case 3: Sprites.Key(this, new Rect2(new Vector2(250, 90), new Vector2(944, 504)), "intro.dongZhuoLuBu"); break;
-        }
+        // CL-42-R6：插图等比适配顶部插图带（居中，底边恒不越过文字框顶——原 504 高与框顶 551 重合 43px），
+        // 目标 rect 由本方法计算后仍走 Sprites.Key（加载/登记纪律不变）。
+        string key = kind switch { 1 => "intro.trio", 2 => "intro.zhangFeiBattle", 3 => "intro.dongZhuoLuBu", _ => string.Empty };
+        if (key.Length == 0) return;
+        var tex = Assets.Texture(Assets.Path(key));
+        if (tex == null) return;
+        var intro = Rules.Intro;
+        float bandH = intro.IllusBottom - intro.IllusTop;
+        float scale = Mathf.Min(intro.IllusMaxW / tex.GetWidth(), bandH / tex.GetHeight());
+        float w = tex.GetWidth() * scale;
+        float h = tex.GetHeight() * scale;
+        float x = (Rules.ViewportW - w) / 2f;
+        float y = intro.IllusBottom - h;
+        Sprites.Key(this, new Rect2(new Vector2(x, y), new Vector2(w, h)), key);
     }
 }

@@ -19,7 +19,18 @@
   "text": {
     "charsPerSecond": 42,
     "pageHold": 1.1,
-    "speedScale": [0.5, 1.0, 1.8]
+    "speedScale": [0.5, 1.0, 1.8],
+    "intro": {
+      "//": "序章版式（CL-42-R6）：插图带=[illusTop,illusBottom] 居中置于顶部，与底部文字框恒不重叠（illusBottom<=box.y 由 Rules.Validate 拦截）；box=FC 实证 768x720 屏 x153-614/y441-662 等比；行距/字号/▼位置外置；首行缩进一格由代码按字体全角槽实测（ROM 实证「每页至三行，首行缩进一格」）。",
+      "illusTop": 40,
+      "illusBottom": 520,
+      "illusMaxW": 1344,
+      "padX": 40,
+      "box": { "x": 287, "y": 551, "w": 864, "h": 277 },
+      "linePitch": 64,
+      "fontSize": 40,
+      "marker": { "dx": -60, "dy": -28, "flashMs": 400, "size": 34 }
+    }
   },
   "title": {
     "logoCycle": 1.2,

@@ -1150,6 +1150,40 @@ public static class SelfTest
                 && T2.T("story.p01").StartsWith("治极生乱")
                 && T2.T("story.p21") == "乱世在继续……";
         });
+        Check("CL-42-R6 序章版式：插图带与文字框恒不重叠 + 三行块垂直居中不溢出框 + 首行缩进=全角槽（用户报障「文字框与插图重合/换行别扭」防复发）", () =>
+        {
+            var font = FontService.Resolve();
+            if (font == null) return false;
+            var it = Rules.Intro;
+            // ① 不重叠 + 插图带合法（CL-42-R6 修复核心：插图带底恒 ≤ 文字框顶）
+            if (it.IllusBottom > it.Box.Y) return false;
+            if (it.IllusTop < 0 || it.IllusBottom - it.IllusTop <= 0) return false;
+            if (it.IllusMaxW > Rules.ViewportW) return false;
+            // ② 最大行数页（实证每页至三行）：块高=2*pitch+行高 < 框高，居中后首行字顶/末行字底均在框内
+            int size = (int)it.FontSize;
+            float block3 = 2 * it.LinePitch + font.GetHeight(size);
+            if (block3 > it.Box.H) return false;
+            float first3 = it.Box.Y + (it.Box.H - block3) / 2f + font.GetAscent(size);
+            if (first3 - font.GetAscent(size) < it.Box.Y) return false;                                  // 首行字顶不越框顶
+            if (first3 + 2 * it.LinePitch + font.GetDescent(size) > it.Box.Y + it.Box.H) return false;   // 末行字底不越框底
+            // ③ ▼ 标记落在框内右下（dx/dy 为负偏移）
+            float mx = it.Box.X + it.Box.W + it.Marker.Dx, my = it.Box.Y + it.Box.H + it.Marker.Dy;
+            if (mx < it.Box.X || mx > it.Box.X + it.Box.W || my < it.Box.Y || my > it.Box.Y + it.Box.H) return false;
+            // ④ 首行缩进=全角槽宽且>0；最长行（实证 9 全角）+indent 不溢出框宽
+            float indent = font.GetStringSize("　", HorizontalAlignment.Left, -1, size).X;
+            if (indent <= 0f) return false;
+            if (it.PadX + indent + 9 * size > it.Box.W) return false;
+            // ⑤ 三组插图等比缩放后完整落在插图带内（底边 ≥ 带顶，允许 1px 取整误差）
+            foreach (string key in new[] { "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu" })
+            {
+                var tex = Assets.Texture(Assets.Path(key));
+                if (tex == null) return false;
+                float bandH = it.IllusBottom - it.IllusTop;
+                float sc = Mathf.Min(it.IllusMaxW / tex.GetWidth(), bandH / tex.GetHeight());
+                if (it.IllusBottom - tex.GetHeight() * sc < it.IllusTop - 1f) return false;
+            }
+            return true;
+        });
         Check("兵法消耗称「策略」不称「兵力」", () =>
             T2.T("battle.mpLack").Contains("策略")
             && !T2.T("battle.mpLack").Contains("兵力")
@@ -1704,6 +1738,12 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             // CL-56：有名角色全身立绘占格高度倍率（140×140 资产内容占高 0.78-0.81 × 1.25 ≈ 身体实高 1 格）
             if (Rules.FigureCells != 1.25f) return false;
             if (Rules.CharsPerSecond != 42f || Rules.PageHold != 1.1f) return false;
+            // CL-42-R6：序章版式= rules.text.intro 全量外置（插图带/文字框/行距/字号/▼ 位置）
+            var iv = Rules.Intro;
+            if (iv.IllusTop != 40f || iv.IllusBottom != 520f || iv.IllusMaxW != 1344f || iv.PadX != 40f) return false;
+            if (iv.Box.X != 287f || iv.Box.Y != 551f || iv.Box.W != 864f || iv.Box.H != 277f) return false;
+            if (iv.LinePitch != 64f || iv.FontSize != 40f) return false;
+            if (iv.Marker.Dx != -60f || iv.Marker.Dy != -28f || iv.Marker.FlashMs != 400f || iv.Marker.Size != 34f) return false;
             if (Rules.SpeedScale.Count != 3 || Rules.SpeedScale[0] != 0.5f || Rules.SpeedScale[1] != 1f || Rules.SpeedScale[2] != 1.8f) return false;
             if (Rules.LogoCycle != 1.2f || Rules.PushCycle != 0.8f) return false;
             if (Rules.BlinkHalfPeriod != 16f / 60f) return false;

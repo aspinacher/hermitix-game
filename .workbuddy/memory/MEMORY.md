@@ -30,6 +30,23 @@
 - **Python 侧读 rotk-myriad/data JSON 两坑（2026-12-04 census_gt.py 实证）**：① 引擎 ReadCommentHandling=Skip 容忍数据文件头 `// 注释行`，Python json 不容忍 → 自定义 load 剥离；② 数据表为 camelCase 键（引擎 PropertyNameCaseInsensitive 兼容），分析工具按 PascalCase 口径需转换。
 - **shell heredoc/内联 python 传中文正则易被转义损坏**（CL-58 迁移脚本踩坑两次）：中文正则一律用 ASCII 锚点+`[^'"]+` 通配；中文精确匹配用子串替换而非正则。
 
+## 工具链位置（2026-12-05 本机重装，全部在 D:\SoftWare）
+
+> 背景：2026-12-05 本机原工具链全丢（旧路径下 Godot/ComfyUI/dotnet 均不在盘），按用户指示统一装回 **D:\SoftWare**，并注册 User 级 PATH + DOTNET_ROOT。**任何门禁/生图/构建命令执行前先读本节，禁止再凭旧记忆猜路径。**
+
+| 工具 | 版本 | 位置 | 备注 |
+|---|---|---|---|
+| Godot mono | 4.7.2-stable | D:\SoftWare\Godot\mono\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe（shotgate 用）与 D:\SoftWare\Godot_v4.7.2\ 同名 exe（run_selftest.sh 用，双份同内容） | C-16 纪律：mono 项目必须用 mono console 引擎 |
+| .NET SDK | 8.0.428（运行时 8.0.34） | D:\SoftWare\dotnet\dotnet.exe | User PATH 与 DOTNET_ROOT 已注册；**Godot mono 启动要求 PATH 能找到 dotnet**，否则 dotnet --list-sdks fork 失败 → hostfxr 加载失败 → 0xC0000005 崩（2026-12-05 实证） |
+| Rust | stable（rustup 默认） | D:\SoftWare\Rust\cargo\bin\cargo.exe | CARGO_HOME/RUSTUP_HOME=D:\SoftWare\Rust\cargo|rustup；MSVC 链接器未装（无 VS Build Tools，用户待定；GTK4 开发走 MSYS2 gcc） |
+| GTK4 | 4.24.2 | D:\SoftWare\MSYS2\msys64\ucrt64\bin\gtk4.dll | MSYS2（base 20261120）pacman：mingw-w64-ucrt-x86_64-gtk4 + pkgconf + pkg-config + gcc 16.2.0 |
+| JDK | 27.0.1.1+4（最新稳定 GA） | D:\SoftWare\jdk\jdk-27.0.1.1+4\bin\java.exe | Eclipse Temurin；JDK 25 为最新 LTS |
+| Python | 3.15.2（pip 26.2） | D:\SoftWare\Python\python.exe | 已装 pillow 13.0.0 + numpy 2.5.5（shotgate/registry/ComfyUI 管道用）；旧 py launcher 习惯作废 |
+| Golang | 1.27.4 | D:\SoftWare\Go\bin\go.exe | |
+| ComfyUI | 最新 master | D:\SoftWare\ComfyUI\ComfyUI\main.py（venv=.venv\Scripts\python.exe） | 模型 anything-v5-PrtRE.safetensors（2.13GB）在 models\checkpoints\；requirements 剔除 kornia（cp315 无轮子且非必需） |
+| Git | 2.x | C:\Program Files\Git\cmd\git.exe | github.com 网页/clone 直连被重置；release 资产与 codeload tarball 可下载；HF 走 hf-mirror.com 镜像 |
+
+- tools/dev_env.ps1 与 dev_env.sh 已内置自动注入上述 bin 目录；跑门禁无需手工设 PATH。
 ## 复刻基准
 
 - 原作实证唯一基准：`research/tunshi-fc/调查档案/开场全链实证.md`（标题五要素→登记记录→记录码→记录选择→序章 17 页逐字原文 + game1 互证尾段；开局=徐州城宫殿）。
