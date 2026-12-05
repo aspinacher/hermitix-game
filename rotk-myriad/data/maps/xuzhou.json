@@ -179,5 +179,25 @@
    "warp": null
   }
  ],
- "encounters": []
+ "encounters": [],
+ "chests": [
+  {
+   "x": 15,
+   "y": 3,
+   "gold": 90,
+   "items": [
+    "muQiang"
+   ],
+   "note": "E: 民居旁"
+  },
+  {
+   "x": 3,
+   "y": 11,
+   "gold": 110,
+   "items": [
+    "hachimaki"
+   ],
+   "note": "E"
+  }
+ ]
 }

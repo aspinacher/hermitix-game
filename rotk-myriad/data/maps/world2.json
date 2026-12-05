@@ -263,6 +263,15 @@
     "chiXinDan"
    ],
    "note": "E"
+  },
+  {
+   "x": 12,
+   "y": 3,
+   "gold": 70,
+   "items": [
+    "muDun"
+   ],
+   "note": "E: 村内"
   }
  ]
 }

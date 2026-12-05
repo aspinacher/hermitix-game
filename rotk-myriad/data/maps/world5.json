@@ -199,6 +199,15 @@
     "zhaoHunDan"
    ],
    "note": "E"
+  },
+  {
+   "x": 23,
+   "y": 17,
+   "gold": 90,
+   "items": [
+    "muDun"
+   ],
+   "note": "E: 城内"
   }
  ]
 }
