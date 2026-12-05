@@ -58,7 +58,7 @@ def gen_one(prompt, skel_path, seed, prefix):
         "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["4", 2]}},
     }
     if BG_MODE == "ai_rmbg":
-        nodes["30"] = {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "RMBG-1.4.onnx"}}
+        nodes["30"] = {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}}
         nodes["31"] = {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["30", 0], "image": ["8", 0]}}
         nodes["32"] = {"class_type": "JoinImageWithAlpha", "inputs": {"image": ["8", 0], "alpha": ["31", 0]}}
         nodes["9"] = {"class_type": "SaveImage", "inputs": {"filename_prefix": prefix, "images": ["32", 0]}}
@@ -144,6 +144,9 @@ total = len(TARGETS) * 12
 for cid in TARGETS:
     for d in DIRS:
         for f in FRAMES:
+            dst = GAME / (cid + "_" + d + "_" + str(f) + ".png")
+            if dst.exists():
+                continue
             prompt = gc.prompt_for(cid, d, f)
             seed = SEED_BASE + f * SEED_OFF
             data = gen_one(prompt, SK / (d + "_" + str(f) + ".png"), seed, "gp_" + cid + "_" + d)
