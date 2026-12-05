@@ -198,5 +198,8 @@
  "world.yuanShu.before1": "袁術：劉備！你真要與我|袁公路作對到底嗎！",
  "world.yuanShu.before2": "張飛：袁公路！你妄自尊帝|今天我兄弟三人要替天行道！",
  "world.yuanShu.after1": "袁術：噗……|我不甘心……帝業未成……",
- "world.yuanShu.after2": "關羽：大哥，袁術已滅。|淮南百姓可安矣。"
+ "world.yuanShu.after2": "關羽：大哥，袁術已滅。|淮南百姓可安矣。",
+ "story.defeatRetreat": "曹軍勢大難敵……|劉備只得收攏餘部|暫且撤離戰場！",
+ "story.caoArmy.before": "曹操大軍突然殺到！|為首一騎|正是奸雄曹操！",
+ "story.caoArmy.after": "曹操：劉備！量你|也敵不過我大軍！"
 }

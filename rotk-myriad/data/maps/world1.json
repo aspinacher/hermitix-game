@@ -199,6 +199,32 @@
     ]
    },
    "warp": null
+  },
+  {
+   "x": 30,
+   "y": 3,
+   "flag": "battleCaoCaoArmy",
+   "before": [
+    "story.caoArmy.before"
+   ],
+   "after": [
+    "story.caoArmy.after"
+   ],
+   "joinIds": [],
+   "giveGold": 0,
+   "giveItems": [],
+   "battle": {
+    "name": "曹操大軍",
+    "canFlee": false,
+    "enemies": [
+     "cheZhou",
+     "yuanYin",
+     "chenLan"
+    ],
+    "storyDefeat": true,
+    "storyDefeatTextKey": "story.defeatRetreat"
+   },
+   "warp": null
   }
  ],
  "encounters": [

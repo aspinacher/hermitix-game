@@ -39,6 +39,8 @@ public sealed class BattleSpec
     public string Name { get; set; } = "";
     public bool CanFlee { get; set; } = true;
     // CL-09 阵型语境：地形字符串（遇敌/触发起点地图格，水源='~'；CL-08 落完整地形表）
+    public bool StoryDefeat { get; set; }          // CL-69：剧情战（败北=剧情撤退，不退金币）
+    public string StoryDefeatTextKey { get; set; } = "story.defeatRetreat";
     public string Terrain { get; set; } = "";
     public string PlayerFormation { get; set; } = "";   // 阵型 id（空=散開）
     public string EnemyFormation { get; set; } = "";    // 敌阵型 id（空=散開；敌军分配待取证，字段预留）
@@ -48,6 +50,7 @@ public sealed class BattleSpec
         var s = new BattleSpec
         {
             Name = info.Name, CanFlee = info.CanFlee, Terrain = info.Terrain ?? "",
+            StoryDefeat = info.StoryDefeat, StoryDefeatTextKey = info.StoryDefeatTextKey,
             PlayerFormation = Main.I.State.FormationId,   // CL-09：入战沿用账面向当前阵
             EnemyFormation = info.EnemyFormation ?? "",
         };

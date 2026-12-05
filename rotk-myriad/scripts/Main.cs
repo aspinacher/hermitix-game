@@ -146,13 +146,25 @@ public partial class Main : Node
         {
             if (res.Win) { if (onEnd != null) onEnd(res); else EnterMap(State.Map, State.X, State.Y); }
             else if (res.Fled) { EnterMap(State.Map, State.X, State.Y); }
-            else HandleDefeat();
+            else HandleDefeat(info.StoryDefeat ? info.StoryDefeatTextKey : null);   // CL-69 剧情战
         });
         SwitchScene(sc);
     }
 
-    public void HandleDefeat()
+    public void HandleDefeat(string? storyDefeatKey = null)
     {
+        if (storyDefeatKey != null)
+        {
+            // CL-69 剧情战撤退：战败不 game over——部队撤回上州，剧情继续（曹操大军原型）
+            State.HealAll();
+            string smap = State.TownReturnMap.Length > 0 ? State.TownReturnMap : Rules.DefeatFallbackMap;
+            Ui.ShowMessages(new List<string> { T2.T(storyDefeatKey) }, () =>
+            {
+                if (State.TownReturnMap.Length > 0) EnterMap(smap, State.TownReturnX, State.TownReturnY);
+                else EnterMap(smap, Db.GetMap(smap)?.Spawn?.X ?? 0, Db.GetMap(smap)?.Spawn?.Y ?? 0);
+            });
+            return;
+        }
         State.Gold /= Rules.DefeatGoldDivisor;   // CL-30：败走金币除数 rules.defeat.goldDivisor
         State.HealAll();
         string map = State.TownReturnMap.Length > 0 ? State.TownReturnMap : Rules.DefeatFallbackMap;

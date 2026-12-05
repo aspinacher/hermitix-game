@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.IO;
 using System.Linq;
 using Godot;
@@ -1776,8 +1777,13 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             if (!main.State.LearnedTactics.Contains("lianHuo")) return false;
             if (!main.State.Bag.ContainsKey("chiXinDan")) return false;
             return true;
+        });
+                Check("CL-69 剧情战类型：BattleSpec.FromInfo 透传 StoryDefeat（败北=剧情撤退）", () =>
+        {
+            var on = BattleSpec.FromInfo(Main.I.Db, new BattleInfo { Name = "曹操大军", CanFlee = false, Enemies = new List<string> { "caoCao" }, StoryDefeat = true, StoryDefeatTextKey = "story.defeatRetreat" });
+            var off = BattleSpec.FromInfo(Main.I.Db, new BattleInfo { Name = "遭遇", CanFlee = true, Enemies = new List<string>() });
+            return on.StoryDefeat && on.StoryDefeatTextKey == "story.defeatRetreat" && !off.StoryDefeat;
         });
-
         Check("CL-29 渲染纪律源码扫描：scripts/ 禁止程序化绘制素材（矢量填充/多边形/弧/运行时造图）；白名单=UI 家具层（窗格/计量条/清屏/输入槽/横幅框）", () =>
         {
             // 模式串运行时拼接：门禁自身源码不含被禁字面量（零豁免，扫描覆盖全部 .cs）

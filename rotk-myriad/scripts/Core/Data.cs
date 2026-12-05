@@ -220,6 +220,8 @@ public sealed class BattleInfo
     public List<string> Enemies { get; set; } = new();
     public string Terrain { get; set; } = "";           // CL-09：战斗地形（遭遇/触发格字符；水源='~'）
     public string EnemyFormation { get; set; } = "";    // CL-09：敌阵型 id（空=散開；敌军分配待取证）
+    public bool StoryDefeat { get; set; }            // CL-69：剧情战=败北不 game over，走剧情撤退（曹操大军原型）
+    public string StoryDefeatTextKey { get; set; } = "story.defeatRetreat";  // 撤退文案键
 }
 
 public sealed class Data
