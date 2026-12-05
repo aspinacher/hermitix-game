@@ -193,7 +193,8 @@
     "name": "袁術殘部",
     "canFlee": false,
     "enemies": [
-     "lvFeng"
+     "lvFeng",
+     "shanZei"
     ]
    },
    "warp": null
@@ -216,7 +217,8 @@
     "canFlee": false,
     "enemies": [
      "yuanYin",
-     "chenLan"
+     "chenLan",
+     "touMu"
     ]
    },
    "warp": null

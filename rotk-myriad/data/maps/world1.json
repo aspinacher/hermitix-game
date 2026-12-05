@@ -141,7 +141,9 @@
     "name": "袁胤軍",
     "canFlee": false,
     "enemies": [
-     "yuanYin"
+     "yuanYin",
+     "shanZei",
+     "shanZei"
     ]
    },
    "warp": null
@@ -161,7 +163,8 @@
     "name": "呂豐",
     "canFlee": false,
     "enemies": [
-     "lvFeng"
+     "lvFeng",
+     "shanZei"
     ]
    },
    "warp": null
@@ -181,7 +184,9 @@
     "name": "陳蘭",
     "canFlee": false,
     "enemies": [
-     "chenLan"
+     "chenLan",
+     "touMu",
+     "shanZei"
     ]
    },
    "warp": null
