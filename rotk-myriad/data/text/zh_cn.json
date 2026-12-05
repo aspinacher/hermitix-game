@@ -207,9 +207,6 @@
  "story.chenDeng.join": "陳登：在下陳登陳元龍|願隨使君討賊！",
  "story.chenDeng.joined": "陳登加入了隊伍！",
  "story.ch2.enter": "越過淮河|便是淮南地界……|袁術雖滅|其殘部仍在|劉備一行人踏上新的征途。",
- "world2.remnant.before1": "殘兵：此樹是我袁家的|要過路|先問問我手中刀！",
- "world2.remnant.before2": "殘部將：弟兄們|為主公報仇！",
- "world2.remnant.after": "劉備：趕跑殘部|這淮南一帶|總算安寧些了。",
  "world2.finish": "劉備：淮南殘部已清|當務之急|是整軍北上|再圖大业！",
  "story.ch3.enter": "過了淮河往北|便是江北地界|袁術殘部據山而守|前行須當心。",
  "story.ch3.bandit": "山賊：此山是我開|留下買路財！",
@@ -235,5 +232,6 @@
  "world.zhangFei.before": "張飛：來者可是劉備大哥？|我張翼德在此等候多時！|既是要討袁術|俺便與你同去！",
  "world.zhangFei.after": "張飛加入了隊伍！",
  "palace.zhuLu.before": "曹操：劉使君|獻帝有旨|命你討伐袁術。|此二人|朱靈、路昭|便先隨你調遣！",
- "palace.zhuLu.after": "朱靈、路昭加入了隊伍！"
+ "palace.zhuLu.after": "朱靈、路昭加入了隊伍！",
+ "field.chestClue": "{0}——正如传言所说！"
 }

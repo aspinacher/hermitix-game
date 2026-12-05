@@ -165,6 +165,8 @@ public sealed class ChestDef
     public int Gold { get; set; }
     public List<string> Items { get; set; } = new();
     public string Note { get; set; } = "";
+    /// <summary>CL-92 隐藏箱线索：NPC 对白含该线索文本时，开箱追加「正如传言」惊喜文案（空=普通箱）。</summary>
+    public string Clue { get; set; } = "";
 }
 
 public sealed class MapDef

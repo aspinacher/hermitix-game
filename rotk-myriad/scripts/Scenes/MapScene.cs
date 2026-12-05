@@ -263,6 +263,8 @@ public partial class MapScene : Node2D
             msgs.Add(T2.T("field.chestItem", def?.Name ?? it));
         }
         if (msgs.Count == 0) msgs.Add(T2.T("field.chestEmpty"));
+        // CL-92：隐藏箱线索命中=「正如传言」惊喜（传闻链闭环）
+        if (ch.Clue.Length > 0) msgs.Add(T2.T("field.chestClue", ch.Clue));
         Main.I.Ui.ShowMessages(msgs);
     }
 
