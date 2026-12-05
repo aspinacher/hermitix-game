@@ -283,11 +283,26 @@ public partial class MapScene : Node2D
     }
 
     /// <summary>役所史書官存档（CL-05）：两段式确认——「记录在案吗」是/否 → 存档 + 「继续旅程吗」续/终（终=回标题，E 假设）。</summary>
+    /// <summary>役所史書官（CL-05 两段式存档 + CL-13 預かり所存取）。</summary>
     private void Archive()
+    {
+        Main.I.Ui.ShowMenu(T2.T("save.depotMenu"), new List<string> { T2.T("save.record"), T2.T("store.deposit"), T2.T("store.withdraw"), T2.T("common.leave") }, pick =>
+        {
+            switch (pick)
+            {
+                case 0: ArchiveSave(); break;
+                case 1: DepositItem(); break;
+                case 2: WithdrawItem(); break;
+            }
+        });
+    }
+
+    /// <summary>CL-05：存档两段式确认（是/否 → 继续/终）。</summary>
+    private void ArchiveSave()
     {
         Main.I.Ui.ShowMenu(T2.T("save.ask1"), new List<string> { T2.T("common.yes"), T2.T("common.no") }, pick =>
         {
-            if (pick != 0) return;
+            if (pick != 0) { Archive(); return; }
             Main.I.SaveGame();
             Main.I.Ui.ShowMessages(new List<string> { T2.T("shop.depotSaved") }, () =>
                 Main.I.Ui.ShowMenu(T2.T("save.ask2"), new List<string> { T2.T("save.continue"), T2.T("save.quit") }, i =>
@@ -295,6 +310,48 @@ public partial class MapScene : Node2D
                     if (i == 1) Main.I.ShowTitle();   // やめる=回标题（E 假设，随 Q-13 取证复核）
                 }));
         });
+    }
+
+    /// <summary>CL-13 預かり所：寄存行囊消耗品。</summary>
+    private void DepositItem()
+    {
+        var st = Main.I.State;
+        var goods = st.Bag.Where(kv =>
+        {
+            var it = Main.I.Db.GetItem(kv.Key);
+            return it != null && it.Type == "consume" && kv.Value > 0;
+        }).ToList();
+        if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("store.nothingDeposit") }, Archive); return; }
+        var opts = goods.ConvertAll(kv => $"{Main.I.Db.GetItem(kv.Key)?.Name ?? kv.Key}x{kv.Value}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("store.deposit"), opts, i =>
+        {
+            if (i >= goods.Count) { Archive(); return; }
+            var kv = goods[i];
+            st.Bag[kv.Key] = kv.Value - 1;
+            if (st.Bag[kv.Key] <= 0) st.Bag.Remove(kv.Key);
+            st.Storage[kv.Key] = st.Storage.GetValueOrDefault(kv.Key) + 1;
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("store.deposited", Main.I.Db.GetItem(kv.Key)?.Name ?? kv.Key) }, DepositItem);
+        }, Archive);
+    }
+
+    /// <summary>CL-13 預かり所：取回寄存消耗品。</summary>
+    private void WithdrawItem()
+    {
+        var st = Main.I.State;
+        var goods = st.Storage.Where(kv => kv.Value > 0).ToList();
+        if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("store.storageEmpty") }, Archive); return; }
+        var opts = goods.ConvertAll(kv => $"{Main.I.Db.GetItem(kv.Key)?.Name ?? kv.Key}x{kv.Value}");
+        opts.Add(T2.T("common.leave"));
+        Main.I.Ui.ShowMenu(T2.T("store.withdraw"), opts, i =>
+        {
+            if (i >= goods.Count) { Archive(); return; }
+            var kv = goods[i];
+            st.Storage[kv.Key] = kv.Value - 1;
+            if (st.Storage[kv.Key] <= 0) st.Storage.Remove(kv.Key);
+            st.Bag[kv.Key] = st.Bag.GetValueOrDefault(kv.Key) + 1;
+            Main.I.Ui.ShowMessages(new List<string> { T2.T("store.withdrawn", Main.I.Db.GetItem(kv.Key)?.Name ?? kv.Key) }, WithdrawItem);
+        }, Archive);
     }
 
     // ===== 编成所（CL-06，说明书 M4：加/减/排序/任命军师/能力浏览）=====

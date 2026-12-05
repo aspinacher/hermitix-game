@@ -60,6 +60,8 @@ public sealed class GameState
     public List<GeneralInst> Party { get; } = new();
     public List<GeneralInst> Reserve { get; } = new();
     public Dictionary<string, int> Bag { get; } = new();
+    /// <summary>CL-13 役所預かり所：寄存物品袋（存取记录入存档序列化；只存非装备类消耗品）。</summary>
+    public Dictionary<string, int> Storage { get; } = new();
     public HashSet<string> Flags { get; } = new();
     public HashSet<string> LearnedTactics { get; } = new();
     public int Gold { get; set; } = Rules.NewGameGold;
@@ -335,6 +337,8 @@ public sealed class GameState
         public List<string> Reserve { get; set; } = new();
         public List<GenSave> Generals { get; set; } = new();
         public Dictionary<string, int> Bag { get; set; } = new();
+        /// <summary>CL-13 役所預かり所寄存袋（旧存档无此字段=空）。</summary>
+        public Dictionary<string, int> Storage { get; set; } = new();
         public List<string> Flags { get; set; } = new();
         public List<string> LearnedTactics { get; set; } = new();
         public List<string> VisitedTowns { get; set; } = new();
@@ -353,6 +357,7 @@ public sealed class GameState
             Party = Party.ConvertAll(g => g.Id), Reserve = Reserve.ConvertAll(g => g.Id),
             Generals = Party.Concat(Reserve).ToList().ConvertAll(g => new GenSave { Id = g.Id, Lv = g.Level, Hp = g.Hp, Mp = g.Mp, Exp = g.Exp }),
             Bag = new Dictionary<string, int>(Bag),
+            Storage = new Dictionary<string, int>(Storage),
             Flags = new List<string>(Flags),
             LearnedTactics = new List<string>(LearnedTactics),
             VisitedTowns = new List<string>(VisitedTowns),
@@ -400,6 +405,7 @@ public sealed class GameState
         // 军师恢复（置于缺员兜底后）：存档任命者须仍在队，防悬挂
         if (dto.StrategistId.Length > 0 && st.HasGeneral(dto.StrategistId)) st.StrategistId = dto.StrategistId;
         foreach (var kv in dto.Bag) if (db.GetItem(kv.Key) != null) st.Bag[kv.Key] = kv.Value;
+        foreach (var kv in dto.Storage ?? new Dictionary<string, int>()) if (db.GetItem(kv.Key) != null) st.Storage[kv.Key] = kv.Value;
         foreach (var f in dto.Flags) st.Flags.Add(f);
         foreach (var t in dto.LearnedTactics) st.LearnedTactics.Add(t);
         foreach (var t in dto.VisitedTowns) st.VisitedTowns.Add(t);

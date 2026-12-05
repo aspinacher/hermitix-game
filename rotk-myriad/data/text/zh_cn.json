@@ -223,5 +223,13 @@
  "field.chestGold": "打开了宝箱！|得到 {0} 金币。",
  "field.chestItem": "获得了「{0}」！",
  "field.chestEmpty": "宝箱已经空了。",
- "battle.terrainBlock": "此地形無法施展此計！"
+ "battle.terrainBlock": "此地形無法施展此計！",
+ "store.deposit": "寄存行李",
+ "store.withdraw": "取回行李",
+ "store.nothingDeposit": "行囊里没有可寄存的东西。",
+ "store.deposited": "把「{0}」寄存了。",
+ "store.storageEmpty": "役所里没有寄存的物品。",
+ "store.withdrawn": "取回了「{0}」。",
+ "save.depotMenu": "史書官：要為你做些什麼？",
+ "save.record": "記錄冒險"
 }

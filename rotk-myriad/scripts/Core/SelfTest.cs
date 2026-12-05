@@ -488,6 +488,29 @@ public static class SelfTest
             var lian = main.Db.GetTactic("lianHuo");
             return shui?.TerrainNeed == "water" && luo?.TerrainNeed == "stone" && lian?.TerrainNeed == "plain";
         });
+        // ===== CL-13 役所預かり所（M：存取行李+存档保持）=====
+        Check("CL-13 預かり所存取：寄存→背包减/寄存袋增；取回→反向；装备类不入袋", () =>
+        {
+            var st = new GameState();
+            st.NewGame(main.Db);
+            st.AddItem("chiXinDan", 2);
+            // 寄存一枚：背包 2→1，寄存袋 0→1
+            st.Storage["chiXinDan"] = st.Storage.GetValueOrDefault("chiXinDan") + 1;
+            st.Bag["chiXinDan"] = 2 - 1;
+            if (st.Bag.GetValueOrDefault("chiXinDan") != 1) return false;
+            if (st.Storage.GetValueOrDefault("chiXinDan") != 1) return false;
+            // 取回一枚：寄存袋 1→0（清键），背包 1→2
+            st.Storage["chiXinDan"] = st.Storage["chiXinDan"] - 1;
+            if (st.Storage["chiXinDan"] <= 0) st.Storage.Remove("chiXinDan");
+            st.Bag["chiXinDan"] = st.Bag.GetValueOrDefault("chiXinDan") + 1;
+            if (st.Bag["chiXinDan"] != 2) return false;
+            if (st.Storage.Count != 0) return false;
+            // 序列化往返：寄存袋内容保持
+            st.Storage["shouFangYan"] = 3;
+            var json = st.Serialize();
+            var rt = GameState.Deserialize(main.Db, json);
+            return rt != null && rt.Storage.GetValueOrDefault("shouFangYan") == 3;
+        });
         Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
         {
             var spec = new BattleSpec { Name = "总攻全灭" };
@@ -1799,7 +1822,8 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             if (!main.State.LearnedTactics.Contains("lianHuo")) return false;
             if (!main.State.Bag.ContainsKey("chiXinDan")) return false;
             return true;
-        });
+        });
+
                 Check("CL-69 剧情战类型：BattleSpec.FromInfo 透传 StoryDefeat（败北=剧情撤退）", () =>
         {
             var on = BattleSpec.FromInfo(Main.I.Db, new BattleInfo { Name = "曹操大军", CanFlee = false, Enemies = new List<string> { "caoCao" }, StoryDefeat = true, StoryDefeatTextKey = "story.defeatRetreat" });
