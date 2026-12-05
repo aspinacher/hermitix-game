@@ -257,6 +257,34 @@
     "toX": 11,
     "toY": 13
    }
+  },
+  {
+   "x": 17,
+   "y": 11,
+   "flag": "world1Intel2",
+   "before": [
+    "world1.intel2"
+   ],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 60,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
+  },
+  {
+   "x": 16,
+   "y": 9,
+   "flag": "world1Intel1",
+   "before": [
+    "world1.intel1"
+   ],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 30,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
   }
  ],
  "encounters": [

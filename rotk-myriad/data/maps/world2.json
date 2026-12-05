@@ -238,6 +238,20 @@
    "giveItems": [],
    "battle": null,
    "warp": null
+  },
+  {
+   "x": 8,
+   "y": 10,
+   "flag": "world2IntelField",
+   "before": [
+    "world2.intelField"
+   ],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 40,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
   }
  ],
  "encounters": [
