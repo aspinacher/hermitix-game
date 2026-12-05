@@ -1,92 +1,112 @@
 [
-  {
-    "id": "jiLing",
-    "name": "紀靈",
-    "hp": 120,
-    "str": 18,
-    "def": 8,
-    "spd": 10,
-    "exp": 60,
-    "gold": 40
-  },
-  {
-    "id": "yuanYin",
-    "name": "袁胤",
-    "hp": 60,
-    "str": 13,
-    "def": 5,
-    "spd": 9,
-    "exp": 22,
-    "gold": 15
-  },
-  {
-    "id": "lvFeng",
-    "name": "呂豐",
-    "hp": 60,
-    "str": 13,
-    "def": 5,
-    "spd": 9,
-    "exp": 22,
-    "gold": 15
-  },
-  {
-    "id": "chenLan",
-    "name": "陳蘭",
-    "hp": 70,
-    "str": 14,
-    "def": 6,
-    "spd": 10,
-    "exp": 26,
-    "gold": 18
-  },
-  {
-    "id": "leJiu",
-    "name": "樂就",
-    "hp": 90,
-    "str": 15,
-    "def": 6,
-    "spd": 9,
-    "exp": 32,
-    "gold": 22
-  },
-  {
-    "id": "leiBo",
-    "name": "雷薄",
-    "hp": 90,
-    "str": 16,
-    "def": 6,
-    "spd": 11,
-    "exp": 32,
-    "gold": 22
-  },
-  {
-    "id": "zhangXun",
-    "name": "張勳",
-    "hp": 110,
-    "str": 16,
-    "def": 7,
-    "spd": 12,
-    "exp": 38,
-    "gold": 26
-  },
-  {
-    "id": "yuanShu",
-    "name": "袁術",
-    "hp": 260,
-    "str": 20,
-    "def": 10,
-    "spd": 12,
-    "exp": 120,
-    "gold": 200
-  },
-  {
-    "id": "cheZhou",
-    "name": "車冑",
-    "hp": 150,
-    "str": 18,
-    "def": 9,
-    "spd": 10,
-    "exp": 70,
-    "gold": 50
-  }
+ {
+  "id": "jiLing",
+  "name": "紀靈",
+  "hp": 120,
+  "str": 18,
+  "def": 8,
+  "spd": 10,
+  "exp": 60,
+  "gold": 40
+ },
+ {
+  "id": "yuanYin",
+  "name": "袁胤",
+  "hp": 60,
+  "str": 13,
+  "def": 5,
+  "spd": 9,
+  "exp": 22,
+  "gold": 15
+ },
+ {
+  "id": "lvFeng",
+  "name": "呂豐",
+  "hp": 60,
+  "str": 13,
+  "def": 5,
+  "spd": 9,
+  "exp": 22,
+  "gold": 15
+ },
+ {
+  "id": "chenLan",
+  "name": "陳蘭",
+  "hp": 70,
+  "str": 14,
+  "def": 6,
+  "spd": 10,
+  "exp": 26,
+  "gold": 18
+ },
+ {
+  "id": "leJiu",
+  "name": "樂就",
+  "hp": 90,
+  "str": 15,
+  "def": 6,
+  "spd": 9,
+  "exp": 32,
+  "gold": 22
+ },
+ {
+  "id": "leiBo",
+  "name": "雷薄",
+  "hp": 90,
+  "str": 16,
+  "def": 6,
+  "spd": 11,
+  "exp": 32,
+  "gold": 22
+ },
+ {
+  "id": "zhangXun",
+  "name": "張勳",
+  "hp": 110,
+  "str": 16,
+  "def": 7,
+  "spd": 12,
+  "exp": 38,
+  "gold": 26
+ },
+ {
+  "id": "yuanShu",
+  "name": "袁術",
+  "hp": 260,
+  "str": 20,
+  "def": 10,
+  "spd": 12,
+  "exp": 120,
+  "gold": 200
+ },
+ {
+  "id": "cheZhou",
+  "name": "車冑",
+  "hp": 150,
+  "str": 18,
+  "def": 9,
+  "spd": 10,
+  "exp": 70,
+  "gold": 50
+ },
+ {
+  "id": "shanZei",
+  "name": "山賊",
+  "hp": 60,
+  "str": 12,
+  "def": 5,
+  "spd": 9,
+  "exp": 25,
+  "gold": 20
+ },
+ {
+  "id": "touMu",
+  "name": "賊穆",
+  "hp": 90,
+  "str": 15,
+  "def": 7,
+  "spd": 10,
+  "exp": 40,
+  "gold": 35
+ }
 ]
