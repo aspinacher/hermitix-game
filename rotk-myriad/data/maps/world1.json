@@ -2,7 +2,9 @@
  "id": "world1",
  "name": "中原大地图",
  "isWorld": true,
- "view": { "zoom": 1.0 },
+ "view": {
+  "zoom": 1
+ },
  "w": 32,
  "h": 20,
  "tiles": [
@@ -89,8 +91,14 @@
    "x": 19,
    "y": 18,
    "flag": "battleJiLing",
-   "before": [],
-   "after": [],
+   "before": [
+    "world.jiLing.before1",
+    "world.jiLing.before2"
+   ],
+   "after": [
+    "world.jiLing.after1",
+    "world.jiLing.after2"
+   ],
    "joinIds": [],
    "giveGold": 0,
    "giveItems": [],
