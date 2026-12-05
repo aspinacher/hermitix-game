@@ -30,8 +30,8 @@ def load_cfg() -> dict:
     return cfg
 
 
-def capture(cfg: dict) -> list:
-    """逐视点窗口模式实跑，返回本次截图路径列表。"""
+def capture(cfg: dict, only=None) -> list:
+    """逐视点窗口模式实跑；only=视点名时只跑该视点（CL-62-C 精准调试）。"""
     ws = Path(cfg["workspace"])
     live = ws / cfg["shots_live"]
     live.mkdir(parents=True, exist_ok=True)
@@ -40,6 +40,8 @@ def capture(cfg: dict) -> list:
     tmo = int(cfg.get("timeout_sec", 120))
     out = []
     for c in cfg["cases"]:
+        if only and c["name"] != only:
+            continue
         png = live / (c["name"] + ".png")
         arg = "--shot=%s,%s,%d,%d" % (png.as_posix(), c["map"], c["x"], c["y"])
         try:
@@ -91,7 +93,10 @@ def main() -> int:
     cfg = load_cfg()
     mode_check = "--check" in sys.argv
     mode_ref = "--ref" in sys.argv
-    shots = capture(cfg)
+    only = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--only=")), None)
+    if only:
+        print("[ONLY] 单视点精准模式: %s" % only)
+    shots = capture(cfg, only)
     if mode_ref:
         ws = Path(cfg["workspace"])
         ref = ws / cfg["shots_ref"]
