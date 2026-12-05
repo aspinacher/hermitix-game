@@ -32,11 +32,14 @@ public partial class IntroSequence : Node2D
     private bool _finished;
 
     // 插图分组（实证：4640 起 trio、5090 起张飞战、5780 起董卓吕布，至序章末）
+    // CL-62-C2：每个对话框都配插图（用户指令）。按剧情内容分组：
+    //   1-4 乱世/黄巾→张飞战斗图；5-10 三英雄+桃园结义→三兄弟图；11-13 讨伐黄巾→张飞战斗图；14+ 董卓线→董卓吕布图
     private static int IllusFor(int page) => page switch
     {
-        >= 9 and <= 10 => 1,
+        >= 5 and <= 10 => 1,
         >= 11 and <= 13 => 2,
         >= 14 => 3,
+        >= 1 => 2,   // 1-4：乱世混沌=战斗场面
         _ => 0,
     };
 
