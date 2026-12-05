@@ -311,6 +311,15 @@
     "chenLan",
     "leJiu"
    ]
+  },
+  {
+   "name": "袁术精锐",
+   "rate": 9,
+   "chars": "^",
+   "enemies": [
+    "leiBo",
+    "zhangXun"
+   ]
   }
  ],
  "chests": [

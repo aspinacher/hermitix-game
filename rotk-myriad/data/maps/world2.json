@@ -268,34 +268,31 @@
  ],
  "encounters": [
   {
-   "rate": 6,
+   "name": "淮南山贼",
+   "rate": 7,
+   "chars": "T",
    "enemies": [
     "shanZei",
     "touMu"
-   ],
-   "canFlee": true,
-   "chars": "T",
-   "name": "淮南山贼"
+   ]
   },
   {
+   "name": "袁術殘部",
    "rate": 3,
+   "chars": ".",
    "enemies": [
     "yuanYin",
     "lvFeng"
-   ],
-   "canFlee": true,
-   "chars": ".",
-   "name": "袁術殘部"
+   ]
   },
   {
-   "rate": 5,
+   "name": "殘部精銳",
+   "rate": 6,
+   "chars": "^",
    "enemies": [
     "leiBo",
     "leJiu"
-   ],
-   "canFlee": true,
-   "chars": "^",
-   "name": "殘部精銳"
+   ]
   }
  ],
  "chests": [

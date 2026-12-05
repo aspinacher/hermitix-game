@@ -217,13 +217,12 @@
  "encounters": [
   {
    "name": "山贼",
-   "rate": 7,
+   "rate": 8,
    "chars": "^T",
    "enemies": [
     "shanZei",
     "touMu"
-   ],
-   "canFlee": true
+   ]
   }
  ],
  "chests": [

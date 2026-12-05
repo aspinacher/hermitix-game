@@ -211,13 +211,12 @@
  "encounters": [
   {
    "name": "江北野賊",
-   "rate": 6,
+   "rate": 7,
    "chars": "T^",
    "enemies": [
     "shanZei",
     "touMu"
-   ],
-   "canFlee": true
+   ]
   }
  ],
  "chests": [
