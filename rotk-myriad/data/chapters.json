@@ -36,5 +36,15 @@
   "startMap": "world4",
   "startX": -1,
   "startY": -1
+ },
+ {
+  "id": "ch5",
+  "title": "第五章",
+  "intro": [
+   "story.ch5.enter"
+  ],
+  "startMap": "world5",
+  "startX": -1,
+  "startY": -1
  }
 ]
