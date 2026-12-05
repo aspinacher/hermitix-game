@@ -220,8 +220,50 @@ public partial class MapScene : Node2D
     /// 当前无内容即「什么也没有」；调查不吃回合、不改战斗/地图态。</summary>
     private void Investigate()
     {
-        // CL-12 落 chests:[{x,y,item,count}] 后在此接面向格开箱链（一次性旗标）；当前机制层仅为提示
+        // CL-16：面向格宝箱（chests 清单；一次性旗标 chest:X:Y）
+        var ch = ChestAt(_fx, _fy);
+        if (ch != null)
+        {
+            OpenChest(ch);
+            return;
+        }
         Main.I.Ui.ShowMessages(new List<string> { T2.T("field.nothingFound") });
+    }
+
+
+    /// <summary>面向格（前方一格）是否有未开宝箱。</summary>
+    private ChestDef? ChestAt(int fx, int fy)
+    {
+        int tx = Main.I.State.X + fx, ty = Main.I.State.Y + fy;
+        foreach (var c in _map.Chests)
+        {
+            if (c.X == tx && c.Y == ty)
+            {
+                string flag = $"chest:{c.X}:{c.Y}";
+                if (!Main.I.State.HasFlag(flag)) return c;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>开箱：金币/道具入账 + 一次性旗标 + 消息。</summary>
+    private void OpenChest(ChestDef ch)
+    {
+        Main.I.State.AddFlag($"chest:{ch.X}:{ch.Y}");
+        var msgs = new List<string>();
+        if (ch.Gold > 0)
+        {
+            Main.I.State.Gold += ch.Gold;
+            msgs.Add(T2.T("field.chestGold", ch.Gold));
+        }
+        foreach (var it in ch.Items)
+        {
+            Main.I.State.AddItem(it, 1);
+            var def = Main.I.Db.Items.FirstOrDefault(x => x.Id == it);
+            msgs.Add(T2.T("field.chestItem", def?.Name ?? it));
+        }
+        if (msgs.Count == 0) msgs.Add(T2.T("field.chestEmpty"));
+        Main.I.Ui.ShowMessages(msgs);
     }
 
     private void TalkTo(NpcDef npc)

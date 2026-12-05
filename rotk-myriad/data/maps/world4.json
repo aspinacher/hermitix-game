@@ -186,5 +186,25 @@
    ],
    "canFlee": true
   }
+ ],
+ "chests": [
+  {
+   "x": 14,
+   "y": 10,
+   "gold": 250,
+   "items": [
+    "tieGong"
+   ],
+   "note": "E"
+  },
+  {
+   "x": 22,
+   "y": 10,
+   "gold": 180,
+   "items": [
+    "huiXinDan"
+   ],
+   "note": "E"
+  }
  ]
 }

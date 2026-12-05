@@ -156,6 +156,15 @@ public sealed class TriggerDef
     public ExitDef? Warp { get; set; }
 }
 
+public sealed class ChestDef
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Gold { get; set; }
+    public List<string> Items { get; set; } = new();
+    public string Note { get; set; } = "";
+}
+
 public sealed class MapDef
 {
     public string Id { get; set; } = "";
@@ -173,6 +182,8 @@ public sealed class MapDef
     public List<ExitDef> Exits { get; set; } = new();
     public List<TriggerDef> Triggers { get; set; } = new();
     public List<EncounterDef> Encounters { get; set; } = new();
+    /// <summary>CL-16 宝箱清单：调查（面向格/踩格）一次性开启；items 为空=给金币。</summary>
+    public List<ChestDef> Chests { get; set; } = new();
 
 /// <summary>
 /// CL-34/40 相机视野缩放倍率：有效格边长 = MapScene.Cell × ViewZoom；zoom>1 时图幅超视口，
@@ -368,6 +379,14 @@ public sealed class Data
                     if (Assets.Tile(c) == null) Errors.Add($"地图 {m.Id} 遇敌地形字符未登记 tiles.json: '{c}'");
                 foreach (var en in enc.Enemies)
                     if (Monsters.FirstOrDefault(x => x.Id == en) == null) Errors.Add($"地图 {m.Id} 遇敌敌将死链: {enc.Name}→{en}");
+            }
+            // CL-16：宝箱界内 + 道具死链（坐标可走性不强制——原作宝箱常靠墙/水中）
+            foreach (var c in m.Chests)
+            {
+                if (c.X < 0 || c.Y < 0 || (dim && (c.X >= m.W || c.Y >= m.H)))
+                    Errors.Add($"地图 {m.Id} 宝箱越界: ({c.X},{c.Y}) 越出 {m.W}x{m.H}");
+                foreach (var it in c.Items)
+                    if (Items.FirstOrDefault(x => x.Id == it) == null) Errors.Add($"地图 {m.Id} 宝箱道具死链: ({c.X},{c.Y})→{it}");
             }
         }
         foreach (var c in Chapters)

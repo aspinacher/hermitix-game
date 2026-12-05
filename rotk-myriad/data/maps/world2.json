@@ -243,5 +243,26 @@
    "chars": "^",
    "name": "殘部精銳"
   }
+ ],
+ "chests": [
+  {
+   "x": 11,
+   "y": 6,
+   "gold": 150,
+   "items": [
+    "muQiang"
+   ],
+   "note": "E"
+  },
+  {
+   "x": 18,
+   "y": 14,
+   "gold": 80,
+   "items": [
+    "chiXinDan",
+    "chiXinDan"
+   ],
+   "note": "E"
+  }
  ]
 }

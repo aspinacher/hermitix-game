@@ -182,5 +182,25 @@
    ],
    "canFlee": true
   }
+ ],
+ "chests": [
+  {
+   "x": 6,
+   "y": 3,
+   "gold": 200,
+   "items": [
+    "shouDao"
+   ],
+   "note": "E"
+  },
+  {
+   "x": 23,
+   "y": 16,
+   "gold": 120,
+   "items": [
+    "buFu"
+   ],
+   "note": "E"
+  }
  ]
 }

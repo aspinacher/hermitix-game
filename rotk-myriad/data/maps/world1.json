@@ -273,5 +273,16 @@
     "leJiu"
    ]
   }
+ ],
+ "chests": [
+  {
+   "x": 12,
+   "y": 5,
+   "gold": 100,
+   "items": [
+    "chiXinDan"
+   ],
+   "note": "E: 位置数值待 Q-16 取证"
+  }
  ]
 }

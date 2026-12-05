@@ -180,5 +180,25 @@
    ],
    "canFlee": true
   }
+ ],
+ "chests": [
+  {
+   "x": 15,
+   "y": 10,
+   "gold": 300,
+   "items": [
+    "geKai"
+   ],
+   "note": "E"
+  },
+  {
+   "x": 24,
+   "y": 16,
+   "gold": 100,
+   "items": [
+    "zhaoHunDan"
+   ],
+   "note": "E"
+  }
  ]
 }
