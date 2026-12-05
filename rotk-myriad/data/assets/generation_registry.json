@@ -50,7 +50,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, handsome, gentle eyes, black hair, white robe, wide sleeves, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -65,7 +65,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_liuBei_rom.png",
     "ref_mode": "stretch",
     "raw": "liuBei_raw_00007.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御前玩家位（c14-15 面北）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御前玩家位（c14-15 面北）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -83,6 +83,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：宫殿首帧（replica_clean/clean00，scroll=240,224）刘备 sprite 瓦片 1C-1F pal0，8x8 模式 2x2=16x16，NEAREST x8.75 放大满幅 140x140，透明底脚底对齐"
     }
    ],
    "created": "2026-12-01",
@@ -100,7 +105,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, red face, red skin, long black beard, mustache, narrow eyes, green robe, green headscarf, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -115,7 +120,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_guanYu_rom.png",
     "ref_mode": "stretch",
     "raw": "guanYu_raw_00011.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图 trio 右（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图 trio 右（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -133,6 +138,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：门事件随行位（replica_story5/after_event，OAM 由 at_door 的 CC-CF 变为 2C-2F 判定）sprite 瓦片 2C-2F pal1，同法放大落盘"
     }
    ],
    "created": "2026-12-01",
@@ -300,7 +310,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, young, black hair, black imperial crown, hanging bead strings, yellow robe, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -315,7 +325,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_xianDi_rom.png",
     "ref_mode": "stretch",
     "raw": "xianDi_raw_00007.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座献帝（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座献帝（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -333,6 +343,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：宫殿首帧献帝 sprite 瓦片 5C-5F H-flip pal0（御座中位 c14-15 M9.5-11.5），同法放大落盘"
     }
    ],
    "created": "2026-12-01",
@@ -350,7 +365,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, narrow eyes, black hair, beard, mustache, blue robe, hanfu, standing, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -365,7 +380,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_caoCao_rom.png",
     "ref_mode": "stretch",
     "raw": "caoCao_raw_00006.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座东侧绿袍杖将（推定 74-77 c16-17）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座东侧绿袍杖将（推定 74-77 c16-17）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -383,6 +398,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：宫殿首帧绿袍侧侍（曹操推定）sprite 瓦片 74-77 pal2 c16-17，同法放大落盘"
     }
    ],
    "created": "2026-12-01",
@@ -400,7 +420,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, black hair, general, blue robe, belt, standing at attention, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -415,7 +435,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_zhuLing_rom.png",
     "ref_mode": "stretch",
     "raw": "zhuLing_raw_00006.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c16-17（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c16-17（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -433,6 +453,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：宫殿首帧侧侍A sprite 瓦片 9C-9F pal0 c18-19 M13.5-15.5，同法放大落盘"
     }
    ],
    "created": "2026-12-01",
@@ -450,7 +475,7 @@
    "status": "active",
    "origin": "comfyui_local",
    "generation": {
-    "engine": "comfyui",
+    "engine": "rom_extract",
     "checkpoint": "anything-v5-PrtRE.safetensors",
     "prompt": "1boy, male, black hair, general, blue robe, belt, standing at attention, solo, full body, feet visible, legs, from head to feet, front view, standing, chibi, big head, small body, simple eyes, flat colors, pixel art, game sprite, crisp outline, limited palette, white background, single character, centered",
     "negative": "defaults.comfy.negative_prompt",
@@ -465,7 +490,7 @@
     "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_luZhao_rom.png",
     "ref_mode": "stretch",
     "raw": "luZhao_raw_00014.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c18-19（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c18-19（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）；CL-62-B1 改为 FC 原作 CHR/PAL 直搬（替代 AI 生成）"
    },
    "post": null,
    "history": [
@@ -483,6 +508,11 @@
      "date": "2026-12-05",
      "cl": "CL-60/62-A",
      "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-B1",
+     "change": "CL-62-B1 ROM 提取：宫殿首帧侧侍B（露昭）sprite 瓦片 B4-B7 pal1 c18-19 M15.5-17.5，同法放大落盘"
     }
    ],
    "created": "2026-12-01",
@@ -1623,10 +1653,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "bridge",
@@ -1653,10 +1688,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "carpet",
@@ -1688,10 +1728,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "door",
@@ -1718,10 +1763,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "eave",
@@ -1753,10 +1803,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "gate",
@@ -1783,10 +1838,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "grass",
@@ -1813,10 +1873,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "marble",
@@ -1848,10 +1913,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "mountain",
@@ -1878,10 +1948,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "palaceWall",
@@ -1913,10 +1988,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "pillar",
@@ -1948,10 +2028,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "road",
@@ -1978,10 +2063,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "steps",
@@ -2008,10 +2098,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "throne",
@@ -2043,10 +2138,15 @@
      "date": "2026-12-04",
      "cl": "CL-39 期二",
      "change": "旧命名瓦片被 fcTile_* 命名体系取代，原 png 已不存在（王宫瓦片重命名）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "tree",
@@ -2073,10 +2173,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "wall",
@@ -2103,10 +2208,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "water",
@@ -2133,10 +2243,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "trio",
@@ -2384,10 +2499,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_80_g3",
@@ -2411,10 +2531,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_81_g0",
@@ -2438,10 +2563,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_81_g3",
@@ -2465,10 +2595,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_82_g0",
@@ -2492,10 +2627,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_83_g0",
@@ -2519,10 +2659,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_83_g3",
@@ -2546,10 +2691,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_84_g0",
@@ -2573,10 +2723,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_84_g3",
@@ -2600,10 +2755,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_85_g0",
@@ -2627,10 +2787,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_85_g3",
@@ -2654,10 +2819,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_86_g0",
@@ -2681,10 +2851,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_86_g3",
@@ -2708,10 +2883,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_87_g0",
@@ -2735,10 +2915,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_88_g2",
@@ -2762,10 +2947,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_89_g2",
@@ -2789,10 +2979,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_90_g0",
@@ -2816,10 +3011,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_90_g3",
@@ -2843,10 +3043,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_91_g3",
@@ -2870,10 +3075,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_92_g0",
@@ -2897,10 +3107,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_93_g0",
@@ -2924,10 +3139,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_93_g3",
@@ -2951,10 +3171,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_94_g0",
@@ -2978,10 +3203,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_94_g3",
@@ -3005,10 +3235,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_95_g0",
@@ -3032,10 +3267,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_95_g3",
@@ -3059,10 +3299,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_96_g0",
@@ -3086,10 +3331,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_96_g3",
@@ -3113,10 +3363,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_98_g2",
@@ -3140,10 +3395,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_99_g2",
@@ -3167,10 +3427,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A0_g0",
@@ -3194,10 +3459,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A1_g0",
@@ -3221,10 +3491,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A2_g0",
@@ -3248,10 +3523,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A3_g0",
@@ -3275,10 +3555,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A5_g0",
@@ -3302,10 +3587,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A6_g2",
@@ -3329,10 +3619,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A7_g0",
@@ -3356,10 +3651,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A7_g2",
@@ -3383,10 +3683,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_A8_g0",
@@ -3410,10 +3715,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B0_g0",
@@ -3437,10 +3747,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B1_g0",
@@ -3464,10 +3779,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B2_g0",
@@ -3491,10 +3811,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B6_g2",
@@ -3518,10 +3843,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B7_g0",
@@ -3545,10 +3875,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B7_g2",
@@ -3572,10 +3907,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_B8_g0",
@@ -3599,10 +3939,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C0_g0",
@@ -3626,10 +3971,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C1_g0",
@@ -3653,10 +4003,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C2_g0",
@@ -3680,10 +4035,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C3_g0",
@@ -3707,10 +4067,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C4_g0",
@@ -3734,10 +4099,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_C5_g0",
@@ -3761,10 +4131,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CC_g0",
@@ -3788,10 +4163,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CC_g1",
@@ -3815,10 +4195,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CD_g0",
@@ -3842,10 +4227,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CD_g1",
@@ -3869,10 +4259,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CE_g0",
@@ -3896,10 +4291,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_CF_g0",
@@ -3923,10 +4323,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D0_g0",
@@ -3950,10 +4355,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D1_g0",
@@ -3977,10 +4387,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D2_g0",
@@ -4004,10 +4419,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D3_g0",
@@ -4031,10 +4451,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D4_g0",
@@ -4058,10 +4483,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_D5_g0",
@@ -4085,10 +4515,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_DB_g0",
@@ -4112,10 +4547,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_DC_g1",
@@ -4139,10 +4579,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_DE_g0",
@@ -4166,10 +4611,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期二",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_DF_g0",
@@ -4193,10 +4643,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_E4_g3",
@@ -4220,10 +4675,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_E5_g3",
@@ -4247,10 +4707,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_F4_g3",
@@ -4274,10 +4739,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "fcTile_F5_g3",
@@ -4301,10 +4771,15 @@
      "date": "2026-12-02",
      "cl": "CL-39 期一",
      "change": "FC 实证瓦片 1:1 直搬（8×8→60×60 NEAREST×7.5；palette.json 最近色；保真自检 m"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "stripeCarpet",
@@ -4333,10 +4808,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneTopL",
@@ -4365,10 +4845,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneTopR",
@@ -4397,10 +4882,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneBackL",
@@ -4429,10 +4919,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneBackR",
@@ -4461,10 +4956,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneSeatL",
@@ -4493,10 +4993,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneSeatR",
@@ -4525,10 +5030,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneBaseL",
@@ -4557,10 +5067,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "throneBaseR",
@@ -4589,10 +5104,15 @@
      "date": "2026-12-02",
      "cl": "CL-38",
      "change": "FC 实证 1:1 直搬覆盖初版（八分字符 A/E/I/L M/N O/Q + CB）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "house",
@@ -4616,10 +5136,15 @@
      "date": "2026-12-02",
      "cl": "CL-36",
      "change": "城图房舍 FC 实证直搬（CL-36 宫殿瓦片语义修复同批：取代「一大堆王座」误映射）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "void",
@@ -4643,10 +5168,15 @@
      "date": "2026-12-02",
      "cl": "CL-52",
      "change": "FC 虚空（0A 原作空格）黑底直搬；实证=宫殿布局全链实证 §Z4 + full_map.csv M6 行；用户报障「"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-D",
+     "change": "按 clean00/城市/世界三场景捕获的 CHR-场景调色板重渲染（修 g1 组异色漂移 #086800→#007628 与 ±1-2 通道漂移）；144 组 (瓦片,色组) 全覆盖，158 块瓦片全部落入 FC 调色板集"
     }
    ],
    "created": "2026-12-02",
-   "updated": "2026-12-02"
+   "updated": "2026-12-05"
   },
   {
    "id": "sword",

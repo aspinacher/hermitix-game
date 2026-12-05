@@ -6,8 +6,8 @@
     "replica": {
       "path": "D:/workspace/hermitix-game/.rom-research/roms/吞食天地2 诸葛孔明传复刻版.nes",
       "md5": "246c7d749a5ca16649656bccdda71b38",
-      "source": "D:/Desktop/吞食天地2 诸葛孔明传复刻版.nes",
-      "note": "复刻基准 ROM（hack by issimoer，用户 2026-12-03 指定为复刻参考）。2026-12-03 由 Desktop 归档至 vault_dir——Desktop 交付件曾丢失过一次（原版），配置一律引用工作区内 vault 副本，md5 为漂移闸门：用户若在 Desktop 更新复刻版，重归档并更新本 md5。"
+      "source": "D:/WorkSpace/hermitix-game/.tmp/吞食天地2 诸葛孔明传复刻版.nes",
+      "note": "复刻基准 ROM（hack by issimoer，用户 2026-12-03 指定为复刻参考）。2026-12-03 由 Desktop 归档至 vault_dir——Desktop 交付件曾丢失过一次（原版）；2026-12-05 用户将复刻版 ROM 放至工作区 .tmp/（md5 与 vault 副本一致），配置一律引用工作区内 vault 副本，md5 为漂移闸门：用户若在 Desktop 更新复刻版，重归档并更新本 md5。"
     },
     "original": {
       "path": "D:/workspace/hermitix-game/.rom-research/roms/吞食天地2 诸葛孔明传.nes",
