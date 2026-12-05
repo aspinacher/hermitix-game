@@ -146,6 +146,34 @@ def collect_npc_label_keys():
     return keys
 
 
+def collect_map_dialog_keys():
+    """CL-92：data/maps/*.json 触发器 before/after 是文本表动态引用。
+    计入 D4 引用集（消除 json 数据引用键的孤儿误报；同时真孤儿可检出）。"""
+    keys = set()
+    md = os.path.join(ROOT, 'data', 'maps')
+    if not os.path.isdir(md):
+        return keys
+    for f in sorted(os.listdir(md)):
+        if not f.endswith('.json'):
+            continue
+        try:
+            m = json.load(open(os.path.join(md, f), encoding='utf-8'))
+        except Exception as ex:
+            warn('%s 解析失败：%s' % (f, ex))
+            continue
+        for t in (m.get('triggers') or []):
+            for field in ('before', 'after'):
+                for k in (t.get(field) or []):
+                    if isinstance(k, str) and k and not k.startswith('//'):
+                        keys.add(k)
+    return keys
+
+def collect_engine_default_keys():
+    """CL-92：引擎默认值引用的文本键（非 T(字面量)、非 maps 数据）——
+    BattleInfo.StoryDefeatTextKey 默认 story.defeatRetreat（CL-69 剧情战撤退）。
+    这些键随类型默认值引用，静态扫描不可见，计入引用集消除孤儿误报。"""
+    return {'story.defeatRetreat'}
+
 def load_langs():
     langs = {}
     if not os.path.isdir(TEXT_DIR):
@@ -210,6 +238,8 @@ def main():
     else:
         lits, prefixes = collect_refs()
         lits |= collect_npc_label_keys()          # CL-24：NPC 外观清单 labelKey 计入引用集
+        lits |= collect_map_dialog_keys()         # CL-92：地图触发器 before/after 对话键计入引用集
+        lits |= collect_engine_default_keys()      # CL-92：引擎默认值文本键（StoryDefeatTextKey）计入引用集
         for lf, table in langs.items():
             defined = {k for k in table if not k.startswith('//')}
             for k in sorted(lits):
