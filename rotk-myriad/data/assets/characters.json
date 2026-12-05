@@ -1,136 +1,136 @@
 [
-  {
-    "//": "人物素材清单（CL-29 贴图化 → CL-56 全身立绘化）：id/分类/贴图路径。渲染=加载贴图（assets/characters/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。CL-56：九将由 48×48 头像升为 140×140 全身立绘（与敌军同尺寸同口径；地图 Figure 底部锚定，figureCells=1.25）。生成提示词/种子/参数见 data/assets/generation_registry.json（SSOT）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。",
-    "id": "liuBei",
-    "name": "刘备",
-    "category": "general",
-    "path": "assets/characters/liuBei.png"
-  },
-  {
-    "id": "guanYu",
-    "name": "关羽",
-    "category": "general",
-    "path": "assets/characters/guanYu.png"
-  },
-  {
-    "id": "zhangFei",
-    "name": "张飞",
-    "category": "general",
-    "path": "assets/characters/zhangFei.png"
-  },
-  {
-    "id": "dongZhuo",
-    "name": "董卓",
-    "category": "general",
-    "path": "assets/characters/dongZhuo.png"
-  },
-  {
-    "id": "luBu",
-    "name": "吕布",
-    "category": "general",
-    "path": "assets/characters/luBu.png"
-  },
-  {
-    "id": "xianDi",
-    "name": "献帝",
-    "category": "general",
-    "path": "assets/characters/xianDi.png"
-  },
-  {
-    "id": "caoCao",
-    "name": "曹操",
-    "category": "general",
-    "path": "assets/characters/caoCao.png"
-  },
-  {
-    "id": "zhuLing",
-    "name": "朱灵",
-    "category": "general",
-    "path": "assets/characters/zhuLing.png"
-  },
-  {
-    "id": "luZhao",
-    "name": "路昭",
-    "category": "general",
-    "path": "assets/characters/luZhao.png"
-  },
-  {
-    "id": "huangJinZei",
-    "name": "黄巾贼",
-    "category": "monster",
-    "path": "assets/characters/huangJinZei.png"
-  },
-  {
-    "id": "shanZei",
-    "name": "山贼",
-    "category": "monster",
-    "path": "assets/characters/shanZei.png"
-  },
-  {
-    "id": "shuiZei",
-    "name": "水贼",
-    "category": "monster",
-    "path": "assets/characters/shuiZei.png"
-  },
-  {
-    "id": "touMu",
-    "name": "黄巾头目",
-    "category": "monster",
-    "path": "assets/characters/touMu.png"
-  },
-  {
-    "//": "monsters.json 全量（CL-29 补）：敌军立绘一个 id 一张，杜绝同色默认躯干",
-    "id": "jiLing",
-    "name": "紀靈",
-    "category": "monster",
-    "path": "assets/characters/jiLing.png"
-  },
-  {
-    "id": "yuanYin",
-    "name": "袁胤",
-    "category": "monster",
-    "path": "assets/characters/yuanYin.png"
-  },
-  {
-    "id": "lvFeng",
-    "name": "呂豐",
-    "category": "monster",
-    "path": "assets/characters/lvFeng.png"
-  },
-  {
-    "id": "chenLan",
-    "name": "陳蘭",
-    "category": "monster",
-    "path": "assets/characters/chenLan.png"
-  },
-  {
-    "id": "leJiu",
-    "name": "樂就",
-    "category": "monster",
-    "path": "assets/characters/leJiu.png"
-  },
-  {
-    "id": "leiBo",
-    "name": "雷薄",
-    "category": "monster",
-    "path": "assets/characters/leiBo.png"
-  },
-  {
-    "id": "zhangXun",
-    "name": "張勳",
-    "category": "monster",
-    "path": "assets/characters/zhangXun.png"
-  },
-  {
-    "id": "yuanShu",
-    "name": "袁術",
-    "category": "monster",
-    "path": "assets/characters/yuanShu.png"
-  },
-  {
-    "id": "cheZhou",
-    "name": "車冑",
-    "category": "monster",
-    "path": "assets/characters/cheZhou.png"
-  }
+ {
+  "//": "人物素材清单（CL-29 贴图化 → CL-56 全身立绘化）：id/分类/贴图路径。渲染=加载贴图（assets/characters/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。CL-56：九将由 48×48 头像升为 140×140 全身立绘（与敌军同尺寸同口径；地图 Figure 底部锚定，figureCells=1.25）。生成提示词/种子/参数见 data/assets/generation_registry.json（SSOT）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。",
+  "id": "liuBei",
+  "name": "刘备",
+  "category": "general",
+  "path": "assets/characters/liuBei.png"
+ },
+ {
+  "id": "guanYu",
+  "name": "关羽",
+  "category": "general",
+  "path": "assets/characters/guanYu.png"
+ },
+ {
+  "id": "zhangFei",
+  "name": "张飞",
+  "category": "general",
+  "path": "assets/characters/zhangFei.png"
+ },
+ {
+  "id": "dongZhuo",
+  "name": "董卓",
+  "category": "general",
+  "path": "assets/characters/dongZhuo.png"
+ },
+ {
+  "id": "luBu",
+  "name": "吕布",
+  "category": "general",
+  "path": "assets/characters/luBu.png"
+ },
+ {
+  "id": "xianDi",
+  "name": "献帝",
+  "category": "general",
+  "path": "assets/characters/xianDi.png"
+ },
+ {
+  "id": "caoCao",
+  "name": "曹操",
+  "category": "general",
+  "path": "assets/characters/caoCao.png"
+ },
+ {
+  "id": "zhuLing",
+  "name": "朱灵",
+  "category": "general",
+  "path": "assets/characters/zhuLing.png"
+ },
+ {
+  "id": "luZhao",
+  "name": "路昭",
+  "category": "general",
+  "path": "assets/characters/luZhao.png"
+ },
+ {
+  "id": "huangJinZei",
+  "name": "黄巾贼",
+  "category": "monster",
+  "path": "assets/characters/huangJinZei.png"
+ },
+ {
+  "id": "shanZei",
+  "name": "山贼",
+  "category": "monster",
+  "path": "assets/characters/shanZei.png"
+ },
+ {
+  "id": "shuiZei",
+  "name": "水贼",
+  "category": "monster",
+  "path": "assets/characters/shuiZei.png"
+ },
+ {
+  "id": "touMu",
+  "name": "黄巾头目",
+  "category": "monster",
+  "path": "assets/characters/touMu.png"
+ },
+ {
+  "//": "monsters.json 全量（CL-29 补）：敌军立绘一个 id 一张，杜绝同色默认躯干",
+  "id": "jiLing",
+  "name": "紀靈",
+  "category": "monster",
+  "path": "assets/characters/jiLing.png"
+ },
+ {
+  "id": "yuanYin",
+  "name": "袁胤",
+  "category": "monster",
+  "path": "assets/characters/yuanYin.png"
+ },
+ {
+  "id": "lvFeng",
+  "name": "呂豐",
+  "category": "monster",
+  "path": "assets/characters/lvFeng.png"
+ },
+ {
+  "id": "chenLan",
+  "name": "陳蘭",
+  "category": "monster",
+  "path": "assets/characters/chenLan.png"
+ },
+ {
+  "id": "leJiu",
+  "name": "樂就",
+  "category": "monster",
+  "path": "assets/characters/leJiu.png"
+ },
+ {
+  "id": "leiBo",
+  "name": "雷薄",
+  "category": "monster",
+  "path": "assets/characters/leiBo.png"
+ },
+ {
+  "id": "zhangXun",
+  "name": "張勳",
+  "category": "monster",
+  "path": "assets/characters/zhangXun.png"
+ },
+ {
+  "id": "yuanShu",
+  "name": "袁術",
+  "category": "monster",
+  "path": "assets/characters/yuanShu.png"
+ },
+ {
+  "id": "cheZhou",
+  "name": "車冑",
+  "category": "monster",
+  "path": "assets/characters/cheZhou.png"
+ }
 ]

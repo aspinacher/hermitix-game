@@ -31,6 +31,9 @@ public sealed class CharacterDef
     public string Name { get; set; } = "";
     public string Category { get; set; } = "general";   // general | monster | npc
     public string Path { get; set; } = "";              // 贴图路径（assets/ 下，空=未登记=加载期违例）
+    public string Weapon { get; set; } = "";            // CL-65：挂点兵器 id（空=不持械）；weapons/<weapon>.png 分层独立
+    /// <summary>CL-65 rig：挂点兵器 id（空=不持械）。</summary>
+    public bool HasWeapon => !string.IsNullOrEmpty(Weapon);
 }
 
 /// <summary>

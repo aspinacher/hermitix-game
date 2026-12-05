@@ -1,0 +1,319 @@
+{
+ "_comment": "CL-65 R0：角色 rig 清单 schema。挂点=120² 帧上兵器握持像素坐标（由 R2 兵器贴图实测标定）；动画 fps=走路帧切换速率。",
+ "rigs": {
+  "guanYu": {
+   "layers": {
+    "body": "bodies/guanYu_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      72,
+      78
+     ],
+     "down_1": [
+      72,
+      78
+     ],
+     "down_2": [
+      72,
+      78
+     ],
+     "up_0": [
+      72,
+      78
+     ],
+     "up_1": [
+      72,
+      78
+     ],
+     "up_2": [
+      72,
+      78
+     ],
+     "left_0": [
+      58,
+      74
+     ],
+     "left_1": [
+      58,
+      74
+     ],
+     "left_2": [
+      58,
+      74
+     ],
+     "right_0": [
+      66,
+      74
+     ],
+     "right_1": [
+      66,
+      74
+     ],
+     "right_2": [
+      66,
+      74
+     ]
+    }
+   },
+   "weapon": "blade_greenDragon",
+   "weapon_pose": "hold"
+  },
+  "zhangFei": {
+   "layers": {
+    "body": "bodies/zhangFei_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      70,
+      76
+     ],
+     "left_0": [
+      56,
+      72
+     ],
+     "right_0": [
+      68,
+      72
+     ]
+    }
+   },
+   "weapon": "spear_zhangBa",
+   "weapon_pose": "hold"
+  },
+  "luBu": {
+   "layers": {
+    "body": "bodies/luBu_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      70,
+      76
+     ],
+     "left_0": [
+      58,
+      72
+     ],
+     "right_0": [
+      68,
+      72
+     ]
+    }
+   },
+   "weapon": "halberd_fangTian",
+   "weapon_pose": "hold"
+  },
+  "liuBei": {
+   "layers": {
+    "body": "bodies/liuBei_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      70,
+      80
+     ],
+     "left_0": [
+      58,
+      76
+     ],
+     "right_0": [
+      68,
+      76
+     ]
+    }
+   },
+   "weapon": "sword_double",
+   "weapon_pose": "sheath"
+  },
+  "caoCao": {
+   "layers": {
+    "body": "bodies/caoCao_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      72,
+      82
+     ],
+     "left_0": [
+      60,
+      78
+     ],
+     "right_0": [
+      68,
+      78
+     ]
+    }
+   },
+   "weapon": "sword_caoCao",
+   "weapon_pose": "sheath"
+  },
+  "xianDi": {
+   "layers": {
+    "body": "bodies/xianDi_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {},
+   "weapon": null,
+   "weapon_pose": null
+  },
+  "dongZhuo": {
+   "layers": {
+    "body": "bodies/dongZhuo_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {},
+   "weapon": null,
+   "weapon_pose": null
+  },
+  "zhuLing": {
+   "layers": {
+    "body": "bodies/zhuLing_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      70,
+      78
+     ],
+     "left_0": [
+      58,
+      74
+     ],
+     "right_0": [
+      68,
+      74
+     ]
+    }
+   },
+   "weapon": "sword_guard",
+   "weapon_pose": "sheath"
+  },
+  "luZhao": {
+   "layers": {
+    "body": "bodies/luZhao_<dir>_<frame>.png",
+    "shadow": true
+   },
+   "animations": {
+    "idle_fps": 0,
+    "walk_fps": 8
+   },
+   "attachments": {
+    "hand_r": {
+     "down_0": [
+      70,
+      78
+     ],
+     "left_0": [
+      58,
+      74
+     ],
+     "right_0": [
+      68,
+      74
+     ]
+    }
+   },
+   "weapon": "sword_guard",
+   "weapon_pose": "sheath"
+  }
+ },
+ "weapons": {
+  "blade_greenDragon": {
+   "name": "青龙偃月刀",
+   "file": "weapons/blade_greenDragon.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "spear_zhangBa": {
+   "name": "丈八蛇矛",
+   "file": "weapons/spear_zhangBa.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "halberd_fangTian": {
+   "name": "方天画戟",
+   "file": "weapons/halberd_fangTian.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "sword_double": {
+   "name": "双股剑",
+   "file": "weapons/sword_double.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "sword_caoCao": {
+   "name": "曹操佩剑",
+   "file": "weapons/sword_caoCao.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "sword_guard": {
+   "name": "卫兵剑",
+   "file": "weapons/sword_guard.png",
+   "scale": 1,
+   "offset": [
+    0,
+    0
+   ]
+  }
+ }
+}
