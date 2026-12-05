@@ -71,6 +71,13 @@
    "toMap": "world2",
    "toX": 28,
    "toY": 10
+  },
+  {
+   "x": 30,
+   "y": 10,
+   "toMap": "world4",
+   "toX": 12,
+   "toY": 10
   }
  ],
  "triggers": [

@@ -26,5 +26,15 @@
   "startMap": "world3",
   "startX": -1,
   "startY": -1
+ },
+ {
+  "id": "ch4",
+  "title": "第四章",
+  "intro": [
+   "story.ch4.enter"
+  ],
+  "startMap": "world4",
+  "startX": -1,
+  "startY": -1
  }
 ]
