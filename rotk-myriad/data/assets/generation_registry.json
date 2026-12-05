@@ -2259,8 +2259,8 @@
    "category": "intro",
    "path": "assets/intro/trio.png",
    "size": [
-    840,
-    504
+    864,
+    480
    ],
    "status": "active",
    "origin": "comfyui_local",
@@ -2310,10 +2310,15 @@
      "date": "2026-12-04",
      "cl": "CL-42-R5",
      "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-C2",
+     "change": "CL-62-C2 链式放大（用户「单纯算法有上限、结合两种方法、2X->4X 串联」指示）：FC 原生 144x80 NES 像素 -> NEAREST 2X (288x160) -> 4x-UltraSharp 4X (1152x640) -> LANCZOS 降 864x480 -> 16 色 MEDIANCUT 量化（部署 hf-mirror 63.9MB）；多变体终选 V2：ROM mean_abs 5.3-7.1 / 16 色 / 细节 63-67；864x480=文本框等宽 1:1 绘制"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhangFeiBattle",
@@ -2321,8 +2326,8 @@
    "category": "intro",
    "path": "assets/intro/zhangFeiBattle.png",
    "size": [
-    1144,
-    504
+    864,
+    480
    ],
    "status": "active",
    "origin": "comfyui_local",
@@ -2372,10 +2377,15 @@
      "date": "2026-12-04",
      "cl": "CL-42-R5",
      "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-C2",
+     "change": "CL-62-C2 链式放大（用户「单纯算法有上限、结合两种方法、2X->4X 串联」指示）：FC 原生 144x80 NES 像素 -> NEAREST 2X (288x160) -> 4x-UltraSharp 4X (1152x640) -> LANCZOS 降 864x480 -> 16 色 MEDIANCUT 量化（部署 hf-mirror 63.9MB）；多变体终选 V2：ROM mean_abs 5.3-7.1 / 16 色 / 细节 63-67；864x480=文本框等宽 1:1 绘制"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "dongZhuoLuBu",
@@ -2383,8 +2393,8 @@
    "category": "intro",
    "path": "assets/intro/dongZhuoLuBu.png",
    "size": [
-    944,
-    504
+    864,
+    480
    ],
    "status": "active",
    "origin": "comfyui_local",
@@ -2434,10 +2444,15 @@
      "date": "2026-12-04",
      "cl": "CL-42-R5",
      "change": "用户否掉 R2 全部序章插图后全批重生（intro_regen.py）：生成尺寸降至 640/864/720×384、steps30、denoise 0.25/0.35/0.45 三档×2 seed 共 18 候选 + 18 色量化后处理；ROM 接近度 d=12.7/15.2/12.9 的 0.25 档全数择优（trio_d0.25_s0 / zhangFeiBattle_d0.25_s0 / dongZhuoLuBu_d0.25_s50）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-C2",
+     "change": "CL-62-C2 链式放大（用户「单纯算法有上限、结合两种方法、2X->4X 串联」指示）：FC 原生 144x80 NES 像素 -> NEAREST 2X (288x160) -> 4x-UltraSharp 4X (1152x640) -> LANCZOS 降 864x480 -> 16 色 MEDIANCUT 量化（部署 hf-mirror 63.9MB）；多变体终选 V2：ROM mean_abs 5.3-7.1 / 16 色 / 细节 63-67；864x480=文本框等宽 1:1 绘制"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "brush",
