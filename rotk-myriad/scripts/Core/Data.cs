@@ -59,7 +59,9 @@ public sealed class TacticDef
     public int Sp { get; set; }                         // M6 SP 消耗（CL-20 军师 SP 池即此口径；当前 interim 由个人 Mp 垫付）
     public string Target { get; set; } = "one";         // one | all（CL-07 M6 口径；ally/heal 族目标语义待 CL-21）
     public int Power { get; set; }                      // E:N-01 威力占位，正本导入后回验
-    public int LearnLevel { get; set; } = 1;            // E:N-01 习得等级占位，正本导入后回验
+    public int LearnLevel { get; set; } = 1;            // E:N-01 习得
+    /// <summary>CL-08 地形需求：空=无制约；"water"=需邻近水源(~)；"stone"=需邻近岩山丘(^)；"plain"=需平原/非森非水（火计）。</summary>
+    public string TerrainNeed { get; set; } = "";
     public string Desc { get; set; } = "";
 }
 

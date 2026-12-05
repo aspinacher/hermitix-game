@@ -5,530 +5,545 @@
 // — target(one|all)：火/水/石=one、回復=all（M6 注明「全軍」，家族级标注读法）；特殊=one 暂置（族内逐条目标语义待 CL-21 逐条取证，Q-19）。
 // — power/learnLevel = N-01 挂起占位（E）：威力与习得等级待正本 characters/兵法表导入后回验；原创占位曲线仅保可玩，非取证值。
 // — 中文正式名待 ROM 文本域导入（Q），现用描述性译名（简体）。
-[
   // ===== 火計×5（M6：地形效果受限——CL-08 落地前仅文案标注，不实现地形过滤）=====
-  {
-    "id": "lianHuo",
-    "name": "练火计",
-    "nameJp": "練火",
-    "school": "fire",
-    "sp": 2,
-    "target": "one",
     // E:N-01 威力占位（沿用旧工程同技原创值 20）
-    "power": 20,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "聚火成炼，灼伤一员敌将。火之计受地形制约（CL-08）。"
-  },
-  {
-    "id": "yeHuo",
-    "name": "业火计",
-    "nameJp": "業火",
-    "school": "fire",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位（沿用旧工程同技原创值 34）
-    "power": 34,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "烈焰扑面，重创一员敌将。火之计受地形制约（CL-08）。"
-  },
-  {
-    "id": "yanRe",
-    "name": "炎热计",
-    "nameJp": "炎熱",
-    "school": "fire",
-    "sp": 6,
-    "target": "one",
     // E:N-01 威力占位（同 SP 档原创曲线）
-    "power": 48,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "炎气灼地，中伤一员敌将。火之计受地形制约（CL-08）。"
-  },
-  {
-    "id": "daRe",
-    "name": "大热计",
-    "nameJp": "大熱",
-    "school": "fire",
-    "sp": 6,
-    "target": "one",
     // E:N-01 威力占位（同 SP 档原创曲线）
-    "power": 48,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "大热扑面，中伤一员敌将。火之计受地形制约（CL-08）。"
-  },
-  {
-    "id": "huoShen",
-    "name": "火神计",
-    "nameJp": "火神",
-    "school": "fire",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位（同 SP 档原创曲线）
-    "power": 62,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "火神降临，重创一员敌将。火之计受地形制约（CL-08）。"
-  },
   // ===== 水計×5（M6：需邻近水源——CL-08 落地前仅文案标注）=====
-  {
-    "id": "shuiTu",
-    "name": "水途计",
-    "nameJp": "水途",
-    "school": "water",
-    "sp": 3,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 26,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "水漫蹊径，冲击一员敌将。水之计需邻近水源（CL-08）。"
-  },
-  {
-    "id": "shuiXing",
-    "name": "水星计",
-    "nameJp": "水星",
-    "school": "water",
-    "sp": 5,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 40,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "水星飞坠，冲击一员敌将。水之计需邻近水源（CL-08）。"
-  },
-  {
-    "id": "shuiLei",
-    "name": "水雷计",
-    "nameJp": "水雷",
-    "school": "water",
-    "sp": 6,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 48,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "水下惊雷，中伤一员敌将。水之计需邻近水源（CL-08）。"
-  },
-  {
-    "id": "hongShui",
-    "name": "洪水计",
-    "nameJp": "洪水",
-    "school": "water",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 62,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "洪水汹涌，重创一员敌将。水之计需邻近水源（CL-08）。"
-  },
-  {
-    "id": "shuiLong",
-    "name": "水龙计",
-    "nameJp": "水龍",
-    "school": "water",
-    "sp": 10,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 76,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "水龙腾渊，重创一员敌将。水之计需邻近水源（CL-08）。"
-  },
   // ===== 落石計×5（M6：需邻近岩山/丘——CL-08 落地前仅文案标注）=====
-  {
-    "id": "luoMu",
-    "name": "落木计",
-    "nameJp": "落木",
-    "school": "stone",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 34,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "落木滚坡，砸伤一员敌将。落石之计需邻近岩山/丘（CL-08）。"
-  },
-  {
-    "id": "liuMu",
-    "name": "流木计",
-    "nameJp": "流木",
-    "school": "stone",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 34,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "流木逐浪，砸伤一员敌将。落石之计需邻近岩山/丘（CL-08）。"
-  },
-  {
-    "id": "luoShi",
-    "name": "落石计",
-    "nameJp": "落石",
-    "school": "stone",
-    "sp": 6,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 48,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "落石如雨，中伤一员敌将。落石之计需邻近岩山/丘（CL-08）。"
-  },
-  {
-    "id": "touShi",
-    "name": "投石计",
-    "nameJp": "投石",
-    "school": "stone",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 62,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "投石贯索，重创一员敌将。落石之计需邻近岩山/丘（CL-08）。"
-  },
-  {
-    "id": "jiShi",
-    "name": "激石计",
-    "nameJp": "激石",
-    "school": "stone",
-    "sp": 10,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 76,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "激石崩云，重创一员敌将。落石之计需邻近岩山/丘（CL-08）。"
-  },
   // ===== 回復計×5（M6：全軍——家族级标注；回复/特殊族效果属 CL-21，CL-07 起不得被武将习得（Validate 拦））=====
-  {
-    "id": "chiXin",
-    "name": "赤心计",
-    "nameJp": "赤心",
-    "school": "heal",
-    "sp": 2,
-    "target": "all",
     // E:N-01 威力占位（回复族无伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "赤心回复，全军的疗伤之计（效果 CL-21）。"
-  },
-  {
-    "id": "tongXian",
-    "name": "铜仙计",
-    "nameJp": "銅仙",
-    "school": "heal",
-    "sp": 4,
-    "target": "all",
     // E:N-01 威力占位（回复族无伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "铜仙赐护，全军的疗伤之计（效果 CL-21）。"
-  },
-  {
-    "id": "yinXian",
-    "name": "银仙计",
-    "nameJp": "銀仙",
-    "school": "heal",
-    "sp": 6,
-    "target": "all",
     // E:N-01 威力占位（回复族无伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "银仙护体，全军的疗伤之计（效果 CL-21）。"
-  },
-  {
-    "id": "wanFu",
-    "name": "完复计",
-    "nameJp": "完復",
-    "school": "heal",
-    "sp": 8,
-    "target": "all",
     // E:N-01 威力占位（回复族无伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "完复全军，重伤亦可愈（效果 CL-21）。"
-  },
-  {
-    "id": "jinXian",
-    "name": "金仙计",
-    "nameJp": "金仙",
-    "school": "heal",
-    "sp": 4,
-    "target": "all",
     // E:N-01 威力占位（回复族无伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "金仙抚创，全军的疗伤之计（效果 CL-21）。"
-  },
   // ===== 特殊×20（M6 效果摘录：縛殺/離反=击破其余全员即胜；煙遁野外也生效；殺毒免疫毒沼；縮地出洞窟。族内逐条效果=CL-21，Q-19）=====
-  {
-    "id": "ceJian",
-    "name": "策减计",
-    "nameJp": "策減",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位（特殊族效果非伤害口径，占位 0）
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "减敌策略之效（效果 CL-21）。"
-  },
-  {
-    "id": "ceMian",
-    "name": "策免计",
-    "nameJp": "策免",
-    "school": "special",
-    "sp": 16,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "免疫敌策略之效（效果 CL-21）。"
-  },
-  {
-    "id": "jiMian",
-    "name": "击免计",
-    "nameJp": "撃免",
-    "school": "special",
-    "sp": 12,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "免疫敌普通攻击（效果 CL-21）。"
-  },
-  {
-    "id": "jieCe",
-    "name": "解策计",
-    "nameJp": "解策",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "解除身中之策（效果 CL-21）。"
-  },
-  {
-    "id": "anSha",
-    "name": "暗杀计",
-    "nameJp": "暗殺",
-    "school": "special",
-    "sp": 16,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "潜入暗杀一员敌将（效果 CL-21）。"
-  },
-  {
-    "id": "yiXin",
-    "name": "疑心计",
-    "nameJp": "疑心",
-    "school": "special",
-    "sp": 6,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "使敌心生疑窦（效果 CL-21）。"
-  },
-  {
-    "id": "fuSha",
-    "name": "缚杀计",
-    "nameJp": "縛殺",
-    "school": "special",
-    "sp": 12,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "束缚敌将；击破其余全员即胜（M6，效果 CL-21）。"
-  },
-  {
-    "id": "liJian",
-    "name": "离间计",
-    "nameJp": "離間",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "离间敌将之心（效果 CL-21）。"
-  },
-  {
-    "id": "liFan",
-    "name": "离反计",
-    "nameJp": "離反",
-    "school": "special",
-    "sp": 16,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "诱敌离反；击破其余全员即胜（M6，效果 CL-21）。"
-  },
-  {
-    "id": "chaoMa",
-    "name": "嘲马计",
-    "nameJp": "嘲馬",
-    "school": "special",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "嘲弄敌骑（效果 CL-21）。"
-  },
-  {
-    "id": "weiTui",
-    "name": "伪退计",
-    "nameJp": "偽退",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "诈退诱敌（效果 CL-21）。"
-  },
-  {
-    "id": "xueLu",
-    "name": "血路计",
-    "nameJp": "血路",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "杀出血路以求脱出（效果 CL-21）。"
-  },
-  {
-    "id": "xinLuan",
-    "name": "心乱计",
-    "nameJp": "心乱",
-    "school": "special",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "乱敌心智（效果 CL-21）。"
-  },
-  {
-    "id": "ceFan",
-    "name": "策返计",
-    "nameJp": "策返し",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "返还敌策略（效果 CL-21）。"
-  },
-  {
-    "id": "jieZhen",
-    "name": "解阵计",
-    "nameJp": "解陣",
-    "school": "special",
-    "sp": 16,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "解敌阵型（效果 CL-21；CL-09 阵型落地后接阵）。"
-  },
-  {
-    "id": "xianJing",
-    "name": "陷穽计",
-    "nameJp": "陥穽",
-    "school": "special",
-    "sp": 12,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "设陷坑敌（效果 CL-21）。"
-  },
-  {
-    "id": "yanDun",
-    "name": "烟遁计",
-    "nameJp": "煙遁",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "化烟遁逃；野外亦生效（M6，效果 CL-21）。"
-  },
-  {
-    "id": "zhaoHun",
-    "name": "招魂计",
-    "nameJp": "招魂",
-    "school": "special",
-    "sp": 32,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "招回阵亡者（效果 CL-21）。"
-  },
-  {
-    "id": "shaDu",
-    "name": "杀毒计",
-    "nameJp": "殺毒",
-    "school": "special",
-    "sp": 4,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "免疫毒沼之毒（M6，效果 CL-21）。"
-  },
-  {
-    "id": "suoDi",
-    "name": "缩地计",
-    "nameJp": "縮地",
-    "school": "special",
-    "sp": 8,
-    "target": "one",
     // E:N-01 威力占位
-    "power": 0,
     // E:N-01 习得等级占位
-    "learnLevel": 1,
-    "desc": "缩地而出洞窟（M6，效果 CL-21）。"
-  }
+[
+ {
+  "id": "lianHuo",
+  "name": "练火计",
+  "nameJp": "練火",
+  "school": "fire",
+  "sp": 2,
+  "target": "one",
+  "power": 20,
+  "learnLevel": 1,
+  "desc": "聚火成炼，灼伤一员敌将。火之计受地形制约（CL-08）。",
+  "terrainNeed": "plain"
+ },
+ {
+  "id": "yeHuo",
+  "name": "业火计",
+  "nameJp": "業火",
+  "school": "fire",
+  "sp": 4,
+  "target": "one",
+  "power": 34,
+  "learnLevel": 1,
+  "desc": "烈焰扑面，重创一员敌将。火之计受地形制约（CL-08）。",
+  "terrainNeed": "plain"
+ },
+ {
+  "id": "yanRe",
+  "name": "炎热计",
+  "nameJp": "炎熱",
+  "school": "fire",
+  "sp": 6,
+  "target": "one",
+  "power": 48,
+  "learnLevel": 1,
+  "desc": "炎气灼地，中伤一员敌将。火之计受地形制约（CL-08）。",
+  "terrainNeed": "plain"
+ },
+ {
+  "id": "daRe",
+  "name": "大热计",
+  "nameJp": "大熱",
+  "school": "fire",
+  "sp": 6,
+  "target": "one",
+  "power": 48,
+  "learnLevel": 1,
+  "desc": "大热扑面，中伤一员敌将。火之计受地形制约（CL-08）。",
+  "terrainNeed": "plain"
+ },
+ {
+  "id": "huoShen",
+  "name": "火神计",
+  "nameJp": "火神",
+  "school": "fire",
+  "sp": 8,
+  "target": "one",
+  "power": 62,
+  "learnLevel": 1,
+  "desc": "火神降临，重创一员敌将。火之计受地形制约（CL-08）。",
+  "terrainNeed": "plain"
+ },
+ {
+  "id": "shuiTu",
+  "name": "水途计",
+  "nameJp": "水途",
+  "school": "water",
+  "sp": 3,
+  "target": "one",
+  "power": 26,
+  "learnLevel": 1,
+  "desc": "水漫蹊径，冲击一员敌将。水之计需邻近水源（CL-08）。",
+  "terrainNeed": "water"
+ },
+ {
+  "id": "shuiXing",
+  "name": "水星计",
+  "nameJp": "水星",
+  "school": "water",
+  "sp": 5,
+  "target": "one",
+  "power": 40,
+  "learnLevel": 1,
+  "desc": "水星飞坠，冲击一员敌将。水之计需邻近水源（CL-08）。",
+  "terrainNeed": "water"
+ },
+ {
+  "id": "shuiLei",
+  "name": "水雷计",
+  "nameJp": "水雷",
+  "school": "water",
+  "sp": 6,
+  "target": "one",
+  "power": 48,
+  "learnLevel": 1,
+  "desc": "水下惊雷，中伤一员敌将。水之计需邻近水源（CL-08）。",
+  "terrainNeed": "water"
+ },
+ {
+  "id": "hongShui",
+  "name": "洪水计",
+  "nameJp": "洪水",
+  "school": "water",
+  "sp": 8,
+  "target": "one",
+  "power": 62,
+  "learnLevel": 1,
+  "desc": "洪水汹涌，重创一员敌将。水之计需邻近水源（CL-08）。",
+  "terrainNeed": "water"
+ },
+ {
+  "id": "shuiLong",
+  "name": "水龙计",
+  "nameJp": "水龍",
+  "school": "water",
+  "sp": 10,
+  "target": "one",
+  "power": 76,
+  "learnLevel": 1,
+  "desc": "水龙腾渊，重创一员敌将。水之计需邻近水源（CL-08）。",
+  "terrainNeed": "water"
+ },
+ {
+  "id": "luoMu",
+  "name": "落木计",
+  "nameJp": "落木",
+  "school": "stone",
+  "sp": 4,
+  "target": "one",
+  "power": 34,
+  "learnLevel": 1,
+  "desc": "落木滚坡，砸伤一员敌将。落石之计需邻近岩山/丘（CL-08）。",
+  "terrainNeed": "stone"
+ },
+ {
+  "id": "liuMu",
+  "name": "流木计",
+  "nameJp": "流木",
+  "school": "stone",
+  "sp": 4,
+  "target": "one",
+  "power": 34,
+  "learnLevel": 1,
+  "desc": "流木逐浪，砸伤一员敌将。落石之计需邻近岩山/丘（CL-08）。",
+  "terrainNeed": "stone"
+ },
+ {
+  "id": "luoShi",
+  "name": "落石计",
+  "nameJp": "落石",
+  "school": "stone",
+  "sp": 6,
+  "target": "one",
+  "power": 48,
+  "learnLevel": 1,
+  "desc": "落石如雨，中伤一员敌将。落石之计需邻近岩山/丘（CL-08）。",
+  "terrainNeed": "stone"
+ },
+ {
+  "id": "touShi",
+  "name": "投石计",
+  "nameJp": "投石",
+  "school": "stone",
+  "sp": 8,
+  "target": "one",
+  "power": 62,
+  "learnLevel": 1,
+  "desc": "投石贯索，重创一员敌将。落石之计需邻近岩山/丘（CL-08）。",
+  "terrainNeed": "stone"
+ },
+ {
+  "id": "jiShi",
+  "name": "激石计",
+  "nameJp": "激石",
+  "school": "stone",
+  "sp": 10,
+  "target": "one",
+  "power": 76,
+  "learnLevel": 1,
+  "desc": "激石崩云，重创一员敌将。落石之计需邻近岩山/丘（CL-08）。",
+  "terrainNeed": "stone"
+ },
+ {
+  "id": "chiXin",
+  "name": "赤心计",
+  "nameJp": "赤心",
+  "school": "heal",
+  "sp": 2,
+  "target": "all",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "赤心回复，全军的疗伤之计（效果 CL-21）。"
+ },
+ {
+  "id": "tongXian",
+  "name": "铜仙计",
+  "nameJp": "銅仙",
+  "school": "heal",
+  "sp": 4,
+  "target": "all",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "铜仙赐护，全军的疗伤之计（效果 CL-21）。"
+ },
+ {
+  "id": "yinXian",
+  "name": "银仙计",
+  "nameJp": "銀仙",
+  "school": "heal",
+  "sp": 6,
+  "target": "all",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "银仙护体，全军的疗伤之计（效果 CL-21）。"
+ },
+ {
+  "id": "wanFu",
+  "name": "完复计",
+  "nameJp": "完復",
+  "school": "heal",
+  "sp": 8,
+  "target": "all",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "完复全军，重伤亦可愈（效果 CL-21）。"
+ },
+ {
+  "id": "jinXian",
+  "name": "金仙计",
+  "nameJp": "金仙",
+  "school": "heal",
+  "sp": 4,
+  "target": "all",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "金仙抚创，全军的疗伤之计（效果 CL-21）。"
+ },
+ {
+  "id": "ceJian",
+  "name": "策减计",
+  "nameJp": "策減",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "减敌策略之效（效果 CL-21）。"
+ },
+ {
+  "id": "ceMian",
+  "name": "策免计",
+  "nameJp": "策免",
+  "school": "special",
+  "sp": 16,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "免疫敌策略之效（效果 CL-21）。"
+ },
+ {
+  "id": "jiMian",
+  "name": "击免计",
+  "nameJp": "撃免",
+  "school": "special",
+  "sp": 12,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "免疫敌普通攻击（效果 CL-21）。"
+ },
+ {
+  "id": "jieCe",
+  "name": "解策计",
+  "nameJp": "解策",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "解除身中之策（效果 CL-21）。"
+ },
+ {
+  "id": "anSha",
+  "name": "暗杀计",
+  "nameJp": "暗殺",
+  "school": "special",
+  "sp": 16,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "潜入暗杀一员敌将（效果 CL-21）。"
+ },
+ {
+  "id": "yiXin",
+  "name": "疑心计",
+  "nameJp": "疑心",
+  "school": "special",
+  "sp": 6,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "使敌心生疑窦（效果 CL-21）。"
+ },
+ {
+  "id": "fuSha",
+  "name": "缚杀计",
+  "nameJp": "縛殺",
+  "school": "special",
+  "sp": 12,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "束缚敌将；击破其余全员即胜（M6，效果 CL-21）。"
+ },
+ {
+  "id": "liJian",
+  "name": "离间计",
+  "nameJp": "離間",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "离间敌将之心（效果 CL-21）。"
+ },
+ {
+  "id": "liFan",
+  "name": "离反计",
+  "nameJp": "離反",
+  "school": "special",
+  "sp": 16,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "诱敌离反；击破其余全员即胜（M6，效果 CL-21）。"
+ },
+ {
+  "id": "chaoMa",
+  "name": "嘲马计",
+  "nameJp": "嘲馬",
+  "school": "special",
+  "sp": 4,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "嘲弄敌骑（效果 CL-21）。"
+ },
+ {
+  "id": "weiTui",
+  "name": "伪退计",
+  "nameJp": "偽退",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "诈退诱敌（效果 CL-21）。"
+ },
+ {
+  "id": "xueLu",
+  "name": "血路计",
+  "nameJp": "血路",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "杀出血路以求脱出（效果 CL-21）。"
+ },
+ {
+  "id": "xinLuan",
+  "name": "心乱计",
+  "nameJp": "心乱",
+  "school": "special",
+  "sp": 4,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "乱敌心智（效果 CL-21）。"
+ },
+ {
+  "id": "ceFan",
+  "name": "策返计",
+  "nameJp": "策返し",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "返还敌策略（效果 CL-21）。"
+ },
+ {
+  "id": "jieZhen",
+  "name": "解阵计",
+  "nameJp": "解陣",
+  "school": "special",
+  "sp": 16,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "解敌阵型（效果 CL-21；CL-09 阵型落地后接阵）。"
+ },
+ {
+  "id": "xianJing",
+  "name": "陷穽计",
+  "nameJp": "陥穽",
+  "school": "special",
+  "sp": 12,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "设陷坑敌（效果 CL-21）。"
+ },
+ {
+  "id": "yanDun",
+  "name": "烟遁计",
+  "nameJp": "煙遁",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "化烟遁逃；野外亦生效（M6，效果 CL-21）。"
+ },
+ {
+  "id": "zhaoHun",
+  "name": "招魂计",
+  "nameJp": "招魂",
+  "school": "special",
+  "sp": 32,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "招回阵亡者（效果 CL-21）。"
+ },
+ {
+  "id": "shaDu",
+  "name": "杀毒计",
+  "nameJp": "殺毒",
+  "school": "special",
+  "sp": 4,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "免疫毒沼之毒（M6，效果 CL-21）。"
+ },
+ {
+  "id": "suoDi",
+  "name": "缩地计",
+  "nameJp": "縮地",
+  "school": "special",
+  "sp": 8,
+  "target": "one",
+  "power": 0,
+  "learnLevel": 1,
+  "desc": "缩地而出洞窟（M6，效果 CL-21）。"
+ }
 ]

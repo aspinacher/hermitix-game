@@ -466,6 +466,28 @@ public static class SelfTest
             var log2 = eng2.TakeLog();
             return log2.Any(x => x.Contains("封锁")) && spec2.Players[0].Mp == 90;   // 被拦且不扣 SP
         });
+        // ===== CL-08 计策地形制约（M：火计受限/水计需水源/落石需岩山丘）=====
+        Check("CL-08 计策地形制约：terrainNeed 数据族完整（火5=plain/水5=water/石5=stone/其余无）+ 需求值白名单", () =>
+        {
+            foreach (var t in main.Db.Tactics)
+            {
+                bool terrainSchool = t.School is "fire" or "water" or "stone";
+                if (terrainSchool && t.TerrainNeed.Length == 0) return false;
+                if (!terrainSchool && t.TerrainNeed.Length != 0) return false;
+                if (t.TerrainNeed.Length > 0 && t.TerrainNeed is not ("plain" or "water" or "stone")) return false;
+            }
+            int plain = main.Db.Tactics.Count(t => t.TerrainNeed == "plain");
+            int water = main.Db.Tactics.Count(t => t.TerrainNeed == "water");
+            int stone = main.Db.Tactics.Count(t => t.TerrainNeed == "stone");
+            return plain == 5 && water == 5 && stone == 5;
+        });
+        Check("CL-08 地形判定规则契约：水=water/落石=stone/火=plain（E：判定半径=相邻格，Q-10 完整化）", () =>
+        {
+            var shui = main.Db.GetTactic("shuiTu");
+            var luo = main.Db.GetTactic("luoMu");
+            var lian = main.Db.GetTactic("lianHuo");
+            return shui?.TerrainNeed == "water" && luo?.TerrainNeed == "stone" && lian?.TerrainNeed == "plain";
+        });
         Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
         {
             var spec = new BattleSpec { Name = "总攻全灭" };

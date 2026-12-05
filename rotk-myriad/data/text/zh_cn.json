@@ -222,5 +222,6 @@
  "story.ch5.finish": "劉備：河北已定|各地豪傑|當可圖大事。",
  "field.chestGold": "打开了宝箱！|得到 {0} 金币。",
  "field.chestItem": "获得了「{0}」！",
- "field.chestEmpty": "宝箱已经空了。"
+ "field.chestEmpty": "宝箱已经空了。",
+ "battle.terrainBlock": "此地形無法施展此計！"
 }

@@ -135,6 +135,21 @@ public override void _Ready()
         ShowBattleMessages(lines, ShowCommand);
     }
 
+/// <summary>CL-08 地形制约判定（E：需求表待 Q-10 完整化）：plain=非森非水；water=地形含 '~'；stone=含 '^'。</summary>
+    private bool TacticTerrainOk(TacticDef t)
+    {
+        string need = t.TerrainNeed;
+        if (need.Length == 0) return true;
+        string terrain = _eng.Spec.Terrain ?? "";
+        switch (need)
+        {
+            case "water": return terrain.IndexOf('~') >= 0;
+            case "stone": return terrain.IndexOf('^') >= 0;
+            case "plain": return terrain.IndexOf('T') < 0 && terrain.IndexOf('~') < 0;
+            default: return true;
+        }
+    }
+
     /// <summary>
     /// CL-09：阵形指令菜单（M8 十阵）。首项=散開（可撤，SP0）；摆阵 SP 消耗走 M8 口径，
     /// interim 由执行武将个人 Mp 垫付（CL-20 SP 池落地后仅切换扣费源）；背水需水源（M8）——
@@ -217,7 +232,9 @@ public override void _Ready()
             skip.Add(options.Count - 1);
             foreach (var t in group)
             {
-                options.Add(T2.T("battle.tacticCost", t.Name, t.Sp));
+                // CL-08：地形制约——不可用战术标「※」（未装备语义，选中即提示不消耗回合）
+                string mark = TacticTerrainOk(t) ? "" : "　※";
+                options.Add(T2.T("battle.tacticCost", t.Name, t.Sp) + mark);
                 shown.Add(t);
             }
         }
@@ -225,6 +242,8 @@ public override void _Ready()
         {
             var tac = shown[i];
             if (tac == null) return;
+            // CL-08：地形不可用=提示不释放（同 ※未装备语义）
+            if (!TacticTerrainOk(tac)) { ShowBattleMessages(new List<string> { T2.T("battle.terrainBlock") }, ShowCommand); return; }
             if (cur.Mp < tac.Sp) { ShowBattleMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
             if (tac.Target == "all") { _eng.ChooseTactic(tac.Id, 0); Pump(); }
             else BeginTarget(false, tac.Id);
