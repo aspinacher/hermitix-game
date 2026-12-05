@@ -70,6 +70,13 @@
    "toMap": "xuzhou",
    "toX": 12,
    "toY": 14
+  },
+  {
+   "x": 30,
+   "y": 10,
+   "toMap": "world2",
+   "toX": 1,
+   "toY": 4
   }
  ],
  "triggers": [
