@@ -1790,7 +1790,9 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             string[] banned = { "Draw" + "Rect(", "Draw" + "Circle(", "Draw" + "Arc(", "Draw" + "Line(",
                                 "Draw" + "ColoredPolygon(", "Draw" + "Polygon(",
                                 "Image." + "Create", "Image." + "CreateFromData", ".Set" + "Pixel(", ".Fill" + "Rect(" };
-            var white = new HashSet<string> { "UiStack.cs", "BattleScene.cs", "IntroSequence.cs", "RecordCodeScene.cs", "TitleScene.cs" };
+            var white = new HashSet<string> { "UiStack.cs", "BattleScene.cs", "IntroSequence.cs", "RecordCodeScene.cs", "TitleScene.cs",
+                                          // CL-71：MapScene 虚空清屏 DrawRect（全屏底色，UI 家具层同性质；瓦片/角色仍全部清单贴图）
+                                          "MapScene.cs" };
             foreach (var f in Directory.GetFiles(ProjectSettings.GlobalizePath("res://scripts"), "*.cs", SearchOption.AllDirectories))
             {
                 if (white.Contains(Path.GetFileName(f))) continue;
