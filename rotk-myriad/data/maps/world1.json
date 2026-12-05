@@ -225,6 +225,25 @@
     "storyDefeatTextKey": "story.defeatRetreat"
    },
    "warp": null
+  },
+  {
+   "x": 29,
+   "y": 5,
+   "flag": "returnCityAfterYuan",
+   "before": [],
+   "after": [
+    "world.yuanShu.after1",
+    "world.yuanShu.after2"
+   ],
+   "joinIds": [],
+   "giveGold": 200,
+   "giveItems": [],
+   "battle": null,
+   "warp": {
+    "toMap": "xuzhou",
+    "toX": 11,
+    "toY": 13
+   }
   }
  ],
  "encounters": [

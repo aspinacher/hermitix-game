@@ -159,5 +159,12 @@
   "category": "monster",
   "path": "assets/characters/cheZhou_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
+ },
+ {
+  "id": "chenDeng",
+  "name": "陈登",
+  "category": "general",
+  "path": "assets/characters/chenDeng_down_0.png",
+  "//": "CL-69：陈登（車冑战后入队）"
  }
 ]

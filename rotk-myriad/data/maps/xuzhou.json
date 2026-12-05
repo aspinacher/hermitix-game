@@ -2,7 +2,9 @@
  "id": "xuzhou",
  "name": "徐州",
  "isWorld": false,
- "view": { "zoom": 1.0 },
+ "view": {
+  "zoom": 1
+ },
  "w": 24,
  "h": 15,
  "tiles": [
@@ -116,6 +118,50 @@
    "after": [],
    "joinIds": [
     "guanYu"
+   ],
+   "giveGold": 0,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
+  },
+  {
+   "x": 12,
+   "y": 6,
+   "w": 2,
+   "h": 1,
+   "flag": "battleCheZhou",
+   "before": [
+    "story.cheZhou.before"
+   ],
+   "after": [
+    "story.cheZhou.after"
+   ],
+   "joinIds": [],
+   "giveGold": 100,
+   "giveItems": [],
+   "battle": {
+    "name": "車冑",
+    "canFlee": false,
+    "enemies": [
+     "cheZhou"
+    ]
+   },
+   "warp": null
+  },
+  {
+   "x": 12,
+   "y": 8,
+   "w": 2,
+   "h": 1,
+   "flag": "joinChenDeng",
+   "before": [
+    "story.chenDeng.join"
+   ],
+   "after": [
+    "story.chenDeng.joined"
+   ],
+   "joinIds": [
+    "chenDeng"
    ],
    "giveGold": 0,
    "giveItems": [],

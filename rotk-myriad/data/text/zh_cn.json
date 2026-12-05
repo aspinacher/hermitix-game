@@ -201,5 +201,9 @@
  "world.yuanShu.after2": "關羽：大哥，袁術已滅。|淮南百姓可安矣。",
  "story.defeatRetreat": "曹軍勢大難敵……|劉備只得收攏餘部|暫且撤離戰場！",
  "story.caoArmy.before": "曹操大軍突然殺到！|為首一騎|正是奸雄曹操！",
- "story.caoArmy.after": "曹操：劉備！量你|也敵不過我大軍！"
+ "story.caoArmy.after": "曹操：劉備！量你|也敵不過我大軍！",
+ "story.cheZhou.before": "車冑：劉備已敗亡|徐州今番是我家主公的！",
+ "story.cheZhou.after": "陳登：使君無懼|登已暗聚壯士|可擒此賊！",
+ "story.chenDeng.join": "陳登：在下陳登陳元龍|願隨使君討賊！",
+ "story.chenDeng.joined": "陳登加入了隊伍！"
 }

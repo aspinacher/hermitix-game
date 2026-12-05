@@ -1,74 +1,90 @@
 [
-  {
-    "id": "liuBei",
-    "name": "刘备",
-    "lv": 1,
-    "hp": 46,
-    "mp": 6,
-    "str": 12,
-    "def": 8,
-    "spd": 10,
-    "int": 14,
-    "tactics": [
-      "lianHuo"
-    ],
-    "bio": "字玄德，中山靖王之后。素有大志，慷慨好结交天下豪杰。",
-    "weaponKind": "spear"
-  },
-  {
-    "id": "guanYu",
-    "name": "关羽",
-    "lv": 1,
-    "hp": 56,
-    "mp": 4,
-    "str": 16,
-    "def": 10,
-    "spd": 12,
-    "int": 6,
-    "tactics": [],
-    "bio": "字云长，身长九尺，髯长二尺。武艺超群，青龙偃月刀威震华夏。",
-    "weaponKind": "blade"
-  },
-  {
-    "id": "zhangFei",
-    "name": "张飞",
-    "lv": 1,
-    "hp": 52,
-    "mp": 4,
-    "str": 15,
-    "def": 12,
-    "spd": 8,
-    "int": 4,
-    "tactics": [],
-    "bio": "字益德，豹头环眼，声若巨雷。性如烈火，丈八蛇矛无人能挡。",
-    "weaponKind": "spear"
-  },
-  {
-    "id": "zhuLing",
-    "name": "朱灵",
-    "lv": 1,
-    "hp": 40,
-    "mp": 2,
-    "str": 11,
-    "def": 7,
-    "spd": 9,
-    "int": 5,
-    "tactics": [],
-    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
-    "weaponKind": "sword"
-  },
-  {
-    "id": "luZhao",
-    "name": "路昭",
-    "lv": 1,
-    "hp": 40,
-    "mp": 2,
-    "str": 11,
-    "def": 7,
-    "spd": 9,
-    "int": 5,
-    "tactics": [],
-    "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
-    "weaponKind": "sword"
-  }
+ {
+  "id": "liuBei",
+  "name": "刘备",
+  "lv": 1,
+  "hp": 46,
+  "mp": 6,
+  "str": 12,
+  "def": 8,
+  "spd": 10,
+  "int": 14,
+  "tactics": [
+   "lianHuo"
+  ],
+  "bio": "字玄德，中山靖王之后。素有大志，慷慨好结交天下豪杰。",
+  "weaponKind": "spear"
+ },
+ {
+  "id": "guanYu",
+  "name": "关羽",
+  "lv": 1,
+  "hp": 56,
+  "mp": 4,
+  "str": 16,
+  "def": 10,
+  "spd": 12,
+  "int": 6,
+  "tactics": [],
+  "bio": "字云长，身长九尺，髯长二尺。武艺超群，青龙偃月刀威震华夏。",
+  "weaponKind": "blade"
+ },
+ {
+  "id": "zhangFei",
+  "name": "张飞",
+  "lv": 1,
+  "hp": 52,
+  "mp": 4,
+  "str": 15,
+  "def": 12,
+  "spd": 8,
+  "int": 4,
+  "tactics": [],
+  "bio": "字益德，豹头环眼，声若巨雷。性如烈火，丈八蛇矛无人能挡。",
+  "weaponKind": "spear"
+ },
+ {
+  "id": "zhuLing",
+  "name": "朱灵",
+  "lv": 1,
+  "hp": 40,
+  "mp": 2,
+  "str": 11,
+  "def": 7,
+  "spd": 9,
+  "int": 5,
+  "tactics": [],
+  "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
+  "weaponKind": "sword"
+ },
+ {
+  "id": "luZhao",
+  "name": "路昭",
+  "lv": 1,
+  "hp": 40,
+  "mp": 2,
+  "str": 11,
+  "def": 7,
+  "spd": 9,
+  "int": 5,
+  "tactics": [],
+  "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
+  "weaponKind": "sword"
+ },
+ {
+  "id": "chenDeng",
+  "name": "陈登",
+  "lv": 1,
+  "hp": 42,
+  "mp": 8,
+  "str": 11,
+  "def": 7,
+  "spd": 12,
+  "int": 16,
+  "tactics": [
+   "lianHuo"
+  ],
+  "bio": "字元龙，徐州下邳人，饱读兵书，多谋善断，士族之后。",
+  "weaponKind": "sword"
+ }
 ]
