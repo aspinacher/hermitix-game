@@ -102,14 +102,16 @@
  {
   "tile": "T",
   "name": "树木",
-  "path": "assets/tiles/tree.png",
-  "blocked": true
+  "path": "assets/tiles/fcTile_04_g3.png",
+  "blocked": true,
+  "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal） CL-68 ROM 直提（bank28 树冠+g3 绿）"
  },
  {
   "tile": "^",
   "name": "山",
-  "path": "assets/tiles/mountain.png",
-  "blocked": true
+  "path": "assets/tiles/fcTile_03_g0.png",
+  "blocked": true,
+  "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal）"
  },
  {
   "tile": "b",
@@ -120,8 +122,9 @@
  {
   "tile": "~",
   "name": "水",
-  "path": "assets/tiles/water.png",
-  "blocked": true
+  "path": "assets/tiles/fcTile_03_g1.png",
+  "blocked": true,
+  "note": " CL-68 ROM 直提（bank26 水域+g1 蓝）"
  },
  {
   "tile": "n",
