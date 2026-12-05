@@ -26,6 +26,7 @@ window/stretch/aspect="keep"
 project/assembly_name="RotkMyriad"
 
 [rendering]
+default_clear_color = Color(0, 0, 0, 1)
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

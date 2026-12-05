@@ -759,6 +759,8 @@ private void Formation()
 
     public override void _Draw()
     {
+        // CL-71：FC 虚空=黑底（图外区域默认灰 #4c4c4c=环境色不对根因）
+        DrawRect(new Rect2(new Vector2(-8, -8), new Vector2(Rules.ViewportW + 16, Rules.ViewportH + 16)), new Color(0, 0, 0));
         var off = CamOffset();
         var font = FontService.Resolve();
 
@@ -779,8 +781,9 @@ private void Formation()
             if (p.X < -_cell || p.Y < -_cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
             if (npc.Face.Length > 0)
             {
-                // CL-56：有名角色=characters.json 全身立绘（140×140；Figure 底部锚定：脚踩本格、头探格顶 0.25 格）
-                Sprites.Figure(this, p, _cell, npc.Face);
+                // CL-63：姿势组选图（NPC 定点朝南=down_0 站立帧）+ 脚底暗影
+                Sprites.GroundShadow(this, p, _cell);
+                Sprites.Figure(this, p, _cell, npc.Face, 0, 1, 0);
             }
             else
             {
@@ -791,9 +794,11 @@ private void Formation()
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(_cell * 0.5f, -6f), tag, font);
         }
 
-        // 玩家（CL-56：characters.json 全身立绘 140×140 → Figure 底部锚定，脚踩所在格）
+        // 玩家（CL-63：姿势组选图=当前朝向 _fx/_fy × 走路帧；走动 2 帧循环、静止站立帧）
         var pp = PlayerPixel() - off;
-        Sprites.Figure(this, pp, _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei");
+        int wframe = _moving ? (1 + (int)(_mt * 2f) % 2) : 0;   // 走动：帧 1/2 交替（CL-63 动作组）
+        Sprites.GroundShadow(this, new Vector2(Mathf.Floor(pp.X / _cell) * _cell, Mathf.Floor(pp.Y / _cell) * _cell), _cell);
+        Sprites.Figure(this, pp, _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei", _fx, _fy, wframe);
 
         // CL-41：视野调整瞬显（[ ] 调整后 camera.zoomHintSec 内，顶端居中显示当前倍率；无 HUD 常驻）
         if (_zoomHint > 0f)
