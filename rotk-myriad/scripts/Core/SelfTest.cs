@@ -1043,8 +1043,8 @@ public static class SelfTest
             var xd = Assets.Character("xianDi");
             var cc = Assets.Character("caoCao");
             if (xd == null || cc == null) return false;
-            if (xd.Path != "assets/characters/xianDi.png") return false;   // 献帝（CL-28 冕冠明黄袍）
-            if (cc.Path != "assets/characters/caoCao.png") return false;   // 曹操青袍主公巾
+            if (xd.Path != "assets/characters/xianDi_down_0.png") return false;   // 献帝（CL-28 冕冠明黄袍；CL-65：正面临帧=姿势组基名）
+            if (cc.Path != "assets/characters/caoCao_down_0.png") return false;   // 曹操青袍主公巾（CL-65：正面临帧）
             return true;
         });
         // ===== ST-TX 文本层门禁 =====
@@ -1456,17 +1456,17 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-29 角色贴图清单：9 将 + monsters.json 全量贼将均登记，路径约定 assets/characters/<id>.png", () =>
+        Check("CL-29 角色贴图清单：9 将 + monsters.json 全量贼将均登记，路径约定 assets/characters/<id>_down_0.png（CL-65 姿势组基名）", () =>
         {
             foreach (var id in new[] { "liuBei", "guanYu", "zhangFei", "dongZhuo", "luBu", "xianDi", "caoCao", "zhuLing", "luZhao" })
             {
                 var c = Assets.Character(id);
-                if (c == null || c.Category != "general" || c.Path != $"assets/characters/{id}.png") return false;
+                if (c == null || c.Category != "general" || c.Path != $"assets/characters/{id}_down_0.png") return false;
             }
             foreach (var mn in main.Db.Monsters)
             {
                 var c = Assets.Character(mn.Id);
-                if (c == null || c.Category != "monster" || c.Path != $"assets/characters/{mn.Id}.png") return false;
+                if (c == null || c.Category != "monster" || c.Path != $"assets/characters/{mn.Id}_down_0.png") return false;
             }
             return true;
         });
