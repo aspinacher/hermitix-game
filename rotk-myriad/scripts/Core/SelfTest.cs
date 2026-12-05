@@ -1736,7 +1736,7 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             if (Rules.ViewportW != 1440 || Rules.ViewportH != 900) return false;
             if (Rules.MoveTime != 0.15f) return false;
             // CL-56：有名角色全身立绘占格高度倍率（140×140 资产内容占高 0.78-0.81 × 1.25 ≈ 身体实高 1 格）
-            if (Rules.FigureCells != 1.25f) return false;
+            if (Rules.FigureCells != 2.0f) return false;  // CL-62-B2：FC 原作比例 2×2 格
             if (Rules.CharsPerSecond != 42f || Rules.PageHold != 1.1f) return false;
             // CL-42-R6：序章版式= rules.text.intro 全量外置（插图带/文字框/行距/字号/▼ 位置）
             var iv = Rules.Intro;

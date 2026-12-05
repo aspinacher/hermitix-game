@@ -10,7 +10,7 @@ namespace Wanxiang.Scenes;
 
 /// <summary>
 /// 战斗场景（CL-30：布局基准=Rules.ViewportW×H，默认 1440×900）：FC 原作战场分区——敌军上区、我军下区、
-/// 指令窗右下、消息窗底部（64,722,1312,150）。逻辑全部在 BattleEngine，本类只做表现与输入编排。
+/// 指令窗右下、消息窗=FC 实证文本框几何（CL-62-C：288/551/864×277，文字居中）。逻辑全部在 BattleEngine，本类只做表现与输入编排。
 /// </summary>
 public partial class BattleScene : Node2D
 {
@@ -32,7 +32,10 @@ public partial class BattleScene : Node2D
         _onEnd = onEnd;
     }
 
-    public override void _Ready()
+        /// <summary>战斗消息窗：底部通栏几何（CL-62-C：地图会话框改 FC 实证居中几何，战斗保持原通栏风貌）。</summary>
+    private void ShowBattleMessages(List<string> lines, Action? onDone = null)
+        => Main.I.Ui.ShowMessages(lines, onDone, new Vector2(64, 722), new Vector2(1312, 150));
+public override void _Ready()
     {
         Pump();
     }
@@ -59,11 +62,11 @@ public partial class BattleScene : Node2D
         if (Main.I.Ui.IsBlocked) return;
         _pumpGuard = 0;
         var lines = _eng.TakeLog();
-        if (lines.Count > 0) { Main.I.Ui.ShowMessages(lines, Pump); return; }
+        if (lines.Count > 0) { ShowBattleMessages(lines, Pump); return; }
         if (_eng.Ended) { Settle(); return; }
         _eng.Continue();
         var l2 = _eng.TakeLog();
-        if (l2.Count > 0) { Main.I.Ui.ShowMessages(l2, Pump); return; }
+        if (l2.Count > 0) { ShowBattleMessages(l2, Pump); return; }
         if (_eng.Phase == "Command" && _eng.Current() != null) { ShowCommand(); return; }
         if (++_pumpGuard < 200) Pump();   // 防御性重入（正常不可达）
     }
@@ -88,13 +91,13 @@ public partial class BattleScene : Node2D
         {
             if (!Main.I.State.CanUseTactics)   // M11：不任命军师无法用策略
             {
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noStrategist") }, ShowCommand);
+                ShowBattleMessages(new List<string> { T2.T("battle.noStrategist") }, ShowCommand);
                 return;
             }
             var tacs = TacticsOf(cur);
             if (tacs.Count == 0)
             {
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
+                ShowBattleMessages(new List<string> { T2.T("battle.noTactic") }, ShowCommand);
                 return;
             }
             ShowTacticMenu(cur, tacs);
@@ -103,7 +106,7 @@ public partial class BattleScene : Node2D
         Add(T2.T("battle.item"), () =>
         {
             var goods = BagGoods();
-            if (goods.Count == 0) { Main.I.Ui.ShowMessages(new List<string> { T2.T("field.bagEmpty") }, ShowCommand); return; }
+            if (goods.Count == 0) { ShowBattleMessages(new List<string> { T2.T("field.bagEmpty") }, ShowCommand); return; }
             Main.I.Ui.ShowMenu(T2.T("battle.item"), goods.ConvertAll(kv => $"{kv.def.Name}×{kv.count}"), i =>
             {
                 BeginTarget(true, goods[i].id);
@@ -128,8 +131,8 @@ public partial class BattleScene : Node2D
             var v = info.Value;
             lines.Add(T2.T("battle.infoRow", v.Name, v.Hp, v.MaxHp, v.Str, v.Def, v.Spd));
         }
-        if (lines.Count == 1) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noEnemyInfo") }, ShowCommand); return; }
-        Main.I.Ui.ShowMessages(lines, ShowCommand);
+        if (lines.Count == 1) { ShowBattleMessages(new List<string> { T2.T("battle.noEnemyInfo") }, ShowCommand); return; }
+        ShowBattleMessages(lines, ShowCommand);
     }
 
     /// <summary>
@@ -162,23 +165,23 @@ public partial class BattleScene : Node2D
             {
                 st.FormationId = "";
                 _eng.Spec.PlayerFormation = "";
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationClear") }, ShowCommand);
+                ShowBattleMessages(new List<string> { T2.T("battle.formationClear") }, ShowCommand);
                 return;
             }
             if (!st.CanUseFormation(f, _eng.Spec.Terrain.IndexOf('~') >= 0))
             {
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.noWater") }, ShowCommand);
+                ShowBattleMessages(new List<string> { T2.T("battle.noWater") }, ShowCommand);
                 return;
             }
             if (cur.Mp < f.Sp)
             {
-                Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand);
+                ShowBattleMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand);
                 return;
             }
             cur.Mp -= f.Sp;
             st.FormationId = f.Id;
             _eng.Spec.PlayerFormation = f.Id;
-            Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.formationSet", f.Name) }, ShowCommand);
+            ShowBattleMessages(new List<string> { T2.T("battle.formationSet", f.Name) }, ShowCommand);
         }, ShowCommand, cmdPos, cmdSize);
     }
 
@@ -222,7 +225,7 @@ public partial class BattleScene : Node2D
         {
             var tac = shown[i];
             if (tac == null) return;
-            if (cur.Mp < tac.Sp) { Main.I.Ui.ShowMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
+            if (cur.Mp < tac.Sp) { ShowBattleMessages(new List<string> { T2.T("battle.mpLack") }, ShowCommand); return; }
             if (tac.Target == "all") { _eng.ChooseTactic(tac.Id, 0); Pump(); }
             else BeginTarget(false, tac.Id);
         }, ShowCommand, cmdPos, cmdSize, skip);
@@ -328,7 +331,7 @@ public partial class BattleScene : Node2D
             msgs.Add(T2.T("settle.gold", res.GoldGained));
         }
         res.SettleMsgs.AddRange(msgs);
-        if (msgs.Count > 0) Main.I.Ui.ShowMessages(msgs, () => _onEnd?.Invoke(res));
+        if (msgs.Count > 0) ShowBattleMessages(msgs, () => _onEnd?.Invoke(res));
         else _onEnd?.Invoke(res);
     }
 

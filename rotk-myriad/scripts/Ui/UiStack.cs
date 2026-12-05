@@ -8,7 +8,7 @@ namespace Wanxiang.Ui;
 
 /// <summary>
 /// 模态 UI 栈：消息框 / 菜单窗口。栈非空时场景侧暂停输入（原作式交互归属）。
-/// 布局基准=Rules.ViewportW×H（CL-30，默认 1440×900）：消息窗底部（64,722,1312,150）；菜单窗调用方指定。
+/// 布局基准=Rules.ViewportW×H（CL-30，默认 1440×900）：消息窗=FC 实证文本框几何（CL-62-C：x153-614/y441-662 等比=288/551/864×277，与序章文字框同口径，修复「文字挤在左侧」）；菜单窗调用方指定。
 /// </summary>
 public partial class UiStack : CanvasLayer
 {
@@ -27,10 +27,11 @@ public partial class UiStack : CanvasLayer
         if (GodotObject.IsInstanceValid(c)) { RemoveChild(c); c.QueueFree(); }
     }
 
-    public void ShowMessages(List<string> lines, Action? onDone = null)
+    public void ShowMessages(List<string> lines, Action? onDone = null,
+                             Vector2? pos = null, Vector2? size = null)
     {
         if (lines == null || lines.Count == 0) { onDone?.Invoke(); return; }
-        Push(new MsgBox(this, lines, onDone));
+        Push(new MsgBox(this, lines, onDone, pos, size));
     }
 
     /// <param name="skipRows">组头行索引（不可选，导航跳过）——CL-07 兵法菜单按 school 分组用。</param>
@@ -74,11 +75,14 @@ public partial class MsgBox : Control
     private int _idx;
     private float _chars;
 
-    public MsgBox(UiStack layer, List<string> lines, Action? done)
+    public MsgBox(UiStack layer, List<string> lines, Action? done,
+                  Vector2? pos = null, Vector2? size = null)
     {
         _layer = layer; _lines = lines; _done = done;
-        Position = new Vector2(64, 722);
-        Size = new Vector2(1312, 150);
+        // CL-62-C：默认=FC 实证文本框几何（与 IntroSequence 文字框同口径：x153-614/y441-662 of 768×720 等比；
+        // 战斗等场景由调用方显式传底部通栏几何，保持原风貌）
+        Position = pos ?? new Vector2(288, 551);
+        Size = size ?? new Vector2(864, 277);
     }
 
     public override void _Draw()
@@ -87,7 +91,11 @@ public partial class MsgBox : Control
         var font = FontService.Resolve();
         string text = _lines[_idx];
         int shown = Math.Min(text.Length, (int)_chars);
-        DrawString(font, new Vector2(36, 34), text.Substring(0, shown), HorizontalAlignment.Left, 1240, 30, Pal.TextMain);
+        // CL-62-C：文字水平居中 + 按字体度量垂直居中（原左对齐 36,34 在宽框中全挤左侧——用户报障）
+        const int TEXT_SIZE = 30;
+        float cx = Size.X * 0.5f;
+        float baseline = (Size.Y - font.GetHeight(TEXT_SIZE)) * 0.5f + font.GetAscent(TEXT_SIZE);
+        DrawString(font, new Vector2(cx, baseline), text.Substring(0, shown), HorizontalAlignment.Center, -1, TEXT_SIZE, Pal.TextMain);
         if (shown >= text.Length)
             DrawString(font, new Vector2(Size.X - 60, Size.Y - 26), T2.T("msg.more"), HorizontalAlignment.Left, -1, 26, Pal.Accent);
     }

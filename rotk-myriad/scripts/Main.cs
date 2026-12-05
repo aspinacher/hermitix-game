@@ -299,13 +299,11 @@ public partial class Main : Node
         if (pg.Success)
         {
             int page = int.Parse(pg.Groups[1].Value);
-            SwitchScene(new IntroSequence(() => { }));
-            await ToSignal(GetTree().CreateTimer(1.5), "timeout");
-            for (int i = 1; i < page; i++)
-            {
-                Wanxiang.Core.Input.InjectPress(GAct.Confirm);          // ▼ 等待页推进；无 ▼ 页自动接续（ Confirm 只提前）
-                await ToSignal(GetTree().CreateTimer(1.4), "timeout");  // 打字机 ~42 字/秒，留足整页时间
-            }
+            var seq = new IntroSequence(() => { });
+            SwitchScene(seq);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");     // CL-62-C：场景装配一帧即跳页
+            seq.JumpTo(page);                                          // 精准跳页：不逐页打字机推进（21s→0.5s）
+            await ToSignal(GetTree().CreateTimer(0.2), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
             GetTree().Quit();

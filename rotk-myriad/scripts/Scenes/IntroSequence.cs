@@ -52,6 +52,14 @@ public partial class IntroSequence : Node2D
         }
     }
 
+    /// <summary>精准跳转到第 page 页（1 基，CL-62-C 调试提速：跳过的页不走打字机，截图成本 ~21s→~0.5s）。</summary>
+    public void JumpTo(int page)
+    {
+        _idx = Mathf.Clamp(page, 1, _pages.Count) - 1;
+        _chars = 99999f;      // 整页文字瞬间显示完成
+        _holdT = 0f;
+        QueueRedraw();
+    }
     public override void _Ready() => Advance();
 
     private void Advance()
@@ -123,7 +131,9 @@ public partial class IntroSequence : Node2D
         }
         // ▼ 续页标记（闪烁；位置=框内右下，偏移随 box 外置联动）
         var mk = intro.Marker;
-        if (page.Wait && Mathf.FloorToInt((float)Time.GetTicksMsec() / mk.FlashMs) % 2 == 0)
+        // CL-62-C：shot 验收模式冻结 ▼ 闪烁相位（墙钟依赖→截图不确定，同 CL-45 纪律）
+        float flashT = Main.I.ShotMode ? 0f : (float)Time.GetTicksMsec();
+        if (page.Wait && Mathf.FloorToInt(flashT / mk.FlashMs) % 2 == 0)
             DrawString(font, new Vector2(box.Position.X + box.Size.X + mk.Dx, box.Position.Y + box.Size.Y + mk.Dy), "▼", HorizontalAlignment.Left, -1, (int)mk.Size, Pal.White);
     }
 

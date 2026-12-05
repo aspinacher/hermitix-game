@@ -44,10 +44,10 @@ public static class Rules
 
     public sealed class ViewportDef { public int W { get; set; } = 1440; public int H { get; set; } = 900; }
     /// <summary>地图节奏与图元（CL-30 搬家 / CL-56 图元外置）。<para/>
-    /// FigureCells=有名角色全身立绘占格高度倍率（CL-56）：140×140 立绘内容占高约 0.78-0.81，
+    /// FigureCells=有名角色全身立绘占格高度倍率（CL-62-B2 改 2.0=FC 原作 16×16px=2×2 格比例；CL-56 期 1.25 为半幅）：
     /// 取 1.25 使身体实高≈1 格（脚踩格底、头探格顶 0.25 格）——原作地图人物「一格高」风貌，
     /// 御座/大殿立绘探入上方格亦成自然构图（Sprites.Figure 消费本键）。</summary>
-    public sealed class MapRuleDef { public float MoveTime { get; set; } = 0.15f; public float FigureCells { get; set; } = 1.25f; }
+    public sealed class MapRuleDef { public float MoveTime { get; set; } = 0.15f; public float FigureCells { get; set; } = 2.0f; }
     /// <summary>相机视野（CL-41）：地图 view.zoom 合法域=运行时 [ ] 调整域；步长/按住重复/提示时长驱动 MapScene。</summary>
     public sealed class CameraRuleDef
     {
