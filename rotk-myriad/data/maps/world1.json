@@ -40,7 +40,8 @@
    "name": "守门兵",
    "role": "plain",
    "dialog": [
-    "徐州城。刘使君正在宫中。"
+    "徐州城门|出入须当心。",
+    "听说北方起了战事|袁术那小子自称仲帝。"
    ]
   },
   {
@@ -49,7 +50,8 @@
    "name": "行脚商",
    "role": "plain",
    "dialog": [
-    "出了城便是荒野，当心林中山贼。"
+    "走南闯北的|没有不知道的消息。",
+    "过了东边的桥|就能到淮南地界。"
    ]
   },
   {
@@ -84,8 +86,12 @@
    "x": 20,
    "y": 15,
    "flag": "joinZhangFei",
-   "before": [],
-   "after": [],
+   "before": [
+    "world.zhangFei.before"
+   ],
+   "after": [
+    "world.zhangFei.after"
+   ],
    "joinIds": [
     "zhangFei"
    ],

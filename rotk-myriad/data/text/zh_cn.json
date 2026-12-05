@@ -231,5 +231,9 @@
  "store.storageEmpty": "役所里没有寄存的物品。",
  "store.withdrawn": "取回了「{0}」。",
  "save.depotMenu": "史書官：要為你做些什麼？",
- "save.record": "記錄冒險"
+ "save.record": "記錄冒險",
+ "world.zhangFei.before": "張飛：來者可是劉備大哥？|我張翼德在此等候多時！|既是要討袁術|俺便與你同去！",
+ "world.zhangFei.after": "張飛加入了隊伍！",
+ "palace.zhuLu.before": "曹操：劉使君|獻帝有旨|命你討伐袁術。|此二人|朱靈、路昭|便先隨你調遣！",
+ "palace.zhuLu.after": "朱靈、路昭加入了隊伍！"
 }
