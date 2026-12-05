@@ -180,6 +180,22 @@
    "giveItems": [],
    "battle": null,
    "warp": null
+  },
+  {
+   "x": 21,
+   "y": 16,
+   "flag": "world5Intel",
+   "before": [
+    "world5.intel"
+   ],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 120,
+   "giveItems": [
+    "shouFangYan"
+   ],
+   "battle": null,
+   "warp": null
   }
  ],
  "encounters": [

@@ -192,6 +192,20 @@
    "giveItems": [],
    "battle": null,
    "warp": null
+  },
+  {
+   "x": 19,
+   "y": 18,
+   "flag": "world3Intel",
+   "before": [
+    "world3.intel"
+   ],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 80,
+   "giveItems": [],
+   "battle": null,
+   "warp": null
   }
  ],
  "encounters": [
