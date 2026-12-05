@@ -29,6 +29,15 @@ public sealed class Battler
     public bool Alive => Hp > 0;
     /// <summary>CL-10 ぼうぎょ（防御，M5）：本回合防御姿态，受击伤害减半；下次行动时清除（E 半减值）。</summary>
     public bool Defending { get; set; }
+    // ===== CL-21 续批 A 组状态（E 假设，回合数制；每合末由引擎递减）=====
+    /// <summary>混乱剩余合数：>0 时普攻目标随机（含敌我；即死/kill 类不受影响）。</summary>
+    public int Confused { get; set; }
+    /// <summary>攻降剩余合数（策减计/嘲马对速是 SpdDown）。</summary>
+    public int AtkDown { get; set; }
+    public int SpdDown { get; set; }
+    /// <summary>物免/策免剩余合数（击免计/策免计）：对应普攻/兵法伤害归零。</summary>
+    public int PhysImmune { get; set; }
+    public int MagicImmune { get; set; }
 }
 
 /// <summary>战斗规格：双方阵容。</summary>
@@ -294,6 +303,12 @@ public sealed class BattleEngine
             AfterAct();
             return;
         }
+        // CL-21 续批 A 组：状态/瞬发效果（E 假设，正本导入后回验）
+        if (ResolveSpecial(tac, targetIdx))
+        {
+            AfterAct();
+            return;
+        }
         // CL-07 target 口径 one|all（M6）：all=全体敌将；one=单体敌将。
         if (tac.Target == "all")
         {
@@ -317,6 +332,61 @@ public sealed class BattleEngine
         AfterAct();
     }
 
+    /// <summary>
+    /// CL-21 续批 A 组效果解析（E 假设，正本导入后回验）。
+    /// kill=即死一击（对 Boss E-04 无效）/confuse=混乱 N 合（下回合普攻任意目标）/
+    /// atkDown/spdDown=攻/速降 N 合/physImmune/magicImmune=物免/策免 N 合/reviveAlly=复活首位倒地友军。
+    /// </summary>
+    private bool ResolveSpecial(TacticDef tac, int targetIdx)
+    {
+        // A 组白名单（未收录=未实装，走原伤害路径）
+        var t = Spec.Enemies.ElementAtOrDefault(targetIdx);
+        switch (tac.Effect)
+        {
+            case "kill":
+                if (t == null || !t.Alive) return true;
+                if (Spec.Enemies.Count == 1) _log.Add(T2.T("battle.tacticBossImmune"));   // E-04：单体 Boss 战不可即死
+                else
+                {
+                    t.Hp = 0;
+                    _log.Add(T2.T("battle.tacticDown", _current!.Name, t.Name));
+                }
+                return true;
+            case "confuse":
+                if (t == null || !t.Alive) return true;
+                t!.Confused = Math.Max(t!.Confused, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticConfuse", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "atkDown":
+                if (t == null || !t.Alive) return true;
+                t!.AtkDown = Math.Max(t!.AtkDown, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticAtkDown", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "spdDown":
+                if (t == null || !t.Alive) return true;
+                t!.SpdDown = Math.Max(t!.SpdDown, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticSpdDown", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "physImmune":
+                if (t == null || !t.Alive) return true;
+                t!.PhysImmune = Math.Max(t!.PhysImmune, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticPhysImmune", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "magicImmune":
+                if (t == null || !t.Alive) return true;
+                t!.MagicImmune = Math.Max(t!.MagicImmune, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticMagicImmune", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "reviveAlly":
+                var dead = Spec.Players.FirstOrDefault(p => !p.Alive);
+                if (dead == null) { _log.Add(T2.T("battle.noReviveTarget")); return true; }
+                dead.Hp = Math.Max(1, dead.MaxHp / 2);   // 同招魂丹半血 E 口径
+                _log.Add(T2.T("battle.tacticRevive", _current!.Name, dead.Name));
+                return true;
+            default:
+                return false;   // 未实装效果=走原伤害路径
+        }
+    }
     public void ChooseItem(string itemId, int targetIdx)
     {
         var it = Main.I.Db.GetItem(itemId);

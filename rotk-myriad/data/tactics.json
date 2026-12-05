@@ -340,7 +340,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "减敌策略之效（效果 CL-21）。"
+  "desc": "减敌策略之效（效果 CL-21）。",
+  "effect": "atkDown",
+  "duration": 3
  },
  {
   "id": "ceMian",
@@ -351,7 +353,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "免疫敌策略之效（效果 CL-21）。"
+  "desc": "免疫敌策略之效（效果 CL-21）。",
+  "effect": "magicImmune",
+  "duration": 3
  },
  {
   "id": "jiMian",
@@ -362,7 +366,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "免疫敌普通攻击（效果 CL-21）。"
+  "desc": "免疫敌普通攻击（效果 CL-21）。",
+  "effect": "physImmune",
+  "duration": 3
  },
  {
   "id": "jieCe",
@@ -384,7 +390,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "潜入暗杀一员敌将（效果 CL-21）。"
+  "desc": "潜入暗杀一员敌将（效果 CL-21）。",
+  "effect": "kill",
+  "duration": 0
  },
  {
   "id": "yiXin",
@@ -395,7 +403,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "使敌心生疑窦（效果 CL-21）。"
+  "desc": "使敌心生疑窦（效果 CL-21）。",
+  "effect": "confuse",
+  "duration": 3
  },
  {
   "id": "fuSha",
@@ -439,7 +449,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "嘲弄敌骑（效果 CL-21）。"
+  "desc": "嘲弄敌骑（效果 CL-21）。",
+  "effect": "spdDown",
+  "duration": 3
  },
  {
   "id": "weiTui",
@@ -472,7 +484,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "乱敌心智（效果 CL-21）。"
+  "desc": "乱敌心智（效果 CL-21）。",
+  "effect": "confuse",
+  "duration": 5
  },
  {
   "id": "ceFan",
@@ -527,7 +541,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "招回阵亡者（效果 CL-21）。"
+  "desc": "招回阵亡者（效果 CL-21）。",
+  "effect": "reviveAlly",
+  "duration": 0
  },
  {
   "id": "shaDu",

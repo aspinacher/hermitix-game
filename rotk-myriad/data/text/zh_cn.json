@@ -243,5 +243,13 @@
  "world1.intel2": "你拾得袁军遗落的地图残片|上面标注着兵力部署。",
  "world2.intelField": "河湾浅滩上搁浅着一艘小船|舱里还留着干粮。",
  "world4.intelField": "山崖石缝里卡着一只铁匣|费了些力气才取出来。",
- "battle.tacticHeal": "{0} 施展 {1}，{2} 回復了 {3} 點體力！"
+ "battle.tacticHeal": "{0} 施展 {1}，{2} 回復了 {3} 點體力！",
+ "battle.tacticBossImmune": "此计对其无效！",
+ "battle.tacticDown": "{0} 暗杀 {1} 得手！",
+ "battle.tacticConfuse": "{0} 施计，{1} 陷入混乱（{2} 合）！",
+ "battle.tacticAtkDown": "{0} 施计，{1} 攻击下降（{2} 合）！",
+ "battle.tacticSpdDown": "{0} 施计，{1} 速度下降（{2} 合）！",
+ "battle.tacticPhysImmune": "{0} 施计，{1} 物理免疫（{2} 合）！",
+ "battle.tacticMagicImmune": "{0} 施计，{1} 策略免疫（{2} 合）！",
+ "battle.tacticRevive": "{0} 施招魂计，{1} 苏醒过来！"
 }

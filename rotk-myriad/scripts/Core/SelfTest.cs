@@ -294,14 +294,14 @@ public static class SelfTest
             var lian = main.Db.GetTactic("lianHuo");
             return lian != null && lian.School == "fire" && lian.Sp == 2 && lian.NameJp == "練火";
         });
-        Check("CL-07 ValidateTactics 数据门：special 族效果 CL-21 续批前不得被习得 + heal 族已放行 + 死链拦截", () =>
+        Check("CL-07 ValidateTactics 数据门：heal/special 均已放行（CL-21 分批落地）+ 死链仍拦", () =>
         {
-            // CL-21 落地后：heal 族可习得（放行），special 族仍拦门
-            var blocked = new Data();
-            blocked.Tactics.Add(new TacticDef { Id = "t1", Name = "测", NameJp = "測", School = "special", Sp = 2, Target = "one", LearnLevel = 1 });
-            blocked.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "t1" } });
-            blocked.Validate();
-            if (!blocked.Errors.Any(e => e.Contains("CL-21 续批前不可被"))) return false;
+            // CL-118/119 落地后：heal/special 效果门均拆，可习得；仅死链仍拦
+            var specialOk = new Data();
+            specialOk.Tactics.Add(new TacticDef { Id = "t1", Name = "测", NameJp = "測", School = "special", Sp = 2, Target = "one", LearnLevel = 1 });
+            specialOk.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "t1" } });
+            specialOk.Validate();
+            if (specialOk.Errors.Count != 0) return false;
             var healOk = new Data();
             healOk.Tactics.Add(new TacticDef { Id = "h1", Name = "测", NameJp = "測", School = "heal", Sp = 2, Target = "ally", LearnLevel = 1 });
             healOk.Generals.Add(new GeneralDef { Id = "g2", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "h1" } });
@@ -538,6 +538,42 @@ public static class SelfTest
             var json = st.Serialize();
             var rt = GameState.Deserialize(main.Db, json);
             return rt != null && rt.Storage.GetValueOrDefault("shouFangYan") == 3;
+        });
+        // ===== CL-21 续批 A 组：状态/瞬发效果（E 假设）=====
+        Check("CL-21 续批 A 组：kill 即死/confuse 状态/immune 双免/reviveAlly 半血（单体战 kill 无效 E-04）", () =>
+        {
+            // ① kill：多敌战即死一击（单体战=E-04 无效）
+            var spec = new BattleSpec { Name = "暗杀" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Enemies.Add(new Battler { Id = "m1", Name = "敌甲", Hp = 50, MaxHp = 50 });
+            spec.Enemies.Add(new Battler { Id = "m2", Name = "敌乙", Hp = 50, MaxHp = 50 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();
+            eng.ChooseTactic("anSha", 1);   // 暗杀第 2 个敌
+            eng.TakeLog();
+            if (spec.Enemies[1].Hp != 0 || spec.Enemies[0].Hp != 50) return false;
+            // ② confuse：状态写入
+            var spec2 = new BattleSpec { Name = "疑心" };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec2.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            g = 0;
+            while (eng2.Current() == null && !eng2.Ended && g++ < 10) eng2.Continue();
+            eng2.ChooseTactic("yiXin", 0);
+            eng2.TakeLog();
+            if (spec2.Enemies[0].Confused < 3) return false;
+            // ③ reviveAlly：半血复活倒地者
+            var spec3 = new BattleSpec { Name = "招魂" };
+            spec3.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec3.Players.Add(new Battler { Id = "gu", Name = "关　羽", IsPlayer = true, Hp = 0, MaxHp = 80 });
+            spec3.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999 });
+            var eng3 = new BattleEngine(main.Db, main.State, spec3);
+            g = 0;
+            while (eng3.Current() == null && !eng3.Ended && g++ < 10) eng3.Continue();
+            eng3.ChooseTactic("zhaoHun", 0);
+            var log3 = eng3.TakeLog();
+            return spec3.Players[1].Hp == 40 && log3.Any(x => x.Contains("招魂计"));
         });
         Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
         {

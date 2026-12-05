@@ -67,6 +67,8 @@ public sealed class TacticDef
     public string Effect { get; set; } = "";
     /// <summary>CL-21 heal 效果值（回復量=E 假设，正本导入后回验）。</summary>
     public int HealValue { get; set; }
+    /// <summary>CL-21 状态类效果持续合数（0=瞬发即时效果，如 kill/reviveAlly）。</summary>
+    public int Duration { get; set; }
 }
 
 public sealed class FormationDef
@@ -544,9 +546,8 @@ public sealed class Data
                 // 表内查找而非 _tactics 字典：Data.Load 外手工构造的实例同样可校验（selftest 红 bar 用）
                 var t = Tactics.FirstOrDefault(x => x.Id == tid);
                 if (t == null) { Errors.Add($"武将 {g.Id} 习得死链兵法: {tid}"); continue; }
-                // CL-21：heal 族效果已落地可习得；special 族效果未实现仍拦门
-                if (t.School == "special")
-                    Errors.Add($"兵法 {tid}(special) 效果 CL-21 续批前不可被 {g.Id} 习得");
+                // CL-21：heal/special 效果门已于 CL-118/119 分批落地；
+                // 未实装 effect 的 special 计走默认伤害路径（可玩），不再拦习得。
             }
     }
 }
