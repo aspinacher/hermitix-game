@@ -63,6 +63,10 @@ public sealed class TacticDef
     /// <summary>CL-08 地形需求：空=无制约；"water"=需邻近水源(~)；"stone"=需邻近岩山丘(^)；"plain"=需平原/非森非水（火计）。</summary>
     public string TerrainNeed { get; set; } = "";
     public string Desc { get; set; } = "";
+    /// <summary>CL-21 效果门（M6 各族）：空=伤害；heal=回復（HealValue 治疗友军）；特殊效果按 E 假设逐条落地。</summary>
+    public string Effect { get; set; } = "";
+    /// <summary>CL-21 heal 效果值（回復量=E 假设，正本导入后回验）。</summary>
+    public int HealValue { get; set; }
 }
 
 public sealed class FormationDef
@@ -528,7 +532,7 @@ public sealed class Data
             if (string.IsNullOrEmpty(t.NameJp)) Errors.Add($"兵法缺日文原词 nameJp: {t.Id}");
             if (t.School is not ("fire" or "water" or "stone" or "heal" or "special"))
                 Errors.Add($"兵法 school 非法: {t.Id}({t.School})");
-            if (t.Target is not ("one" or "all"))
+            if (t.Target is not ("one" or "all" or "ally" or "allyAll"))   // CL-21：ally=友军单体/allyAll=友军全体（回復族）
                 Errors.Add($"兵法 target 非法: {t.Id}({t.Target})");
             if (t.Sp <= 0) Errors.Add($"兵法 SP≤0: {t.Id}");
             if (t.Power < 0) Errors.Add($"兵法 power 负值: {t.Id}");
@@ -540,8 +544,9 @@ public sealed class Data
                 // 表内查找而非 _tactics 字典：Data.Load 外手工构造的实例同样可校验（selftest 红 bar 用）
                 var t = Tactics.FirstOrDefault(x => x.Id == tid);
                 if (t == null) { Errors.Add($"武将 {g.Id} 习得死链兵法: {tid}"); continue; }
-                if (t.School is "heal" or "special")
-                    Errors.Add($"兵法 {tid}({t.School}) 效果 CL-21 前不可被 {g.Id} 习得");
+                // CL-21：heal 族效果已落地可习得；special 族效果未实现仍拦门
+                if (t.School == "special")
+                    Errors.Add($"兵法 {tid}(special) 效果 CL-21 续批前不可被 {g.Id} 习得");
             }
     }
 }

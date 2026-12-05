@@ -277,14 +277,14 @@ public static class SelfTest
                 && ts.Count(t => t.School == "special") == 20
                 // target 族口径：火/水/石=one、回復=all（M6「全軍」家族级标注读法）
                 && ts.Where(t => t.School is "fire" or "water" or "stone").All(t => t.Target == "one")
-                && ts.Where(t => t.School == "heal").All(t => t.Target == "all");
+                && ts.Where(t => t.School == "heal").All(t => t.Target is "ally" or "allyAll");   // CL-21：回復族目标=友军
         });
-        Check("CL-07 白名单与占位口径：school 五族/target one|all/sp>0/N-01 占位非负 + 刘备初始兵法迁移", () =>
+        Check("CL-07 白名单与占位口径：school 五族/target one|all|ally|allyAll/sp>0/N-01 占位非负 + 刘备初始兵法迁移", () =>
         {
             foreach (var t in main.Db.Tactics)
             {
                 if (t.School is not ("fire" or "water" or "stone" or "heal" or "special")) return false;
-                if (t.Target is not ("one" or "all")) return false;
+                if (t.Target is not ("one" or "all" or "ally" or "allyAll")) return false;   // CL-21 ally 扩量
                 if (t.Sp <= 0 || t.Power < 0 || t.LearnLevel < 1) return false;
                 if (t.Name.Length == 0 || t.NameJp.Length == 0) return false;
             }
@@ -294,13 +294,19 @@ public static class SelfTest
             var lian = main.Db.GetTactic("lianHuo");
             return lian != null && lian.School == "fire" && lian.Sp == 2 && lian.NameJp == "練火";
         });
-        Check("CL-07 ValidateTactics 数据门：heal/special 族 CL-21 前不得被习得 + 死链拦截", () =>
+        Check("CL-07 ValidateTactics 数据门：special 族效果 CL-21 续批前不得被习得 + heal 族已放行 + 死链拦截", () =>
         {
+            // CL-21 落地后：heal 族可习得（放行），special 族仍拦门
             var blocked = new Data();
-            blocked.Tactics.Add(new TacticDef { Id = "t1", Name = "测", NameJp = "測", School = "heal", Sp = 2, Target = "all", LearnLevel = 1 });
+            blocked.Tactics.Add(new TacticDef { Id = "t1", Name = "测", NameJp = "測", School = "special", Sp = 2, Target = "one", LearnLevel = 1 });
             blocked.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "t1" } });
             blocked.Validate();
-            if (!blocked.Errors.Any(e => e.Contains("CL-21 前不可被"))) return false;
+            if (!blocked.Errors.Any(e => e.Contains("CL-21 续批前不可被"))) return false;
+            var healOk = new Data();
+            healOk.Tactics.Add(new TacticDef { Id = "h1", Name = "测", NameJp = "測", School = "heal", Sp = 2, Target = "ally", LearnLevel = 1 });
+            healOk.Generals.Add(new GeneralDef { Id = "g2", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "h1" } });
+            healOk.Validate();
+            if (healOk.Errors.Count != 0) return false;   // heal 族零违例=已放行
             var dead = new Data();
             dead.Tactics.Add(new TacticDef { Id = "f1", Name = "测", NameJp = "測", School = "fire", Sp = 2, Target = "one", Power = 1, LearnLevel = 1 });
             dead.Generals.Add(new GeneralDef { Id = "g1", Name = "测将", Lv = 1, Hp = 10, Mp = 1, Str = 1, Def = 1, Spd = 1, Int = 1, Tactics = new() { "nope" } });
@@ -480,6 +486,28 @@ public static class SelfTest
             int water = main.Db.Tactics.Count(t => t.TerrainNeed == "water");
             int stone = main.Db.Tactics.Count(t => t.TerrainNeed == "stone");
             return plain == 5 && water == 5 && stone == 5;
+        });
+        // ===== CL-21 兵法效果门（M6：回復族疗伤链）=====
+        Check("CL-21 回復族疗伤链：heal 效果数据(5 计 effect=heal+Power 梯度)+ally target+heal 分发引擎", () =>
+        {
+            // 数据层：5 回復计 effect=heal+healValue 单调递增+target=ally
+            var heals = main.Db.Tactics.Where(t => t.School == "heal").OrderBy(t => t.Power).ToList();
+            if (heals.Count != 5) return false;
+            if (!heals.All(t => t.Effect == "heal" && t.Target == "ally")) return false;
+            for (int i = 1; i < heals.Count; i++)
+                if (heals[i].Power <= heals[i - 1].Power) return false;   // 回復量梯度递增（Power=统一口径）
+            // 引擎层：heal 分发=治疗后不伤敌+满血钳制
+            var spec = new BattleSpec { Name = "療伤" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 10, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 1 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();
+            eng.ChooseTactic("chiXin", 0);   // 赤心丹计=治療（target ally 但引擎 heal 分支不读目标敌）
+            var log = eng.TakeLog();
+            return spec.Players[0].Hp > 10                       // 已治疗
+                && spec.Enemies[0].Hp == 9999                   // 敌军未伤
+                && log.Any(x => x.Contains("赤心计"));   // tac.Name=赤心计（兵法名，非道具赤心丹）
         });
         Check("CL-08 地形判定规则契约：水=water/落石=stone/火=plain（E：判定半径=相邻格，Q-10 完整化）", () =>
         {

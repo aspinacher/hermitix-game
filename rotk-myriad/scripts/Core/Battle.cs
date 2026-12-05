@@ -280,8 +280,21 @@ public sealed class BattleEngine
         // interim 桥接：SP 值暂由武将个人 Mp 垫付，CL-20 落地 SP 池后切换扣费源，届时本方法仅改扣费对象）
         if (_current.Mp < tac.Sp) { _log.Add(T2.T("battle.mpLack")); AfterAct(); return; }
         _current.Mp -= tac.Sp;
+        // CL-21 效果门（M6）：回復族=治疗友军（target=ally 单体 / allyAll 全体）；
+        // 特殊族效果逐条属 CL-21 续批，本批先通恢復疗链路（E 假设 healValue，正本导入后回验）。
+        if (tac.Effect == "heal")
+        {
+            var allies = tac.Target == "allyAll" ? Spec.Players.Where(p => p.Alive).ToList() : Spec.Players.Where(p => p.Alive).Skip(targetIdx).Take(1).ToList();
+            foreach (var a in allies)
+            {
+                int before = a.Hp;
+                a.Hp = Math.Min(a.MaxHp, a.Hp + Math.Max(1, tac.Power));   // CL-21 统一口径：回復量=tac.Power（同野外 UseFieldHeal）
+                _log.Add(T2.T("battle.tacticHeal", _current.Name, tac.Name, a.Name, a.Hp - before));
+            }
+            AfterAct();
+            return;
+        }
         // CL-07 target 口径 one|all（M6）：all=全体敌将；one=单体敌将。
-        // 回復族 target=all 但其效果属 CL-21（Validate 已拦习得，当前数据流不可达 heal/special）。
         if (tac.Target == "all")
         {
             foreach (var e in Spec.Enemies.Where(e => e.Alive))

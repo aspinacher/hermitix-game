@@ -277,10 +277,11 @@
   "nameJp": "赤心",
   "school": "heal",
   "sp": 2,
-  "target": "all",
-  "power": 0,
+  "target": "ally",
+  "power": 40,
   "learnLevel": 1,
-  "desc": "赤心回复，全军的疗伤之计（效果 CL-21）。"
+  "desc": "赤心回复，全军的疗伤之计（效果 CL-21）。",
+  "effect": "heal"
  },
  {
   "id": "tongXian",
@@ -288,10 +289,11 @@
   "nameJp": "銅仙",
   "school": "heal",
   "sp": 4,
-  "target": "all",
-  "power": 0,
+  "target": "ally",
+  "power": 80,
   "learnLevel": 1,
-  "desc": "铜仙赐护，全军的疗伤之计（效果 CL-21）。"
+  "desc": "铜仙赐护，全军的疗伤之计（效果 CL-21）。",
+  "effect": "heal"
  },
  {
   "id": "yinXian",
@@ -299,10 +301,11 @@
   "nameJp": "銀仙",
   "school": "heal",
   "sp": 6,
-  "target": "all",
-  "power": 0,
+  "target": "ally",
+  "power": 150,
   "learnLevel": 1,
-  "desc": "银仙护体，全军的疗伤之计（效果 CL-21）。"
+  "desc": "银仙护体，全军的疗伤之计（效果 CL-21）。",
+  "effect": "heal"
  },
  {
   "id": "wanFu",
@@ -310,10 +313,11 @@
   "nameJp": "完復",
   "school": "heal",
   "sp": 8,
-  "target": "all",
-  "power": 0,
+  "target": "ally",
+  "power": 300,
   "learnLevel": 1,
-  "desc": "完复全军，重伤亦可愈（效果 CL-21）。"
+  "desc": "完复全军，重伤亦可愈（效果 CL-21）。",
+  "effect": "heal"
  },
  {
   "id": "jinXian",
@@ -321,10 +325,11 @@
   "nameJp": "金仙",
   "school": "heal",
   "sp": 4,
-  "target": "all",
-  "power": 0,
+  "target": "ally",
+  "power": 999,
   "learnLevel": 1,
-  "desc": "金仙抚创，全军的疗伤之计（效果 CL-21）。"
+  "desc": "金仙抚创，全军的疗伤之计（效果 CL-21）。",
+  "effect": "heal"
  },
  {
   "id": "ceJian",
