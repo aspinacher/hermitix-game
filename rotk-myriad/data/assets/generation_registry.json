@@ -1,6 +1,6 @@
 {
  "schema": "asset-generation-registry/v1",
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "//": "资产生成登记表（SSOT · 反硬编码）：全部在用/历史素材的生成提示词、参数、后处理与来历的唯一受版本管理落点。生图管道（.workbuddy/tools/comfy_gen.py / cl56_post.py）只读本表——新增/重生成素材=追加条目，零脚本改动。人读表格=本文件生成物 docs/素材生成登记表.md（禁手改）。字段与追加规范见 conventions。",
  "defaults": {
   "comfy": {
@@ -61,9 +61,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "liuBei_raw_00006.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_liuBei_rom.png",
+    "ref_mode": "stretch",
+    "raw": "liuBei_raw_00007.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御前玩家位（c14-15 面北）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -76,10 +78,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "guanYu",
@@ -104,9 +111,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "guanYu_raw_00010.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_guanYu_rom.png",
+    "ref_mode": "stretch",
+    "raw": "guanYu_raw_00011.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图 trio 右（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -119,10 +128,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhangFei",
@@ -147,9 +161,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "zhangFei_raw_00005.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_zhangFei_rom.png",
+    "ref_mode": "stretch",
+    "raw": "zhangFei_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图 trio 左（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -162,10 +178,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "dongZhuo",
@@ -190,9 +211,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "dongZhuo_raw_00006.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_dongZhuo_rom.png",
+    "ref_mode": "stretch",
+    "raw": "dongZhuo_raw_00007.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图董卓吕布左（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -205,10 +228,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "luBu",
@@ -233,9 +261,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "luBu_raw_00005.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_luBu_rom.png",
+    "ref_mode": "stretch",
+    "raw": "luBu_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=序章插图董卓吕布右（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -248,10 +278,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "xianDi",
@@ -276,9 +311,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "xianDi_raw_00006.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_xianDi_rom.png",
+    "ref_mode": "stretch",
+    "raw": "xianDi_raw_00007.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座献帝（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -291,10 +328,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "caoCao",
@@ -319,9 +361,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "caoCao_raw_00005.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_caoCao_rom.png",
+    "ref_mode": "stretch",
+    "raw": "caoCao_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧御座东侧绿袍杖将（推定 74-77 c16-17）（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -334,10 +378,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhuLing",
@@ -362,9 +411,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "zhuLing_raw_00005.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_zhuLing_rom.png",
+    "ref_mode": "stretch",
+    "raw": "zhuLing_raw_00006.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c16-17（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -377,10 +428,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "luZhao",
@@ -405,9 +461,11 @@
     "cfg": 7,
     "sampler": "dpmpp_2m",
     "scheduler": "karras",
-    "denoise": 1,
-    "raw": "luZhao_raw_00013.png",
-    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径"
+    "denoise": 0.25,
+    "ref": "D:/WorkSpace/hermitix-game/.workbuddy/tools/out/rom_refs/char_luZhao_rom.png",
+    "ref_mode": "stretch",
+    "raw": "luZhao_raw_00014.png",
+    "note": "形象依据=演义原文外貌+FC 原版实证（序章插图 ill_04640/05990 + 宫殿屏跑测）；风格 suffix 与敌军立绘（huangJinZei 等）同口径；R3（CL-60）img2img 参考=宫殿首帧东列侧侍 c18-19（denoise 0.25/0.40 × 2seed 择优）；CL-60 择优落盘（ROM mean_abs 排序）+CL-62-A alpha 透明化（flood 掩码，内部白衣保留）"
    },
    "post": null,
    "history": [
@@ -420,10 +478,15 @@
      "date": "2026-12-03",
      "cl": "CL-56",
      "change": "胸像→140×140 全身立绘；anything-v5 tag 六轮迭代+背景四角种子自适应 flood+seed 择优+背景复刻重生成；渲染改底部锚定（map.figureCells=1.25）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-60/62-A",
+     "change": "R3 img2img 参考原作重生（denoise 0.25/0.40×2seed 择优，ROM mean_abs 排序）；CL-62-A 后处理输出 RGBA 真实透明（四角 flood 连通背景 alpha=0，内部白衣/浅色保留）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-03"
+   "updated": "2026-12-05"
   },
   {
    "id": "caoCao_head48",
@@ -460,10 +523,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "cheZhou",
@@ -490,10 +558,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "chenLan",
@@ -520,10 +593,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "dongZhuo_head48",
@@ -560,10 +638,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "guanYu_head48",
@@ -600,10 +683,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "huangJinZei",
@@ -630,10 +718,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "jiLing",
@@ -660,10 +753,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "leJiu",
@@ -690,10 +788,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "leiBo",
@@ -720,10 +823,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "liuBei_head48",
@@ -760,10 +868,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "luBu_head48",
@@ -800,10 +913,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "luZhao_head48",
@@ -840,10 +958,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "lvFeng",
@@ -870,10 +993,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "shanZei",
@@ -900,10 +1028,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "shuiZei",
@@ -930,10 +1063,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "touMu",
@@ -960,10 +1098,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "xianDi_head48",
@@ -1000,10 +1143,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "yuanShu",
@@ -1030,10 +1178,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "yuanYin",
@@ -1060,10 +1213,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhangFei_head48",
@@ -1100,10 +1258,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhangXun",
@@ -1130,10 +1293,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付；双头伪影修复批次（exactly ONE single character 强化）"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "zhuLing_head48",
@@ -1170,10 +1338,15 @@
      "date": "2026-12-04",
      "cl": "CL-58",
      "change": "文件已被 CL-56 140×140 全身立绘覆盖，现存仅历史 raw"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-04"
+   "updated": "2026-12-05"
   },
   {
    "id": "depot",
@@ -1200,10 +1373,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "formation",
@@ -1230,10 +1408,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "inn",
@@ -1260,10 +1443,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "item",
@@ -1290,10 +1478,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "plain",
@@ -1320,10 +1513,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "training",
@@ -1350,10 +1548,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "weapon",
@@ -1380,10 +1583,15 @@
      "date": "2026-12-01",
      "cl": "CL-29/32",
      "change": "50 张贴图资产交付"
+    },
+    {
+     "date": "2026-12-05",
+     "cl": "CL-62-A",
+     "change": "白框就地转透明：边框连通+近白（lum>=195）flood 掩码 → alpha=0，构图不变（CL-29 云端资产全量，原 alpha 恒 255=不透明白底）"
     }
    ],
    "created": "2026-12-01",
-   "updated": "2026-12-01"
+   "updated": "2026-12-05"
   },
   {
    "id": "beam",

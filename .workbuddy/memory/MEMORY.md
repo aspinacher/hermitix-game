@@ -30,6 +30,14 @@
 - **Python 侧读 rotk-myriad/data JSON 两坑（2026-12-04 census_gt.py 实证）**：① 引擎 ReadCommentHandling=Skip 容忍数据文件头 `// 注释行`，Python json 不容忍 → 自定义 load 剥离；② 数据表为 camelCase 键（引擎 PropertyNameCaseInsensitive 兼容），分析工具按 PascalCase 口径需转换。
 - **shell heredoc/内联 python 传中文正则易被转义损坏**（CL-58 迁移脚本踩坑两次）：中文正则一律用 ASCII 锚点+`[^'"]+` 通配；中文精确匹配用子串替换而非正则。
 
+## 环境变量配置（2026-12-05 用户指令，CL-61）
+
+- User 级 PATH 已重排：D:\SoftWare 工具目录全部前置，WindowsApps 垫底（Store python stub 曾抢占 python 解析→rc=9009；现 python=D:\SoftWare\Python\python.exe 3.15.2）。已清理旧 cargo 残留（~/.cargo\bin）。
+- 新设 User 变量：DOTNET_ROOT=D:\SoftWare\dotnet、JAVA_HOME=D:\SoftWare\jdk\jdk-27.0.1.1+4、GOROOT=D:\SoftWare\Go、CARGO_HOME=D:\SoftWare\Rust\cargo、RUSTUP_HOME=D:\SoftWare\Rust\rustup。
+- PATH 另含 D:\SoftWare\Godot\mono\Godot_v4.7.2-stable_mono_win64（mono console 引擎）。
+- tools/dev_env.ps1 与 dev_env.sh 已镜像上述配置（注入前置 + 导出同名变量）。
+- 交接：.workbuddy/交接_CL61工具链环境变量配置_20261205.md。已开终端不热更新，新终端生效。
+
 ## 工具链位置（2026-12-05 本机重装，全部在 D:\SoftWare）
 
 > 背景：2026-12-05 本机原工具链全丢（旧路径下 Godot/ComfyUI/dotnet 均不在盘），按用户指示统一装回 **D:\SoftWare**，并注册 User 级 PATH + DOTNET_ROOT。**任何门禁/生图/构建命令执行前先读本节，禁止再凭旧记忆猜路径。**
@@ -50,4 +58,4 @@
 ## 复刻基准
 
 - 原作实证唯一基准：`research/tunshi-fc/调查档案/开场全链实证.md`（标题五要素→登记记录→记录码→记录选择→序章 17 页逐字原文 + game1 互证尾段；开局=徐州城宫殿）。
-- 数据挂起项 N-01/N-04 等：不得发明数值，按正本导入后回验（见 `缺口登记册_20261129.md`）。
+- 数据挂起项 N-01/N-04 等：不得发明数值，按正本导入后回验（见 `缺口登记册_20261129.md`）。- **CL-61 环境变量 + CL-62-A 角色白框透明化（2026-12-05）**：User PATH 重排（D:\SoftWare 前置压 WindowsApps——Store python stub 曾抢占 python 解析 rc=9009）+ 新设 JAVA_HOME/GOROOT/CARGO_HOME/RUSTUP_HOME + dev_env 镜像。用户报障「角色大小/颜色/形象都不对」根因=**全部 22 角色+7 NPC 不透明白底拖白框**（定量 throne 白像素 1345）→ cl56_post 输出 RGBA 真实透明（四角 flood 掩码，内部白衣保留 liuBei 86.3% 透明+白衣 155px）+ 敌军/NPC 就地转透明（边框连通+近白 lum>=195 BFS——柔渐变底单 seed flood 只出 16px 的修正）→ 白像素 1345→19。**未修完**：9 角色 img2img 参照为松散构图（主体占比低、mean_abs 被白主导误导）→ CL-62-B 紧裁参照重生；序章插图模糊→CL-62-C 小尺寸重生；文字位置→CL-62-D 按 FC 实证（文本框 x153-614/y441-662）复核。另：C:\Program Files\Git 已被外部清空，bash 走 D:\SoftWare\Git\bin\bash.exe。

@@ -37,6 +37,7 @@ $env:GODOT_DISABLE_CRASH_HANDLER = "1"
 $ToolPaths = @(
     "D:\SoftWare\dotnet",
     "D:\SoftWare\Godot_v4.7.2",
+    "D:\SoftWare\Godot\mono\Godot_v4.7.2-stable_mono_win64",
     "D:\SoftWare\Python",
     "D:\SoftWare\Python\Scripts",
     "D:\SoftWare\Go\bin",
@@ -46,10 +47,15 @@ $ToolPaths = @(
 )
 foreach ($tp in $ToolPaths) {
     if ((Test-Path $tp) -and ($env:Path -notlike "*" + $tp + ";*")) {
-        $env:Path = $env:Path + ";" + $tp
+        $env:Path = $tp + ";" + $env:Path   # 工具目录前置：压过 WindowsApps 的 Store python stub
     }
 }
-if (Test-Path "D:\SoftWare\dotnet") { $env:DOTNET_ROOT = "D:\SoftWare\dotnet" }
+# 与 User 级注册表环境变量一致（2026-12-05 用户指令配置）
+$env:DOTNET_ROOT = "D:\SoftWare\dotnet"
+$env:JAVA_HOME = "D:\SoftWare\jdk\jdk-27.0.1.1+4"
+$env:GOROOT = "D:\SoftWare\Go"
+$env:CARGO_HOME = "D:\SoftWare\Rust\cargo"
+$env:RUSTUP_HOME = "D:\SoftWare\Rust\rustup"
 
 
 if ($args.Count -gt 0) {
