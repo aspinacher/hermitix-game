@@ -36,9 +36,11 @@ public static class Sprites
     {
         var c = Assets.Character(id);
         if (c == null) return false;
-        var tex = Assets.Texture(Assets.Res(c.Path));
+        var tex = Assets.Texture(Assets.Res(PosePath(id, 0, 1, 0)));
         if (tex == null) return false;
         d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(size, size)), false);
+        // CL-65：战斗界面同样挂点兵器（面南帧）
+        if (c.HasWeapon) FigureWeapon(d, topLeft, size, c.Weapon, 0, 1);
         return true;
     }
 
@@ -120,9 +122,12 @@ public static class Sprites
     {
         var c = Assets.Character(id);
         if (c == null) return false;
-        var tex = Assets.Texture(Assets.Res(c.Path));
+        var tex = Assets.Texture(Assets.Res(PosePath(id, 0, 1, 0)));
         if (tex == null) return false;
-        d.DrawTextureRect(tex, new Rect2(center - new Vector2(size * 0.5f, size * 0.5f), new Vector2(size, size)), false);
+        var tl = center - new Vector2(size * 0.5f, size * 0.5f);
+        d.DrawTextureRect(tex, new Rect2(tl, new Vector2(size, size)), false);
+        // CL-65：敌军持械角色同样挂兵器（当前 frame down_0；面向由 Battler 调用方决定，暂按面南）
+        if (c.HasWeapon) FigureWeapon(d, tl, size, c.Weapon, 0, 1);
         return true;
     }
 
