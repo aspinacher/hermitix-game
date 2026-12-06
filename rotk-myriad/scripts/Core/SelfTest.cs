@@ -610,6 +610,40 @@ public static class SelfTest
             eng3.TakeLog();
             return spec3.Enemies[0].Confused >= 5;
         });
+        // ===== CL-21 续批 C 组：脱逃/清状态/解阵（E 假设）=====
+        Check("CL-21 续批 C 组：escape 必定脱逃（Fled）+cleanse 清全场状态+breakForm 清敌阵", () =>
+        {
+            // ① escape：必定脱逃（非脚本战）
+            var spec = new BattleSpec { Name = "血路" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 10, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();
+            eng.ChooseTactic("xueLu", 0);
+            eng.TakeLog();
+            if (!spec.Players.Any() || !eng.Ended || !eng.Result.Fled) return false;
+            // ② cleanse：清全场（先给敌我加状态再解）
+            var spec2 = new BattleSpec { Name = "解策" };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40, Confused = 2 });
+            spec2.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999, Bound = 1, PhysImmune = 2 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            g = 0;
+            while (eng2.Current() == null && !eng2.Ended && g++ < 10) eng2.Continue();
+            eng2.ChooseTactic("jieCe", 0);
+            eng2.TakeLog();
+            if (spec2.Players[0].Confused != 0 || spec2.Enemies[0].Bound != 0 || spec2.Enemies[0].PhysImmune != 0) return false;
+            // ③ breakForm：清敌阵型
+            var spec3 = new BattleSpec { Name = "解陣", EnemyFormation = "yuLin" };
+            spec3.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec3.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999 });
+            var eng3 = new BattleEngine(main.Db, main.State, spec3);
+            g = 0;
+            while (eng3.Current() == null && !eng3.Ended && g++ < 10) eng3.Continue();
+            eng3.ChooseTactic("jieZhen", 0);
+            eng3.TakeLog();
+            return spec3.EnemyFormation.Length == 0;
+        });
         Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
         {
             var spec = new BattleSpec { Name = "总攻全灭" };

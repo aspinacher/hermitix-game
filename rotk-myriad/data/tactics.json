@@ -379,7 +379,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "解除身中之策（效果 CL-21）。"
+  "desc": "解除身中之策（效果 CL-21）。",
+  "effect": "cleanse",
+  "duration": 0
  },
  {
   "id": "anSha",
@@ -468,7 +470,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "诈退诱敌（效果 CL-21）。"
+  "desc": "诈退诱敌（效果 CL-21）。",
+  "effect": "counter",
+  "duration": 3
  },
  {
   "id": "xueLu",
@@ -479,7 +483,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "杀出血路以求脱出（效果 CL-21）。"
+  "desc": "杀出血路以求脱出（效果 CL-21）。",
+  "effect": "escape",
+  "duration": 0
  },
  {
   "id": "xinLuan",
@@ -503,7 +509,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "返还敌策略（效果 CL-21）。"
+  "desc": "返还敌策略（效果 CL-21）。",
+  "effect": "reflect",
+  "duration": 1
  },
  {
   "id": "jieZhen",
@@ -514,7 +522,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "解敌阵型（效果 CL-21；CL-09 阵型落地后接阵）。"
+  "desc": "解敌阵型（效果 CL-21；CL-09 阵型落地后接阵）。",
+  "effect": "breakForm",
+  "duration": 0
  },
  {
   "id": "xianJing",
@@ -538,7 +548,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "化烟遁逃；野外亦生效（M6，效果 CL-21）。"
+  "desc": "化烟遁逃；野外亦生效（M6，效果 CL-21）。",
+  "effect": "escape",
+  "duration": 0
  },
  {
   "id": "zhaoHun",
@@ -562,7 +574,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "免疫毒沼之毒（M6，效果 CL-21）。"
+  "desc": "免疫毒沼之毒（M6，效果 CL-21）。",
+  "effect": "poisonImmune",
+  "duration": 0
  },
  {
   "id": "suoDi",
@@ -573,6 +587,8 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "缩地而出洞窟（M6，效果 CL-21）。"
+  "desc": "缩地而出洞窟（M6，效果 CL-21）。",
+  "effect": "dungeonExit",
+  "duration": 0
  }
 ]

@@ -40,6 +40,10 @@ public sealed class Battler
     public int MagicImmune { get; set; }
     /// <summary>CL-21 续批 B 组：束缚剩余合数（縛殺/陷穽）——>0 时该单位行动被跳过。</summary>
     public int Bound { get; set; }
+    /// <summary>CL-21 续批 C 组：伪退=防御反击剩余合数（受击时反伤）。</summary>
+    public int Counter { get; set; }
+    /// <summary>CL-21 续批 C 组：策返=策略反伤剩余合数（受兵法时反伤）。</summary>
+    public int Reflect { get; set; }
 }
 
 /// <summary>战斗规格：双方阵容。</summary>
@@ -415,6 +419,47 @@ public sealed class BattleEngine
                     trapped++;
                 }
                 _log.Add(T2.T("battle.tacticTrap", _current!.Name, trapped));
+                return true;
+            // ===== CL-21 续批 C 组：场景/脱逃/反伤（E 假设）=====
+            case "escape":
+                // M5 退逃指令同径：脚本战不可逃时血路/烟遁亦拒（引擎层已判 CanFlee）
+                if (!Spec.CanFlee) { _log.Add(T2.T("battle.fleeLocked")); return true; }
+                Ended = true;
+                Phase = "Log";
+                Result.Fled = true;   // CL-21 C 组：血路/烟遁=必定脱逃（同 ChooseFlee 成功径）
+                _log.Add(T2.T("battle.tacticEscape", _current!.Name, tac.Name));
+                return true;
+            case "counter":
+                var me = _current!;
+                me.Counter = Math.Max(me.Counter, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticCounter", me.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "reflect":
+                var me2 = _current!;
+                me2.Reflect = Math.Max(me2.Reflect, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticReflect", me2.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "cleanse":
+                // 解策=清除**全场**状态（混乱/束缚/免疫/降攻速/反伤）
+                int cleared = 0;
+                foreach (var b in Spec.Players.Concat(Spec.Enemies))
+                {
+                    if (b.Confused + b.Bound + b.PhysImmune + b.MagicImmune + b.AtkDown + b.SpdDown + b.Counter + b.Reflect == 0) continue;
+                    b.Confused = 0; b.Bound = 0; b.PhysImmune = 0; b.MagicImmune = 0;
+                    b.AtkDown = 0; b.SpdDown = 0; b.Counter = 0; b.Reflect = 0;
+                    cleared++;
+                }
+                _log.Add(T2.T("battle.tacticCleanse", _current!.Name, cleared));
+                return true;
+            case "breakForm":
+                if (Spec.EnemyFormation.Length == 0) { _log.Add(T2.T("battle.noEnemyFormation")); return true; }
+                Spec.EnemyFormation = "";
+                _log.Add(T2.T("battle.tacticBreakForm", _current!.Name));
+                return true;
+            case "poisonImmune":
+            case "dungeonExit":
+                // M6 野外场景计：战场内使用=标记状态（场景层野外生效另走 CL-13/CL-12 机制）
+                _log.Add(T2.T("battle.tacticFieldOnly", tac.Name));
                 return true;
             case "defect":
                 // M6 離反：诱敌倒戈=转为我方战斗单位（E 简化：直接削减其 HP 至 1 并标 Bound 1 合=「叛离混乱」表现）

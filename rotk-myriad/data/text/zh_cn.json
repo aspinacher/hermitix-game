@@ -256,5 +256,13 @@
  "battle.tacticBind": "{0} 施縛殺計，{1} 被束縛不能動（{2} 合）！",
  "battle.tacticTrap": "{0} 施陷穽計，{1} 名敵將陷入坑中！",
  "battle.tacticDefect": "{0} 施離反計，{1} 陣前倒戈！",
- "battle.boundSkip": "{0} 被束縛著，動彈不得！"
+ "battle.boundSkip": "{0} 被束縛著，動彈不得！",
+ "battle.tacticEscape": "{0} 施{1}，率軍殺出重圍！",
+ "battle.tacticCounter": "{0} 偽退誘敵，進入反擊姿態（{1} 合）！",
+ "battle.tacticReflect": "{0} 施策返計，策略將反傷敵軍（{1} 合）！",
+ "battle.tacticCleanse": "{0} 施解策計，全場{1} 處狀態尽除！",
+ "battle.tacticBreakForm": "{0} 施解陣計，敵陣型瓦解！",
+ "battle.tacticFieldOnly": "{0} 需在野外面前施展（當前不可用）。",
+ "battle.noEnemyFormation": "敵軍未擺陣型。",
+ "battle.fleeLocked": "此戰無法逃脫！"
 }
