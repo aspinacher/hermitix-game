@@ -575,6 +575,41 @@ public static class SelfTest
             var log3 = eng3.TakeLog();
             return spec3.Players[1].Hp == 40 && log3.Any(x => x.Contains("招魂计"));
         });
+        // ===== CL-21 续批 B 组：控场（束缚跳过+回合递减）=====
+        Check("CL-21 续批 B 组：bind 束缚跳过行动 + trap 全体 + 回合末状态递减（charm=confuse 5 合）", () =>
+        {
+            // ① bind：目标 Bound>0
+            var spec = new BattleSpec { Name = "縛殺" };
+            spec.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec.Enemies.Add(new Battler { Id = "m1", Name = "敌甲", Hp = 9999, MaxHp = 9999, Str = 1, Def = 0, Spd = 10 });
+            var eng = new BattleEngine(main.Db, main.State, spec);
+            int g = 0;
+            while (eng.Current() == null && !eng.Ended && g++ < 10) eng.Continue();
+            eng.ChooseTactic("fuSha", 0);
+            eng.TakeLog();
+            if (spec.Enemies[0].Bound < 2) return false;
+            // ② trap：全体 Bound
+            var spec2 = new BattleSpec { Name = "陷穽" };
+            spec2.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec2.Enemies.Add(new Battler { Id = "m1", Name = "敌甲", Hp = 9999, MaxHp = 9999, Spd = 10 });
+            spec2.Enemies.Add(new Battler { Id = "m2", Name = "敌乙", Hp = 9999, MaxHp = 9999, Spd = 8 });
+            var eng2 = new BattleEngine(main.Db, main.State, spec2);
+            g = 0;
+            while (eng2.Current() == null && !eng2.Ended && g++ < 10) eng2.Continue();
+            eng2.ChooseTactic("xianJing", 0);
+            eng2.TakeLog();
+            if (!spec2.Enemies.All(e => e.Bound >= 1)) return false;
+            // ③ charm=confuse 5 合
+            var spec3 = new BattleSpec { Name = "離間" };
+            spec3.Players.Add(new Battler { Id = "liuBei", Name = "刘　备", IsPlayer = true, Hp = 100, MaxHp = 100, Mp = 90, MaxMp = 90, Str = 10, Def = 10, Spd = 40 });
+            spec3.Enemies.Add(new Battler { Id = "m", Name = "木桩", Hp = 9999, MaxHp = 9999 });
+            var eng3 = new BattleEngine(main.Db, main.State, spec3);
+            g = 0;
+            while (eng3.Current() == null && !eng3.Ended && g++ < 10) eng3.Continue();
+            eng3.ChooseTactic("liJian", 0);
+            eng3.TakeLog();
+            return spec3.Enemies[0].Confused >= 5;
+        });
         Check("CL-10 总攻连击链（M5）：大将开启→全体连击至一方全灭；中断后下一位照常进指令窗（回合不消耗）", () =>
         {
             var spec = new BattleSpec { Name = "总攻全灭" };

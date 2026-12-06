@@ -251,5 +251,10 @@
  "battle.tacticSpdDown": "{0} 施计，{1} 速度下降（{2} 合）！",
  "battle.tacticPhysImmune": "{0} 施计，{1} 物理免疫（{2} 合）！",
  "battle.tacticMagicImmune": "{0} 施计，{1} 策略免疫（{2} 合）！",
- "battle.tacticRevive": "{0} 施招魂计，{1} 苏醒过来！"
+ "battle.tacticRevive": "{0} 施招魂计，{1} 苏醒过来！",
+ "battle.tacticCharm": "{0} 施離間計，{1} 軍心浮動（{2} 合）！",
+ "battle.tacticBind": "{0} 施縛殺計，{1} 被束縛不能動（{2} 合）！",
+ "battle.tacticTrap": "{0} 施陷穽計，{1} 名敵將陷入坑中！",
+ "battle.tacticDefect": "{0} 施離反計，{1} 陣前倒戈！",
+ "battle.boundSkip": "{0} 被束縛著，動彈不得！"
 }

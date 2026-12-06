@@ -38,6 +38,8 @@ public sealed class Battler
     /// <summary>物免/策免剩余合数（击免计/策免计）：对应普攻/兵法伤害归零。</summary>
     public int PhysImmune { get; set; }
     public int MagicImmune { get; set; }
+    /// <summary>CL-21 续批 B 组：束缚剩余合数（縛殺/陷穽）——>0 时该单位行动被跳过。</summary>
+    public int Bound { get; set; }
 }
 
 /// <summary>战斗规格：双方阵容。</summary>
@@ -155,6 +157,13 @@ public sealed class BattleEngine
             }
             var b = _order[_cursor++];
             if (!b.Alive) continue;
+            // CL-21 续批 B 组：束缚中=跳过行动（不消耗本次行动机会）
+            if (b.Bound > 0)
+            {
+                _log.Add(T2.T("battle.boundSkip", b.Name));
+                if (_log.Count > 0) return;
+                continue;
+            }
             if (b.IsPlayer)
             {
                 b.Defending = false;                    // CL-10：防御姿态持续至下次行动为止
@@ -176,6 +185,16 @@ public sealed class BattleEngine
     private void NewRound()
     {
         _cursor = 0;
+        // CL-21：合末状态递减（混乱/束缚/免疫/攻降/速降各减 1 合，≤0 清除）
+        foreach (var b in _order)
+        {
+            if (b.Confused > 0) b.Confused--;
+            if (b.Bound > 0) b.Bound--;
+            if (b.PhysImmune > 0) b.PhysImmune--;
+            if (b.MagicImmune > 0) b.MagicImmune--;
+            if (b.AtkDown > 0) b.AtkDown--;
+            if (b.SpdDown > 0) b.SpdDown--;
+        }
         // CL-09：行动序按阵型速修正后的速度排（Buff 类效果不存在；保留重排以支持未来状态）
         _order.Sort((a, b) => (b.Spd * SpdMul(b)).CompareTo(a.Spd * SpdMul(a)));
     }
@@ -376,6 +395,33 @@ public sealed class BattleEngine
                 if (t == null || !t.Alive) return true;
                 t!.MagicImmune = Math.Max(t!.MagicImmune, Math.Max(1, tac.Duration));
                 _log.Add(T2.T("battle.tacticMagicImmune", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            // ===== CL-21 续批 B 组：控场（E 假设）=====
+            case "charm":
+                if (t == null || !t.Alive) return true;
+                t!.Confused = Math.Max(t.Confused, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticCharm", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "bind":
+                if (t == null || !t.Alive) return true;
+                t!.Bound = Math.Max(t.Bound, Math.Max(1, tac.Duration));
+                _log.Add(T2.T("battle.tacticBind", _current!.Name, t.Name, Math.Max(1, tac.Duration)));
+                return true;
+            case "trap":
+                int trapped = 0;
+                foreach (var e in Spec.Enemies.Where(e => e.Alive))
+                {
+                    e.Bound = Math.Max(e.Bound, Math.Max(1, tac.Duration));
+                    trapped++;
+                }
+                _log.Add(T2.T("battle.tacticTrap", _current!.Name, trapped));
+                return true;
+            case "defect":
+                // M6 離反：诱敌倒戈=转为我方战斗单位（E 简化：直接削减其 HP 至 1 并标 Bound 1 合=「叛离混乱」表现）
+                if (t == null || !t.Alive) return true;
+                t!.Bound = Math.Max(t.Bound, 1);
+                t.Hp = Math.Max(1, t.Hp / 2);
+                _log.Add(T2.T("battle.tacticDefect", _current!.Name, t.Name));
                 return true;
             case "reviveAlly":
                 var dead = Spec.Players.FirstOrDefault(p => !p.Alive);

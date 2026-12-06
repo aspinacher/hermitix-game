@@ -416,7 +416,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "束缚敌将；击破其余全员即胜（M6，效果 CL-21）。"
+  "desc": "束缚敌将；击破其余全员即胜（M6，效果 CL-21）。",
+  "effect": "bind",
+  "duration": 2
  },
  {
   "id": "liJian",
@@ -427,7 +429,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "离间敌将之心（效果 CL-21）。"
+  "desc": "离间敌将之心（效果 CL-21）。",
+  "effect": "charm",
+  "duration": 5
  },
  {
   "id": "liFan",
@@ -438,7 +442,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "诱敌离反；击破其余全员即胜（M6，效果 CL-21）。"
+  "desc": "诱敌离反；击破其余全员即胜（M6，效果 CL-21）。",
+  "effect": "defect",
+  "duration": 0
  },
  {
   "id": "chaoMa",
@@ -519,7 +525,9 @@
   "target": "one",
   "power": 0,
   "learnLevel": 1,
-  "desc": "设陷坑敌（效果 CL-21）。"
+  "desc": "设陷坑敌（效果 CL-21）。",
+  "effect": "trap",
+  "duration": 1
  },
  {
   "id": "yanDun",
