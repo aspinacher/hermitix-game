@@ -30,7 +30,9 @@
   "def": 10,
   "spd": 12,
   "int": 6,
-  "tactics": [],
+  "tactics": [
+   "yiXin"
+  ],
   "bio": "字云长，身长九尺，髯长二尺。武艺超群，青龙偃月刀威震华夏。",
   "weaponKind": "blade"
  },
@@ -44,7 +46,9 @@
   "def": 12,
   "spd": 8,
   "int": 4,
-  "tactics": [],
+  "tactics": [
+   "xinLuan"
+  ],
   "bio": "字益德，豹头环眼，声若巨雷。性如烈火，丈八蛇矛无人能挡。",
   "weaponKind": "spear"
  },
@@ -54,9 +58,9 @@
   "lv": 1,
   "hp": 40,
   "mp": 2,
-  "str": 11,
+  "str": 12,
   "def": 7,
-  "spd": 9,
+  "spd": 8,
   "int": 5,
   "tactics": [],
   "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
@@ -68,10 +72,10 @@
   "lv": 1,
   "hp": 40,
   "mp": 2,
-  "str": 11,
+  "str": 10,
   "def": 7,
-  "spd": 9,
-  "int": 5,
+  "spd": 11,
+  "int": 7,
   "tactics": [],
   "bio": "曹操部将，随军出征徐州。（数值待 ROM 运行时 dump 校正）",
   "weaponKind": "sword"
@@ -87,7 +91,9 @@
   "spd": 12,
   "int": 16,
   "tactics": [
-   "lianHuo"
+   "lianHuo",
+   "chiXin",
+   "ceJian"
   ],
   "bio": "字元龙，徐州下邳人，饱读兵书，多谋善断，士族之后。",
   "weaponKind": "sword"

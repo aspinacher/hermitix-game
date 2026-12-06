@@ -488,6 +488,23 @@ public static class SelfTest
             return plain == 5 && water == 5 && stone == 5;
         });
         // ===== CL-21 兵法效果门（M6：回復族疗伤链）=====
+        // ===== CL-63 武将习得/属性差异化（E 配置）=====
+        Check("CL-63 六将习得表差异化：刘备6/陈登3/关羽1/张飞1/朱灵路昭0（兵刃将）+朱灵路昭属性分化", () =>
+        {
+            // 习得差异化：按角色定位（非全员同表）
+            var t = main.Db.Generals.ToDictionary(g => g.Id);
+            if (t["liuBei"].Tactics.Count < 5) return false;
+            if (t["chenDeng"].Tactics.Count < 2) return false;
+            if (t["guanYu"].Tactics.Count != 1 || t["zhangFei"].Tactics.Count != 1) return false;
+            if (t["zhuLing"].Tactics.Count != 0 || t["luZhao"].Tactics.Count != 0) return false;   // 兵刃将
+            // 属性分化：朱灵（力雄速缓）≠ 路昭（轻捷多谋）
+            if (!(t["zhuLing"].Str > t["luZhao"].Str && t["zhuLing"].Spd < t["luZhao"].Spd)) return false;
+            // 死链全验（学得的兵法必须存在）
+            foreach (var g in main.Db.Generals)
+                foreach (var tid in g.Tactics)
+                    if (main.Db.GetTactic(tid) == null) return false;
+            return true;
+        });
         Check("CL-21 回復族疗伤链：heal 效果数据(5 计 effect=heal+Power 梯度)+ally target+heal 分发引擎", () =>
         {
             // 数据层：5 回復计 effect=heal+healValue 单调递增+target=ally
