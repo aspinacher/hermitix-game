@@ -865,6 +865,7 @@ private void Formation()
         var off = CamOffset();
         var font = FontService.Resolve();
 
+
         int x0 = Mathf.FloorToInt(off.X / _cell) - 1;
         int y0 = Mathf.FloorToInt(off.Y / _cell) - 1;
         int x1 = Mathf.CeilToInt((off.X + Rules.ViewportW) / _cell) + 1;

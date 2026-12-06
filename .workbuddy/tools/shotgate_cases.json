@@ -5,7 +5,7 @@
  "workspace": "D:/workspace/hermitix-game",
  "shots_live": ".workbuddy/shots/gate",
  "shots_ref": ".workbuddy/shots/ref",
- "timeout_sec": 120,
+ "timeout_sec": 300,
  "//tolerance": "回归判定：changed_pct（差异>16/通道的像素占比）与 mean_abs（平均通道差）；两次同shot实测 0 差异，故取严格容差防抖",
  "tolerance": {
   "changed_pct": 0.5,
@@ -107,6 +107,36 @@
    "map": "introseq14",
    "x": -1,
    "y": -1
+  },
+  {
+   "name": "world1",
+   "map": "world1",
+   "x": 7,
+   "y": 8
+  },
+  {
+   "name": "world2",
+   "map": "world2",
+   "x": 2,
+   "y": 4
+  },
+  {
+   "name": "world3",
+   "map": "world3",
+   "x": 2,
+   "y": 10
+  },
+  {
+   "name": "world4",
+   "map": "world4",
+   "x": 12,
+   "y": 10
+  },
+  {
+   "name": "world5",
+   "map": "world5",
+   "x": 2,
+   "y": 10
   }
  ],
  "//introseq": "CL-42-R5：序章插图三构图回归视点；CL-62-C2：新增 introseq5/introseq14 覆盖「每页配插图」映射（1-4 战斗图/14+ 董卓吕布图）"

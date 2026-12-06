@@ -16,7 +16,38 @@ public partial class Main : Node
 {
     public static Main I = null!;
 
-    /// <summary>shot 验收模式（--shot 入口置 true）：冻结记录码 ▶ 闪烁相位，保证含 blink 的视点跨运行确定
+    /// <summary>
+    /// CL-126：批量截图（单次启动，禁每视点重启从 title 重走——用户 4 次批评的根因修复）。
+    /// 语法：--shots=name:map:x,y;name:map:x,y;...
+    /// 复用 ShotFlowInner 全分支（title/record*/introseq*/地图），batch=true 时各视点完成不退出。
+    /// </summary>
+    private async void ShotBatch(string spec)
+    {
+        try
+        {
+            foreach (var item in spec.Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var f = item.Split(':');
+                if (f.Length < 2) continue;
+                var name = f[0];
+                var mapId = f[1];
+                int x = f.Length >= 3 && int.TryParse(f[2], out var xi) ? xi : -1;
+                float y = f.Length >= 4 && float.TryParse(f[3], out var yf) ? yf : -1f;
+                var png = "user://shot_" + name + ".png";
+                // 复用单视点全流程（title/record*/introseq*/地图全覆盖），batch=true 使各视点结束不退出进程
+                await ShotFlowInner(png, mapId, x, y, 0, batch: true);
+                GD.Print("SHOTBATCH_OK " + name);
+            }
+            GetTree().Quit(0);
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr("SHOTBATCH_EXCEPTION " + ex.GetType().Name + ": " + ex.Message);
+            GetTree().Quit(1);
+        }
+    }
+
+/// <summary>shot 验收模式（--shot 入口置 true）：冻结记录码 ▶ 闪烁相位，保证含 blink 的视点跨运行确定
     /// （CL-45：record_slot 曾因场景切换时序抖动使 _t 跨越 blink 半周期 → --ref/--check 两次相位翻转 FAIL 9%）。</summary>
     public bool ShotMode { get; set; }
 
@@ -85,6 +116,12 @@ public partial class Main : Node
         }
         foreach (var a in args ?? Array.Empty<string>())
         {
+            if (a.StartsWith("--shots="))
+            {
+                ShotMode = true;
+                ShotBatch(a.Substring(8));
+                return;
+            }
             if (a.StartsWith("--shot="))
             {
                 ShotMode = true;                                  // CL-45：shot 验收模式冻结 blink 相位
@@ -237,7 +274,7 @@ public partial class Main : Node
         }
     }
 
-    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, float y, int holdMs = 0)
+    private async System.Threading.Tasks.Task ShotFlowInner(string pngPath, string? mapId, int x, float y, int holdMs = 0, bool batch = false)
     {
         State.NewGame(Db);
         if (mapId == "title" || string.IsNullOrEmpty(mapId))
@@ -247,7 +284,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.5), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "record_entry")
@@ -259,7 +296,7 @@ public partial class Main : Node
             if (holdMs > 0) await ToSignal(GetTree().CreateTimer(holdMs / 1000f), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "record_slot")
@@ -271,7 +308,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.4), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "record")
@@ -284,7 +321,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(1.2), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "record_full")                                 // CL-45：满码态回归视点（字坐线下划线槽）
@@ -303,7 +340,7 @@ public partial class Main : Node
             }
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         // CL-42-R2：introseq<N> = 翻到序章第 N 页截图（验证插图资产在引擎内的实际呈现）
@@ -318,7 +355,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.2), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "introseq")
@@ -327,7 +364,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(x > 0 ? x : 2), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "chain")
@@ -386,7 +423,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(1.2), "timeout");
             SaveShot(ChainShot(pngPath, "10_palace"));
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         if (mapId == "battle")
@@ -402,7 +439,7 @@ public partial class Main : Node
             await ToSignal(GetTree().CreateTimer(0.6), "timeout");
             SaveShot(pngPath);
             await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-            GetTree().Quit();
+            if (!batch) GetTree().Quit();
             return;
         }
         EnterMap(mapId!, x, (int)y);   // CL-42-R4：y 浮点相位参仅 title 用；地图坐标取整
@@ -415,7 +452,7 @@ public partial class Main : Node
         await ToSignal(GetTree().CreateTimer(1.0), "timeout");
         SaveShot(pngPath);
         await ToSignal(GetTree().CreateTimer(0.3), "timeout");
-        GetTree().Quit();
+        if (!batch) GetTree().Quit();
     }
 
     /// <summary>chain 走查的分步截图路径：<去扩展名>_<tag>.png。</summary>

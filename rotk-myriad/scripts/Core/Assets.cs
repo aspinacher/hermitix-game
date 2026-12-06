@@ -396,6 +396,9 @@ public static class Assets
         return tex;
     }
 
+    /// <summary>
+    /// CL-125：宫殿 ROM 实景原图（palace ref 截图直用=原作图，tile 网格仅承担碰撞/逻辑）。
+    /// </summary>
     /// <summary>启动期缺失报告（Main._Ready 调）：逐条 GD.PrintErr，便于日志与 CI 捕获。</summary>
     public static void ReportMissing()
     {

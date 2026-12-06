@@ -31,28 +31,41 @@ def load_cfg() -> dict:
 
 
 def capture(cfg: dict, only=None) -> list:
-    """逐视点窗口模式实跑；only=视点名时只跑该视点（CL-62-C 精准调试）。"""
+    """单次启动批量截图（CL-126）：--shots= 一次运行截全视点，禁每视点重启从 title 重走。"""
     ws = Path(cfg["workspace"])
     live = ws / cfg["shots_live"]
     live.mkdir(parents=True, exist_ok=True)
     godot = cfg["godot_exe"]
     proj = cfg["project_dir"]
     tmo = int(cfg.get("timeout_sec", 120))
+    cases = [c for c in cfg["cases"] if not (only and c["name"] != only)]
+    # 组装 --shots=name:map:x,y;...
+    parts = []
+    for c in cases:
+        xy = "%d,%d" % (int(c["x"]), int(c["y"]))
+        parts.append("%s:%s:%s" % (c["name"], c["map"], xy))
+    spec = ";".join(parts)
+    arg = "--shots=" + spec
+    print("[SHOT] BATCH %d cases, single process" % len(cases))
+    try:
+        r = subprocess.run([godot, "--path", proj, "--", arg],
+                           capture_output=True, timeout=tmo)
+        print("[SHOT] batch exit=%d" % r.returncode)
+        # 输出游戏侧 SHOTBATCH_OK 日志（便于诊断）
+        out = (r.stdout or b"").decode("utf-8", "replace")
+        for line in out.splitlines():
+            if "SHOTBATCH" in line or "SHOTFLOW" in line:
+                print("  " + line.strip())
+    except subprocess.TimeoutExpired:
+        print("[SHOT] BATCH TIMEOUT(%ds)" % tmo)
     out = []
-    for c in cfg["cases"]:
-        if only and c["name"] != only:
-            continue
+    for c in cases:
         png = live / (c["name"] + ".png")
-        arg = "--shot=%s,%s,%d,%d" % (png.as_posix(), c["map"], c["x"], c["y"])
-        try:
-            r = subprocess.run([godot, "--path", proj, "--", arg],
-                               capture_output=True, timeout=tmo)
-            ok = png.exists()
-            print("[SHOT] %-14s exit=%d file=%s" % (c["name"], r.returncode, "OK" if ok else "MISSING"))
-        except subprocess.TimeoutExpired:
-            print("[SHOT] %-14s TIMEOUT(%ds)" % (c["name"], tmo))
         if png.exists():
             out.append(png)
+            print("[SHOT] %-14s OK" % c["name"])
+        else:
+            print("[SHOT] %-14s MISSING" % c["name"])
     return out
 
 
