@@ -98,6 +98,55 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "gate-pass")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            void Step(string k, int n) { for (int i = 0; i < n; i++) { Press(k, 30); for (int q = 0; q < 45; q++) Thread.Sleep(4); } }
+            Step("Down", 14);
+            Console.WriteLine("[gp] 到城门 box=" + HasDialogBox());
+            Step("Right", 3);
+            // 对话：关羽在身侧 → A 慢翻（每 350 帧）
+            for (int i = 0; i < 14; i++)
+            {
+                Console.WriteLine("[gp] A" + i + " box=" + HasDialogBox() + " txthash=" + TextHash());
+                Press("A", 12);
+                for (int q = 0; q < 350; q++) Thread.Sleep(4);
+            }
+            Console.WriteLine("[gp] 对话后 box=" + HasDialogBox());
+            Step("Left", 3);
+            // 南行抓市区：NT 变即 dump
+            string sig = "";
+            int dumped = 0;
+            for (int s = 0; s < 30; s++)
+            {
+                Step("Down", 1);
+                var sg = NtHash();
+                if (sg != sig) { Dump(outDir + "/g" + s); sig = sg; dumped++; Console.WriteLine("[gp] g" + s + " dumped v=" + ReadPpuState().vramAddr.ToString("X4")); }
+            }
+            Console.WriteLine("[gp] done dumped=" + dumped);
+            return 0;
+        }
+        if (scene == "trace-walk")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            Console.WriteLine("[tw] 出生框关闭=" + !HasDialogBox());
+            for (int s = 0; s < 30; s++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var ps = ReadPpuState();
+                Console.WriteLine("[tw] step" + s + " scrollY=" + ((ps.vramAddr >> 5 & 0x1F) * 8 + ((ps.vramAddr >> 11) & 1) * 240 + ((ps.vramAddr >> 12) & 7)) + " box=" + HasDialogBox() + " oam=" + OamSig());
+                if (HasDialogBox()) { for (int i = 0; i < 6; i++) { Press("A", 10); for (int k = 0; k < 150; k++) Thread.Sleep(4); } Console.WriteLine("[tw]   A×6后 box=" + HasDialogBox() + " oam=" + OamSig()); }
+            }
+            Console.WriteLine("[tw] done");
+            return 0;
+        }
         if (scene == "event-probe")
         {
             RunBootChain();
