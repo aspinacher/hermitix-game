@@ -1,0 +1,165 @@
+{
+ "source": "ROM @ $F2B0/$B700 + byte-level disasm $F29D-$F2AE",
+ "threshold_table": [
+  3,
+  4,
+  17,
+  18,
+  39,
+  42,
+  53,
+  54,
+  62,
+  81,
+  5,
+  82,
+  61,
+  104,
+  93,
+  84,
+  85,
+  83,
+  64,
+  101,
+  97,
+  102,
+  34,
+  108,
+  109,
+  159
+ ],
+ "fallback_event": 15,
+ "note": "map not in thr -> event_idx falls back to 15",
+ "map_to_event": [
+  {
+   "map_id": 3,
+   "event_idx": 0,
+   "tile_group": 2
+  },
+  {
+   "map_id": 4,
+   "event_idx": 1,
+   "tile_group": 14
+  },
+  {
+   "map_id": 5,
+   "event_idx": 10,
+   "tile_group": 8
+  },
+  {
+   "map_id": 17,
+   "event_idx": 2,
+   "tile_group": 10
+  },
+  {
+   "map_id": 18,
+   "event_idx": 3,
+   "tile_group": 11
+  },
+  {
+   "map_id": 34,
+   "event_idx": 22,
+   "tile_group": 10
+  },
+  {
+   "map_id": 39,
+   "event_idx": 4,
+   "tile_group": 10
+  },
+  {
+   "map_id": 42,
+   "event_idx": 5,
+   "tile_group": 10
+  },
+  {
+   "map_id": 53,
+   "event_idx": 6,
+   "tile_group": 10
+  },
+  {
+   "map_id": 54,
+   "event_idx": 7,
+   "tile_group": 10
+  },
+  {
+   "map_id": 61,
+   "event_idx": 12,
+   "tile_group": 10
+  },
+  {
+   "map_id": 62,
+   "event_idx": 8,
+   "tile_group": 10
+  },
+  {
+   "map_id": 64,
+   "event_idx": 18,
+   "tile_group": 2
+  },
+  {
+   "map_id": 81,
+   "event_idx": 9,
+   "tile_group": 10
+  },
+  {
+   "map_id": 82,
+   "event_idx": 11,
+   "tile_group": 10
+  },
+  {
+   "map_id": 83,
+   "event_idx": 17,
+   "tile_group": 10
+  },
+  {
+   "map_id": 84,
+   "event_idx": 15,
+   "tile_group": 10
+  },
+  {
+   "map_id": 85,
+   "event_idx": 16,
+   "tile_group": 15
+  },
+  {
+   "map_id": 93,
+   "event_idx": 14,
+   "tile_group": 10
+  },
+  {
+   "map_id": 97,
+   "event_idx": 20,
+   "tile_group": 10
+  },
+  {
+   "map_id": 101,
+   "event_idx": 19,
+   "tile_group": 10
+  },
+  {
+   "map_id": 102,
+   "event_idx": 21,
+   "tile_group": 10
+  },
+  {
+   "map_id": 104,
+   "event_idx": 13,
+   "tile_group": 10
+  },
+  {
+   "map_id": 108,
+   "event_idx": 23,
+   "tile_group": 10
+  },
+  {
+   "map_id": 109,
+   "event_idx": 24,
+   "tile_group": 11
+  },
+  {
+   "map_id": 159,
+   "event_idx": 25,
+   "tile_group": 10
+  }
+ ]
+}
