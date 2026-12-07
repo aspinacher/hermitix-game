@@ -131,7 +131,13 @@ public partial class MapScene : Node2D
         _anim += (float)delta;
         QueueRedraw();
         if (Main.I.Ui.IsBlocked) { if (_runIn != null) QueueRedraw(); return; }
-        if (_runIn != null) TickRunIn((float)delta);
+        if (_runIn != null)
+        {
+            // CL-213：跑入演出期间锁玩家输入（原作：角色跑近时玩家不能走开）。
+            // 原实现仅播演出、不锁输入 → 玩家可在此期间走离触发格甚至离开地图，演出与是否框被中断（实测复现）。
+            TickRunIn((float)delta);
+            if (!_runInDone) { QueueRedraw(); return; }
+        }
 
 
         // CL-41：相机视野实时调整（[ ] 拉高/降低，会话级；UI 模态时不响应）——移动中亦可调
@@ -661,6 +667,7 @@ private void Formation()
         _runInT = 0f;
         _runInActive = true;
         _runInDone = false;
+        GD.Print("[RUNIN] start npc=" + r.Npc + " from=" + r.FromX + "," + r.FromY + " to=" + r.ToX + "," + r.ToY + " ask=" + r.AskJoin);
         // 若跑入前有对白，先播对白再跑
         if (r.Before.Count > 0)
         {
@@ -694,6 +701,7 @@ private void Formation()
         _runInDone = true;
         _runInActive = false;
         var r = _runIn!;
+        GD.Print("[RUNIN] finish npc=" + r.Npc + " ask=" + r.AskJoin);
         if (!r.AskJoin)
         {
             foreach (var id in r.JoinIds) Main.I.State.AddGeneral(Main.I.Db, id);
@@ -709,6 +717,7 @@ private void Formation()
             : T2.T("field.joinAsk", r.Name);
         Main.I.Ui.ShowMenu(title, new List<string> { T2.T("common.yes"), T2.T("common.no") }, pick =>
         {
+            GD.Print("[RUNIN] pick=" + pick);
             if (pick == 0)
             {
                 var lines = new List<string>(r.AfterYes);

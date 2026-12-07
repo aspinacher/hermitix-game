@@ -113,10 +113,33 @@ public static class DebugServer
                                 ["gold"] = st.Gold,
                                 ["party"] = st.Party.ConvertAll(g => g.Name),
                                 ["flags"] = new List<string>(st.Flags),
+                                ["uiBlocked"] = Main.I.Ui.IsBlocked,
                             };
                             using var f = Godot.FileAccess.Open(sp, Godot.FileAccess.ModeFlags.Write);
-                            f?.StoreString(JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
+                            var json = JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true });
+                            f?.StoreString(json);
                             GD.Print("[DBG] state → " + sp);
+                            GD.Print("[DBG] STATEJSON " + json.Replace("\n", " "));
+                            break;
+                        }
+                    case "entermap":
+                        {
+                            var mid = d.TryGetValue("map", out var m0) ? m0.GetString()! : "xuzhou_palace";
+                            int ex = d.TryGetValue("x", out var x0) && x0.TryGetInt32(out var xv) ? xv : -1;
+                            int ey = d.TryGetValue("y", out var y0) && y0.TryGetInt32(out var yv) ? yv : -1;
+                            Main.I.EnterMap(mid, ex, ey);
+                            GD.Print("[DBG] entermap " + mid + " " + ex + "," + ey);
+                            break;
+                        }
+                    case "flush":
+                        Wanxiang.Core.Input.ClearHeld();
+                        GD.Print("[DBG] flush");
+                        break;
+                    case "flag":
+                        {
+                            var fn = d.TryGetValue("name", out var f0) ? f0.GetString()! : "";
+                            if (fn.Length > 0) Main.I.State.AddFlag(fn);
+                            GD.Print("[DBG] flag " + fn);
                             break;
                         }
                     case "quit":
