@@ -41,11 +41,14 @@ unsafe class Program
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void Stop();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetKeyState(ushort scanCode, bool state);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResetKeyState();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetEmulationFlag(int flag, bool enabled);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void TakeScreenshot();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void InitializeDebugger();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern bool IsExecutionStopped();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResumeExecution();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetBreakpoints(byte* bps, uint length);
+    static unsafe void SetBreakpoints3(byte* a, byte* b, byte* c) { var buf = new byte[1028 * 3]; for (int i = 0; i < 1028; i++) { buf[i] = a[i]; buf[1028 + i] = b[i]; buf[2056 + i] = c[i]; } fixed (byte* p = buf) SetBreakpoints(p, 3); }
+    static void W32b(byte[] arr, int off, int v) { BitConverter.GetBytes(v).CopyTo(arr, off); }
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void GetCpuState(byte* state, int cpuType);
     // 大结构按 sret/按值传址约定：C# 侧 byte[] + 手工指针（避开 fixed 结构体限制）
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern nint GetNesConfig(nint retBuf);
@@ -105,18 +108,25 @@ unsafe class Program
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
         if (scene == "trace-map")
         {
-            Console.WriteLine("[tm] LoadRom 后立即下断点 0xD96D（宫殿装载必经）");
+            SetEmulationFlag(0x04, true);
+            Console.WriteLine("[tm] 三点断点 + MaximumSpeed 已开");
             InitializeDebugger();
             Thread.Sleep(200);
             var bp = new byte[1028];
             void W32(int off, int v) { BitConverter.GetBytes(v).CopyTo(bp, off); }
-            W32(0, 1); bp[4] = 8; W32(12, 4); W32(16, 0xD96D); W32(20, 0xD96D); bp[24] = 1;
-            fixed (byte* pb = bp) SetBreakpoints(pb, 1);
+            W32(0, 1); bp[4] = 8; W32(8, 8); W32(12, 4); W32(16, 0xD92B); W32(20, 0xD92B); bp[24] = 1;
+            var bp2 = new byte[1028];
+            for (int i = 0; i < 1028; i++) bp2[i] = bp[i];
+            W32b(bp2, 0, 2); W32b(bp2, 16, 0xD96D); W32b(bp2, 20, 0xD96D);
+            var bp3 = new byte[1028];
+            for (int i = 0; i < 1028; i++) bp3[i] = bp[i];
+            W32b(bp3, 0, 3); W32b(bp3, 16, 0xD9DB); W32b(bp3, 20, 0xD9DB);
+            fixed (byte* pb = bp, pb2 = bp2, pb3 = bp3) SetBreakpoints3(pb, pb2, pb3);
             RunBootChain();
             int st = _frames;
             while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
             int samples = 0;
-            for (int i = 0; i < 4000 && samples < 40; i++)
+            for (int i = 0; i < 2000 && samples < 40; i++)
             {
                 if (IsExecutionStopped())
                 {
@@ -413,6 +423,34 @@ unsafe class Program
         var gh2 = GCHandle.Alloc(buf, GCHandleType.Pinned);
         try { SetNesConfig((byte*)gh2.AddrOfPinnedObject()); } finally { gh2.Free(); }
         Console.WriteLine("[cfg] NesConfig: Port1.Type=NesController + P1 keys injected");
+    }
+
+    static void RunBootChainChecked()
+    {
+        (int f, string k, int hold)[] chain =
+        {
+            (489, "START", 6), (560, "A", 6), (620, "A", 6), (660, "A", 6), (710, "A", 6),
+            (760, "A", 6), (810, "A", 6), (880, "START", 6), (960, "A", 6), (1040, "A", 6), (1120, "A", 6),
+        };
+        foreach (var (f, k, hold) in chain)
+        {
+            while (_frames < f) { if (IsExecutionStopped()) { DumpStopped(); return; } Thread.Sleep(2); }
+            Press(k, hold);
+        }
+        int start = _frames;
+        while (_frames < 4200) { if (IsExecutionStopped()) { DumpStopped(); return; } if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+    }
+
+    static void DumpStopped()
+    {
+        var cs = new byte[32];
+        fixed (byte* pc = cs) GetCpuState(pc, CpuNes);
+        ushort pcv = BitConverter.ToUInt16(cs, 16);
+        var w = ReadMem(MemNesWorkRam, 0x800);
+        Console.WriteLine("[tm] HIT PC=" + pcv.ToString("X4") + " A=" + cs[19].ToString("X2") +
+            " ZP $0C=" + w[0x0C].ToString("X2") + " $0D=" + w[0x0D].ToString("X2") + " $0E=" + w[0x0E].ToString("X2") +
+            " $0F=" + w[0x0F].ToString("X2") + " $1D=" + w[0x1D].ToString("X2") + " ptr=$" + w[0].ToString("X2") + w[1].ToString("X2"));
+        ResumeExecution();
     }
 
     static void RunBootChain()
