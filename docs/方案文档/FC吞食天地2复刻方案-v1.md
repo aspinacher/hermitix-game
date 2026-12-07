@@ -94,11 +94,15 @@ rotk-myriad/data/rom_extracted/
 - [x] MesenCapture 无头采集工具可用
 - [x] map_decode2.py 权威解码器可用
 - [x] 数据表（map-grid/blocks/tile-table/attr-table/event-records）已就位
-- [ ] `tools/rom_extract/` 脚本骨架建立（6 个 extract + 1 个 build_all + 1 个 validate）
-- [ ] 提取产物目录 `rotk-myriad/data/rom_extracted/` 建立
-- [ ] `build_all.py` 单命令全量提取 + manifest 生成
+- [x] `tools/rom_extract/` 骨架 + README + map_extract.py v0.1 + validate.py v0.1
+- [x] 提取产物目录雏形（.tmp 验证期，迁移到 rotk-myriad/data/rom_extracted/ 待 v1.0）
+- [ ] `build_all.py` 单命令全量提取 + manifest 生成（v0.2）
 
-**验收**：一条命令跑完，产物目录结构完整，manifest 含 ROM 哈希。
+**验收（阶段 0）**：脚本骨架 + 链路打通 + 单地图提取与 Mesen 比对框架就绪。
+
+**当前状态**：map_extract.py v0.1 出 JSON 通了；validate.py v0.1 比对框架通了；v0.1 用单 block 填充仅作链路演示，0% match 属预期。
+
+**下一步**：v0.2 正确解析多 block 城市地图布局（map-grid + block 指针链），目标宫殿地图 match ≥ 95%。
 
 ### 阶段 1：地图提取与渲染验证
 
