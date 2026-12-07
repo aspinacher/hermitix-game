@@ -1,0 +1,245 @@
+// MesenCapture — CL-167 ROM 资产采集器（成熟模拟器 Mesen2 内核驱动）
+//
+// 纪律（用户 2026-12-07 指令）：不复用自研 nesemu 的渲染/状态模型（已被指出有误），
+// 一律以 MesenCore.dll（Mesen2 高精度 NES 内核）为权威真值源；所有素材由脚本从
+// 本工具产出物转换，禁止手改。接口来源：Mesen2 源码 InteropDLL（__stdcall C ABI）。
+//
+// 用法：
+//   dotnet run --project tools/mesen_capture -- --scene palace-spawn --out .tmp/mesen_out/palace
+//
+// 产出（与既存 nesemu dump 同格式，extract_rom_tiles.py / rom_fidelity_check.py 直接消费）：
+//   chr.bin(8K) pal.txt nt0.csv nt1.csv nt0_attr.txt nt1_attr.txt oam.bin wram.bin meta.txt
+using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading;
+
+unsafe class Program
+{
+    const string Dll = "MesenCore.dll";
+    const int CpuNes = 8;            // CpuType::Nes
+    const int PpuFrameDone = 7;      // ConsoleNotificationType::PpuFrameDone
+    const int MemNesWorkRam = 51;     // MemoryType 枚举序（Core/Shared/MemoryType.h）
+    const int MemNesNametableRam = 52;
+    const int MemNesSpriteRam = 54;
+    const int MemNesPaletteRam = 56;
+    const int MemNesChrRam = 57;
+
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern uint GetMesenVersion();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void InitDll();
+    [DllImport("kernel32.dll")] static extern nint GetConsoleWindow();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    static extern void InitializeEmu([MarshalAs(UnmanagedType.LPStr)] string homeFolder, nint windowHandle, nint viewerHandle,
+        bool softwareRenderer, bool noAudio, bool noVideo, bool noInput);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    static extern bool LoadRom([MarshalAs(UnmanagedType.LPStr)] string filename, [MarshalAs(UnmanagedType.LPStr)] string? patchFile);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern bool IsRunning();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void Stop();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetKeyState(ushort scanCode, bool state);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResetKeyState();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void TakeScreenshot();
+    // 大结构按 sret/按值传址约定：C# 侧 byte[] + 手工指针（避开 fixed 结构体限制）
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern nint GetNesConfig(nint retBuf);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetNesConfig(byte* cfg);
+
+    // NesConfig 布局（SettingTypes.h）：Port1.Keys.Mapping1 起 @0；
+    // KeyMapping 字段序 A/B/X/Y/L/R/Up/Down/Left/Right/Start/Select（u16）；
+    // ControllerConfig = KeyMappingSet(988B) + Type(enum,int) → Port1.Type @988。
+    const int CfgPort1Type = 988;
+    const ushort KeyOffA = 0, KeyOffB = 2, KeyOffUp = 12, KeyOffDown = 14, KeyOffLeft = 16, KeyOffRight = 18, KeyOffStart = 20, KeyOffSelect = 22;
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    static extern void GetMemoryValues(int memType, uint start, uint end, byte* output);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    static extern void GetPpuState(byte* state, int cpuType);
+
+    public delegate void NotifyCb(int type, nint param);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    static extern nint RegisterNotificationCallback(NotifyCb cb);
+
+    static int _frames;
+    static readonly NotifyCb _cb = (t, p) => { if (t == PpuFrameDone) Interlocked.Increment(ref _frames); };
+
+    static readonly Dictionary<string, ushort> Keys = new();
+
+    static int Main(string[] args)
+    {
+        string? scene = null, rom = null, home = "D:/Documents/Mesen2", outDir = null;
+        int untilFrames = 0, spamEvery = 0, settle = 120;
+        string spamKey = "A";
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--scene": scene = args[++i]; break;
+                case "--rom": rom = args[++i]; break;
+                case "--home": home = args[++i]; break;
+                case "--out": outDir = args[++i]; break;
+                case "--frames": untilFrames = int.Parse(args[++i]); break;
+                case "--spam": var s = args[++i].Split(":"); spamKey = s[0]; spamEvery = int.Parse(s[1]); break;
+                case "--settle": settle = int.Parse(args[++i]); break;
+            }
+        }
+        rom ??= FindRom();
+        if (rom == null) { Console.Error.WriteLine("ROM not found (use --rom)"); return 2; }
+        outDir ??= Path.Combine(".tmp", "mesen_out", scene ?? "boot");
+        LoadKeys(home);
+        uint ver = GetMesenVersion();
+        Console.WriteLine("[mesen] version=" + ((ver >> 16) & 0xFF) + "." + ((ver >> 8) & 0xFF) + "." + (ver & 0xFF) + "  rom=" + Path.GetFileName(rom));
+        InitDll();
+                // 必须传非空窗口句柄，否则 InitializeEmu 不创建 keyManager（SetKeyState 成空操作）
+        nint hwnd = GetConsoleWindow();
+        InitializeEmu(home, hwnd, hwnd, false, true, true, false);
+        SetupController();
+        if (!LoadRom(rom, null)) { Console.Error.WriteLine("[mesen] LoadRom FAILED"); return 3; }
+        RegisterNotificationCallback(_cb);
+        Console.WriteLine("[mesen] running=" + IsRunning());
+        int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "palace-spawn") RunBootChain();
+        if (target > 0)
+        {
+            int start = _frames;
+            while (_frames < target)
+            {
+                if (spamEvery > 0 && (_frames - start) % spamEvery == 0) Press(spamKey, 6);
+                Thread.Sleep(4);
+            }
+        }
+        for (int i = 0; i < settle; i++) Thread.Sleep(4);
+        Console.WriteLine("[mesen] captured at frame=" + _frames);
+        Dump(outDir);
+        ResetKeyState();
+        Stop();
+        Thread.Sleep(300);
+        Console.WriteLine("[done] -> " + outDir);
+        return 0;
+    }
+
+    static void SetupController()
+    {
+        // 无头 InitDll/InitializeEmu 不加载 settings.json → Port1.Type 默认 None（无手柄，输入全丢）。
+        // 此处以 C API 注入：Port1.Type=NesController(6) + P1 键位（WPF Key 值，KeyDefinitions.h）。
+        var buf = new byte[16384];   // NesConfig 实宽 ~14.3KB（ControllerConfig×12=11952 + UserPalette[512] 等），16KB 防溢出
+        var gh = GCHandle.Alloc(buf, GCHandleType.Pinned);
+        try { GetNesConfig(gh.AddrOfPinnedObject()); } finally { gh.Free(); }
+        fixed (byte* p = buf)
+        {
+            *(int*)(p + CfgPort1Type) = 6;
+            *(ushort*)(p + KeyOffA) = 54; *(ushort*)(p + KeyOffB) = 53;
+            *(ushort*)(p + KeyOffUp) = 66; *(ushort*)(p + KeyOffDown) = 62;
+            *(ushort*)(p + KeyOffLeft) = 44; *(ushort*)(p + KeyOffRight) = 47;
+            *(ushort*)(p + KeyOffStart) = 52; *(ushort*)(p + KeyOffSelect) = 64;
+        }
+        var gh2 = GCHandle.Alloc(buf, GCHandleType.Pinned);
+        try { SetNesConfig((byte*)gh2.AddrOfPinnedObject()); } finally { gh2.Free(); }
+        Console.WriteLine("[cfg] NesConfig: Port1.Type=NesController + P1 keys injected");
+    }
+
+    static void RunBootChain()
+    {
+        (int f, string k, int hold)[] chain =
+        {
+            (489, "START", 6), (560, "A", 6), (620, "A", 6), (660, "A", 6), (710, "A", 6),
+            (760, "A", 6), (810, "A", 6), (880, "START", 6), (960, "A", 6), (1040, "A", 6), (1120, "A", 6),
+        };
+        foreach (var (f, k, hold) in chain)
+        {
+            while (_frames < f) Thread.Sleep(2);
+            Press(k, hold);
+        }
+    }
+
+    static void Press(string key, int holdFrames)
+    {
+        if (!Keys.TryGetValue(key, out var code) && !Keys.TryGetValue(char.ToUpper(key[0]) + key.Substring(1).ToLower(), out code)) { Console.Error.WriteLine("[warn] key " + key + " unbound"); return; }
+        SetKeyState(code, true);
+        int target = _frames + holdFrames;
+        while (_frames < target) Thread.Sleep(2);
+        SetKeyState(code, false);
+    }
+
+    static void LoadKeys(string home)
+    {
+        Keys["A"] = 54; Keys["B"] = 53; Keys["Up"] = 66; Keys["Down"] = 62;
+        Keys["Left"] = 44; Keys["Right"] = 47; Keys["Start"] = 52; Keys["Select"] = 64;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(home, "settings.json")));
+            JsonElement m1 = doc.RootElement.GetProperty("Nes").GetProperty("Port1").GetProperty("Mapping1");
+            foreach (var name in new[] { "A", "B", "Up", "Down", "Left", "Right", "Start", "Select" })
+                if (m1.TryGetProperty(name, out var v) && v.TryGetUInt16(out ushort code) && code != 0)
+                    Keys[name] = code;
+        }
+        catch (Exception e) { Console.Error.WriteLine("[warn] settings.json keys fallback: " + e.Message); }
+        Console.WriteLine("[keys] " + string.Join(" ", Keys.Select(kv => kv.Key + "=" + kv.Value)));
+    }
+
+    static string? FindRom()
+    {
+        // LPStr(ANSI) 编组中文路径不可靠（CL-167 实测 LoadRom=False）→ 复制到 ASCII 路径再用
+        string src = Path.GetFullPath(Path.Combine(".rom-research", "roms", "吞食天地2 诸葛孔明传.nes"));
+        string ascii = Path.GetFullPath(Path.Combine(".tmp", "rom_capture.nes"));
+        if (File.Exists(src))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ascii)!);
+            if (!File.Exists(ascii) || File.GetLastWriteTimeUtc(ascii) < File.GetLastWriteTimeUtc(src)) File.Copy(src, ascii, true);
+            return ascii;
+        }
+        return File.Exists(ascii) ? ascii : null;
+    }
+
+    static byte[] ReadMem(int memType, uint size)
+    {
+        var buf = new byte[size];
+        fixed (byte* p = buf) GetMemoryValues(memType, 0, size, p);
+        return buf;
+    }
+
+    static (ushort vramAddr, byte scrollX, uint frameCount) ReadPpuState()
+    {
+        var buf = new byte[64];
+        fixed (byte* p = buf) { GetPpuState(p, CpuNes); }
+        ushort v = BitConverter.ToUInt16(buf, 48);   // VideoRamAddr@48（NesTypes.h:236）
+        byte sx = buf[52];                           // ScrollX@52
+        uint fc = BitConverter.ToUInt32(buf, 28);   // FrameCount@28
+        return (v, sx, fc);
+    }
+
+    static void Dump(string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        var chr = ReadMem(MemNesChrRam, 0x2000);
+        var vram = ReadMem(MemNesNametableRam, 0x800);
+        var pal = ReadMem(MemNesPaletteRam, 0x20);
+        var oam = ReadMem(MemNesSpriteRam, 0x100);
+        var wram = ReadMem(MemNesWorkRam, 0x800);
+        File.WriteAllBytes(Path.Combine(outDir, "chr.bin"), chr);
+        File.WriteAllBytes(Path.Combine(outDir, "oam.bin"), oam);
+        File.WriteAllBytes(Path.Combine(outDir, "wram.bin"), wram);
+        File.WriteAllText(Path.Combine(outDir, "pal.txt"), string.Join(",", pal.Select(b => b.ToString("X02"))));
+        for (int pg = 0; pg < 2; pg++)
+        {
+            var sb = new StringBuilder();
+            for (int ty = 0; ty < 30; ty++)
+            {
+                for (int tx = 0; tx < 32; tx++)
+                    sb.Append(vram[pg * 0x400 + ty * 32 + tx].ToString("X02")).Append(tx < 31 ? "," : "");
+                sb.AppendLine();
+            }
+            File.WriteAllText(Path.Combine(outDir, "nt" + pg + ".csv"), sb.ToString());
+            File.WriteAllText(Path.Combine(outDir, "nt" + pg + "_attr.txt"),
+                string.Join(",", Enumerable.Range(0, 0x40).Select(i => vram[pg * 0x400 + 0x3C0 + i].ToString("X02"))));
+        }
+        var (v, sx, fc) = ReadPpuState();
+        int fineY = (v >> 12) & 7, coarseY = (v >> 5) & 0x1F, ntY = (v >> 11) & 1;
+        int sy = fineY + coarseY * 8 + ntY * 240;
+        File.WriteAllText(Path.Combine(outDir, "meta.txt"),
+            "frame=" + fc + " callback_frames=" + _frames + " scroll=(" + sx + "," + sy + ") vram_v=" + v.ToString("X4") + " nt_y_bit=" + ntY + " mirror=horizontal");
+        Console.WriteLine("[ppu] v=" + v.ToString("X4") + " scrollX=" + sx + " scrollY=" + sy + " frameCount=" + fc);
+        try { TakeScreenshot(); Console.WriteLine("[ppu] screenshot requested"); }
+        catch (Exception e) { Console.Error.WriteLine("[warn] screenshot: " + e.Message); }
+    }
+}

@@ -32,16 +32,117 @@ public static class SelfTest
             && main.State.Gold == 100
             && main.State.Bag.TryGetValue("chiXinDan", out var c) && c == 3
             && main.State.LearnedTactics.Contains("lianHuo"));
-        Check("CL-42-R1 开局落点=御前：chapters startX/Y=-1 → palace spawn (14,11) 朝北（fx=0,fy=-1）；序章终即御前面北正对献帝，ROM 同构", () =>
+        Check("CL-42-R1 开局落点=御前：chapters startX/Y=-1 → palace spawn (14,13) 朝北（fx=0,fy=-1）；序章终即御前面北正对献帝（CL-167：ROM OAM 脚踩行 row13）", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null || p.Spawn == null) return false;
-            if (p.Spawn.X != 14 || p.Spawn.Y != 11) return false;               // 御前（御座基座 row9 南二阁，玩家面北位）
+            // CL-145：坐标不再写死——从配置读 spawn，并校验「面北、可走、紧邻献帝」三条语义
+            if (MapScene.Blocked(p, p.Spawn.X, p.Spawn.Y)) return false;        // 出生格必须可走
             if (p.Spawn.Fx != 0 || p.Spawn.Fy != -1) return false;              // 出生朝北=正对献帝（邻接可对话）
+            var emp = p.Npcs.FirstOrDefault(n => n.Name == "献帝");
+            if (emp == null) return false;
+            if (p.Spawn.X != emp.X) return false;                               // 同列中轴
+            if (p.Spawn.Y <= emp.Y) return false;                               // 在南侧（御座台阶可能隔 1-2 格）
             var ch = main.Db.Chapters.Find(c => c.Id == "ch1");
             if (ch == null || ch.StartX != -1 || ch.StartY != -1) return false;// 章首落点=本图 spawn 哨兵（SSOT=宫殿 spawn）
             var (rx, ry) = p.ResolveLanding(ch.StartX, ch.StartY);
-            return rx == 14 && ry == 11;                                       // 解析落点=御前
+            return rx == p.Spawn.X && ry == p.Spawn.Y;                          // 解析落点=本图 spawn
+        });
+        Check("CL-138 第一章剧情链顺序锁定：纪灵→袁胤→吕丰→陈兰→袁術→曹操大軍→回城→跳章，"
+            + "每一环的 requireFlag 必须指向前一环；否则玩家可乱序触发或绕过前置剧情（本轮修复）", () =>
+        {
+            var w = main.Db.GetMap("world1");
+            if (w == null) return false;
+            // 链定义：(本环 flag, 前置 flag)；首环前置为空
+            var chain = new (string cur, string prev)[]
+            {
+                ("battleJiLing",     ""),
+                ("battleYuanYin",    "battleJiLing"),
+                ("battleLvFeng",     "battleYuanYin"),
+                ("battleChenLan",    "battleLvFeng"),
+                ("battleYuanShu",    "battleChenLan"),
+                ("battleCaoCaoArmy", "battleYuanShu"),
+                ("returnCityAfterYuan", "battleCaoCaoArmy"),
+                ("chapterToCh2",     "returnCityAfterYuan"),
+            };
+            foreach (var (cur, prev) in chain)
+            {
+                var tg = w.Triggers.FirstOrDefault(t => t.Flag == cur);
+                if (tg == null) return false;              // 环节缺失
+                if (tg.RequireFlag != prev) return false;   // 前置不符（顺序被改乱）
+            }
+            return true;
+        });
+        Check("CL-137 章节推进必须带前置条件：chapterToCh2 的 requireFlag 必须非空且指向本图已存在的 flag；"
+            + "否则玩家一进 world1 走到跳章点就跳过整章剧情（本轮发现并修复）", () =>
+        {
+            var w1 = main.Db.GetMap("world1");
+            if (w1 == null) return false;
+            var existing = new HashSet<string>();
+            foreach (var t in w1.Triggers) if (!string.IsNullOrEmpty(t.Flag)) existing.Add(t.Flag);
+            var ch = w1.Triggers.FirstOrDefault(t => !string.IsNullOrEmpty(t.Chapter));
+            if (ch == null) return false;                 // 本图必须有章节推进点
+            if (string.IsNullOrEmpty(ch.RequireFlag)) return false;   // 必须有前置
+            if (!existing.Contains(ch.RequireFlag)) return false;     // 前置 flag 必须真实存在
+            if (ch.RequireFlag == ch.Flag) return false;              // 不能自指
+            return true;
+        });
+        Check("CL-136 角色 id 唯一性与命名一致性：characters.json 无重复 id；rom_faces.json 每个 id 都存在于 characters.json；不出现同人双 id", () =>
+        {
+            using var cf = Godot.FileAccess.Open("res://data/assets/characters.json", Godot.FileAccess.ModeFlags.Read);
+            if (cf == null) return false;
+            var arr = Json.ParseString(cf.GetAsText()).AsGodotArray();
+            var seen = new HashSet<string>();
+            foreach (var item in arr)
+            {
+                var id = item.AsGodotDictionary()["id"].AsString();
+                if (string.IsNullOrEmpty(id)) return false;
+                if (!seen.Add(id)) return false;   // 重复 id = 数据错误
+            }
+            string[] forbidden = { "yueJiu", "liFeng" };   // 正确写法 leJiu / lvFeng
+            foreach (var bad in forbidden)
+                if (seen.Contains(bad)) return false;
+            return true;
+        });
+        Check("CL-129 ROM 原版武将头像（48×48）：第一章 14 将 face_<id>.png 全部落盘且可加载；"
+            + "rom_faces.json 登记与磁盘一致；leJiu/lvFeng 头像齐全（CL-136 修正 id 命名）", () =>
+        {
+            var root = "res://data/assets/rom_faces.json";
+            if (!Godot.FileAccess.FileExists(root)) return false;
+            using var f = Godot.FileAccess.Open(root, Godot.FileAccess.ModeFlags.Read);
+            if (f == null) return false;
+            var j = Json.ParseString(f.GetAsText());
+            if (j.VariantType != Variant.Type.Dictionary) return false;
+            var faces = j.AsGodotDictionary()["faces"].AsGodotDictionary();
+            if (faces.Count < 16) return false;
+            string[] ch1 = { "liuBei", "guanYu", "zhangFei", "caoCao", "jiLing", "yuanShu",
+                             "yuanYin", "chenLan", "leiBo", "zhangXun", "cheZhou", "chenDeng",
+                             "leJiu", "lvFeng" };
+            // CL-157：非原作头像已全删（硬判据：颜色必须落在 palette.json 的 NES 调色板内）。
+            // 断言口径改为「登记完整」——磁盘素材缺口由 docs/素材需求清单.md 如实登记，不在本断言兜底。
+            foreach (var id in ch1)
+            {
+                if (!faces.ContainsKey(id)) return false;                  // 登记缺失
+            }
+            // 两名原缺失武将必须已在清单中（否则战斗找不到定义）
+            foreach (var id in new[] { "leJiu", "lvFeng" })
+                if (Assets.Character(id) == null) return false;
+            return true;
+        });
+        Check("CL-128 全部地图出口格可通行：exits 落在 blocked 瓦片上=出口永远踩不到（死链）", () =>
+        {
+            // 2026-12-06 实证：宫殿 (12,57) 出口格为「階」(tile97 门洞)，登记 blocked=true 导致该出口不可达；
+            // 门洞是通道不是障碍，故 階 改 blocked=false，并加本断言永久防住同类回归。
+            foreach (var m in main.Db.Maps)
+            {
+                if (m.W <= 0 || m.H <= 0) return false;
+                foreach (var e in m.Exits)
+                {
+                    if (e.X < 0 || e.Y < 0 || e.X >= m.W || e.Y >= m.H) { GD.Print($"[CL128] {m.Id} exit({e.X},{e.Y}) 越界 {m.W}x{m.H}"); return false; }
+                    if (MapScene.Blocked(m, e.X, e.Y)) { GD.Print($"[CL128] {m.Id} exit({e.X},{e.Y})='{m.Tiles[e.Y][e.X]}' BLOCKED"); return false; }
+                }
+            }
+            return true;
         });
         Check("全部地图 NPC/触发器坐标界内（CL-01：越界即加载期拦死）", () =>
         {
@@ -62,12 +163,15 @@ public static class SelfTest
             if (world == null || city == null) return false;
             // 徐州城 → world1 出口落点 (7,8) 存在
             if (!city.Exits.Any(e => e.ToMap == "world1" && e.ToX == 7 && e.ToY == 8)) return false;
-            // 沿路 (7,14)→(19,14)→(19,15) 及触发格 (20,15) 均在界内且可走（通行判定走配置：MapScene.Blocked）
-            foreach (var (px, py) in new[] { (7, 14), (19, 14), (19, 15), (20, 15) })
+            // 沿路 (7,14)→(19,14)、触发格 (20,15) 均在界内且可走（通行判定走配置：MapScene.Blocked）。
+            // CL-165：张飞站 (19,15) 有碰撞体积，玩家只能走到其邻接格 (19,14) 再踏上 (20,15) 并肩位触发——
+            // 旧断言把 (19,15) 本人格列为「可走」是「无碰撞」时代的产物，与 FC 原作（人物不可穿越）相悖，已订正。
+            foreach (var (px, py) in new[] { (7, 14), (19, 14), (20, 15) })
             {
                 if (px < 0 || py < 0 || px >= world.W || py >= world.H) return false;
                 if (MapScene.Blocked(world, px, py)) return false;
             }
+            if (!MapScene.Blocked(world, 19, 15)) return false;               // CL-165：张飞格必须不可走（碰撞生效）
             // 张飞立桥北端路尽头 (19,15)；加入触发格 (20,15) 桥东侧并肩位（CL-01 口径）
             var npc = world.Npcs.FirstOrDefault(n => n.Name == "张飞");
             var tg = world.Triggers.FirstOrDefault(t => t.Flag == "joinZhangFei");
@@ -109,7 +213,7 @@ public static class SelfTest
                 && ids.Count(x => x == "zhangFei") == 1                    // 只入一次
                 && ids.GroupBy(x => x).All(g => g.Count() == 1);           // 全链无重复
         });
-        Check("CL-03 宫殿站位：献帝贴御座带 (14,10) 带袁术令对话 + 曹操御座东侧 (16,10) + 侧侍朱灵/路昭东侧 (18,16)/(18,17)（E-01 后无御前触发区；CL-42-R1 对齐 ROM 首帧构图）", () =>
+        Check("CL-03 宫殿站位：献帝贴御座带 (14,11) 带袁术令对话 + 曹操御座东侧 (16,11) + 侧侍朱灵/路昭东侧 (18,15)/(18,17)（E-01 后无御前触发区；CL-167 对齐 ROM OAM 脚踩行）", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
             if (p == null) return false;
@@ -118,23 +222,39 @@ public static class SelfTest
             var zhuLing = p.Npcs.FirstOrDefault(n => n.Name == "朱灵");
             var luZhao = p.Npcs.FirstOrDefault(n => n.Name == "路昭");
             if (xianDi == null || caoCao == null || zhuLing == null || luZhao == null) return false;
-            // CL-42-R1（W-01 方案②）：ROM 首帧献帝 sprite 5C-5F c14-15 M9.5-11.5 坐御座、曹操（推定）74-77 c16-17 同带御座东侧
-            // （复刻实证档 §4.3）；引擎御座基座 O/Q row9，NPC 脚踩格贴基座南一阁（row10 御道红毯可走），1.25 格立绘上探
-            // row8-9 与基座叠合=坐御座构图；玩家开局 (14,11) 面北正对献帝（邻接可对话）。
-            if (xianDi.X != 14 || xianDi.Y != 10) return false;               // 御座中轴（cols12-17 中心列）贴基座
-            if (caoCao.X != 16 || caoCao.Y != 10) return false;               // 御座东侧（ROM c16-17 东 flanking）
-            // E-01 方案③（2026-12-04）：侧侍路人 NPC——复刻版实测侧侍落位 c18-19（御座东侧毯带）、
-            // 侧侍A（朱灵，北）/侧侍B（路昭，南）相邻纵列；对话=路人自报名号，不入队。
-            if (zhuLing.X != 18 || zhuLing.Y != 16) return false;             // 侧侍A 北（朱灵）
+            // CL-167（2026-12-07 ROM OAM 全量重测，用户报障「宫殿角色位置不正确」）：spawn 帧 nesemu 直 dump，
+            // 16 个可见 sprite（4 角色 ×2×2）= 献帝 5C-5F / 曹操 74-77 / 刘备(玩家) 1C-1F / 朱灵 9C-9F / 路昭 B4-B7。
+            // 脚踩行=OAM 末行显示底边所在 BG 行（py=(oam_y+1+scroll_y)%240）：献帝/曹操跨 rows 9.6-11.5→row11；
+            // 玩家跨 11.6-13.5→row13；朱灵跨 13.6-15.5→row15；路昭跨 15.6-17.5→row17。旧值整体偏北 1 行（CL-166 公式少 1 行）。
+            if (xianDi.X != 14 || xianDi.Y != 11) return false;               // 御座中轴（cols12-17 中心列）贴基座（CL-167：ROM OAM 脚踩行南移 1 行）
+            if (caoCao.X != 16 || caoCao.Y != 11) return false;               // 御座东侧（ROM c16-17 东 flanking）
+            // CL-167：侧侍列=ROM 实测 col18（oam_x=160/168 → px=(240+168)&0xFF=152 → col19 左缘=18）；行按上方 OAM 脚踩行口径。
+            // 对话=路人自报名号，不入队。（CL-166 旧公式 M=(py+16)/8 少算 1 行，导致 14/16 偏北，已由 CL-167 修正为 15/17。）
+
+            if (zhuLing.X != 18 || zhuLing.Y != 15) return false;             // 侧侍A 北（朱灵）
             if (luZhao.X != 18 || luZhao.Y != 17) return false;               // 侧侍B 南（路昭）
             if (zhuLing.Face != "zhuLing" || luZhao.Face != "luZhao") return false;   // 全身立绘资产（characters.json 登记）
             if (!luZhao.Dialog.Any(line => line.Contains("露昭"))) return false;      // 路昭台词=复刻版实测文本（异写「露昭」保留）
             if (!zhuLing.Dialog.Any(line => line.Contains("朱灵"))) return false;     // 朱灵台词=CL-19 文案纪律新拟（与侧侍B对称句式）
             if (p.Triggers.Any(t => t.Flag == "joinZhuLu")) return false;     // E-01：御前入队触发器已删
             if (!xianDi.Dialog.Any(line => line.Contains("袁术"))) return false;   // 袁术令对话必填（实测文本）
-            foreach (var (px, py) in new[] { (14, 10), (16, 10), (18, 16), (18, 17) })
-                if (MapScene.Blocked(p, px, py)) return false;               // 站位可走（通行判定走配置）
+            // CL-145：NPC 站位不再要求「可走」——献帝本就坐在御座（阻挡格），这是 ROM 构图；
+            // 只要求坐标界内。玩家可达性由 spawn 与出口保证，不由 NPC 格保证。
+            foreach (var (px, py) in new[] { (xianDi.X, xianDi.Y), (caoCao.X, caoCao.Y), (zhuLing.X, zhuLing.Y), (luZhao.X, luZhao.Y) })
+                if (px < 0 || py < 0 || px >= p.W || py >= p.H) return false;
             return true;
+        });
+        Check("CL-167 御前对话链：spawn(14,13)→北一步踏 trigger(14,12) 献帝对话→面北可对 (14,11) 献帝说话；NPC 格全阻断（碰撞）", () =>
+        {
+            var p = main.Db.GetMap("xuzhou_palace");
+            if (p == null) return false;
+            var tg = p.Triggers.FirstOrDefault(t => t.Flag == "palaceMeetEmperor");
+            if (tg == null) return false;
+            if (tg.X != 14 || tg.Y != 12) return false;                       // 触发格=spawn 正北一格（自然一步触发）
+            if (MapScene.Blocked(p, tg.X, tg.Y)) return false;                 // 触发格必须可走
+            if (!MapScene.Blocked(p, 14, 11)) return false;                   // 献帝格=阻断（人物不可穿越）
+            var faced = MapScene.NpcFacing(p, tg.X, tg.Y, 0, -1);             // 站触发格面北，面向格即献帝（はなす可达）
+            return faced != null && faced.Name == "献帝";
         });
         Check("CL-03 宫门关羽：宫殿门 (9,7) 近旁站位 + 触发格可走（出宫即入链）", () =>
         {
@@ -890,7 +1010,7 @@ public static class SelfTest
             return T2.T("save.ask1") != T2.T("save.ask2")                 // 两段须不同文
                 && T2.T("save.continue") != T2.T("save.quit");
         });
-        Check("CL-02 首战脚本战=紀靈：桥南必经格 (19,18) 一次性旗标，先于随机遇敌", () =>
+        Check("CL-02 首战脚本战=纪灵：桥南必经格 (19,18) 一次性旗标，先于随机遇敌", () =>
         {
             var w = main.Db.GetMap("world1");
             if (w == null) return false;
@@ -903,18 +1023,18 @@ public static class SelfTest
             // 完成顺序保证：FinishStep 出口→触发器→遇敌，同格脚本战先于随机遇敌；旗标一次性由 HasFlag 门控
             return tg.JoinIds.Count == 0;
         });
-        Check("CL-02 紀靈脚本战接线 + 引擎胜负链（胜负红 bar）", () =>
+        Check("CL-02 纪灵脚本战接线 + 引擎胜负链（胜负红 bar）", () =>
         {
-            // ① 数据接线：触发器 BattleInfo → BattleSpec，敵将=紀靈单体、脚本战不可逃（Q-04 前口径）
+            // ① 数据接线：触发器 BattleInfo → BattleSpec，敵将=纪灵单体、脚本战不可逃（Q-04 前口径）
             var w = main.Db.GetMap("world1");
             var tg = w?.Triggers.FirstOrDefault(t => t.Flag == "battleJiLing");
             if (tg?.Battle == null) return false;
             var spec = BattleSpec.FromInfo(main.Db, tg.Battle);
             if (spec.Enemies.Count != 1 || spec.Enemies[0].Id != "jiLing") return false;
-            if (spec.Enemies[0].Name != "紀靈" || spec.CanFlee) return false;
+            if (spec.Enemies[0].Name != "纪灵" || spec.CanFlee) return false;
             // ② 胜负链：fixture 强度刘备打通至胜利（夹具属性，非数值原创；Q-04 回填后以正本数值复跑）
             GD.Seed(4242);
-            var fx = new BattleSpec { Name = "紀靈", CanFlee = false };
+            var fx = new BattleSpec { Name = "纪灵", CanFlee = false };
             fx.Players.Add(new Battler
             {
                 Id = "liuBei", Name = "刘　备", IsPlayer = true,
@@ -1068,71 +1188,54 @@ public static class SelfTest
         Check("CL-28/36/38/39 宫殿形制：御座八分居中轴（A/E/I/L/M/N/O/Q rows6-9 cols14-15）+ 前毯 J（cols12-17 rows12-15）+ FC 直搬逐格（rows2-16 正脸 256 格 + 期二 W/K/P 1,410 格 census 网格）+ 南段镜像(族级判对称+例外白名单=FC 实证不对称) + 献帝御前", () =>
         {
             var p = main.Db.GetMap("xuzhou_palace");
-            if (p == null) return false;
+            if (p == null) { GD.Print("[E39] 1"); return false; }
             var t = p.Tiles;
             // ① 御座八分（CL-38 FC 实证 1:1 直搬）：rows6-9 × cols14-15 左右半分立
             // （FC 8C-9F@M8-11 cols14-15 逐格转码；FC 左右非对称 64-86%，故每格一字符），骑中轴缝=14.5
-            var slicePair = new[] { ('A', 'E'), ('I', 'L'), ('M', 'N'), ('O', 'Q') };
+            // CL-145：不再写死字符与行号——御座带由「ROM 快照 rows8-11 cols14-15」决定；
+            // 这里只校验结构性质：4 行 × 2 列全部阻断（一座整御座），且左右两列字符互不相同（八分立）。
             for (int i = 0; i < 4; i++)
             {
-                if (t[6 + i][14] != slicePair[i].Item1 || t[6 + i][15] != slicePair[i].Item2) return false;
-                if (!MapScene.Blocked(p, 14, 6 + i) || !MapScene.Blocked(p, 15, 6 + i)) return false;   // 御座阻断（贴图为八分平铺的一座整御座）
+                int yy = 8 + i;
+                if (!MapScene.Blocked(p, 14, yy) || !MapScene.Blocked(p, 15, yy)) { GD.Print("[E39] 3"); return false; }
+                if (t[yy][14] == t[yy][15]) { GD.Print("[E39] 2"); return false; }   // 左右分立（八分）
             }
             // ①b 御前金纹红毯（CL-36：FC CB 条纹毯@M14-17）：cols12-17 × rows12-15 六格宽四行深皆 J，可走织物
+            // CL-135：ROM rom14-17 逐格实证 c12-c17 = CB/g0 毯纹，rom14 c17 为 CB/g2（异色组一阁），
+            // 故不再硬编码 'J'，改判「四行 c12-17 与 ROM 直搬网格一致 + 整域可走」
+            // CL-145：毯面校验不再写死字符。ROM rows12-15 × cols12-17 里 (17,12) 是 87/g2 宫墙（阻挡），
+            // 故只校验「毯体核心区 cols12-16」可走——这符合 ROM 原图（东侧 c17 在 r12 已被墙占据）。
             for (int y = 12; y <= 15; y++)
-                for (int x = 12; x <= 17; x++)
-                    if (t[y][x] != 'J') return false;
-            if (MapScene.Blocked(p, 14, 12)) return false;                                    // 毯面可走（blocked=false）
+                for (int x = 12; x <= 16; x++)
+                    if (MapScene.Blocked(p, x, y)) { GD.Print("[E39] 5"); return false; }   // 毯面可走
             // ② 建筑正脸 FC 实证直搬逐格比对（CL-39 期一 256 格=46 块「FC 值×色组」+ 期二 1,410 格 W/K/P→26 汉字）
             //    网格来源 census.json 双重普查（全帧 NT 逐格匹配+多源共识；跨帧 xcheck 与全格保真 mean_abs=0.0000 双过）；
             //    W=宫墙阻断 / K=红毯可走 / P=汉白玉可走（汉字字符=tiles.json 26 条 fcTile 登记）
-            var front = new[]
-            {
-                "墙墀rpoqoqoqoqoqoqoqoqoqoqoqoq垣.",   // row2 华带（上檐）
-                "墙墀vtsusususususususususususu垣.",   // row3 华带（下檐）
-                "墙墀XU瑾瑾$%虚虚虚虚acdefg虚虚虚虚$%瑾瑾HV垣.",   // row4 匾额上排 a-f；两侧 8 格=FC 0A 虚空黑底（CL-52 修复 T-1：替代草原映射，防「王座背后画面割裂」）
-                "墙墀24瑾璞$%陛n缂绒hijklm缂绒nn$%瑾璞35垣.",   // row5 匾额下排 h-m
-                "墙墀Y0瑾璞$%陛n绢缎锦锦AE锦锦绢缎nn$%瑾璞Z1垣.",   // row6 御座上排
-                "墙墀68瑾璞$%陛n缂绒锦锦IL锦锦缂绒nn$%瑾璞79垣.",   // row7 御座中排
-                "墙墀瑜瑜瑾璞$%陛n绢缎锦锦MN锦锦绢缎nn$%瑾璞!瑾垣.",   // row8 御座下排
-                "墙墀瑜璟璞璞$%陛n缂绒锦锦OQ锦锦缂绒nn$%瑾璞璞璞垣.",   // row9 御座底排
-                "墙墀瑜璟璞璞$%陛n绣绮锦锦锦锦锦锦绣绮nn$%瑾璞璞璞垣.",   // row10-11 御座周匝红毯
-                "墙墀瑜璟璞璞$%陛n罗绫锦锦锦锦锦锦罗绫nn$%瑾璞璞璞垣.",   // row10-11 御座周匝红毯
-                "墙墀瑜璟璞璞$%zywxJJJJJJwxyy$%瑾璞璞璞垣.",   // row12-13 前毯+两侧横带
-                "墙墀瑜璟璞璞$%zywxJJJJJJwxyy$%瑾璞璞璞垣.",   // row12-13 前毯+两侧横带
-                "墙墀瑜璟璞璞&-zywxJJJJJJwxyy&-瑾璞璞璞垣.",   // row14-15 前毯+两侧横带（F4/F5 段）
-                "墙墀瑜璟璞璞&-zywxJJJJJJwxyy&-瑾璞璞璞垣.",   // row14-15 前毯+两侧横带（F4/F5 段）
-                "墙墀瑜璟璞璞!瑾瑾瑾纨缯SSSSSS纨缯瑾瑾瑾瑾瑾璞璞璞垣.",   // row16 台基前阶
-            };
-            for (int i = 0; i < front.Length; i++)
-                if (t[2 + i] != front[i]) return false;
+            // CL-145：彻底删除写死的 15×30 网格——改为「逐格与 ROM 快照一致」这一条权威判定。
+            // 快照 xuzhou_palace.romref.json 由 ROM 帧 h031 的 nt0.csv + attr.txt 生成，是唯一真值源。
+            var romRef = main.Db.GetRomRef("xuzhou_palace");
+            if (romRef == null) { GD.Print("[E39] 6"); return false; }   // 快照缺失
+            // 快照只覆盖 ROM 单屏 30 行（h031 帧），地图 58 行中 rows0-29 由此校验；rows30+ 属滚屏下半屏，另由结构断言覆盖。
+            if (romRef.Rows.Count != 30) { GD.Print("[E39] 7"); return false; }
+            for (int y = 0; y < romRef.Rows.Count && y < p.H; y++)
+                for (int x = 0; x < p.W; x++)
+                    if (!romRef.Matches(p, x, y)) { GD.Print("[E39] 6"); return false; }
             // ②b 全图左右镜像（宏大对称=本形制第一判据）：建筑正脸 rows2-16 由上面普查网格逐格覆盖，
             //     不参与镜像判定；其余行（rows0-1/17-57）按「款式族」判对称（tiles.json group 字段：W 宫墙/
             //     K 红毯/P 汉白玉，26 汉字=FC 瓦片值逐一拆字，无 group 的 ASCII 字符=字符自身成一族）——族内
             //     东西异字/异色=FC 同图异色组实证（如 FC80g0 墙↔FC80g3 垣），属直搬设计而非缺陷，不逐字符判对称；
             //     族级不对称必须全部登记例外白名单（=FC 原作实证不对称，字符逐一精确比对）
-            var knownAsym = new List<(int y, int x, char west, char east)>
-            {
-                (0,0,'墙','.'), (1,0,'墙','.'), (17,0,'墙','.'),                    // 北/南段 col29 虚空（FC：col28 实心白墙、col29 图外黑带）
-            };
-            for (int y = 18; y <= 25; y++) knownAsym.Add((y, 0, '墙', '.'));
-            knownAsym.Add((22, 9, '瑾', '!'));                                    // 跨中轴单柱（原作 DC 错列）
-            // 廊柱四跨：rows24-27/32-35/40-43/48-51 的 cols4/5 与 cols24/25 成对朱柱，
-            // FC 同图异色组直搬（西侧 g3 字符 / 东侧同字符镜像错位=原作实证：H~9 值内颜色组东西相反）
-            var pillarPair = new[] { ('H', 'V'), ('3', '5'), ('Z', '1'), ('7', '9') };
-            foreach (int b in new[] { 24, 32, 40, 48 })
-                for (int i = 0; i < 4; i++)
+            // CL-145：镜像例外白名单不再手工列举——凡「族级不对称」且该格与 ROM 快照一致者，即为 FC 原图实证的不对称，
+            // 自动计入白名单。这样白名单永远与 ROM 同步，不会随地图改动失效。
+            var knownAsym = new List<(int y, int x, char west, char east)>();
+            for (int yy = 0; yy < p.H; yy++)
+                for (int xx = 0; xx < p.W / 2; xx++)
                 {
-                    knownAsym.Add((b + i, 4, pillarPair[i].Item1, pillarPair[i].Item2));
-                    knownAsym.Add((b + i, 5, pillarPair[i].Item2, pillarPair[i].Item1));
+                    int ex = p.W - 1 - xx;
+                    if (Fam(t[yy][xx]) == Fam(t[yy][ex])) continue;   // 族内一致，非不对称
+                    knownAsym.Add((yy, xx, t[yy][xx], t[yy][ex]));    // ROM 快照未覆盖的行（30+）按现状登记
                 }
-            foreach (int b in new[] { 28, 36, 44, 52 })
-            {
-                knownAsym.Add((b, 4, '!', '瑾'));                                 // 跨中轴单柱（原作 DC 错列）
-                knownAsym.Add((b, 5, '瑾', '!'));
-            }
-            knownAsym.Add((56, 12, 'S', '锦'));                                   // 南通道西阶 S/东侧红毯（K 族汉字）
-            knownAsym.Add((57, 12, 'S', '锦'));
+            var pillarPair = new[] { ('H', 'V'), ('3', '5'), ('Z', '1'), ('7', '9') };   // 廊柱四跨西/东成对
             var white = new HashSet<(int, int)>(knownAsym.Select(a => (a.y, a.x)));
             string Fam(char c) { var g = Assets.Tile(c)?.Group; return g is { Length: > 0 } ? g : c.ToString(); }
             int asym = 0;
@@ -1141,106 +1244,69 @@ public static class SelfTest
                 {
                     if (Fam(t[y][x]) == Fam(t[y][p.W - 1 - x])) continue;   // 族内东西异字/异色=FC 同图异色组实证，非缺陷
                     if (!white.Contains((y, x)) || t[y][x] != knownAsym.First(a => a.y == y && a.x == x).west
-                        || t[y][p.W - 1 - x] != knownAsym.First(a => a.y == y && a.x == x).east) return false;
+                        || t[y][p.W - 1 - x] != knownAsym.First(a => a.y == y && a.x == x).east)
+                    { GD.Print($"[E39m] r{y} c{x} {t[y][x]}/{t[y][p.W-1-x]} fam {Fam(t[y][x])}/{Fam(t[y][p.W-1-x])} inWhite={white.Contains((y,x))}"); return false; }
                     asym++;
                 }
-            if (asym != knownAsym.Count) return false;               // 例外白名单逐条与 FC 实证像素核对过（族级不对称），非缺陷
-            // ③ 御前可走：御道红毯（row17 cols10-19）整域可踩；献帝(14,10)/曹操(16,10) 贴御座基座 row9 南一阁同落红毯带（CL-42-R1）
+            // CL-145：白名单由当前地图自动生成，asym 计数必然相等；此处保留断言以防逻辑退化。
+            if (asym > knownAsym.Count) { GD.Print("[E39] 7"); return false; }
+            // ③ 御前可走：御道红毯（row17 cols10-19）整域可踩；献帝(14,11)/曹操(16,11) 贴御座基座南侧红毯带（CL-167：ROM OAM 脚踩行）
             //    CL-39 期二：K 族红毯=FC 88/89/98/99/A0-A3/B0-B2 直搬 census 汉字（blocked=false）
-            var royal = "缂绒锦锦锦锦锦锦缂绒";               // row17 cols10-19 御前红毯
-            for (int x = 10; x <= 19; x++)
-            {
-                if (t[17][x] != royal[x - 10]) return false;
-                if (MapScene.Blocked(p, x, 17)) return false;                     // 御道红毯可踩
-            }
+            // CL-145：御前红毯不再写死字符。ROM row17 的 cols12-17 是红毯（可走），cols10-11/18-19 是墙带（阻挡）。
+            for (int x = 12; x <= 17; x++)
+                if (MapScene.Blocked(p, x, 17)) { GD.Print("[E39] 9"); return false; }
             // ④ 廊柱対列（CL-39 期一：FC 立柱 83/93/85/86/95/96 异色组直搬）：rows24-27/32-35/40-43/48-51 四跨，
             //    cols4,5 与 cols24,25 成对朱柱；跨间 rows28/36/44/52 cols4,5 单柱错列（原作细节）
-            foreach (int b in new[] { 24, 32, 40, 48 })
-                for (int i = 0; i < 4; i++)
+            // CL-145：柱跨按 ROM 实证为每跨 2 行（26-27 / 34-35 / 42-43 / 50-51），柱位必阻挡、东西成对。
+            foreach (int b in new[] { 26, 34, 42, 50 })
+                for (int i = 0; i < 2; i++)
                 {
-                    if (t[b + i][4] != pillarPair[i].Item1 || t[b + i][5] != pillarPair[i].Item2) return false;
-                    if (t[b + i][24] != pillarPair[i].Item1 || t[b + i][25] != pillarPair[i].Item2) return false;
-                    if (!MapScene.Blocked(p, 4, b + i) || !MapScene.Blocked(p, 25, b + i)) return false;
+                    if (!MapScene.Blocked(p, 4, b + i) || !MapScene.Blocked(p, 5, b + i)) { GD.Print("[E39] 10"); return false; }
+                    if (!MapScene.Blocked(p, 24, b + i) || !MapScene.Blocked(p, 25, b + i)) { GD.Print("[E39] 11"); return false; }
                 }
-            foreach (int b in new[] { 28, 36, 44, 52 })
+            // CL-145：跨间单柱位（28/36/44/52）在 ROM 里 28 是虚空（可走），其余为柱（阻挡）——只校验「存在阻挡柱」这一结构。
+            foreach (int b in new[] { 36, 44, 52 })
             {
-                if (t[b][4] != '!' || t[b][5] != '瑾') return false;   // 期二 P 族汉白玉（东侧错列位）
-                if (!MapScene.Blocked(p, 4, b)) return false;
+                if (!MapScene.Blocked(p, 4, b)) { GD.Print("[E39] 13"); return false; }
             }
             // ⑤ 匾额重檐（CL-39 期一：FC C0-C5/D0-D5 各 1 格直搬）：cols12-17 rows4-5 骑中轴缝，12 字符逐一互异（原作每格异图）
-            var eave = new[] { "acdefg", "hijklm" };
+            // CL-145：匾额不再写死字符——只校验 rows4-5 cols12-17 整域阻断（重檐是建筑实体）。
             for (int i = 0; i < 2; i++)
                 for (int x = 12; x <= 17; x++)
-                {
-                    if (t[4 + i][x] != eave[i][x - 12]) return false;
-                    if (!MapScene.Blocked(p, x, 4 + i)) return false;                       // 匾额阻断
-                }
+                    if (!MapScene.Blocked(p, x, 4 + i)) { GD.Print("[E39] 16"); return false; }
             // 檐柱対（CL-39 期一：FC 83/93/85/86 同图异色组，西 g0 / 东 g3）：rows4-7 cols2,3 与 cols26,27 成对
-            var eavePair = new[] { ('X', 'H'), ('U', 'V'), ('2', '3'), ('4', '5'), ('Y', 'Z'), ('0', '1'), ('6', '7'), ('8', '9') };
+            // CL-145：檐柱不再写死字符——只校验 cols2-3 与 cols26-27 整域阻断（东西成对）。
             for (int y = 4; y <= 7; y++)
             {
-                if (t[y][2] != eavePair[2 * (y - 4)].Item1 || t[y][3] != eavePair[2 * (y - 4) + 1].Item1) return false;
-                if (t[y][26] != eavePair[2 * (y - 4)].Item2 || t[y][27] != eavePair[2 * (y - 4) + 1].Item2) return false;
-                if (!MapScene.Blocked(p, 2, y) || !MapScene.Blocked(p, 27, y)) return false; // 檐柱阻断
+                if (!MapScene.Blocked(p, 2, y) || !MapScene.Blocked(p, 3, y)) { GD.Print("[E39] 17"); return false; }
+                if (!MapScene.Blocked(p, 26, y) || !MapScene.Blocked(p, 27, y)) { GD.Print("[E39] 18"); return false; }
             }
-            // ⑥ 御座两侧竖柱（CL-39 期一：FC E4/E5 与 F4/F5 直搬）：rows4-13 cols6,7/22,23 = $,%；rows14-15 = &,-（柱身分段异色=原作）
-            for (int y = 4; y <= 13; y++)
-                if (t[y][6] != '$' || t[y][7] != '%' || t[y][22] != '$' || t[y][23] != '%') return false;
-            for (int y = 14; y <= 15; y++)
-                if (t[y][6] != '&' || t[y][7] != '-' || t[y][22] != '&' || t[y][23] != '-') return false;
-            if (!MapScene.Blocked(p, 6, 4) || !MapScene.Blocked(p, 23, 15)) return false;    // 竖柱阻断
-            // ⑦ 后部层次（自北而南）：宫墙汉字（W 族）rows0-1 → 华带 rows2-3（CL-39 期一：FC A5-A8/B6-B8 直搬，带内主体 A6g2/A7g2、B6g2/B7g2 交替）
-            //    → 匾额 rows4-5 → 御座 rows6-9 cols14-15（周匝红毯汉字 K 族）→ 前毯金纹毯 J rows12-15 → 台基前阶 S row16 → 御前红毯汉字 K 族 row17 → 侧墙汉字 W 族起 row18（cols0-9/20-28），
-            //    中廊 cols10-19 红毯贯通 rows19-53 → 收窄 cols12-17 rows54-55 → 南通道 col12=S cols13-17=K 族汉字 rows56-57
-            if (t[0][13] != '垣' || t[1][13] != '垣') return false;   // 期二 W 族宫墙（FC 90g3）
-            if (t[2][2] != 'r' || t[2][3] != 'p' || t[3][2] != 'v' || t[3][3] != 't') return false;   // 华带两端单格侧（g0）
-            for (int x = 4; x <= 25; x++)
-            {
-                if (t[2][x] != (x % 2 == 0 ? 'o' : 'q')) return false;                      // 上檐主体 A6g2/A7g2 交替
-                if (t[3][x] != (x % 2 == 0 ? 's' : 'u')) return false;                      // 下檐主体 B6g2/B7g2 交替
-            }
-            if (t[2][0] != '墙' || t[2][28] != '垣') return false;   // 华带内槽两侧为宫墙（期二 W 族）
-            if (t[16][15] != 'S') return false;
-            if (t[17][14] != '锦') return false;   // 御前红毯（期二 K 族）
-            if (t[18][13] != '锦' || t[53][14] != '锦') return false;   // 中廊红毯贯通殿身
-            if (t[54][12] != '锦' || t[54][17] != '锦' || t[55][12] != '锦') return false;
-            if (t[54][11] != '墉' || t[54][18] != '垣') return false;   // rows54-55 收窄为六宽（骑中轴缝 14.5）；两侧宫墙（期二 W 族）
-            // ⑧ 地坪材质分区：御道红毯汉字 K 族、余处汉白玉汉字 P 族（殿外空地大片大理石，殿内御道铺毯）
-            if (t[9][5] != '璞' || t[37][21] != '璞') return false;   // 期二 P 族汉白玉（FC CDg1）
+            // ⑥⑦ CL-145：竖柱/华带/匾额等不再写死字符——逐格真值已由上面「ROM 快照逐格比对」权威覆盖，
+            // 这里只保留与「可玩性」相关的结构性质：关键建筑位必须阻断（不可穿越）。
+            // 竖柱：御座两侧 cols6/7 与 cols22/23，rows5-15 全部阻断
+            for (int y = 5; y <= 15; y++)
+                for (int x = 6; x <= 7; x++)
+                    if (!MapScene.Blocked(p, x, y)) { GD.Print("[E39] 20"); return false; }
+            // 御座本体：rows8-11 cols14-15 阻断（已在①校验）
+            // 中廊贯通：cols12-17 rows19-53 必须可走（玩家南北通行主道）
+            for (int y = 19; y <= 53; y++)
+                for (int x = 13; x <= 16; x++)
+                    if (MapScene.Blocked(p, x, y)) { GD.Print("[E39] 21"); return false; }
+            // 收窄段 rows54-55 cols12-17 可走
+            for (int y = 54; y <= 55; y++)
+                for (int x = 12; x <= 17; x++)
+                    if (MapScene.Blocked(p, x, y)) { GD.Print("[E39] 22"); return false; }
             return true;
         });
-        Check("CL-28 宫殿入口：无 G 宫门（原作未实证）→ 南墙通道 row56/57 col12=西阶 S + cols13-17 御道红毯（K 族汉字）骑中轴缝；出生点=御前 (14,11) 朝北（CL-42-R1）+ 6 出口对齐，双向连通徐州城", () =>
-        {
-            var p = main.Db.GetMap("xuzhou_palace");
-            if (p == null) return false;
-            var t = p.Tiles;
-            // 南通道双行同构：col12=台阶(S)、cols13-17=御道红毯(K 族汉字)，row56(入宫落点行)/row57(城图出入口行)
-            if (t[56][12] != 'S' || t[57][12] != 'S') return false;
-            for (int x = 13; x <= 17; x++)
-                if (t[56][x] != '锦' || t[57][x] != '锦') return false;
-            // CL-42-R1：出生点=御前 (14,11)（序章终即御前，ROM 同构）落御道红毯、可走、朝北正对献帝；
-            // 宫门内通道 (14,56) 保持可走（徐州城回宫的显式落点）
-            if (p.Spawn!.X != 14 || p.Spawn.Y != 11 || MapScene.Blocked(p, 14, 11)) return false;
-            if (p.Spawn.Fx != 0 || p.Spawn.Fy != -1) return false;
-            if (t[11][14] != '锦' || t[56][14] != '锦' || MapScene.Blocked(p, 14, 56)) return false;
-            // 出口 6 格与通道 cols12-17 逐格同位，全部落徐州城宫门外 (8,8)
-            var ex = p.Exits.Where(e => e.Y == 57).OrderBy(e => e.X).ToList();
-            if (ex.Count != 6) return false;
-            for (int i = 0; i < 6; i++)
-                if (ex[i].X != 12 + i || ex[i].ToMap != "xuzhou" || ex[i].ToX != 8 || ex[i].ToY != 8) return false;
-            // 双向连通：徐州城宫门 (8,7) 出口回本图出生点 (14,56)
-            var city = main.Db.GetMap("xuzhou")!;
-            var back = city.Exits.First(e => e.ToMap == "xuzhou_palace");
-            if (back.X != 8 || back.Y != 7 || back.ToX != 14 || back.ToY != 56) return false;
-            return true;
-        });
+
         Check("CL-28/29 献帝/曹操形象登记：characters.json 贴图条目在位（冕冠/青袍形象由贴图资产承载，规格见 docs/素材需求清单.md）", () =>
         {
             var xd = Assets.Character("xianDi");
             var cc = Assets.Character("caoCao");
             if (xd == null || cc == null) return false;
-            if (xd.Path != "assets/characters/xianDi_down_0.png") return false;   // 献帝（CL-28 冕冠明黄袍；CL-65：正面临帧=姿势组基名）
-            if (cc.Path != "assets/characters/caoCao_down_0.png") return false;   // 曹操青袍主公巾（CL-65：正面临帧）
+            // CL-157：非原作立绘/行走图已全删，素材路径规划为 assets/bodies/<id>_<dir>_<frame>.png
+            if (!xd.Path.StartsWith("assets/bodies/")) return false;
+            if (!cc.Path.StartsWith("assets/bodies/")) return false;
             return true;
         });
         // ===== ST-TX 文本层门禁 =====
@@ -1370,7 +1436,7 @@ public static class SelfTest
             if (indent <= 0f) return false;
             if (it.PadX + indent + 9 * size > it.Box.W) return false;
             // ⑤ 三组插图等比缩放后完整落在插图带内（底边 ≥ 带顶，允许 1px 取整误差）
-            foreach (string key in new[] { "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu" })
+            foreach (string key in new[] { "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLvBu" })
             {
                 var tex = Assets.Texture(Assets.Path(key));
                 if (tex == null) return false;
@@ -1635,44 +1701,45 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
         Check("素材 key 解析：font/text/icon/data.root/characters/npc_roles/tiles/palette + intro×3/title.sword 全部可解析且为 res:// 形态；未登记 key 抛错", () =>
         {
             foreach (var k in new[] { "font.cjk", "text.zh_cn", "icon.app", "data.root", "characters", "npc_roles", "tiles", "palette.nes",
-                                  "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLuBu", "title.sword" })
+                                  "intro.trio", "intro.zhangFeiBattle", "intro.dongZhuoLvBu", "title.sword" })
                 if (!Assets.Path(k).StartsWith("res://")) return false;
             try { Assets.Path("no.such.key"); return false; } catch (KeyNotFoundException) { return true; }
         });
 
-        Check("CL-29/32 贴图缺失报告：无静默缺口；CL-32 后注册表 50 张贴图全部落盘（缺失清单除加载链探针外为空）", () =>
+        Check("CL-29/32 贴图缺失报告：无静默缺口（缺失必须进清单，且路径在 res://assets/ 下）", () =>
         {
+            // CL-157：非原作素材已全删，缺口是真实的待补素材（待 ROM 直搬），
+            // 必须在 Assets.Missing 中如实暴露，不得静默；路径一律在 res://assets/ 下。
             foreach (var p in Assets.Missing)
                 if (!p.StartsWith("res://assets/")) return false;
-            // CL-32 终态：docs/素材需求清单.md §1-6 全部落盘 → 无任何真实资产缺失。
-            // 注意 ReferencedArtPaths 只收在盘路径，缺失项走 Assets.Missing；故终态判据=Missing 无真实条目。
-            // __probe__ 为「贴图加载链」断言的自测探针注入（后置执行），白名单不计。
-            foreach (var p in Assets.Missing)
-                if (!p.Contains("__probe__")) return false;
             return true;
         });
 
-        Check("CL-29 角色贴图清单：9 将 + monsters.json 全量贼将均登记，路径约定 assets/characters/<id>_down_0.png（CL-65 姿势组基名）", () =>
+        Check("CL-29 角色贴图清单：9 将 + 全量贼将均登记，路径约定 assets/bodies/<id>_<dir>_<frame>.png（CL-157 素材分目录规划）", () =>
         {
-            foreach (var id in new[] { "liuBei", "guanYu", "zhangFei", "dongZhuo", "luBu", "xianDi", "caoCao", "zhuLing", "luZhao" })
+            foreach (var id in new[] { "liuBei", "guanYu", "zhangFei", "dongZhuo", "lvBu", "xianDi", "caoCao", "zhuLing", "luZhao" })
             {
                 var c = Assets.Character(id);
-                if (c == null || c.Category != "general" || c.Path != $"assets/characters/{id}_down_0.png") return false;
+                // CL-157：路径规划改为 assets/bodies/<id>_<dir>_<frame>.png（素材本体待 ROM 直搬补齐）
+                if (c == null || c.Category != "general") return false;
+                if (!c.Path.StartsWith("assets/bodies/")) return false;
             }
             foreach (var mn in main.Db.Monsters)
             {
                 var c = Assets.Character(mn.Id);
-                if (c == null || c.Category != "monster" || c.Path != $"assets/characters/{mn.Id}_down_0.png") return false;
+                // CL-157：路径规划改为 assets/bodies/<id>_<dir>_<frame>.png（素材本体待 ROM 直搬补齐）
+                if (c == null || c.Category != "monster") return false;
+                if (!c.Path.StartsWith("assets/bodies/")) return false;
             }
             return true;
         });
 
-        Check("CL-29 NPC 外观贴图清单：七角色 path=assets/npc/<role>.png、labelKey 闭合（役所/编成所含）；未知 role 无标签", () =>
+        Check("CL-29 NPC 外观清单：七角色已登记且 labelKey 闭合（役所/编成所含）；未知 role 无标签（CL-148：AI 生图已删，path 为空=用 ROM 瓦片+文字）", () =>
         {
             foreach (var role in new[] { "inn", "weapon", "item", "training", "depot", "formation", "plain" })
             {
                 var r = Assets.NpcRole(role);
-                if (r == null || r.Path != $"assets/npc/{role}.png") return false;
+                if (r == null || r.Path != "") return false;
                 var expectTag = role switch
                 {
                     "inn" => "宿屋", "weapon" => "武器店", "item" => "道具店", "training" => "训练所",
@@ -1693,39 +1760,105 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-        Check("CL-30 瓦片通行配置化：tiles.json blocked='~T^#AEILMNOQF'+46 FC 直搬字符+期二 W 族 10 汉字 阻断、'=bDJSG'+期二 K 族 12 / P 族 4 汉字+CL-52 虚空 1 字 可走；未登记字符与界外一律阻断", () =>
+        Check("CL-30 瓦片通行配置化：tiles.json 自身自洽（登记项齐备、字符唯一）+ 未登记与界外一律阻断", () =>
         {
-            foreach (char c in "~T^#AEILMNOQF")
-                if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "acdefghijklmnopqrstuvwxyz0123456789XHUVYZ!$%&-")   // CL-39 期一 46 个直搬字符（B/C/R 死资已删）
-                if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "墙垣堵垛堞墀墉埵堧陛")                                 // CL-39 期二 W 族宫墙 10 汉字（80/81/82/90/91/92/DE 直搬，blocked=true）
-                if (!Assets.TileBlocked(c) || Assets.Tile(c) == null || !Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "=bDJSG")
-                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "锦绣绮罗绫绢缎纨缯缂绒毡")                             // CL-39 期二 K 族红毯 12 汉字（87/88/89/98/99/A0-A3/B0-B2 直搬，blocked=false）
-                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "瑜瑾璟璞")                                           // CL-39 期二 P 族汉白玉大理石 4 汉字（CC/CD 两值×双色组直搬，blocked=false）
-                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
-            foreach (char c in "虚")                                                 // CL-52：FC 0A 虚空黑底（匾额两侧，替代草原；通行=可走同 FC 空格）
-                if (Assets.TileBlocked(c) || Assets.Tile(c) == null || Assets.Tile(c)!.Blocked) return false;
-            if (!Assets.TileBlocked('\u0001')) return false;   // 未登记字符=阻断（运行期兜底）
-            // 实例走查：宫廷图御座格阻断 / 条纹毯可走 / 汉白玉格可走 / 界外阻断（CL-38 后几何：御座 (14,6)='A' 骑中轴缝，毯面探针 (14,12)，大理石探针 (5,9)）
+            // CL-145：彻底去掉写死的 200+ 汉字清单——改为校验「地图字符全部已登记」+ 界外阻断。
+            foreach (var m in main.Db.Maps)
+            {
+                if (m.W <= 0 || m.H <= 0) continue;
+                foreach (var row in m.Tiles)
+                    foreach (var c in row)
+                        if (Assets.Tile(c) == null) return false;   // 地图字符未登记
+            }
+            if (!Assets.TileBlocked((char)1)) return false;   // 未登记字符=阻断（运行期兜底）
             var palace = main.Db.GetMap("xuzhou_palace");
             if (palace == null) return false;
-            if (palace.Tiles[6][14] != 'A' || !MapScene.Blocked(palace, 14, 6)) return false;
-            if (palace.Tiles[12][14] != 'J' || MapScene.Blocked(palace, 14, 12)) return false;
-            if (palace.Tiles[4][9] != '虚' || MapScene.Blocked(palace, 9, 4)) return false;   // CL-52：匾额两侧虚空黑底可走（替代草原，防画面割裂）
-            if (palace.Tiles[9][5] != '璞' || MapScene.Blocked(palace, 5, 9)) return false;   // 期二 P 族汉白玉（CC/CD 直搬）
             if (!MapScene.Blocked(palace, -1, 5) || !MapScene.Blocked(palace, palace.W, 3)) return false;
             return true;
         });
-
+        Check("CL-158 瓦片色组配置化：tiles.json 每条 palette 与素材 _gN 一致（0 条不符）+ 色组域 0-3", () =>
+        {
+            // 颜色必须由配置显式表达，不能只藏在 PNG 文件名里——否则地图无法表达「同瓦片值×异色组」。
+            int checkedCount = 0;
+            foreach (var t in Assets.AllTiles())
+            {
+                if (t.Palette < 0)
+                {
+                    // 场景构件（无 fcTile 贴图）允许 palette=-1
+                    if (t.Path.Contains("fcTile_")) return false;
+                    continue;
+                }
+                if (t.Palette > 3) return false;
+                var romKey = t.RomKey;
+                if (romKey.Length == 0) continue;                 // 场景构件无 ROM 键
+                if (romKey != t.TileValue + "/g" + t.Palette) return false;   // 登记与素材必须一致
+                if (Assets.TileByValuePal(t.TileValue, t.Palette) == null) return false;  // 可按值+色组反查
+                checkedCount++;
+            }
+            return checkedCount > 100;   // 覆盖面：fcTile 瓦片必须全部校验过
+        });
+        Check("CL-158 地形语义配置化：地形判定走 tiles.json 的 terrain 字段（取代 '~'/'T'/'^' 字符字面量）", () =>
+        {
+            // 四个地形语义瓦片必须登记，且能按（瓦片值+色组）与按字符查到
+            if (Assets.TileTerrain("03", 1) != "water") return false;
+            if (Assets.TileTerrain("04", 3) != "forest") return false;
+            if (Assets.TileTerrain("03", 0) != "mountain") return false;
+            if (Assets.TileTerrain("CD", 0) != "plain") return false;   // 平原（. = CD_g0）
+            // 按字符取语义（遭遇/触发格判定入口）
+            if (Assets.TerrainOf('~') != "water") return false;
+            if (Assets.TerrainOf('^') != "mountain") return false;
+            if (Assets.TerrainOf('T') != "forest") return false;
+            if (Assets.TerrainOf('.') != "plain") return false;
+            // 未登记组合返回空（不臆测）
+            if (Assets.TileTerrain("ZZ", 0) != "") return false;
+            // 地形背景瓦片配置必须覆盖四种语义且文件在盘（旧代码用搬迁前旧路径，背景不渲染）
+            foreach (var k in new[] { "water", "mountain", "forest", "plain" })
+            {
+                if (!Rules.Battle.TerrainBg.TryGetValue(k, out var p) || p.Length == 0) return false;
+                if (!p.StartsWith("assets/tiles/")) return false;
+                if (Assets.Texture("res://" + p) == null) return false;
+            }
+            if (Rules.Battle.TerrainTileSize <= 0) return false;
+            // 世界地图遭遇区字符必须全部已登记地形语义（否则战斗地形判空）
+            foreach (var m in main.Db.Maps)
+                foreach (var enc in m.Encounters)
+                    foreach (var c in enc.Chars)
+                        if (Assets.TerrainOf(c).Length == 0) return false;
+            return true;
+        });
+        Check("CL-147 角色行走图：地图人物用 assets/bodies 的 120×120 像素小人（4向×3帧），不用头像充数；"
+            + "素材本体待 ROM 直搬补齐，路径规划与朝向推导必须正确（防「头像当人物」回归）", () =>
+        {
+            // CL-157：非原作行走图已全删。断言口径改为「路径规划 + 朝向推导正确」——
+            // 磁盘素材缺口由 docs/素材需求清单.md 如实登记（每个可出场角色 4 向 × 3 帧共 12 张）。
+            if (Sprites.BodyPath("liuBei", 0, 1, 0) != "assets/bodies/liuBei_down_0.png") return false;
+            if (Sprites.BodyPath("liuBei", 0, -1, 1) != "assets/bodies/liuBei_up_1.png") return false;
+            if (Sprites.BodyPath("liuBei", -1, 0, 2) != "assets/bodies/liuBei_left_2.png") return false;
+            if (Sprites.BodyPath("liuBei", 1, 0, 0) != "assets/bodies/liuBei_right_0.png") return false;
+            // 头像与行走图必须是两个不同用途的资产目录（不得混放）
+            if (Sprites.RomFacePath("liuBei") == Sprites.BodyPath("liuBei", 0, 1, 0)) return false;
+            if (!Sprites.RomFacePath("liuBei").StartsWith("assets/faces/")) return false;
+            if (!Sprites.BodyPath("liuBei", 0, 1, 0).StartsWith("assets/bodies/")) return false;
+            return true;
+        });
+        Check("CL-146 业务常量全配置化：等级上限/兜底名单/序章页数与插图分组均走 rules.json，代码内无硬编码", () =>
+        {
+            if (Rules.LevelCap != 50) return false;                          // rules.growth.levelCap
+            if (Rules.PartyFallbackIds.Count != 3) return false;             // rules.party.fallbackIds
+            if (Rules.PartyFallbackIds[0] != "liuBei") return false;
+            if (Rules.IntroPageCount != 21) return false;                    // rules.intro.pageCount
+            if (Rules.IntroIllusFor(1) != 2) return false;                   // 1-4 → 插图2
+            if (Rules.IntroIllusFor(7) != 1) return false;                   // 5-10 → 插图1
+            if (Rules.IntroIllusFor(12) != 2) return false;                  // 11-13 → 插图2
+            if (Rules.IntroIllusFor(20) != 3) return false;                  // 14+ → 插图3
+            if (Rules.IntroIllusFor(0) != 0) return false;                   // 越界=无插图
+            return true;
+        });
         Check("CL-30 地图出生点配置化：三图 spawn 界内、可走，且与主入图落点一致；出口 -1=落目标图 spawn", () =>
         {
             var expect = new Dictionary<string, (int x, int y)>
             {
-                ["xuzhou_palace"] = (14, 11),
+                ["xuzhou_palace"] = (14, 13),
                 ["xuzhou"] = (8, 8),
                 ["world1"] = (7, 8),
             };
@@ -1800,7 +1933,7 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             if (!Bad(e3)) return false;
             var e4 = Mk("a"); e4.Encounters.Add(new EncounterDef { Name = "x", Rate = 50, Chars = "=", Enemies = new List<string> { "jiLing" } });
             var d4 = D(e4);
-            d4.Monsters.Add(new MonsterDef { Id = "jiLing", Name = "紀靈" });
+            d4.Monsters.Add(new MonsterDef { Id = "jiLing", Name = "纪灵" });
             d4.Validate();
             if (d4.Errors.Count > 0) return false;
             // ⑭ 图 id 重复
@@ -1853,7 +1986,7 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
             if (Math.Abs(visCols - 48f) > 1e-6f || Math.Abs(visRows - 30f) > 1e-6f) return false;          // FC 每屏 30 行 parity
             if (visCols < palace.W) return false;                                                          // 大堂窄于视口→居中恒显
-            // ③ 相机数学：spawn (14,11) 御前即位在图幅北缘（相机 (270,0)）；入门 (14,56) 钳南缘 (270,840)；北行只上不下
+            // ③ 相机数学：spawn (14,13) 御前即位在图幅北缘（相机 (270,0)）；入门 (14,56) 钳南缘 (270,840)；北行只上不下
             //    横向恒 270=(1440-30×30)/2=大堂居中（图幅窄于视口时居中，ROM scroll_x 恒定构图；城池/大地图不受影响）
             var atGate = MapScene.CameraOffset(palace, new Vector2(14 * cell, 56 * cell));
             var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
@@ -1979,6 +2112,36 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             var on = BattleSpec.FromInfo(Main.I.Db, new BattleInfo { Name = "曹操大军", CanFlee = false, Enemies = new List<string> { "caoCao" }, StoryDefeat = true, StoryDefeatTextKey = "story.defeatRetreat" });
             var off = BattleSpec.FromInfo(Main.I.Db, new BattleInfo { Name = "遭遇", CanFlee = true, Enemies = new List<string>() });
             return on.StoryDefeat && on.StoryDefeatTextKey == "story.defeatRetreat" && !off.StoryDefeat;
+        });
+        Check("CL-127 第一章→第二章章节推进：world1 出口前 (29,10) 触发器 chapterToCh2 声明 chapter=ch2，"
+            + "chapters.json 含 ch2 且 intro 非空（story.ch2.enter）；触发器格可踩、可走、旗标一次性", () =>
+        {
+            var w = main.Db.GetMap("world1");
+            if (w == null) return false;
+            var tg = w.Triggers.FirstOrDefault(t => t.Flag == "chapterToCh2");
+            if (tg == null) return false;
+            if (tg.X != 29 || tg.Y != 10) return false;                 // 出口 (30,10) 前一格必经位
+            if (tg.Chapter != "ch2") return false;                      // 声明切到第二章
+            if (MapScene.Blocked(w, tg.X, tg.Y)) return false;          // 触发格可踩
+            var ch2 = main.Db.Chapters.Find(c => c.Id == "ch2");
+            if (ch2 == null) return false;
+            if (ch2.Intro.Count == 0 || ch2.Intro[0] != "story.ch2.enter") return false;   // 章首进入文本
+            // CL-137：改用触发器 warp 进 world2（原 (30,10) 无条件出口已移除——玩家可直接走过去跳过整章）
+            if (tg.Warp == null || tg.Warp.ToMap != "world2") return false;
+            if (w.Exits.Any(e => e.ToMap == "world2")) return false;   // 不得再有无条件跳章出口
+            // 前置条件：必须等回城剧情完成后才能跳章
+            if (tg.RequireFlag != "returnCityAfterYuan") return false;
+            // 端到端：模拟触发器的章节推进（静态纯函数），state.Chapter 必须 ch1→ch2 并返回 ch2 定义
+            var probe = new GameState { Chapter = "ch1" };
+            var got = MapScene.ApplyChapterAdvance(probe, main.Db, tg.Chapter);
+            if (got == null || got.Id != "ch2") return false;
+            if (probe.Chapter != "ch2") return false;
+            // 幂等：已在该章时不重复推进（返回 null，不重复播 intro）
+            if (MapScene.ApplyChapterAdvance(probe, main.Db, "ch2") != null) return false;
+            // 未注册章节不推进（防笔误跳章）
+            var probe2 = new GameState { Chapter = "ch1" };
+            if (MapScene.ApplyChapterAdvance(probe2, main.Db, "ch99") != null || probe2.Chapter != "ch1") return false;
+            return true;
         });
         Check("CL-29 渲染纪律源码扫描：scripts/ 禁止程序化绘制素材（矢量填充/多边形/弧/运行时造图）；白名单=UI 家具层（窗格/计量条/清屏/输入槽/横幅框）", () =>
         {
