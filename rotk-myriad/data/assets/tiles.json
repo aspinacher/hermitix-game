@@ -1571,7 +1571,7 @@
   "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_CC_g1.png",
   "group": "P",
-  "blocked": true,
+  "blocked": false,
   "palette": 1,
   "tileValue": "CC",
   "terrain": ""
@@ -1581,7 +1581,7 @@
   "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_CD_g1.png",
   "group": "P",
-  "blocked": true,
+  "blocked": false,
   "palette": 1,
   "tileValue": "CD",
   "terrain": ""
@@ -1591,7 +1591,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_87_g0.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "87",
   "terrain": ""
@@ -1601,7 +1601,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_88_g2.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 2,
   "tileValue": "88",
   "terrain": ""
@@ -1611,7 +1611,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_98_g2.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 2,
   "tileValue": "98",
   "terrain": ""
@@ -1621,7 +1621,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_99_g2.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 2,
   "tileValue": "99",
   "terrain": ""
@@ -1630,7 +1630,7 @@
   "tile": "㐇",
   "name": "FC直搬·土路·瓦片CB(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_CB_g0.png",
-  "blocked": true,
+  "blocked": false,
   "group": "CB",
   "palette": 0,
   "tileValue": "CB",
@@ -1651,7 +1651,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_B0_g0.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "B0",
   "terrain": ""
@@ -1671,7 +1671,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_A0_g0.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "A0",
   "terrain": ""
@@ -1681,7 +1681,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_A2_g0.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "A2",
   "terrain": ""
@@ -1691,7 +1691,7 @@
   "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_B2_g0.png",
   "group": "K",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "B2",
   "terrain": ""
@@ -1701,7 +1701,7 @@
   "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)·通行别名(blocked=阻断)",
   "path": "assets/tiles/fc/fcTile_CC_g0.png",
   "group": "P",
-  "blocked": true,
+  "blocked": false,
   "palette": 0,
   "tileValue": "CC",
   "terrain": ""
@@ -2954,6 +2954,126 @@
   "group": "7B",
   "palette": 0,
   "tileValue": "7B",
+  "terrain": ""
+ },
+ {
+  "tile": "㒠",
+  "name": "FC直搬·瓦片34(色组g3)",
+  "path": "assets/tiles/fc/fcTile_34_g3.png",
+  "blocked": false,
+  "group": "34",
+  "palette": 3,
+  "tileValue": "34",
+  "terrain": ""
+ },
+ {
+  "tile": "㒡",
+  "name": "FC直搬·瓦片36(色组g3)",
+  "path": "assets/tiles/fc/fcTile_36_g3.png",
+  "blocked": false,
+  "group": "36",
+  "palette": 3,
+  "tileValue": "36",
+  "terrain": ""
+ },
+ {
+  "tile": "㒢",
+  "name": "FC直搬·瓦片38(色组g3)",
+  "path": "assets/tiles/fc/fcTile_38_g3.png",
+  "blocked": false,
+  "group": "38",
+  "palette": 3,
+  "tileValue": "38",
+  "terrain": ""
+ },
+ {
+  "tile": "㒣",
+  "name": "FC直搬·瓦片3A(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3A_g3.png",
+  "blocked": false,
+  "group": "3A",
+  "palette": 3,
+  "tileValue": "3A",
+  "terrain": ""
+ },
+ {
+  "tile": "㒤",
+  "name": "FC直搬·瓦片3C(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3C_g3.png",
+  "blocked": false,
+  "group": "3C",
+  "palette": 3,
+  "tileValue": "3C",
+  "terrain": ""
+ },
+ {
+  "tile": "㒥",
+  "name": "FC直搬·瓦片3E(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3E_g3.png",
+  "blocked": false,
+  "group": "3E",
+  "palette": 3,
+  "tileValue": "3E",
+  "terrain": ""
+ },
+ {
+  "tile": "㒦",
+  "name": "FC直搬·瓦片35(色组g3)",
+  "path": "assets/tiles/fc/fcTile_35_g3.png",
+  "blocked": false,
+  "group": "35",
+  "palette": 3,
+  "tileValue": "35",
+  "terrain": ""
+ },
+ {
+  "tile": "㒧",
+  "name": "FC直搬·瓦片37(色组g3)",
+  "path": "assets/tiles/fc/fcTile_37_g3.png",
+  "blocked": false,
+  "group": "37",
+  "palette": 3,
+  "tileValue": "37",
+  "terrain": ""
+ },
+ {
+  "tile": "㒨",
+  "name": "FC直搬·瓦片39(色组g3)",
+  "path": "assets/tiles/fc/fcTile_39_g3.png",
+  "blocked": false,
+  "group": "39",
+  "palette": 3,
+  "tileValue": "39",
+  "terrain": ""
+ },
+ {
+  "tile": "㒩",
+  "name": "FC直搬·瓦片3B(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3B_g3.png",
+  "blocked": false,
+  "group": "3B",
+  "palette": 3,
+  "tileValue": "3B",
+  "terrain": ""
+ },
+ {
+  "tile": "㒪",
+  "name": "FC直搬·瓦片3D(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3D_g3.png",
+  "blocked": false,
+  "group": "3D",
+  "palette": 3,
+  "tileValue": "3D",
+  "terrain": ""
+ },
+ {
+  "tile": "㒫",
+  "name": "FC直搬·瓦片3F(色组g3)",
+  "path": "assets/tiles/fc/fcTile_3F_g3.png",
+  "blocked": false,
+  "group": "3F",
+  "palette": 3,
+  "tileValue": "3F",
   "terrain": ""
  }
 ]
