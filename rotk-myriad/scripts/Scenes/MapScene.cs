@@ -33,7 +33,17 @@ public partial class MapScene : Node2D
     private float _cell;          // CL-34 有效格边长 = Cell × view.zoom
     private float _zoom;          // CL-34 视野缩放倍率（地图 view.zoom，未配置=1.0）
     private float _zoomHint;      // CL-41 视野调整瞬显剩余秒（>0 时绘制当前倍率）
-    private float _zoomHold;      // CL-41 按住连续调整的重复计时（≤0 时可再调）
+    private float _zoomHold; 
+
+    // CL-207 跑入演出状态（null=无演出进行中）
+    private RunInDef? _runIn;
+    private Vector2 _runInPx;        // 当前像素位置（格坐标）
+    private Vector2 _runInFrom;      // 起点（格）
+    private Vector2 _runInTo;        // 终点（格）
+    private float _runInT;           // 进度 0..1
+    private bool _runInActive;
+    private bool _runInDone;         // 已演完（到达终点、等待后续对白）
+     // CL-41 按住连续调整的重复计时（≤0 时可再调）
 
     public override void _Ready()
     {
@@ -120,7 +130,9 @@ public partial class MapScene : Node2D
     {
         _anim += (float)delta;
         QueueRedraw();
-        if (Main.I.Ui.IsBlocked) return;
+        if (Main.I.Ui.IsBlocked) { if (_runIn != null) QueueRedraw(); return; }
+        if (_runIn != null) TickRunIn((float)delta);
+
 
         // CL-41：相机视野实时调整（[ ] 拉高/降低，会话级；UI 模态时不响应）——移动中亦可调
         HandleZoomInput((float)delta);
@@ -637,6 +649,81 @@ private void Formation()
         TriggerReward(t);
     }
 
+
+    /// <summary>CL-207 跑入演出开始：记录起点终点，锁输入，播完前不响应玩家移动。</summary>
+    private void StartRunIn(TriggerDef t)
+    {
+        var r = t.RunIn!;
+        _runIn = r;
+        _runInFrom = new Vector2(r.FromX, r.FromY);
+        _runInTo = new Vector2(r.ToX, r.ToY);
+        _runInPx = _runInFrom;
+        _runInT = 0f;
+        _runInActive = true;
+        _runInDone = false;
+        // 若跑入前有对白，先播对白再跑
+        if (r.Before.Count > 0)
+        {
+            _runInActive = false;   // 对白期间暂停跑动
+            Main.I.Ui.ShowMessages(r.Before, () => { _runInActive = true; });
+        }
+    }
+
+    /// <summary>CL-207 跑入推进：每帧按 Speed 前进；到达终点后处理是否框/入队。</summary>
+    private void TickRunIn(float dt)
+    {
+        if (_runIn == null || _runInDone) return;
+        if (!_runInActive) return;
+        var dir = _runInTo - _runInFrom;
+        float len = dir.Length();
+        if (len < 0.001f) { FinishRunIn(); return; }
+        _runInT += dt * _runIn!.Speed / len;
+        if (_runInT >= 1f)
+        {
+            _runInT = 1f;
+            _runInPx = _runInTo;
+            FinishRunIn();
+            return;
+        }
+        _runInPx = _runInFrom + dir * _runInT;
+    }
+
+    /// <summary>CL-207 跑入到达终点：弹是否框（原作关羽/张飞入队均为是/否），选是则入队。</summary>
+    private void FinishRunIn()
+    {
+        _runInDone = true;
+        _runInActive = false;
+        var r = _runIn!;
+        if (!r.AskJoin)
+        {
+            foreach (var id in r.JoinIds) Main.I.State.AddGeneral(Main.I.Db, id);
+            var tail = new List<string>(r.AfterYes);
+            foreach (var id in r.JoinIds)
+                tail.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+            if (tail.Count > 0) Main.I.Ui.ShowMessages(tail);
+            _runIn = null;
+            return;
+        }
+        string title = string.IsNullOrEmpty(r.Name)
+            ? T2.T("field.joinAsk", r.Npc)
+            : T2.T("field.joinAsk", r.Name);
+        Main.I.Ui.ShowMenu(title, new List<string> { T2.T("common.yes"), T2.T("common.no") }, pick =>
+        {
+            if (pick == 0)
+            {
+                var lines = new List<string>(r.AfterYes);
+                foreach (var id in r.JoinIds)
+                {
+                    Main.I.State.AddGeneral(Main.I.Db, id);
+                    lines.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+                }
+                if (lines.Count > 0) Main.I.Ui.ShowMessages(lines);
+            }
+            else if (r.AfterNo.Count > 0) Main.I.Ui.ShowMessages(r.AfterNo);
+            _runIn = null;
+        });
+    }
+
     private void TriggerReward(TriggerDef t)
     {
         var st = Main.I.State;
@@ -653,6 +740,12 @@ private void Formation()
         {
             if (st.RemoveGeneral(id))
                 t.After.Add(T2.T("field.leaveMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+        }
+        // CL-207 跑入演出：触发器声明 runIn 时，先播演出，演出完成后再走后续对白
+        if (t.RunIn != null)
+        {
+            StartRunIn(t);
+            return;
         }
         // 章节推进（CL-127）：触发器声明 chapter 时切章，并播放新章 intro（chapters.json 的 intro 键列表）
         var advanced = ApplyChapterAdvance(st, Main.I.Db, t.Chapter);
@@ -936,6 +1029,19 @@ private void Formation()
             // 设施位置本身由地图瓦片表达（店铺/训练所是建筑），不需要头顶挂一张小图。
             string tag = Assets.RoleLabel(npc.Role);   // CL-24：标签文本键查 npc_roles.json 清单
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(_cell * 0.5f, -6f), tag, font);
+        }
+
+        // CL-207 跑入演出 NPC 绘制（跑动中或已到位都画）
+        if (_runIn != null)
+        {
+            var rp2 = new Vector2(_runInPx.X * _cell - off.X, _runInPx.Y * _cell - off.Y);
+            Sprites.GroundShadow(this, new Vector2(Mathf.Floor(rp2.X / _cell) * _cell, Mathf.Floor(rp2.Y / _cell) * _cell), _cell);
+            var rdir = _runInTo - _runInFrom;
+            int rfx = rdir.X > 0.01f ? 1 : (rdir.X < -0.01f ? -1 : 0);
+            int rfy = rdir.Y > 0.01f ? 1 : (rdir.Y < -0.01f ? -1 : 0);
+            if (rfx == 0 && rfy == 0) rfy = 1;
+            int rframe = _runInActive ? (1 + (int)(_anim * 8f) % 2) : 0;
+            Sprites.Body(this, rp2, _cell, _runIn.Npc, rfx, rfy, rframe);
         }
 
         // 玩家（CL-63：姿势组选图=当前朝向 _fx/_fy × 走路帧；走动 2 帧循环、静止站立帧）

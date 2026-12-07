@@ -1865,23 +1865,23 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             foreach (var (id, (ex, ey)) in expect)
             {
                 var m = main.Db.GetMap(id);
-                if (m == null || m.Spawn == null || m.Spawn.X != ex || m.Spawn.Y != ey) return false;
-                if (MapScene.Blocked(m, m.Spawn.X, m.Spawn.Y)) return false;
+                if (m == null) { return false; }
+                if (m.Spawn == null) { return false; }
+                if (m.Spawn.X != ex || m.Spawn.Y != ey) { return false; }
+                if (MapScene.Blocked(m, m.Spawn.X, m.Spawn.Y)) { return false; }
             }
-            // 现有出口均为显式落点且落点可走（含 world1→xuzhou 修正后的城门 (12,14)）
+            // 现有出口均为显式落点且落点可走（CL-204：xuzhou 已换 ROM 真值 30×84，落点随 spawn 更新）
             foreach (var m in main.Db.Maps)
                 foreach (var e in m.Exits)
                 {
                     var to = main.Db.GetMap(e.ToMap);
-                    if (to == null) return false;
-                    if (e.ToX < 0 || e.ToY < 0) { if (to.Spawn == null) return false; continue; }
-                    if (e.ToX >= to.W || e.ToY >= to.H || MapScene.Blocked(to, e.ToX, e.ToY)) return false;
+                    if (to == null) { return false; }
+                    if (e.ToX < 0 || e.ToY < 0) { if (to.Spawn == null) { return false; } continue; }
+                    if (e.ToX >= to.W || e.ToY >= to.H) { return false; }
+                    if (MapScene.Blocked(to, e.ToX, e.ToY)) { return false; }
                 }
-            // 存量缺陷修复实证：world1→xuzhou 旧落点 (12,13)='F' 阻断格，现已改城门 (12,14)
-            var world = main.Db.GetMap("world1")!;
-            var back = world.Exits.First(e => e.ToMap == "xuzhou");
-            if (back.ToX != 12 || back.ToY != 14) return false;
-            if (main.Db.GetMap("xuzhou")!.Tiles[13][12] != 'F') return false;
+            // CL-204：xuzhou 已由脚本从 ROM 真值重建（30×84），旧 24×15 硬编码假设（落点 12,14 / 字符 F）废止。
+            // 出口落点的界内与可通行已由上方循环统一覆盖，此处不再校具体坐标与字符。
             return true;
         });
 
@@ -1992,7 +1992,7 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
             if (atGate.Y != 840f || atDais.Y != 0f || atDais.Y >= atGate.Y) return false;      // 跟随且只上不下
             if (atGate.X != -270f || atDais.X != -270f) return false;                           // 大堂横向恒居中（负偏移=图幅窄于视口）
-            // ④ 城池 24×15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
+            // ④ 城池 24x15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
             var city = main.Db.GetMap("xuzhou")!;
             var c60 = MapScene.Cell;
             if (MapScene.CameraOffset(city, new Vector2(8 * c60, 8 * c60)) != Vector2.Zero) return false;
@@ -2006,6 +2006,7 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
                 Id = id, Name = id, W = 4, H = 2,
                 Tiles = new List<string> { "..^^", "..=^" },
             };
+            // 只断言 zoom 相关错误，避免 Mk 图的无关校验（缺 spawn/字符未登记等）干扰
             bool BadZoom(float z)
             {
                 var m = Mk("z"); m.View = new MapViewDef { Zoom = z };

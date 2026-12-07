@@ -170,6 +170,25 @@ public sealed class TriggerDef
     /// <summary>章节推进：非空时本触发器执行后把 GameState.Chapter 切到该章 id（缺省空=不推进）。
     /// 章首进入文本取 chapters.json 该章 intro（story.chX.enter），由 Main 播放。</summary>
     public string Chapter { get; set; } = "";
+    /// <summary>CL-207 跑入演出：NPC 从 fromX/fromY 跑到 toX/toY，到达后对话/是否框/入队。</summary>
+    public RunInDef? RunIn { get; set; }
+}
+
+/// <summary>CL-207 跑入演出定义：NPC 从起点跑到终点，跑完执行 follow（对话/入队/是否框）。</summary>
+public sealed class RunInDef
+{
+    public string Npc { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int FromX { get; set; }
+    public int FromY { get; set; }
+    public int ToX { get; set; }
+    public int ToY { get; set; }
+    public float Speed { get; set; } = 6f;
+    public bool AskJoin { get; set; } = true;
+    public List<string> JoinIds { get; set; } = new();
+    public List<string> Before { get; set; } = new();
+    public List<string> AfterYes { get; set; } = new();
+    public List<string> AfterNo { get; set; } = new();
 }
 
 public sealed class ChestDef

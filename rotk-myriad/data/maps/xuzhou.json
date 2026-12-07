@@ -1,203 +1,236 @@
 {
- "id": "xuzhou",
- "name": "徐州",
- "isWorld": false,
- "view": {
-  "zoom": 1
- },
- "w": 24,
- "h": 15,
- "tiles": [
-  "########################",
-  "#......................#",
-  "#.....FFFFFFFF.........#",
-  "#.....FFFFFFFF.........#",
-  "#......................#",
-  "#..FFFF....FFFF........#",
-  "#..FFFF....FFFF........#",
-  "#........DD............#",
-  "#......................#",
-  "#..FFFF....FFFF........#",
-  "#..FFFF....FFFF........#",
-  "#......................#",
-  "#...........FF.........#",
-  "#...........FF.........#",
-  "###########DD###########"
- ],
- "spawn": {
-  "x": 8,
-  "y": 8
- },
- "npcs": [
-  {
-   "x": 4,
-   "y": 4,
-   "name": "宿屋主人",
-   "role": "inn",
-   "dialog": [
-    "休息一晚只要 10 金币。"
-   ]
+  "id": "xuzhou",
+  "name": "徐州",
+  "isWorld": false,
+  "view": {
+    "zoom": 1
   },
-  {
-   "x": 14,
-   "y": 4,
-   "name": "武器店老板",
-   "role": "weapon",
-   "dialog": [
-    "挑选称手的兵器吧。"
-   ]
+  "w": 24,
+  "h": 15,
+  "tiles": [
+    "########################",
+    "#......................#",
+    "#.....FFFFFFFF.........#",
+    "#.....FFFFFFFF.........#",
+    "#......................#",
+    "#..FFFF....FFFF........#",
+    "#..FFFF....FFFF........#",
+    "#........DD............#",
+    "#......................#",
+    "#..FFFF....FFFF........#",
+    "#..FFFF....FFFF........#",
+    "#......................#",
+    "#...........FF.........#",
+    "#...........FF.........#",
+    "###########DD###########"
+  ],
+  "spawn": {
+    "x": 8,
+    "y": 8
   },
-  {
-   "x": 4,
-   "y": 9,
-   "name": "道具店大娘",
-   "role": "item",
-   "dialog": [
-    "草药伤药，应有尽有。"
-   ]
-  },
-  {
-   "x": 14,
-   "y": 9,
-   "name": "训练所教头",
-   "role": "training",
-   "dialog": [
-    "刻苦修行，方能成才。"
-   ]
-  },
-  {
-   "x": 14,
-   "y": 12,
-   "name": "史書官",
-   "role": "depot",
-   "dialog": [
-    "此处乃徐州役所，专司记录行伍见闻。"
-   ]
-  },
-  {
-   "x": 9,
-   "y": 8,
-   "name": "关羽",
-   "role": "plain",
-   "face": "guanYu",
-   "dialog": [
-    "（关羽按剑立于宫门之外。）",
-    "关羽：大哥欲出城征战，关某在此候命。"
-   ]
-  },
-  {
-   "x": 16,
-   "y": 12,
-   "name": "老兵",
-   "role": "formation",
-   "dialog": [
-    "徐州编成所",
-    "想排兵布阵|就来找我。"
-   ]
-  }
- ],
- "exits": [
-  {
-   "x": 8,
-   "y": 7,
-   "toMap": "xuzhou_palace",
-   "toX": 14,
-   "toY": 56
-  },
-  {
-   "x": 11,
-   "y": 14,
-   "toMap": "world1",
-   "toX": 7,
-   "toY": 8
-  },
-  {
-   "x": 12,
-   "y": 14,
-   "toMap": "world1",
-   "toX": 7,
-   "toY": 8
-  }
- ],
- "triggers": [
-  {
-   "x": 10,
-   "y": 8,
-   "flag": "joinGuanYu",
-   "before": [],
-   "after": [],
-   "joinIds": [
-    "guanYu"
-   ],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  },
-  {
-   "x": 12,
-   "y": 4,
-   "w": 2,
-   "h": 1,
-   "flag": "battleCheZhou",
-   "before": [
-    "story.cheZhou.before"
-   ],
-   "after": [
-    "story.cheZhou.after"
-   ],
-   "joinIds": [],
-   "giveGold": 100,
-   "giveItems": [],
-   "battle": {
-    "name": "车胄",
-    "canFlee": false,
-    "enemies": [
-     "cheZhou"
-    ]
-   },
-   "warp": null
-  },
-  {
-   "x": 12,
-   "y": 8,
-   "w": 2,
-   "h": 1,
-   "flag": "joinChenDeng",
-   "before": [
-    "story.chenDeng.join"
-   ],
-   "after": [
-    "story.chenDeng.joined"
-   ],
-   "joinIds": [
-    "chenDeng"
-   ],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  }
- ],
- "encounters": [],
- "chests": [
-  {
-   "x": 15,
-   "y": 3,
-   "gold": 90,
-   "items": [
-    "muQiang"
-   ],
-   "note": "E: 民居旁"
-  },
-  {
-   "x": 3,
-   "y": 11,
-   "gold": 110,
-   "items": [
-    "hachimaki"
-   ],
-   "note": "E"
-  }
- ]
+  "npcs": [
+    {
+      "x": 4,
+      "y": 4,
+      "name": "宿屋主人",
+      "role": "inn",
+      "dialog": [
+        "休息一晚只要 10 金币。"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "name": "武器店老板",
+      "role": "weapon",
+      "dialog": [
+        "挑选称手的兵器吧。"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "name": "道具店大娘",
+      "role": "item",
+      "dialog": [
+        "草药伤药，应有尽有。"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "name": "训练所教头",
+      "role": "training",
+      "dialog": [
+        "刻苦修行，方能成才。"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "name": "史書官",
+      "role": "depot",
+      "dialog": [
+        "此处乃徐州役所，专司记录行伍见闻。"
+      ]
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "name": "关羽",
+      "role": "plain",
+      "face": "guanYu",
+      "dialog": [
+        "（关羽按剑立于宫门之外。）",
+        "关羽：大哥欲出城征战，关某在此候命。"
+      ]
+    },
+    {
+      "x": 16,
+      "y": 12,
+      "name": "老兵",
+      "role": "formation",
+      "dialog": [
+        "徐州编成所",
+        "想排兵布阵|就来找我。"
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "x": 8,
+      "y": 7,
+      "toMap": "xuzhou_palace",
+      "toX": 14,
+      "toY": 56
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "toMap": "world1",
+      "toX": 7,
+      "toY": 8
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "toMap": "world1",
+      "toX": 7,
+      "toY": 8
+    }
+  ],
+  "triggers": [
+    {
+      "x": 10,
+      "y": 8,
+      "flag": "joinGuanYu",
+      "before": [],
+      "after": [],
+      "joinIds": [
+        "guanYu"
+      ],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "flag": "battleCheZhou",
+      "before": [
+        "story.cheZhou.before"
+      ],
+      "after": [
+        "story.cheZhou.after"
+      ],
+      "joinIds": [],
+      "giveGold": 100,
+      "giveItems": [],
+      "battle": {
+        "name": "车胄",
+        "canFlee": false,
+        "enemies": [
+          "cheZhou"
+        ]
+      },
+      "warp": null
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "w": 2,
+      "h": 1,
+      "flag": "joinChenDeng",
+      "before": [
+        "story.chenDeng.join"
+      ],
+      "after": [
+        "story.chenDeng.joined"
+      ],
+      "joinIds": [
+        "chenDeng"
+      ],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "flag": "cityZhangFeiRunIn",
+      "requireFlag": "joinGuanYu",
+      "before": [],
+      "after": [],
+      "joinIds": [],
+      "runIn": {
+        "npc": "zhangFei",
+        "name": "张飞",
+        "fromX": 21,
+        "fromY": 11,
+        "toX": 14,
+        "toY": 11,
+        "speed": 8,
+        "askJoin": true,
+        "joinIds": [
+          "zhangFei"
+        ],
+        "before": [
+          "（一员莽汉自街角大步冲来。）"
+        ],
+        "afterYes": [
+          "张飞：俺也跟哥哥去！"
+        ],
+        "afterNo": [
+          "张飞：哼，那俺在这儿等着。"
+        ]
+      }
+    }
+  ],
+  "encounters": [],
+  "chests": [
+    {
+      "x": 15,
+      "y": 3,
+      "gold": 90,
+      "items": [
+        "muQiang"
+      ],
+      "note": "E: 民居旁"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "gold": 110,
+      "items": [
+        "hachimaki"
+      ],
+      "note": "E"
+    }
+  ]
 }

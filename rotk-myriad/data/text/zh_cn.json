@@ -264,5 +264,6 @@
  "battle.tacticBreakForm": "{0} 施解陣計，敵陣型瓦解！",
  "battle.tacticFieldOnly": "{0} 需在野外面前施展（當前不可用）。",
  "battle.noEnemyFormation": "敵軍未擺陣型。",
- "battle.fleeLocked": "此戰無法逃脫！"
+ "battle.fleeLocked": "此戰無法逃脫！",
+ "field.joinAsk": "{0}想加入队伍，是否同意？"
 }

@@ -1,353 +1,353 @@
 {
- "id": "world1",
- "name": "中原大地图",
- "isWorld": true,
- "view": {
-  "zoom": 1
- },
- "w": 32,
- "h": 20,
- "tiles": [
-  "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-  "^...............^^^............^",
-  "^...########....^^^............^",
-  "^...#......#....^^^.....TTTT...^",
-  "^...#FF..FF#............TTTT...^",
-  "^...#FF..FF#============TTTT===^",
-  "^...#......#........=...TTTT...^",
-  "^...#......#........=..........^",
-  "^...###D####........=..........^",
-  "^......=....TTTT....=.^^^^.....^",
-  "^.TTTT.=....TTTT....=.^^^^.....^",
-  "^.TTTT.=....TTTT....=..........^",
-  "^.TTTT.=............=.....^^^^.^",
-  "^.TTTT.=............=.....^^^^.^",
-  "^=========================^^^^=^",
-  "^...................=.....^^^^.^",
-  "^~~~~~~~~~~~~~~~~~~~b~~~~~~~~~~^",
-  "^~~~~~~~~~~~~~~~~~~~b~~~~~~~~~~^",
-  "^..............................^",
-  "^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^"
- ],
- "spawn": {
-  "x": 7,
-  "y": 8
- },
- "npcs": [
-  {
-   "x": 7,
-   "y": 6,
-   "name": "守门兵",
-   "role": "plain",
-   "dialog": [
-    "徐州城门|出入须当心。",
-    "听说北方起了战事|袁术那小子自称仲帝。"
-   ]
+  "id": "world1",
+  "name": "中原大地图",
+  "isWorld": true,
+  "view": {
+    "zoom": 1
   },
-  {
-   "x": 14,
-   "y": 15,
-   "name": "行脚商",
-   "role": "plain",
-   "dialog": [
-    "走南闯北的|没有不知道的消息。",
-    "过了东边的桥|就能到淮南地界。"
-   ]
+  "w": 32,
+  "h": 20,
+  "tiles": [
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "^...............^^^............^",
+    "^...########....^^^............^",
+    "^...#......#....^^^.....TTTT...^",
+    "^...#FF..FF#............TTTT...^",
+    "^...#FF..FF#============TTTT===^",
+    "^...#......#........=...TTTT...^",
+    "^...#......#........=..........^",
+    "^...###D####........=..........^",
+    "^......=....TTTT....=.^^^^.....^",
+    "^.TTTT.=....TTTT....=.^^^^.....^",
+    "^.TTTT.=....TTTT....=..........^",
+    "^.TTTT.=............=.....^^^^.^",
+    "^.TTTT.=............=.....^^^^.^",
+    "^=========================^^^^=^",
+    "^...................=.....^^^^.^",
+    "^~~~~~~~~~~~~~~~~~~~b~~~~~~~~~~^",
+    "^~~~~~~~~~~~~~~~~~~~b~~~~~~~~~~^",
+    "^..............................^",
+    "^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^"
+  ],
+  "spawn": {
+    "x": 7,
+    "y": 8
   },
-  {
-   "x": 19,
-   "y": 15,
-   "name": "张飞",
-   "role": "plain",
-   "face": "zhangFei",
-   "dialog": [
-    "（张飞横矛立于桥头。）"
-   ]
-  }
- ],
- "exits": [
-  {
-   "x": 7,
-   "y": 8,
-   "toMap": "xuzhou",
-   "toX": 12,
-   "toY": 14
-  }
- ],
- "triggers": [
-  {
-   "x": 20,
-   "y": 15,
-   "flag": "joinZhangFei",
-   "before": [
-    "world.zhangFei.before"
-   ],
-   "after": [
-    "world.zhangFei.after"
-   ],
-   "joinIds": [
-    "zhangFei"
-   ],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  },
-  {
-   "x": 19,
-   "y": 18,
-   "flag": "battleJiLing",
-   "before": [
-    "world.jiLing.before1",
-    "world.jiLing.before2"
-   ],
-   "after": [
-    "world.jiLing.after1",
-    "world.jiLing.after2"
-   ],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "纪灵",
-    "canFlee": false,
-    "enemies": [
-     "jiLing"
-    ]
-   },
-   "warp": null
-  },
-  {
-   "x": 23,
-   "y": 18,
-   "flag": "battleYuanYin",
-   "before": [
-    "world.yuanArmy.before1"
-   ],
-   "after": [
-    "world.yuanArmy.after1"
-   ],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "袁胤軍",
-    "canFlee": false,
-    "enemies": [
-     "yuanYin",
-     "shanZei",
-     "shanZei"
-    ]
-   },
-   "warp": null,
-   "requireFlag": "battleJiLing"
-  },
-  {
-   "x": 25,
-   "y": 15,
-   "flag": "battleLvFeng",
-   "before": [
-    "world.lvFeng.before"
-   ],
-   "after": [],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "吕丰",
-    "canFlee": false,
-    "enemies": [
-     "lvFeng",
-     "shanZei"
-    ]
-   },
-   "warp": null,
-   "requireFlag": "battleYuanYin"
-  },
-  {
-   "x": 26,
-   "y": 11,
-   "flag": "battleChenLan",
-   "before": [
-    "world.chenLan.before"
-   ],
-   "after": [],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "陈兰",
-    "canFlee": false,
-    "enemies": [
-     "chenLan",
-     "touMu",
-     "shanZei"
-    ]
-   },
-   "warp": null,
-   "requireFlag": "battleLvFeng"
-  },
-  {
-   "x": 29,
-   "y": 6,
-   "flag": "battleYuanShu",
-   "before": [
-    "world.yuanShu.before1",
-    "world.yuanShu.before2"
-   ],
-   "after": [
-    "world.yuanShu.after1",
-    "world.yuanShu.after2"
-   ],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "袁術本陣",
-    "canFlee": false,
-    "enemies": [
-     "yuanShu",
-     "leJiu",
-     "leiBo",
-     "zhangXun"
-    ]
-   },
-   "warp": null,
-   "requireFlag": "battleChenLan"
-  },
-  {
-   "x": 30,
-   "y": 3,
-   "flag": "battleCaoCaoArmy",
-   "before": [
-    "story.caoArmy.before"
-   ],
-   "after": [
-    "story.caoArmy.after"
-   ],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": {
-    "name": "曹操大軍",
-    "canFlee": false,
-    "enemies": [
-     "cheZhou",
-     "yuanYin",
-     "chenLan"
-    ],
-    "storyDefeat": true,
-    "storyDefeatTextKey": "story.defeatRetreat"
-   },
-   "warp": null,
-   "requireFlag": "battleYuanShu"
-  },
-  {
-   "x": 29,
-   "y": 5,
-   "flag": "returnCityAfterYuan",
-   "before": [],
-   "after": [
-    "world.yuanShu.after1",
-    "world.yuanShu.after2"
-   ],
-   "joinIds": [],
-   "giveGold": 200,
-   "giveItems": [],
-   "battle": null,
-   "warp": {
-    "toMap": "xuzhou",
-    "toX": 11,
-    "toY": 13
-   },
-   "requireFlag": "battleCaoCaoArmy"
-  },
-  {
-   "x": 17,
-   "y": 11,
-   "flag": "world1Intel2",
-   "before": [
-    "world1.intel2"
-   ],
-   "after": [],
-   "joinIds": [],
-   "giveGold": 60,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  },
-  {
-   "x": 16,
-   "y": 9,
-   "flag": "world1Intel1",
-   "before": [
-    "world1.intel1"
-   ],
-   "after": [],
-   "joinIds": [],
-   "giveGold": 30,
-   "giveItems": [],
-   "battle": null,
-   "warp": null
-  },
-  {
-   "x": 29,
-   "y": 10,
-   "flag": "chapterToCh2",
-   "before": [],
-   "after": [],
-   "joinIds": [],
-   "giveGold": 0,
-   "giveItems": [],
-   "battle": null,
-   "warp": {
-    "toMap": "world2",
-    "toX": 1,
-    "toY": 4
-   },
-   "chapter": "ch2",
-   "requireFlag": "returnCityAfterYuan"
-  }
- ],
- "encounters": [
-  {
-   "name": "袁术军",
-   "rate": 12,
-   "chars": "T^",
-   "enemies": [
-    "yuanYin",
-    "lvFeng",
-    "chenLan"
-   ]
-  },
-  {
-   "name": "袁术军",
-   "rate": 7,
-   "chars": ".",
-   "enemies": [
-    "chenLan",
-    "leJiu"
-   ]
-  },
-  {
-   "name": "袁术精锐",
-   "rate": 9,
-   "chars": "^",
-   "enemies": [
-    "leiBo",
-    "zhangXun"
-   ]
-  }
- ],
- "chests": [
-  {
-   "x": 12,
-   "y": 5,
-   "gold": 100,
-   "items": [
-    "chiXinDan"
-   ],
-   "note": "E: 位置数值待 Q-16 取证"
-  }
- ]
+  "npcs": [
+    {
+      "x": 7,
+      "y": 6,
+      "name": "守门兵",
+      "role": "plain",
+      "dialog": [
+        "徐州城门|出入须当心。",
+        "听说北方起了战事|袁术那小子自称仲帝。"
+      ]
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "name": "行脚商",
+      "role": "plain",
+      "dialog": [
+        "走南闯北的|没有不知道的消息。",
+        "过了东边的桥|就能到淮南地界。"
+      ]
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "name": "张飞",
+      "role": "plain",
+      "face": "zhangFei",
+      "dialog": [
+        "（张飞横矛立于桥头。）"
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "x": 7,
+      "y": 8,
+      "toMap": "xuzhou",
+      "toX": 12,
+      "toY": 14
+    }
+  ],
+  "triggers": [
+    {
+      "x": 20,
+      "y": 15,
+      "flag": "joinZhangFei",
+      "before": [
+        "world.zhangFei.before"
+      ],
+      "after": [
+        "world.zhangFei.after"
+      ],
+      "joinIds": [
+        "zhangFei"
+      ],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    },
+    {
+      "x": 19,
+      "y": 18,
+      "flag": "battleJiLing",
+      "before": [
+        "world.jiLing.before1",
+        "world.jiLing.before2"
+      ],
+      "after": [
+        "world.jiLing.after1",
+        "world.jiLing.after2"
+      ],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "纪灵",
+        "canFlee": false,
+        "enemies": [
+          "jiLing"
+        ]
+      },
+      "warp": null
+    },
+    {
+      "x": 23,
+      "y": 18,
+      "flag": "battleYuanYin",
+      "before": [
+        "world.yuanArmy.before1"
+      ],
+      "after": [
+        "world.yuanArmy.after1"
+      ],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "袁胤軍",
+        "canFlee": false,
+        "enemies": [
+          "yuanYin",
+          "shanZei",
+          "shanZei"
+        ]
+      },
+      "warp": null,
+      "requireFlag": "battleJiLing"
+    },
+    {
+      "x": 25,
+      "y": 15,
+      "flag": "battleLvFeng",
+      "before": [
+        "world.lvFeng.before"
+      ],
+      "after": [],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "吕丰",
+        "canFlee": false,
+        "enemies": [
+          "lvFeng",
+          "shanZei"
+        ]
+      },
+      "warp": null,
+      "requireFlag": "battleYuanYin"
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "flag": "battleChenLan",
+      "before": [
+        "world.chenLan.before"
+      ],
+      "after": [],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "陈兰",
+        "canFlee": false,
+        "enemies": [
+          "chenLan",
+          "touMu",
+          "shanZei"
+        ]
+      },
+      "warp": null,
+      "requireFlag": "battleLvFeng"
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "flag": "battleYuanShu",
+      "before": [
+        "world.yuanShu.before1",
+        "world.yuanShu.before2"
+      ],
+      "after": [
+        "world.yuanShu.after1",
+        "world.yuanShu.after2"
+      ],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "袁術本陣",
+        "canFlee": false,
+        "enemies": [
+          "yuanShu",
+          "leJiu",
+          "leiBo",
+          "zhangXun"
+        ]
+      },
+      "warp": null,
+      "requireFlag": "battleChenLan"
+    },
+    {
+      "x": 30,
+      "y": 3,
+      "flag": "battleCaoCaoArmy",
+      "before": [
+        "story.caoArmy.before"
+      ],
+      "after": [
+        "story.caoArmy.after"
+      ],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": {
+        "name": "曹操大軍",
+        "canFlee": false,
+        "enemies": [
+          "cheZhou",
+          "yuanYin",
+          "chenLan"
+        ],
+        "storyDefeat": true,
+        "storyDefeatTextKey": "story.defeatRetreat"
+      },
+      "warp": null,
+      "requireFlag": "battleYuanShu"
+    },
+    {
+      "x": 29,
+      "y": 5,
+      "flag": "returnCityAfterYuan",
+      "before": [],
+      "after": [
+        "world.yuanShu.after1",
+        "world.yuanShu.after2"
+      ],
+      "joinIds": [],
+      "giveGold": 200,
+      "giveItems": [],
+      "battle": null,
+      "warp": {
+        "toMap": "xuzhou",
+        "toX": 11,
+        "toY": 13
+      },
+      "requireFlag": "battleCaoCaoArmy"
+    },
+    {
+      "x": 17,
+      "y": 11,
+      "flag": "world1Intel2",
+      "before": [
+        "world1.intel2"
+      ],
+      "after": [],
+      "joinIds": [],
+      "giveGold": 60,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "flag": "world1Intel1",
+      "before": [
+        "world1.intel1"
+      ],
+      "after": [],
+      "joinIds": [],
+      "giveGold": 30,
+      "giveItems": [],
+      "battle": null,
+      "warp": null
+    },
+    {
+      "x": 29,
+      "y": 10,
+      "flag": "chapterToCh2",
+      "before": [],
+      "after": [],
+      "joinIds": [],
+      "giveGold": 0,
+      "giveItems": [],
+      "battle": null,
+      "warp": {
+        "toMap": "world2",
+        "toX": 1,
+        "toY": 4
+      },
+      "chapter": "ch2",
+      "requireFlag": "returnCityAfterYuan"
+    }
+  ],
+  "encounters": [
+    {
+      "name": "袁术军",
+      "rate": 12,
+      "chars": "T^",
+      "enemies": [
+        "yuanYin",
+        "lvFeng",
+        "chenLan"
+      ]
+    },
+    {
+      "name": "袁术军",
+      "rate": 7,
+      "chars": ".",
+      "enemies": [
+        "chenLan",
+        "leJiu"
+      ]
+    },
+    {
+      "name": "袁术精锐",
+      "rate": 9,
+      "chars": "^",
+      "enemies": [
+        "leiBo",
+        "zhangXun"
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "x": 12,
+      "y": 5,
+      "gold": 100,
+      "items": [
+        "chiXinDan"
+      ],
+      "note": "E: 位置数值待 Q-16 取证"
+    }
+  ]
 }
