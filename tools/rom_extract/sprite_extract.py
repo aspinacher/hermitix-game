@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""sprite_extract.py v3 -- 从 ROM 采集帧 OAM + CHR 渲染角色 sprite（8x16 模式）
+"""sprite_extract.py v4 -- 8x8 sprite 模式，角色 = 2x2 或 2x4 个 sprite
 
-关键实证（CL-210）：本作 PPU 用 **8x16 sprite 模式**
-  证据: OAM 中 y=107 与 y=115 差 8，tile 0x18/0x19 连续
-  8x16 模式下:
-    - 每项 sprite 占 8x16 像素，由 2 个连续 CHR tile 纵向拼成
-    - tile 编号 bit0 被忽略（作 PT 选择: 0=PT0, 1=PT1）
-    - tile 对 = (tile & 0xFE, (tile & 0xFE) + 1)
-  因此一个 16x16 角色 = 2 个 8x16 sprite（横向相邻）
+实证（CL-211）：
+  本作是 **8x8 sprite 模式**（不是 8x16）
+  证据: y=75/83 两行 tile 不同（0x5E/0x5F）且 attr=0x40，是 8x8 上下半
+
+  角色 sprite 数量不固定:
+    - 站立/对话角色 = 4 个 sprite (2x2) = 16x16
+    - 全身角色 = 8 个 sprite (2x4) = 16x32
+  判定方法: 同 x 列内 y 连续的 sprite 组
 
 用法:
-  python sprite_extract.py --capture <dir> --out <dir> --name <id> --tile <base_tile>
+  python sprite_extract.py --capture <dir> --out <dir> --name <id> [--x 160] [--y 107]
+  不给 x/y 时列出所有角色候选
 """
 
 import argparse
@@ -31,7 +33,6 @@ NES_PAL = [
 
 
 def load_chr(p):
-    """读 8KB CHR RAM，返回 512 个 8x8 tile（PT0 = 0-255, PT1 = 256-511）"""
     data = Path(p).read_bytes()
     tiles = []
     for i in range(len(data) // 16):
@@ -47,7 +48,6 @@ def load_chr(p):
 
 
 def load_pal(p):
-    """pal.txt 是文本 CSV，32 项 = 8 组 x 4 色"""
     txt = Path(p).read_text(encoding="utf-8-sig")
     vals = [int(x.strip(), 16) for x in txt.split(",") if x.strip()]
     return [[vals[i*4 + c] & 0x3F for c in range(4)] for i in range(len(vals)//4)]
@@ -58,34 +58,54 @@ def load_oam(p):
     return [(d[i*4], d[i*4+1], d[i*4+2], d[i*4+3]) for i in range(len(d)//4)]
 
 
-def find_char(oam, base_tile):
-    """找角色: 8x16 模式下，两个横向相邻的 sprite（同 y，x 差 8）
-    base_tile 应为偶数（bit0 是 PT 标志）"""
-    bt = base_tile & 0xFE
-    hits = [s for s in oam if s[0] < 240 and (s[1] & 0xFE) == bt]
-    if len(hits) < 2:
+def valid_sprs(oam):
+    return [(y, tile, attr, x) for (y, tile, attr, x) in oam if y < 240 and tile != 0xFF]
+
+
+def group_by_x(sprs):
+    """按 x 列分组，同列内按 y 排序"""
+    cols = {}
+    for s in sprs:
+        cols.setdefault(s[3], []).append(s)
+    for x in cols:
+        cols[x].sort(key=lambda s: s[0])
+    return cols
+
+
+def find_char_at(sprs, x, y):
+    """找以 (x, y) 为左上角的角色：同 x 列内 y 连续、且相邻 x+8 列也有"""
+    cols = group_by_x(sprs)
+    if x not in cols:
         return None
-    # 取同一行的两个（y 相同）
-    hits.sort(key=lambda s: s[3])
-    if len(hits) >= 2 and hits[0][0] == hits[1][0]:
-        return hits[:2]
-    return hits[:2]
+    left = [s for s in cols[x] if s[0] >= y]
+    if x + 8 not in cols:
+        return None
+    right = [s for s in cols[x + 8] if s[0] >= y]
+    n = min(len(left), len(right))
+    if n == 0:
+        return None
+    out = []
+    for i in range(n):
+        if left[i][0] != right[i][0]:
+            break
+        out.append(left[i])
+        out.append(right[i])
+    return out if out else None
 
 
-def render_8x16(chr_tiles, pal, sprite, scale):
-    """渲染一个 8x16 sprite 到 8x16 图块（返回像素矩阵）
-    sprite = (y, tile, attr, x); tile bit0 选 PT"""
-    y, tile, attr, x = sprite
-    pt = 256 if (tile & 1) else 0
-    base = pt + (tile & 0xFE)
-    pg = attr & 0x03
-    colors = pal[pg] if pg < len(pal) else pal[0]
-    out = [[None] * 8 for _ in range(16)]
-    for half in range(2):
-        ti = base + half
-        if ti >= len(chr_tiles):
+def render_char(chr_tiles, pal, sprs, scale):
+    minx = min(s[3] for s in sprs)
+    miny = min(s[0] for s in sprs)
+    maxx = max(s[3] for s in sprs) + 8
+    maxy = max(s[0] for s in sprs) + 8
+    W, H = maxx - minx, maxy - miny
+    img = Image.new("RGBA", (W * scale, H * scale), (0, 0, 0, 0))
+    for (y, tile, attr, x) in sprs:
+        if tile >= len(chr_tiles):
             continue
-        t = chr_tiles[ti]
+        pg = attr & 0x03
+        colors = pal[pg] if pg < len(pal) else pal[0]
+        t = chr_tiles[tile]
         for r in range(8):
             for c in range(8):
                 pi = t[r][c]
@@ -93,61 +113,62 @@ def render_8x16(chr_tiles, pal, sprite, scale):
                     continue
                 nes = colors[pi] if pi < len(colors) else 0
                 rgb = NES_PAL[nes] if nes < len(NES_PAL) else (0, 0, 0)
-                rr = r
-                cc = (7 - c) if (attr & 0x40) else c
-                if attr & 0x80:
-                    rr = 15 - (half * 8 + r)
-                    out[rr][cc] = rgb
-                else:
-                    out[half * 8 + rr][cc] = rgb
-    return out
+                cc = (7-c) if (attr & 0x40) else c
+                rr = (7-r) if (attr & 0x80) else r
+                X = ((x - minx) + cc) * scale
+                Y = ((y - miny) + rr) * scale
+                for a in range(scale):
+                    for b in range(scale):
+                        if 0 <= X+b < img.width and 0 <= Y+a < img.height:
+                            img.putpixel((X+b, Y+a), rgb)
+    return img, (minx, miny, W, H)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--capture", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--name", required=True)
-    ap.add_argument("--tile", required=True, help="角色左半 sprite 的 tile 编号")
+    ap.add_argument("--name", default="")
+    ap.add_argument("--x", type=int, default=-1)
+    ap.add_argument("--y", type=int, default=-1)
     ap.add_argument("--scale", type=int, default=8)
+    ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
 
-    bt = int(args.tile, 16) if "0x" in args.tile else int(args.tile)
     cdir = Path(args.capture)
     chr_tiles = load_chr(cdir / "chr.bin")
     pal = load_pal(cdir / "pal.txt")
-    oam = load_oam(cdir / "oam.bin")
-    print("[sprite] chr=%d tiles, base_tile=0x%02X" % (len(chr_tiles), bt))
+    sprs = valid_sprs(load_oam(cdir / "oam.bin"))
+    print("[sprite] chr=%d tiles, %d sprites" % (len(chr_tiles), len(sprs)))
 
-    pair = find_char(oam, bt)
-    if not pair:
-        print("[sprite] 未找到 tile 0x%02X 的角色" % bt)
+    cols = group_by_x(sprs)
+    xs = sorted(cols)
+    print("[sprite] x 列: %s" % xs)
+
+    if args.list or args.x < 0:
+        print("[sprite] 角色候选（x 列对）:")
+        for i in range(0, len(xs) - 1):
+            x = xs[i]
+            if xs[i+1] != x + 8:
+                continue
+            left = cols[x]
+            right = cols[x + 8]
+            n = min(len(left), len(right))
+            print("  x=%d: %d 行 y=%s" % (x, n, [s[0] for s in left]))
+        return 0
+
+    char = find_char_at(sprs, args.x, args.y if args.y >= 0 else 0)
+    if not char:
+        print("[sprite] 未找到角色 @ x=%d y=%d" % (args.x, args.y))
         return 1
-    print("[sprite] 找到 %d 个 sprite: %s" % (len(pair),
-          ", ".join("(y=%d,t=0x%02X,x=%d)" % (s[0], s[1], s[3]) for s in pair)))
-
-    SCALE = args.scale
-    img = Image.new("RGBA", (16 * SCALE, 16 * SCALE), (0, 0, 0, 0))
-    minx = min(s[3] for s in pair)
-    for s in pair:
-        block = render_8x16(chr_tiles, pal, s, SCALE)
-        ox = (s[3] - minx) * SCALE
-        for r in range(16):
-            for c in range(8):
-                rgb = block[r][c]
-                if rgb is None:
-                    continue
-                for a in range(SCALE):
-                    for b in range(SCALE):
-                        X = ox + c*SCALE + b
-                        Y = r*SCALE + a
-                        if 0 <= X < img.width and 0 <= Y < img.height:
-                            img.putpixel((X, Y), rgb)
+    img, box = render_char(chr_tiles, pal, char, args.scale)
+    print("[sprite] 角色: %d sprites, box=%s" % (len(char), box))
 
     outp = Path(args.out)
     outp.mkdir(parents=True, exist_ok=True)
-    img.save(outp / ("%s_down_0.png" % args.name))
-    print("[sprite] -> %s/%s_down_0.png (%dx%d)" % (outp, args.name, img.width, img.height))
+    nm = args.name or ("x%d_y%d" % (args.x, args.y))
+    img.save(outp / ("%s.png" % nm))
+    print("[sprite] -> %s/%s.png (%dx%d)" % (outp, nm, img.width, img.height))
     return 0
 
 
