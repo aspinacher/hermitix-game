@@ -13,6 +13,20 @@
    "desc": "原版宫殿南出走廊：关羽从上方跑来自动请求入队（是否框）——位置=复刻 scrollY336 等效点",
    "use": "问题3 剧情流程基准",
    "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-after-guanyu-03",
+   "path": "assets/inputs/2026-12-07-nestopia-city-after-guanyu-03.png",
+   "desc": "关羽入队后出宫门到达徐州市区：大殿建筑+草地+大河+石桥+树木（原作城区真布局）",
+   "use": "问题3 市区重建基准",
+   "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-zhangfei-join-04",
+   "path": "assets/inputs/2026-12-07-nestopia-city-zhangfei-join-04.png",
+   "desc": "市区石桥南端：张飞从右侧跑来自动请求入队（是否框）",
+   "use": "问题3 剧情流程基准",
+   "date": "2026-12-07"
   }
  ]
 }
