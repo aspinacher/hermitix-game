@@ -98,6 +98,38 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "city-walk")
+        {
+            RunBootChain();
+            int start = _frames;
+            while (_frames < 7200) { if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            // 关掉出生对话框（OAM/NT 检测：0x7D 在 NT row18 col0 = 框左上角；FC 对话框需文字显示完再按 A）
+            for (int i = 0; i < 24; i++)
+            {
+                if (!HasDialogBox()) break;
+                Press("A", 8);
+                for (int k = 0; k < 50; k++) Thread.Sleep(4);
+            }
+            Console.WriteLine("[city] dialog closed=" + !HasDialogBox());
+            // 向南步行出宫：每步 Down 30 帧 + 34 帧滑行；NT 签名变化即 dump
+            string lastSig = "";
+            for (int step = 0; step < 70; step++)
+            {
+                // 关事件对话框：打字机 ~14 帧/字，按 A 后等 120 帧让文字走完/翻页，再判是否还有框
+                for (int i = 0; i < 12; i++)
+                {
+                    if (!HasDialogBox()) break;
+                    Press("A", 10);
+                    for (int k = 0; k < 120; k++) Thread.Sleep(4);
+                }
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var sig = NtHash();
+                if (sig != lastSig) { Dump(outDir + "/s" + step); lastSig = sig; Console.WriteLine("[city] s" + step + " dumped v=" + ReadPpuState().vramAddr.ToString("X4")); }
+            }
+            Console.WriteLine("[done] -> " + outDir);
+            return 0;
+        }
         if (scene == "palace-spawn")
         {
             RunBootChain();
@@ -216,6 +248,20 @@ unsafe class Program
         byte sx = buf[52];                           // ScrollX@52
         uint fc = BitConverter.ToUInt32(buf, 28);   // FrameCount@28
         return (v, sx, fc);
+    }
+
+    static bool HasDialogBox()
+    {
+        var vram = ReadMem(MemNesNametableRam, 0x800);
+        for (int ty = 17; ty < 27; ty++) if (vram[ty * 32] == 0x7D) return true;
+        return false;
+    }
+
+    static string NtHash()
+    {
+        var vram = ReadMem(MemNesNametableRam, 0x800);
+        var h = System.Security.Cryptography.MD5.HashData(vram);
+        return Convert.ToHexString(h);
     }
 
     static void Dump(string outDir)
