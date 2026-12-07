@@ -42,6 +42,11 @@ unsafe class Program
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetKeyState(ushort scanCode, bool state);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResetKeyState();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void TakeScreenshot();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void InitializeDebugger();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern bool IsExecutionStopped();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResumeExecution();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetBreakpoints(byte* bps, uint length);
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void GetCpuState(byte* state, int cpuType);
     // 大结构按 sret/按值传址约定：C# 侧 byte[] + 手工指针（避开 fixed 结构体限制）
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern nint GetNesConfig(nint retBuf);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetNesConfig(byte* cfg);
@@ -98,6 +103,39 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "trace-map")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            Console.WriteLine("[tm] 到达 spawn，下断点 0xD96D");
+            InitializeDebugger();
+            Thread.Sleep(200);
+            // Breakpoint: id=1, cpu=8, type=Execute(4?), start=end=0xD96D, enabled
+            var bp = new byte[1028];
+            void W32(int off, int v) { BitConverter.GetBytes(v).CopyTo(bp, off); }
+            W32(0, 1); bp[4] = 8; W32(12, 4); W32(16, 0xD96D); W32(20, 0xD96D); bp[24] = 1;
+            fixed (byte* pb = bp) SetBreakpoints(pb, 1);
+            int samples = 0;
+            for (int i = 0; i < 4000 && samples < 40; i++)
+            {
+                if (IsExecutionStopped())
+                {
+                    samples++;
+                    var cs = new byte[32];
+                    fixed (byte* pc = cs) GetCpuState(pc, CpuNes);
+                    ushort pcv = BitConverter.ToUInt16(cs, 16);
+                    var w = ReadMem(MemNesWorkRam, 0x800);
+                    Console.WriteLine("[tm] #" + samples + " PC=" + pcv.ToString("X4") + " A=" + cs[19].ToString("X2") +
+                        " ZP: $0C=" + w[0x0C].ToString("X2") + " $0D=" + w[0x0D].ToString("X2") + " $0E=" + w[0x0E].ToString("X2") +
+                        " $0F=" + w[0x0F].ToString("X2") + " $1D=" + w[0x1D].ToString("X2") + " ptr=$" + w[0].ToString("X2") + w[1].ToString("X2"));
+                    ResumeExecution();
+                }
+                else Thread.Sleep(20);
+            }
+            Console.WriteLine("[tm] done samples=" + samples);
+            return 0;
+        }
         if (scene == "pos-anchor")
         {
             RunBootChain();
