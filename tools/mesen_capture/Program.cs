@@ -98,6 +98,43 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "y-scan")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            for (int i = 0; i < 14; i++) { Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4); }
+            // Down 差分找 Y
+            var a = ReadMem(MemNesWorkRam, 0x800);
+            Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4);
+            var b2 = ReadMem(MemNesWorkRam, 0x800);
+            for (int i = 0; i < 0x800; i++) if (a[i] != b2[i]) Console.WriteLine("[ys] Down差分 off=$" + i.ToString("X4") + " " + a[i].ToString("X2") + "->" + b2[i].ToString("X2"));
+            // 闭环横扫：X 反馈走位 + Down 试 + 只比 Down 差分里出现过的 Y 字节
+            int yOff = -1;
+            for (int i = 0; i < 0x800; i++) if (a[i] != b2[i] && i != 0) { yOff = i; break; }
+            int x0 = ReadMem(MemNesWorkRam, 0x800)[0];
+            for (int off = -24; off <= 24; off += 6)
+            {
+                int goalX = (x0 + off + 256) % 256;
+                for (int g = 0; g < 12; g++)
+                {
+                    int cur = ReadMem(MemNesWorkRam, 0x800)[0];
+                    int d = ((goalX - cur) + 128) % 256 - 128;
+                    if (d == 0) break;
+                    Press(d < 0 ? "Left" : "Right", 6);
+                    for (int k = 0; k < 20; k++) Thread.Sleep(4);
+                }
+                var bf = ReadMem(MemNesWorkRam, 0x800);
+                int yb = yOff >= 0 ? bf[yOff] : -1;
+                Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var af = ReadMem(MemNesWorkRam, 0x800);
+                int ya = yOff >= 0 ? af[yOff] : -1;
+                Console.WriteLine("[ys] X=" + bf[0] + " Y=" + yb + " -> Down -> X=" + af[0] + " Y=" + ya + (yOff >= 0 && yb != ya ? "  **可通过**" : "  撞墙"));
+            }
+            Console.WriteLine("[ys] done");
+            return 0;
+        }
         if (scene == "scan-gate")
         {
             RunBootChain();
