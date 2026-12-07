@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "id": "nestopia-palace-throne-caocao-01",
+   "path": "assets/inputs/2026-12-07-nestopia-palace-throne-caocao-01.png",
+   "desc": "Nestopia 原版宫殿御座厅：曹操在御座右侧（绿袍）；对话后朱灵/露昭入队",
+   "use": "问题3 剧情/角色素材对照基准",
+   "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-palace-guanyu-join-02",
+   "path": "assets/inputs/2026-12-07-nestopia-palace-guanyu-join-02.png",
+   "desc": "原版宫殿南出走廊：关羽从上方跑来自动请求入队（是否框）——位置=复刻 scrollY336 等效点",
+   "use": "问题3 剧情流程基准",
+   "date": "2026-12-07"
+  }
+ ]
+}
