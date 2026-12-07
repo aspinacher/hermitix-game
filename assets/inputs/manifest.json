@@ -48,6 +48,20 @@
    "desc": "徐州市区「役所」前 NPC（程普？）对话：「伪帝袁术在城东南的山洞里，路上有纪灵等把守」——山洞线索",
    "use": "问题3 市区NPC对话基准",
    "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-equip-npc-08",
+   "path": "assets/inputs/2026-12-07-nestopia-city-equip-npc-08.png",
+   "desc": "徐州市区 NPC 对话：「携带的武器和防具应该装备上，否则不起作用」（装备提示）",
+   "use": "问题3 市区NPC对话基准",
+   "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-name-sign-09",
+   "path": "assets/inputs/2026-12-07-nestopia-city-name-sign-09.png",
+   "desc": "徐州市区城墙门楼 NPC 对话：「这里是徐州城」（带「武」招牌建筑的城门楼）",
+   "use": "问题3 市区NPC对话基准",
+   "date": "2026-12-07"
   }
  ]
 }
