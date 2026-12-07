@@ -254,3 +254,9 @@ python sprite_extract.py --capture <dir> --out <dir> --name liuBei --x 160 --y 1
 - **事件映射只覆盖 26/218**：`map-event-map.json` 解的是事件表驱动的 26 张图；
   其余 192 个事件由脚本挂载，需要另解脚本侧的事件挂载逻辑。
 - **宫殿/徐州 靠脚本**：宫殿剧情、市区 NPC 均不在事件表内。
+
+## CL-212 落地（2026-12-07）
+
+72 张 bodies 贴图已由 ROM 直提替换 AI 生成批（liuBei/guanYu/caoCao/xianDi/zhuLing/luZhao 各 12 张），
+AI 原图备份在 `.tmp/bodies_ai_backup/`。映射：liuBei=fullChar(8sprite)、guanYu=standA、caoCao=standB、xianDi=standC。
+selftest 99 PASS / 0 FAIL。
