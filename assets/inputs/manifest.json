@@ -27,6 +27,20 @@
    "desc": "市区石桥南端：张飞从右侧跑来自动请求入队（是否框）",
    "use": "问题3 剧情流程基准",
    "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-formation-npc-05",
+   "path": "assets/inputs/2026-12-07-nestopia-city-formation-npc-05.png",
+   "desc": "徐州市区实景：灰石官道+草地+河+树木+带「發」招牌建筑；NPC 对话「有五员武将就可以布阵了」",
+   "use": "问题3 市区重建基准",
+   "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-dongcheng-npc-06",
+   "path": "assets/inputs/2026-12-07-nestopia-city-dongcheng-npc-06.png",
+   "desc": "徐州市区：董承 NPC 对话「吾等歃血为盟共灭曹贼 皇叔何故突然离京」",
+   "use": "问题3 市区NPC基准",
+   "date": "2026-12-07"
   }
  ]
 }
