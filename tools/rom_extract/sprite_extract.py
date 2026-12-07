@@ -47,8 +47,13 @@ def load_chr(p):
 
 
 def load_pal(p):
-    d = Path(p).read_bytes()
-    return [[d[i * 4 + c] & 0x3F for c in range(4)] for i in range(4)]
+    """pal.txt 是文本 CSV（逗号分隔十六进制），不是二进制。共 32 项 = 8 组 x 4 色。"""
+    txt = Path(p).read_text(encoding="utf-8-sig")
+    vals = [int(x.strip(), 16) for x in txt.split(",") if x.strip()]
+    groups = []
+    for g in range(len(vals) // 4):
+        groups.append([vals[g * 4 + c] & 0x3F for c in range(4)])
+    return groups
 
 
 def load_oam(p):

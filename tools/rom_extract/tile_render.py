@@ -59,11 +59,12 @@ def load_chr(chr_path):
 
 
 def load_pal(pal_path):
-    """pal.txt (32 字节) → 4 组 x 4 色 NES 索引"""
-    data = Path(pal_path).read_bytes()
+    """pal.txt 是文本 CSV（逗号分隔十六进制），共 32 项 = 8 组 x 4 色 NES 索引。"""
+    txt = Path(pal_path).read_text(encoding="utf-8-sig")
+    vals = [int(x.strip(), 16) for x in txt.split(",") if x.strip()]
     groups = []
-    for g in range(4):
-        groups.append([data[g * 4 + c] & 0x3F for c in range(4)])
+    for g in range(len(vals) // 4):
+        groups.append([vals[g * 4 + c] & 0x3F for c in range(4)])
     return groups
 
 
