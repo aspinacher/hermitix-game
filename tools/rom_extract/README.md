@@ -18,6 +18,7 @@
 | `grid_to_map.py` | 网格 → 地图 JSON | stitch CSV | maps/*.json |
 | `tile_render.py` | CHR → 瓦片 PNG | chr.bin + tile-table + pal | assets/tiles/fc/*.png |
 | `semantics.py` | 连通域布局 spawn/exits | 地图 JSON | 带 spawn/exits 的地图 JSON |
+| `event_extract.py` | 事件记录解析 | ROM + event-records.csv | 事件坐标点 JSON |
 
 ## 数据源
 
@@ -71,10 +72,44 @@ city-both 采集（含 s8 @y=16 补上北段）→ 完整覆盖 84 行：
 - 后果：整条中央通道被堵，spawn 只能到 817 格；修正后可达 2111 格（+158%）
 - 这批旧条目是手写别名表，名字里写着「通行别名(blocked=阻断)」但语义与瓦片实际用途相反
 
-## 已知边界（v0.4）
+
+## 事件记录格式（CL-205，反汇编实证）
+
+来源：`research/tunshi-fc/调查档案/fixed-bank-disasm.txt` $DA17-$DA4D
+
+```
+$DA17  LDA ($F3),Y   INY      ; 第 1 字节
+$DA1A  CMP $0C                ; vs X（零页 $0C）
+$DA1C  BNE $DA35              ; 不等 → 跳 4 字节
+$DA1E  LDA ($F3),Y   INY      ; 第 2 字节
+$DA21  CMP $0D                ; vs Y
+$DA25  LDA ($F3),Y   INY      ; 第 3 字节
+$DA28  CMP $0E                ; vs $0E
+$DA2C  LDA ($F3),Y   INY      ; 第 4 字节
+$DA2F  CMP $0F                ; vs $0F
+$DA33  BEQ $DA41              ; 四字节全等 → 命中，$F2 bit0 置位
+$DA35-$DA38  INY x4            ; 不等 → 下一组
+$DA3B  CPY #$28               ; 40 字节 = 10 组 x 4
+$DA3D  BNE $DA17              ; 循环
+```
+
+组格式：`(x, y, e, action)`；匹配 $(0C,0D,0E,0F) 四元组。
+指针：`$6500+$1F`=tag，`$8800+$1F`=lo，`$8840+$1F`=hi，零页 `$F4:$F3`=记录地址。
+触发前提（M11）：该格 CHR 象限编号为 0（空瓦片）才查事件表。
+
+**v1 → v2 修正**：`event-records.csv` 的 `record_bytes_32` 只存前 32 字节（8 组），
+而反汇编 `CPY #$28` 证明是 40 字节（10 组）。v2 改为 ROM 直读，
+点数 1738 → **2171（+25%）**，这 433 个点此前完全丢失。
+
+**实测规模**：256 事件 / 218 非空 / 2171 坐标点 / 206 种 action 值。
+action 值域连绵（0x00-0xFF），不是简单枚举，而是脚本字节码。
+## 已知边界（v0.5）
 
 - 新地图暂存为候选：rotk-myriad/data/maps/candidates/xuzhou_rom.json（30x84）
   不接入现役流程——现役 4 项 selftest 断言（CL-03 宫门关羽 (9,7)、CL-05 史書官站位、
   CL-30 spawn、CL-42-R1 相机）都硬编码了旧 24x15 图的坐标。
 - 切换前置条件：这些断言的语义坐标需先由 ROM 事件表推导后重写，才能整体切换。
 - 候选图不进加载：Io.ListFiles 只列当前目录不递归，candidates/ 子目录不会被读。
+- **事件坐标到地图的映射未完成**：`data/rom/event-points.json` 有 2171 个点，
+  但「哪个 event_idx 属于哪张地图」这个映射键尚未解出（`$1F` 是全局索引，
+  每图只用自己那段）。缺这一步就无法把 NPC 位/触发器定位到具体地图。
