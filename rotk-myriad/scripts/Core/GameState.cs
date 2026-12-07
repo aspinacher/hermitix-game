@@ -388,10 +388,10 @@ public sealed class GameState
             if (dto.Party.Contains(gs.Id) && st.Party.Count < PartyMoveMax) st.Party.Add(inst);
             else st.Reserve.Add(inst);
         }
-        // 缺员兜底：编队为空则回标题名单三人
+        // 缺员兜底：编队为空则按 rules.party.fallbackIds 补入（CL-146）
         if (st.Party.Count == 0)
         {
-            foreach (var id in new[] { "liuBei", "guanYu", "zhangFei" })
+            foreach (var id in Rules.PartyFallbackIds)   // CL-146：兜底名单走 rules.party.fallbackIds
             {
                 var def = db.GetGeneral(id);
                 if (def != null && !st.HasGeneral(id))

@@ -22,7 +22,7 @@ public sealed class AssetEntry
 
 /// <summary>
 /// 人物素材条目（characters.json）：贴图驱动（CL-29 起不再有程序化配方）。
-/// path=贴图相对路径（约定 assets/characters/<id>.png，CL-56 起角色资产统一 140×140 全身立绘原生）。
+/// path=贴图相对路径（约定 assets/bodies/<id>.png，CL-56 起角色资产统一 140×140 全身立绘原生）。
 /// category=general|monster|npc（语义分类，不影响渲染）。
 /// </summary>
 public sealed class CharacterDef
@@ -60,6 +60,29 @@ public sealed class TileDef
 
     /// <summary>CL-39 期二镜像判据款式族：W 宫墙 / K 红毯 / P 汉白玉（26 汉字按 FC 色组拆字后族归类，数据化于 tiles.json）；空=ASCII 原字符自成一族。</summary>
     public string Group { get; set; } = "";
+
+    /// <summary>CL-145 ROM 键（"1A/g2" = tile 值 + 色组）：由 Path 的 fcTile_XX_gN.png 文件名推导，用于与 ROM 快照逐格比对。</summary>
+    public string RomKey
+    {
+        get
+        {
+            var f = System.IO.Path.GetFileNameWithoutExtension(Path);   // fcTile_1A_g2
+            if (f == null || !f.StartsWith("fcTile_")) return "";
+            var parts = f.Substring(7).Split('_');   // ["1A","g2"]
+            if (parts.Length != 2 || parts[1].Length != 2) return "";
+            return parts[0] + "/" + parts[1];
+        }
+    }
+
+    /// <summary>CL-158 色组（NES 调色板组号 0-3）：tiles.json 显式登记，与 Path 中的 _gN 交叉校验。
+    /// 这是「同一瓦片值 × 异色组」的显式配置维度——地图据此表达颜色，不再靠字符隐式绑定。</summary>
+    public int Palette { get; set; } = -1;
+
+    /// <summary>CL-158 瓦片值（FC CHR 索引的十六进制，如 "80"）：与 Palette 共同构成贴图定位键。</summary>
+    public string TileValue { get; set; } = "";
+
+    /// <summary>CL-158 地形语义（water/forest/mountain/wall/""）：取代代码里的 '~'/'T'/'^' 字符字面量判定。</summary>
+    public string Terrain { get; set; } = "";
 }
 
 /// <summary>
@@ -267,6 +290,22 @@ public static class Assets
                 if (string.IsNullOrEmpty(t.Tile) || t.Tile.Length != 1) { Errors.Add($"瓦片条目须单字符: {t.Tile}"); continue; }
                 if (_tiles.ContainsKey(t.Tile[0])) { Errors.Add($"瓦片字符重复: {t.Tile}"); continue; }
                 RegisterArtPath(t.Path, $"瓦片 '{t.Tile}'", mustAssetsDir: true);
+                // CL-158：palette 必须与 Path 的 _gN 一致（配置与素材不得脱节）；非 fcTile 构件（场景层）登记 -1。
+                if (t.Palette < 0)
+                {
+                    if (t.Path.Contains("fcTile_")) Errors.Add($"瓦片 '{t.Tile}' 缺 palette 登记（须与 fcTile_XX_gN 的 N 一致）");
+                }
+                else if (t.Palette > 3)
+                {
+                    Errors.Add($"瓦片 '{t.Tile}' 色组越界: {t.Palette}（须 0-3）");
+                }
+                else
+                {
+                    var key = t.TileValue + "/g" + t.Palette;
+                    var romKey = t.RomKey;
+                    if (romKey.Length > 0 && romKey != key)
+                        Errors.Add($"瓦片 '{t.Tile}' 登记与素材不一致: 登记 {key} vs 素材 {romKey}");
+                }
                 _tiles[t.Tile[0]] = t;
             }
         }
@@ -301,8 +340,9 @@ public static class Assets
     /// <summary>美术贴图引用登记：路径约定 assets/ 下；在盘→引用集，缺失→Missing 报告（幂等去重）。</summary>
     private static void RegisterArtPath(string path, string what, bool mustAssetsDir)
     {
-        if (string.IsNullOrEmpty(path))
-        { Errors.Add($"{what} 缺贴图 path（素材清单见 docs/素材需求清单.md）"); return; }
+        // CL-148：空 path 是合法终态——表示该条目暂用 ROM 瓦片+文字标签，无独立贴图。
+        // AI 生图残留已全部删除，不保留兼容层；此处只是「无贴图」而非「清单缺项」。
+        if (string.IsNullOrEmpty(path)) return;
         if (path.StartsWith("/") || path.Contains(".."))
         { Errors.Add($"{what} 贴图路径非法（禁绝对/穿越）: {path}"); return; }
         if (mustAssetsDir && !path.StartsWith("assets/"))
@@ -341,6 +381,46 @@ public static class Assets
     public static NpcRoleDef? NpcRole(string role) { EnsureLoaded(); return _roles.GetValueOrDefault(role); }
 
     public static TileDef? Tile(char tile) { EnsureLoaded(); return _tiles.GetValueOrDefault(tile); }
+
+    /// <summary>CL-158 全部瓦片登记（只读快照）：自检遍历配置用。</summary>
+    public static IReadOnlyList<TileDef> AllTiles()
+    {
+        EnsureLoaded();
+        var list = new List<TileDef>(_tiles.Values);
+        return list;
+    }
+
+    /// <summary>CL-158 按（瓦片值 + 色组）取瓦片登记——地图双维网格的查表入口。
+    /// 同一瓦片值在不同色组下是不同贴图，故必须带色组一起定位。未登记返回 null。</summary>
+    public static TileDef? TileByValuePal(string tileValue, int palette)
+    {
+        EnsureLoaded();
+        if (string.IsNullOrEmpty(tileValue)) return null;
+        foreach (var t in _tiles.Values)
+            if (t.TileValue == tileValue && t.Palette == palette) return t;
+        return null;
+    }
+
+    /// <summary>CL-158 瓦片地形语义（water/forest/mountain/plain/""）：取代代码里的 '~'/'T'/'^' 字面量。</summary>
+    public static string TileTerrain(string tileValue, int palette)
+    {
+        var t = TileByValuePal(tileValue, palette);
+        return t?.Terrain ?? "";
+    }
+
+    /// <summary>CL-158 地图字符 → 地形语义（water/forest/mountain/plain/""）。</summary>
+    public static string TerrainOf(char tile)
+    {
+        var t = Tile(tile);
+        return t?.Terrain ?? "";
+    }
+
+    /// <summary>CL-158 地图某格的地形语义（界外=空）。</summary>
+    public static string TerrainAt(MapDef map, int x, int y)
+    {
+        if (y < 0 || y >= map.Tiles.Count || x < 0 || x >= map.Tiles[y].Length) return "";
+        return TerrainOf(map.Tiles[y][x]);
+    }
 
     /// <summary>
     /// 瓦片通行判定（CL-30：tiles.json blocked 字段驱动）：未登记字符=阻断

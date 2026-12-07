@@ -299,6 +299,33 @@ public partial class Main : Node
             if (!batch) GetTree().Quit();
             return;
         }
+        if (mapId != null && mapId.StartsWith("battle"))
+        {
+            // CL-139 战斗画面验收视点：验证说明书 p19③「战斗中的武将头像会显示」
+            // 语法 --shot=<png>,battle:<enemy1>,<enemy2>
+            var parts = mapId.Split(new[] { ':' }, 2);
+            var enemies = new List<string>();
+            if (parts.Length > 1)
+                foreach (var e in parts[1].Split(','))
+                    if (e.Length > 0) enemies.Add(e);
+            if (enemies.Count == 0) enemies.Add("jiLing");
+            State.NewGame(Db);
+            StartBattle(new BattleInfo { Name = "验收战", CanFlee = false, Enemies = enemies });
+            await ToSignal(GetTree().CreateTimer(0.8), "timeout");
+            // CL-140：推进开场消息到指令阶段，才能看到名牌/血条/指令窗（此前只截到开场消息）
+            // CL-141：推进到指令窗真正弹出为止（原先固定次数，开场消息多时截不到指令阶段）
+            int maxPress = mapId.EndsWith(":cmd") ? 12 : 8;
+            for (int i = 0; i < maxPress; i++)
+            {
+                Wanxiang.Core.Input.InjectPress(GAct.Confirm);
+                await ToSignal(GetTree().CreateTimer(0.25), "timeout");
+                if (mapId.EndsWith(":cmd") && Main.I.Ui.IsBlocked == false && _scene is Wanxiang.Scenes.BattleScene bs && bs.IsAwaitingCommand) break;
+            }
+            SaveShot(pngPath);
+            await ToSignal(GetTree().CreateTimer(0.3), "timeout");
+            if (!batch) GetTree().Quit();
+            return;
+        }
         if (mapId == "record_slot")
         {
             // 「登记哪个记录」帧（同源缺陷的回归视点）

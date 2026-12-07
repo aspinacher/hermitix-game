@@ -31,22 +31,13 @@ public partial class IntroSequence : Node2D
     private float _holdT;          // 无 ▼ 页的自动接续计时
     private bool _finished;
 
-    // 插图分组（实证：4640 起 trio、5090 起张飞战、5780 起董卓吕布，至序章末）
-    // CL-62-C2：每个对话框都配插图（用户指令）。按剧情内容分组：
-    //   1-4 乱世/黄巾→张飞战斗图；5-10 三英雄+桃园结义→三兄弟图；11-13 讨伐黄巾→张飞战斗图；14+ 董卓线→董卓吕布图
-    private static int IllusFor(int page) => page switch
-    {
-        >= 5 and <= 10 => 1,
-        >= 11 and <= 13 => 2,
-        >= 14 => 3,
-        >= 1 => 2,   // 1-4：乱世混沌=战斗场面
-        _ => 0,
-    };
+    // CL-144：插图分组与页数改由 rules.json 的 intro 段驱动（原先硬编码在本文件）。
+    private static int IllusFor(int page) => Rules.IntroIllusFor(page);
 
     public IntroSequence(Action onDone)
     {
         _onDone = onDone;
-        for (int i = 1; i <= 21; i++)
+        for (int i = 1; i <= Rules.IntroPageCount; i++)
         {
             string raw = T2.T($"story.p{i:D2}");
             bool wait = raw.EndsWith("!");
@@ -146,7 +137,7 @@ public partial class IntroSequence : Node2D
     {
         // CL-42-R6：插图等比适配顶部插图带（居中，底边恒不越过文字框顶——原 504 高与框顶 551 重合 43px），
         // 目标 rect 由本方法计算后仍走 Sprites.Key（加载/登记纪律不变）。
-        string key = kind switch { 1 => "intro.trio", 2 => "intro.zhangFeiBattle", 3 => "intro.dongZhuoLuBu", _ => string.Empty };
+        string key = kind switch { 1 => "intro.trio", 2 => "intro.zhangFeiBattle", 3 => "intro.dongZhuoLvBu", _ => string.Empty };
         if (key.Length == 0) return;
         var tex = Assets.Texture(Assets.Path(key));
         if (tex == null) return;

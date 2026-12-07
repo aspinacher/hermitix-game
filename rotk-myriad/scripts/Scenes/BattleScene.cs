@@ -34,7 +34,9 @@ public partial class BattleScene : Node2D
 
         /// <summary>战斗消息窗：底部通栏几何（CL-62-C：地图会话框改 FC 实证居中几何，战斗保持原通栏风貌）。</summary>
     private void ShowBattleMessages(List<string> lines, Action? onDone = null)
-        => Main.I.Ui.ShowMessages(lines, onDone, new Vector2(64, 722), new Vector2(1312, 150));
+        // CL-158：消息窗几何走 rules.json battle.layout（msgX/Y/W/H）
+        => Main.I.Ui.ShowMessages(lines, onDone,
+            new Vector2(L.MsgX, L.MsgY), new Vector2(L.MsgW, L.MsgH));
 public override void _Ready()
     {
         Pump();
@@ -57,6 +59,9 @@ public override void _Ready()
 
     // ===== 引擎泵：播日志 → 收指令 =====
 
+    /// <summary>CL-141 验收用：当前是否停在「等玩家选指令」的相位（截图流程靠它判断推进终点）。</summary>
+    public bool IsAwaitingCommand => _eng.Phase == "Command" && _eng.Current() != null && !Main.I.Ui.IsBlocked;
+
     private void Pump()
     {
         if (Main.I.Ui.IsBlocked) return;
@@ -75,8 +80,9 @@ public override void _Ready()
     {
         var cur = _eng.Current()!;
         // 指令窗：FC 原作战场右下（消息窗正上方），双线窗样式
-        var cmdPos = new Vector2(790f, 380f);
-        var cmdSize = new Vector2(560f, 376f);
+        // CL-158：菜单窗几何走 rules.json battle.layout（menuX/Y/W/H）
+        var cmdPos = new Vector2(L.MenuX, L.MenuY);
+        var cmdSize = new Vector2(L.MenuW, L.MenuH);
         // CL-10 M5：そうこうげき/たいきゃく 大将限定——非大将在菜单层不显示（引擎层另有安全网）；
         // 顺序=攻击/总攻/防御/敌情报/策略/阵形/道具/退逃（功能分组；UI 精确序无取证=E，待 U 回填）。
         bool leader = _eng.IsLeader(cur);
@@ -135,7 +141,8 @@ public override void _Ready()
         ShowBattleMessages(lines, ShowCommand);
     }
 
-/// <summary>CL-08 地形制约判定（E：需求表待 Q-10 完整化）：plain=非森非水；water=地形含 '~'；stone=含 '^'。</summary>
+/// <summary>CL-158 地形制约判定：plain=非森非水；water=地形语义 water；stone=地形语义 mountain。
+    /// 地形语义来自 tiles.json 的 terrain 字段（MapScene 传入 Spec.Terrain），字符字面量已全部移除。</summary>
     private bool TacticTerrainOk(TacticDef t)
     {
         string need = t.TerrainNeed;
@@ -143,9 +150,9 @@ public override void _Ready()
         string terrain = _eng.Spec.Terrain ?? "";
         switch (need)
         {
-            case "water": return terrain.IndexOf('~') >= 0;
-            case "stone": return terrain.IndexOf('^') >= 0;
-            case "plain": return terrain.IndexOf('T') < 0 && terrain.IndexOf('~') < 0;
+            case "water": return terrain == "water";
+            case "stone": return terrain == "mountain";
+            case "plain": return terrain != "forest" && terrain != "water";
             default: return true;
         }
     }
@@ -153,7 +160,7 @@ public override void _Ready()
     /// <summary>
     /// CL-09：阵形指令菜单（M8 十阵）。首项=散開（可撤，SP0）；摆阵 SP 消耗走 M8 口径，
     /// interim 由执行武将个人 Mp 垫付（CL-20 SP 池落地后仅切换扣费源）；背水需水源（M8）——
-    /// 地形水源判定=战斗地形串含 '~'（CL-08 落完整地形表与判定半径）。当前阵以 ◆ 标记。
+    /// 地形水源判定=战斗地形语义为 'water'（CL-158；CL-08 落完整地形表与判定半径）。当前阵以 ◆ 标记。
     /// </summary>
     private void ShowFormationMenu()
     {
@@ -170,8 +177,9 @@ public override void _Ready()
             opts.Add($"{T2.T("battle.formationCost", f.Name, f.Sp)}{mark}");
             ids.Add(f.Id);
         }
-        var cmdPos = new Vector2(790f, 380f);
-        var cmdSize = new Vector2(560f, 376f);
+        // CL-158：菜单窗几何走 rules.json battle.layout（menuX/Y/W/H）
+        var cmdPos = new Vector2(L.MenuX, L.MenuY);
+        var cmdSize = new Vector2(L.MenuW, L.MenuH);
         Main.I.Ui.ShowMenu(T2.T("battle.formation"), opts, i =>
         {
             var f = Main.I.Db.GetFormation(ids[i]);
@@ -183,7 +191,7 @@ public override void _Ready()
                 ShowBattleMessages(new List<string> { T2.T("battle.formationClear") }, ShowCommand);
                 return;
             }
-            if (!st.CanUseFormation(f, _eng.Spec.Terrain.IndexOf('~') >= 0))
+            if (!st.CanUseFormation(f, (_eng.Spec.Terrain ?? "") == "water"))   // CL-158：水源=地形语义 water
             {
                 ShowBattleMessages(new List<string> { T2.T("battle.noWater") }, ShowCommand);
                 return;
@@ -217,8 +225,9 @@ public override void _Ready()
     /// </summary>
     private void ShowTacticMenu(Battler cur, List<TacticDef> tacs)
     {
-        var cmdPos = new Vector2(790f, 380f);
-        var cmdSize = new Vector2(560f, 376f);
+        // CL-158：菜单窗几何走 rules.json battle.layout（menuX/Y/W/H）
+        var cmdPos = new Vector2(L.MenuX, L.MenuY);
+        var cmdSize = new Vector2(L.MenuW, L.MenuH);
         var order = new[] { "fire", "water", "stone", "heal", "special" };
         var options = new List<string>();
         var shown = new List<TacticDef>();     // 与 options 行并列的可选兵法（组头位占 null）
@@ -341,7 +350,7 @@ public override void _Ready()
                 while (g.Exp >= BattleEngine.ExpNeed(g.Level))
                 {
                     g.LevelUp();
-                    if (g.Level >= 50) break;
+                    if (g.Level >= Rules.LevelCap) break;   // CL-146：上限走 rules.growth.levelCap
                 }
                 msgs.Add(T2.T("settle.expEach", g.Name, res.ExpGained));
                 if (g.Level > lv) msgs.Add(T2.T("field.trainUp", g.Name, g.Level));
@@ -356,89 +365,173 @@ public override void _Ready()
 
     // ===== 绘制 =====
 
+    // ===== CL-158 战斗布局：全部外置 rules.json battle.layout =====
+    // 原作结构（p19 实图取证）：左列我军（名字/兵数/横条/小立绘）、右列敌军（小立绘/名字/兵数/横条）、
+    // 左下当前武将脸部大图、中下指令窗（6 项两列）、最底地形背景横贯。
+    // 单位 px，基准=viewport 1440×900；改布局只动 JSON（CL-141 期这些是 private const 硬编码）。
+    private static Rules.BattleLayoutDef L => Rules.BattleLayout;
+    private static float RowH => L.ListRowH;               // 每名武将行高
+    private static float ListTop => L.ListTop;             // 首行 y
+    private static float AllyX => L.AllyX;                 // 我军列右缘（名字右对齐锚）
+    private static float AllyBarX => L.AllyBarX;           // 我军兵力条左端
+    private static float AllyIconX => L.AllyIconX;         // 我军小立绘中心
+    private static float EnemyIconX => L.EnemyIconX;       // 敌军小立绘中心
+    private static float EnemyBarX => L.EnemyBarX;         // 敌军兵力条左端
+    private static float EnemyX => L.EnemyX;               // 敌军列名字左对齐锚
+    private static float FaceX => L.FaceX;                 // 左下脸部大图左上
+    private static float FaceY => L.FaceY;
+    private static float FaceSize => L.FaceSize;
+    private static float CmdX => L.CmdX;                   // 指令窗左上
+    private static float CmdY => L.CmdY;
+    private static float CmdW => L.CmdW;
+    private static float CmdH => L.CmdH;
+    private static float GroundY => L.GroundY;             // 地形背景顶边
+
     public override void _Draw()
     {
         DrawRect(new Rect2(0, 0, Rules.ViewportW, Rules.ViewportH), Pal.Black, true);
         var font = FontService.Resolve();
         var spec = _eng.Spec;
-
-        // 敌军区（上区）
-        float esp = 260f;
-        float ecy = 230f;
-        for (int i = 0; i < spec.Enemies.Count; i++)
-        {
-            var e = spec.Enemies[i];
-            float cx = 420f + (i - (spec.Enemies.Count - 1) / 2f) * esp;
-            DrawBattler(this, e, new Vector2(cx, ecy), i == _tidx && _tmode == TargetMode.Enemy);
-        }
-
-        // 我军区（下区）
-        float psp = 230f;
-        float pcy = 600f;
-        for (int i = 0; i < spec.Players.Count; i++)
-        {
-            var p = spec.Players[i];
-            float cx = 460f + (i - (spec.Players.Count - 1) / 2f) * psp;
-            DrawBattler(this, p, new Vector2(cx, pcy), i == _tidx && _tmode == TargetMode.Ally);
-        }
-
-        // 行动顺序标记：当前指令者的 ▼
         var cur = _eng.Current();
-        if (cur != null && _eng.Phase == "Command")
-        {
-            int i = cur.IsPlayer ? spec.Players.IndexOf(cur) : spec.Enemies.IndexOf(cur);
-            if (i >= 0)
-            {
-                float cx = cur.IsPlayer
-                    ? 460f + (i - (spec.Players.Count - 1) / 2f) * psp
-                    : 420f + (i - (spec.Enemies.Count - 1) / 2f) * esp;
-                float cy = cur.IsPlayer ? pcy : ecy;
-                float bob = cur.IsPlayer ? 0 : Mathf.RoundToInt(Mathf.Sin(_anim * 6f) * 3f);
-                DrawString(font, new Vector2(cx, cy + 70f + bob), "▼", HorizontalAlignment.Center, -1, 26, Pal.Accent);
-            }
-        }
+
+        // 地形背景（④）：最底横贯整幅
+        DrawTerrain();
+
+        // 左列我军（①）
+        for (int i = 0; i < spec.Players.Count; i++)
+            DrawListRow(this, font, spec.Players[i], ListTop + i * RowH, true,
+                _eng.Phase == "Command" && cur == spec.Players[i],
+                _tmode == TargetMode.Ally && _tidx == i);
+
+        // 右列敌军（①）
+        for (int i = 0; i < spec.Enemies.Count; i++)
+            DrawListRow(this, font, spec.Enemies[i], ListTop + i * RowH, false,
+                _eng.Phase == "Command" && cur == spec.Enemies[i],
+                _tmode == TargetMode.Enemy && _tidx == i);
+
+        // 左下当前武将脸部大图（③）：说明书「戦闘中の武将の顔が表示されます」
+        var faceOwner = cur ?? spec.Players.FirstOrDefault();
+        if (faceOwner != null)
+            Sprites.RomFace(this, new Vector2(FaceX, FaceY), FaceSize, faceOwner.Id);
     }
 
-    /// <summary>单位表现：贴图立绘 + 名牌 + 兵力条（策略条仅我军）。c=脚下中心点。</summary>
-    private void DrawBattler(Node2D d, Battler b, Vector2 c, bool targeted)
+    /// <summary>地形背景（④）：说明书 p19「現在どのような地形で闘っているかを示す背景」。
+    /// CL-158：ROM 直搬地形瓦片平铺，瓦片路径/边长外置 rules.json（battle.terrainBg/terrainTileSize），
+    /// 地形语义（water/mountain/forest/plain）由 tiles.json 的 terrain 字段驱动。</summary>
+    private void DrawTerrain()
     {
-        var font = FontService.Resolve();
+        // CL-158：地形语义由 MapScene 从 tiles.json terrain 字段传入 Spec.Terrain；
+        // 瓦片路径与边长全部走 rules.json battle.terrainBg / terrainTileSize（旧实现用搬迁前旧路径，背景不渲染）
+        var terr = _eng.Spec.Terrain ?? "";
+        string tile = Rules.Battle.TerrainBg.TryGetValue(terr, out var bg) ? bg
+                     : Rules.Battle.TerrainBg.TryGetValue("plain", out var plainBg) ? plainBg
+                     : "";
+        if (tile.Length == 0) return;
+        var tex = Assets.Texture("res://" + tile);
+        if (tex == null) return;
+        float tw = Rules.Battle.TerrainTileSize;
+        for (float x = 0; x < Rules.ViewportW; x += tw)
+            for (float y = GroundY; y < Rules.ViewportH; y += tw)
+                DrawTextureRect(tex, new Rect2(new Vector2(x, y), new Vector2(tw, tw)), false);
+    }
+
+    /// <summary>列表行（①②）：原作左列我军=名字右对齐+兵数+横条+小立绘；右列敌军=小立绘+名字+兵数+横条。
+    /// 兵力条颜色：擅长地形=黄色，否则按血量（说明书 p19④）。
+    private void DrawListRow(Node2D d, Font font, Battler b, float y, bool ally, bool isCurrent, bool targeted)
+    {
+        var nameCol = isCurrent ? Pal.Accent : Pal.TextMain;
+        // CL-158：行内图标/血条尺寸与字号走 rules.json battle.layout
+        var iconSize = L.ListIconSize;
+        float barW = L.ListBarW;
+        float barH = L.ListBarH;
+        float nameSize = L.NameSize;
+        float hpSize = L.HpSize;
+        float markerSize = L.MarkerSize;
 
         if (!b.Alive)
         {
-            var sz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, 22);
-            d.DrawString(font, new Vector2(c.X - sz.X * 0.5f, c.Y), b.Name, HorizontalAlignment.Left, -1, 22, Pal.TextDim);
-            d.DrawString(font, new Vector2(c.X - 10, c.Y - 10), "×", HorizontalAlignment.Left, -1, 30, Pal.Nes(0x16));
+            float nx0 = ally ? AllyX : EnemyX;
+            d.DrawString(font, new Vector2(nx0, y), b.Name, ally ? HorizontalAlignment.Right : HorizontalAlignment.Left, -1, (int)nameSize, Pal.TextDim);
+            d.DrawString(font, new Vector2(ally ? AllyBarX + barW * 0.5f : EnemyBarX + barW * 0.5f, y + L.HpYOffset), "×", HorizontalAlignment.Center, -1, (int)hpSize, Pal.Nes(0x16));
+            return;
+        }
+
+        // 小立绘（原作：我方在名字右侧、敌方在名字左侧）
+        float ix = ally ? AllyIconX : EnemyIconX;
+        Sprites.RomFace(d, new Vector2(ix - iconSize * 0.5f, y + L.IconYOffset), iconSize, b.Id);
+
+        // 名字
+        float nx = ally ? AllyX : EnemyX;
+        d.DrawString(font, new Vector2(nx, y), b.Name, ally ? HorizontalAlignment.Right : HorizontalAlignment.Left, -1, (int)nameSize, nameCol);
+
+        // 兵数（数字）
+        string hpTxt = b.Hp.ToString();
+        float hx = ally ? AllyBarX + barW : EnemyBarX;
+        d.DrawString(font, new Vector2(hx, y + L.HpYOffset), hpTxt, ally ? HorizontalAlignment.Right : HorizontalAlignment.Left, -1, (int)hpSize, Pal.TextMain);
+
+        // 兵力条（横条）
+        float bx = ally ? AllyBarX : EnemyBarX;
+        float by = y + L.BarYOffset;
+        bool favTerr = false;   // 待接 Battler 的擅长地形字段（p19④ 黄条）；当前先用血量色
+        var fill = favTerr ? Pal.Nes(0x28) : (b.Hp * 2 >= b.MaxHp ? Pal.Nes(0x2A) : Pal.Nes(0x16));
+        d.DrawRect(new Rect2(new Vector2(bx, by), new Vector2(barW, barH)), Pal.Nes(0x0F), true);
+        float r = (float)b.Hp / Mathf.Max(1, b.MaxHp);
+        if (r > 0f) d.DrawRect(new Rect2(new Vector2(bx, by), new Vector2(barW * r, barH)), fill, true);
+
+        // 目标光标（②）
+        if (targeted)
+        {
+            float cx = ally ? AllyIconX : EnemyIconX;
+            float bob = Mathf.RoundToInt(Mathf.Sin(_anim * L.CursorSpeed) * L.CursorBob);
+            d.DrawString(font, new Vector2(cx, y + L.MarkerYOffset + bob), "▼", HorizontalAlignment.Center, -1, (int)markerSize, Pal.Accent);
+        }
+    }
+
+    /// <summary>单位表现：贴图立绘 + 名牌 + 兵力条（策略条仅我军）。c=脚下中心点。
+    /// CL-158：偏移/尺寸/字号全部走 rules.json battle.layout.standby。</summary>
+    private void DrawBattler(Node2D d, Battler b, Vector2 c, bool targeted)
+    {
+        var font = FontService.Resolve();
+        var S = Rules.Battle.Standby;   // 战场单位偏移尺寸（我军 vs 敌军两套）
+
+        if (!b.Alive)
+        {
+            var sz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, (int)S.NameSize);
+            d.DrawString(font, new Vector2(c.X - sz.X * 0.5f, c.Y), b.Name, HorizontalAlignment.Left, -1, (int)S.NameSize, Pal.TextDim);
+            d.DrawString(font, new Vector2(c.X - 10, c.Y - 10), "×", HorizontalAlignment.Left, -1, (int)S.DeadMarkSize, Pal.Nes(0x16));
             return;
         }
 
         // 立绘（CL-56：贴图文件驱动——我军/敌军角色资产统一 140×140 全身立绘；我军按 120×120 缩略呈像，
 // 名牌/兵力条叠在腰部（cl34_battle 实证版式延续）；敌军 140×140 全尺寸。缺失记 Assets.Missing 不代码自绘）
+        // CL-129：按说明书 p19「③戦闘中の武将の顔が表示されます」——双方一律用 ROM 原版 48×48 头像，
+        // 与全身立绘分工：立绘=地图/站位，头像=战斗脸部展示位（kongming.net ROM 偏移库直提）。
+        // 无 face_<id>.png 的武将由 RomFace 内部回落立绘缩略，不出现空框。
         if (b.IsPlayer)
         {
-            Sprites.Face(d, new Vector2(c.X - 60f, c.Y - 74f), 120f, b.Id);
+            Sprites.RomFace(d, new Vector2(c.X + S.PlayerIconDx, c.Y + S.PlayerIconDy), S.PlayerIconSize, b.Id);
         }
         else
         {
-            Sprites.Battler(d, new Vector2(c.X, c.Y - 70f), 140f, b.Id);
+            Sprites.RomFace(d, new Vector2(c.X + S.EnemyIconDx, c.Y + S.EnemyIconDy), S.EnemyIconSize, b.Id);
         }
 
         // 名牌 + 兵力条
-        var nsz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, 22);
-        d.DrawString(font, new Vector2(c.X - nsz.X * 0.5f, c.Y + 4f), b.Name, HorizontalAlignment.Left, -1, 22,
+        var nsz = font.GetStringSize(b.Name, HorizontalAlignment.Left, -1, (int)S.NameSize);
+        d.DrawString(font, new Vector2(c.X - nsz.X * 0.5f, c.Y + (b.IsPlayer ? S.PlayerNameDy : S.EnemyNameDy)), b.Name, HorizontalAlignment.Left, -1, (int)S.NameSize,
             targeted ? Pal.Accent : Pal.TextMain);
-        DrawBar(d, new Vector2(c.X, c.Y + 14f), 120f, (float)b.Hp / b.MaxHp, b.Hp * 2 >= b.MaxHp ? Pal.Nes(0x2A) : Pal.Nes(0x16));
-        var hsz = font.GetStringSize($"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, 16);
-        d.DrawString(font, new Vector2(c.X - hsz.X * 0.5f, c.Y + 44f), $"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, 16, Pal.TextDim);
+        DrawBar(d, new Vector2(c.X, c.Y + (b.IsPlayer ? S.PlayerHpBarDy : S.EnemyHpBarDy)), S.BarW, (float)b.Hp / b.MaxHp, b.Hp * 2 >= b.MaxHp ? Pal.Nes(0x2A) : Pal.Nes(0x16));
+        var hsz = font.GetStringSize($"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, (int)S.HpMeasureSize);
+        d.DrawString(font, new Vector2(c.X - hsz.X * 0.5f, c.Y + (b.IsPlayer ? S.PlayerHpTextDy : S.EnemyHpTextDy)), $"{b.Hp}/{b.MaxHp}", HorizontalAlignment.Left, -1, (int)S.HpTextSize, Pal.TextMain);
         if (b.IsPlayer && b.MaxMp > 0)
-            DrawBar(d, new Vector2(c.X, c.Y + 50f), 120f, (float)b.Mp / b.MaxMp, Pal.Nes(0x12));
+            DrawBar(d, new Vector2(c.X, c.Y + S.MpBarDy), S.BarW, (float)b.Mp / b.MaxMp, Pal.Nes(0x12));
 
         // 目标光标
         if (targeted)
         {
-            float by = b.IsPlayer ? c.Y - 128f : c.Y - 152f;
-            float bob = Mathf.RoundToInt(Mathf.Sin(_anim * 6f) * 3f);
-            d.DrawString(font, new Vector2(c.X, by + bob), "▼", HorizontalAlignment.Center, -1, 26, Pal.Accent);
+            float by = c.Y + (b.IsPlayer ? S.PlayerCursorDy : S.EnemyCursorDy);
+            float bob = Mathf.RoundToInt(Mathf.Sin(_anim * L.CursorSpeed) * L.CursorBob);
+            d.DrawString(font, new Vector2(c.X, by + bob), "▼", HorizontalAlignment.Center, -1, (int)L.MarkerSize, Pal.Accent);
         }
     }
 

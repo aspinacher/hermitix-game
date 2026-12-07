@@ -1,25 +1,27 @@
 [
  {
-  "//": "人物素材清单（CL-29 贴图化 → CL-56 全身立绘化）：id/分类/贴图路径。渲染=加载贴图（assets/characters/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。CL-56：九将由 48×48 头像升为 140×140 全身立绘（与敌军同尺寸同口径；地图 Figure 底部锚定，figureCells=1.25）。生成提示词/种子/参数见 data/assets/generation_registry.json（SSOT）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。 CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
+  "//": "人物素材清单（CL-29 贴图化 → CL-56 全身立绘化）：id/分类/贴图路径。渲染=加载贴图（assets/bodies/<id>.png），代码不再程序化自绘；缺失资产记入 Assets.Missing 并按 docs/素材需求清单.md 落盘。CL-56：九将由 48×48 头像升为 140×140 全身立绘（与敌军同尺寸同口径；地图 Figure 底部锚定，figureCells=1.25）。生成提示词/种子/参数见 data/assets/generation_registry.json（SSOT）。monsters.json 全量 9 条 + 原 4 贼 + 9 将 = 22 条。 CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
   "id": "liuBei",
   "name": "刘备",
   "category": "general",
-  "path": "assets/characters/liuBei_down_0.png",
-  "weapon": "sword_double"
+  "path": "assets/bodies/liuBei_down_0.png",
+  "weapon": "sword_double",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "guanYu",
   "name": "关羽",
   "category": "general",
-  "path": "assets/characters/guanYu_down_0.png",
+  "path": "assets/bodies/guanYu_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
-  "weapon": "blade_greenDragon"
+  "weapon": "blade_greenDragon",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "zhangFei",
   "name": "张飞",
   "category": "general",
-  "path": "assets/characters/zhangFei_down_0.png",
+  "path": "assets/bodies/zhangFei_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
   "weapon": "spear_zhangBa"
  },
@@ -27,14 +29,14 @@
   "id": "dongZhuo",
   "name": "董卓",
   "category": "general",
-  "path": "assets/characters/dongZhuo_down_0.png",
+  "path": "assets/bodies/dongZhuo_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
-  "id": "luBu",
+  "id": "lvBu",
   "name": "吕布",
   "category": "general",
-  "path": "assets/characters/luBu_down_0.png",
+  "path": "assets/bodies/lvBu_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
   "weapon": "halberd_fangTian"
  },
@@ -42,129 +44,133 @@
   "id": "xianDi",
   "name": "献帝",
   "category": "general",
-  "path": "assets/characters/xianDi_down_0.png",
-  "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
+  "path": "assets/bodies/xianDi_down_0.png",
+  "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "caoCao",
   "name": "曹操",
   "category": "general",
-  "path": "assets/characters/caoCao_down_0.png",
+  "path": "assets/bodies/caoCao_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
-  "weapon": "sword_caoCao"
+  "weapon": "sword_caoCao",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "zhuLing",
   "name": "朱灵",
   "category": "general",
-  "path": "assets/characters/zhuLing_down_0.png",
+  "path": "assets/bodies/zhuLing_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
-  "weapon": "sword_guard"
+  "weapon": "sword_guard",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "luZhao",
   "name": "路昭",
   "category": "general",
-  "path": "assets/characters/luZhao_down_0.png",
+  "path": "assets/bodies/luZhao_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
-  "weapon": "sword_guard"
+  "weapon": "sword_guard",
+  "//path": "CL-158 ROM CHR 直搬(extract_chars.py: 4向x3帧=同立绘)"
  },
  {
   "id": "huangJinZei",
   "name": "黄巾贼",
   "category": "monster",
-  "path": "assets/characters/huangJinZei_down_0.png",
+  "path": "assets/bodies/huangJinZei_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "shanZei",
   "name": "山贼",
   "category": "monster",
-  "path": "assets/characters/shanZei_down_0.png",
+  "path": "assets/bodies/shanZei_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "shuiZei",
   "name": "水贼",
   "category": "monster",
-  "path": "assets/characters/shuiZei_down_0.png",
+  "path": "assets/bodies/shuiZei_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "touMu",
   "name": "黄巾头目",
   "category": "monster",
-  "path": "assets/characters/touMu_down_0.png",
+  "path": "assets/bodies/touMu_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "//": "monsters.json 全量（CL-29 补）：敌军立绘一个 id 一张，杜绝同色默认躯干 CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；",
   "id": "jiLing",
-  "name": "紀靈",
+  "name": "纪灵",
   "category": "monster",
-  "path": "assets/characters/jiLing_down_0.png"
+  "path": "assets/bodies/jiLing_down_0.png"
  },
  {
   "id": "yuanYin",
   "name": "袁胤",
   "category": "monster",
-  "path": "assets/characters/yuanYin_down_0.png",
+  "path": "assets/bodies/yuanYin_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "lvFeng",
-  "name": "呂豐",
+  "name": "吕丰",
   "category": "monster",
-  "path": "assets/characters/lvFeng_down_0.png",
+  "path": "assets/bodies/lvFeng_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "chenLan",
-  "name": "陳蘭",
+  "name": "陈兰",
   "category": "monster",
-  "path": "assets/characters/chenLan_down_0.png",
+  "path": "assets/bodies/chenLan_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "leJiu",
-  "name": "樂就",
+  "name": "乐就",
   "category": "monster",
-  "path": "assets/characters/leJiu_down_0.png",
+  "path": "assets/bodies/leJiu_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "leiBo",
   "name": "雷薄",
   "category": "monster",
-  "path": "assets/characters/leiBo_down_0.png",
+  "path": "assets/bodies/leiBo_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "zhangXun",
-  "name": "張勳",
+  "name": "张勋",
   "category": "monster",
-  "path": "assets/characters/zhangXun_down_0.png",
+  "path": "assets/bodies/zhangXun_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "yuanShu",
   "name": "袁術",
   "category": "monster",
-  "path": "assets/characters/yuanShu_down_0.png",
+  "path": "assets/bodies/yuanShu_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "cheZhou",
-  "name": "車冑",
+  "name": "车胄",
   "category": "monster",
-  "path": "assets/characters/cheZhou_down_0.png",
+  "path": "assets/bodies/cheZhou_down_0.png",
   "//": " CL-65：path=正面临帧（姿势组基名），渲染由 Sprites.PosePath 派生；"
  },
  {
   "id": "chenDeng",
   "name": "陈登",
   "category": "general",
-  "path": "assets/characters/chenDeng_down_0.png",
-  "//": "CL-69：陈登（車冑战后入队）"
+  "path": "assets/bodies/chenDeng_down_0.png",
+  "//": "CL-69：陈登（车胄战后入队）"
  }
 ]

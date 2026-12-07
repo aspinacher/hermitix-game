@@ -150,7 +150,7 @@
    "giveGold": 100,
    "giveItems": [],
    "battle": {
-    "name": "車冑",
+    "name": "车胄",
     "canFlee": false,
     "enemies": [
      "cheZhou"

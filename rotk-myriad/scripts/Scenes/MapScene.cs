@@ -106,6 +106,11 @@ public partial class MapScene : Node2D
     public static bool Blocked(MapDef map, int x, int y)
     {
         if (x < 0 || y < 0 || x >= map.W || y >= map.H) return true;
+        // CL-165：NPC 占位格=阻断（FC 原作人物不可穿越）。原实现只判瓦片，
+        // 玩家可径直穿过献帝/曹操等 NPC——用户报障「人没有碰撞体积」。
+        // 对话仍走「面向格 + 确认键」（NpcFacing），不受本判格影响。
+        foreach (var n in map.Npcs)
+            if (n.X == x && n.Y == y) return true;
         return Assets.TileBlocked(map.Tiles[y][x]);
     }
 
@@ -279,7 +284,21 @@ public partial class MapScene : Node2D
             case "formation": Formation(); break;
             case "depot": Archive(); break;
             default:
-                if (npc.Dialog.Count > 0) Main.I.Ui.ShowMessages(npc.Dialog);
+                // CL-199：NPC 对话可入队（用户实测原版御座曹操→朱灵/露昭）；入队提示接在对白之后
+                if (npc.JoinIds.Count == 0)
+                {
+                    if (npc.Dialog.Count > 0) Main.I.Ui.ShowMessages(npc.Dialog);
+                }
+                else
+                {
+                    var lines2 = new List<string>(npc.Dialog);
+                    foreach (var id in npc.JoinIds)
+                    {
+                        Main.I.State.AddGeneral(Main.I.Db, id);
+                        lines2.Add(T2.T("field.joinMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
+                    }
+                    Main.I.Ui.ShowMessages(lines2);
+                }
                 break;
         }
     }
@@ -594,6 +613,9 @@ private void Formation()
     private void FireTrigger(TriggerDef t)
     {
         var st = Main.I.State;
+        // CL-137 前置条件：RequireFlag 非空时，必须该 flag 已触发过本触发器才生效
+        // （否则玩家乱走可直达章节推进点，跳过整章剧情）
+        if (!string.IsNullOrEmpty(t.RequireFlag) && !st.HasFlag(t.RequireFlag)) return;
         st.AddFlag(t.Flag);
         if (t.Before.Count > 0)
         {
@@ -607,7 +629,8 @@ private void Formation()
     {
         if (t.Battle != null && t.Battle.Enemies.Count > 0)
         {
-            t.Battle.Terrain = _map.Tiles[t.Y][t.X].ToString();   // CL-09：脚本战地形=触发格字符
+            // CL-158：脚本战地形=地形语义（tiles.json terrain 字段），取代原先的字符字面量
+            t.Battle.Terrain = Assets.TerrainAt(_map, t.X, t.Y);
             Main.I.StartBattle(t.Battle, _ => TriggerReward(t));
             return;
         }
@@ -631,7 +654,26 @@ private void Formation()
             if (st.RemoveGeneral(id))
                 t.After.Add(T2.T("field.leaveMsg", Main.I.Db.GetGeneral(id)?.Name ?? id));
         }
+        // 章节推进（CL-127）：触发器声明 chapter 时切章，并播放新章 intro（chapters.json 的 intro 键列表）
+        var advanced = ApplyChapterAdvance(st, Main.I.Db, t.Chapter);
+        if (advanced != null)
+        {
+            if (t.After.Count > 0) Main.I.Ui.ShowMessages(t.After, () => Main.I.Ui.ShowMessages(advanced.Intro));
+            else Main.I.Ui.ShowMessages(advanced.Intro);
+            return;
+        }
         if (t.After.Count > 0) Main.I.Ui.ShowMessages(t.After);
+    }
+
+    /// <summary>CL-127 章节推进（静态纯函数，供 selftest 复用）：chapterId 非空且与当前章不同时切章，
+    /// 返回新章定义（含 intro 供调用方播放）；未推进返回 null。切章只改 state.Chapter，不做 IO。</summary>
+    public static ChapterDef? ApplyChapterAdvance(GameState st, Data db, string chapterId)
+    {
+        if (chapterId.Length == 0 || st.Chapter == chapterId) return null;
+        var ch = db.Chapters.Find(c => c.Id == chapterId);
+        if (ch == null) return null;            // 未注册章节不推进（防数据笔误静默跳章）
+        st.Chapter = chapterId;
+        return ch;
     }
 
     // ===== 区域遇敌 =====
@@ -648,7 +690,8 @@ private void Formation()
                 Name = enc.Name,
                 CanFlee = true,
                 Enemies = enc.Enemies,
-                Terrain = tile.ToString(),   // CL-09：战斗地形=遭遇格字符（水源='~'；CL-08 落完整地形表）
+                // CL-158：战斗地形=地形语义（取代字符字面量；tactics/阵形按语义判定）
+                Terrain = Assets.TerrainOf(tile),
             });
             return;
         }
@@ -747,7 +790,7 @@ private void Formation()
     }
 
     /// <summary>CL-11 M3 さくりゃく（野外策略/阵形）：兵法=回復族限 1 人（GameState.UseFieldHeal，
-    /// 火/水/落石=战斗限定、特殊族=CL-21）；阵形=摆阵（SP 由大将个人 Mp 垫付，背水水源门=邻格 '~' 判定 interim）。</summary>
+    /// 火/水/落石=战斗限定、特殊族=CL-21）；阵形=摆阵（SP 由大将个人 Mp 垫付，背水水源门=邻格水语义判定 interim）。</summary>
     private void FieldStrategem()
     {
         Main.I.Ui.ShowMenu(T2.T("field.sakuryaku"), new List<string> { T2.T("field.tactic"), T2.T("battle.formation"), T2.T("common.leave") }, pick =>
@@ -793,7 +836,7 @@ private void Formation()
     }
 
     /// <summary>野外摆阵（M8 十阵；SP 由大将个人 Mp 垫付=CL-20 SP 池前 interim 口径；
-    /// 背水水源门=玩家四邻格含 '~'，CL-08 落完整地形表后与战斗侧统一）。</summary>
+    /// 背水水源门=玩家四邻格地形语义为 'water'（CL-158），CL-08 落完整地形表后与战斗侧统一）。</summary>
     private void FieldFormation()
     {
         var st = Main.I.State;
@@ -834,14 +877,15 @@ private void Formation()
         }, () => FieldStrategem());
     }
 
-    /// <summary>邻近水源判定（interim：玩家格四邻含 '~'；与战斗侧 Terrain 判定在 CL-08 统一）。</summary>
+    /// <summary>邻近水源判定（CL-158：玩家格四邻的地形语义 == 'water'；与战斗侧 Terrain 语义判定同源）。</summary>
     private bool WaterNearby()
     {
         var st = Main.I.State;
         foreach (var (dx, dy) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
         {
             int x = st.X + dx, y = st.Y + dy;
-            if (x >= 0 && y >= 0 && x < _map.W && y < _map.H && _map.Tiles[y][x] == '~') return true;
+            // CL-158：水源判定=地形语义 "water"（tiles.json terrain），取代 '~' 字符字面量
+            if (x >= 0 && y >= 0 && x < _map.W && y < _map.H && Assets.TerrainAt(_map, x, y) == "water") return true;
         }
         return false;
     }
@@ -883,15 +927,13 @@ private void Formation()
             if (p.X < -_cell || p.Y < -_cell || p.X > Rules.ViewportW || p.Y > Rules.ViewportH) continue;
             if (npc.Face.Length > 0)
             {
-                // CL-63：姿势组选图（NPC 定点朝南=down_0 站立帧）+ 脚底暗影
+                // CL-147：NPC 用 parts/bodies 的 120×120 像素小人（4 向×3 帧），不用头像充数；
+                // 无行走图的角色不画（不回落），由素材清单补缺。
                 Sprites.GroundShadow(this, p, _cell);
-                Sprites.Figure(this, p, _cell, npc.Face, 0, 1, 0);
+                Sprites.Body(this, p, _cell, npc.Face, 0, 1, 0);
             }
-            else
-            {
-                // CL-29：设施/路人=npc_roles.json 贴图（60×60 → 有效格）
-                Sprites.Role(this, p, npc.Role, _cell);
-            }
+            // CL-148：无行走图的设施 NPC 不再画 AI 图标（已全删），只保留文字标签。
+            // 设施位置本身由地图瓦片表达（店铺/训练所是建筑），不需要头顶挂一张小图。
             string tag = Assets.RoleLabel(npc.Role);   // CL-24：标签文本键查 npc_roles.json 清单
             if (tag.Length > 0) DrawLabel(this, p + new Vector2(_cell * 0.5f, -6f), tag, font);
         }
@@ -900,7 +942,12 @@ private void Formation()
         var pp = PlayerPixel() - off;
         int wframe = _moving ? (1 + (int)(_mt * 2f) % 2) : 0;   // 走动：帧 1/2 交替（CL-63 动作组）
         Sprites.GroundShadow(this, new Vector2(Mathf.Floor(pp.X / _cell) * _cell, Mathf.Floor(pp.Y / _cell) * _cell), _cell);
-        Sprites.Figure(this, pp, _cell, Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id : "liuBei", _fx, _fy, wframe);
+        // CL-147：玩家用 parts/bodies 行走图，按朝向 + 走路帧选图（无图即不画）
+        {
+            string pid = Main.I.State.Party.Count > 0 ? Main.I.State.Party[0].Id
+                       : (Rules.PartyFallbackIds.Count > 0 ? Rules.PartyFallbackIds[0] : "");
+            Sprites.Body(this, pp, _cell, pid, _fx, _fy, wframe);
+        }
 
         // CL-41：视野调整瞬显（[ ] 调整后 camera.zoomHintSec 内，顶端居中显示当前倍率；无 HUD 常驻）
         if (_zoomHint > 0f)

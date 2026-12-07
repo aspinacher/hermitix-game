@@ -125,24 +125,25 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
     // ===== 画面：「登记哪个记录」+ ▶1/2 槽位框（§3.3）=====
     private void DrawSlotSelect(Font font)
     {
-        // 上框：两行槽位「▶1」「2」
-        var slotBox = new Rect2(new Vector2(600, 170), new Vector2(240, 150));
+        // CL-158：槽位框几何走 rules.json recordCode.slotSelect
+        var SS = Rules.RecordCode.SlotSelect;
+        var slotBox = new Rect2(new Vector2(SS.BoxX, SS.BoxY), new Vector2(SS.BoxW, SS.BoxH));
         FcWin.Box(this, slotBox);
         for (int i = 0; i < 2; i++)
         {
             bool sel = _flow.Slot == i + 1;
-            DrawCursorItem(font, slotBox.Position + new Vector2(28, BoxListBaseline(font, slotBox, 2, 56, 34) - slotBox.Position.Y + i * 56), (i + 1).ToString(),
-                34, sel ? Pal.TextMain : Pal.TextDim, sel && Blink);
+            DrawCursorItem(font, slotBox.Position + new Vector2(SS.ItemDx, BoxListBaseline(font, slotBox, 2, SS.RowH, (int)SS.ItemSize) - slotBox.Position.Y + i * SS.RowH), (i + 1).ToString(),
+                (int)SS.ItemSize, sel ? Pal.TextMain : Pal.TextDim, sel && Blink);
         }
 
         // 大框：「登记哪个记录」6 汉字
         // 修正（文字溢出文本框）：同 RegisterBox——测量串须含全角前缀，否则右缘压框。
         string ask = T2.T("record.slotAsk");
-        var az = font.GetStringSize("▶" + ask, HorizontalAlignment.Left, -1, 40);
-        var big = new Rect2(new Vector2((Rules.ViewportW - az.X) / 2f - 40, 520), new Vector2(az.X + 80, 96));
+        var az = font.GetStringSize("▶" + ask, HorizontalAlignment.Left, -1, (int)SS.AskSize);
+        var big = new Rect2(new Vector2((Rules.ViewportW - az.X) / 2f - SS.AskPadX, SS.AskBoxY), new Vector2(az.X + SS.AskPadX * 2, SS.AskBoxH));
         FcWin.Box(this, big);
-        DrawString(font, big.Position + new Vector2(40, BoxTextBaseline(font, big, 40) - big.Position.Y), ask,
-            HorizontalAlignment.Left, -1, 40, Pal.TextMain);
+        DrawString(font, big.Position + new Vector2(SS.AskPadX, BoxTextBaseline(font, big, (int)SS.AskSize) - big.Position.Y), ask,
+            HorizontalAlignment.Left, -1, (int)SS.AskSize, Pal.TextMain);
     }
 
     // ===== 画面：记录码录入「请输入你的记录码」（§3.4）=====
@@ -150,31 +151,34 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
     // ▶ 光标紧贴当前格位左侧；码位=格位汉字（CL-42：千字文前 86 字表，数字屏显为渲染错误已留痕）。
     private void DrawCodeEntry(Font font)
     {
+        // CL-158：提示语走 rules.json recordCode.codeEntry
+        var CE = Rules.RecordCode.CodeEntry;
         string prompt = T2.T("record.prompt");
-        var pz = font.GetStringSize(prompt, HorizontalAlignment.Left, -1, 40);
-        DrawString(font, new Vector2((Rules.ViewportW - pz.X) / 2f, 120), prompt,
-            HorizontalAlignment.Left, -1, 40, Pal.TextMain);
+        var pz = font.GetStringSize(prompt, HorizontalAlignment.Left, -1, (int)CE.PromptSize);
+        DrawString(font, new Vector2((Rules.ViewportW - pz.X) / 2f, CE.PromptY), prompt,
+            HorizontalAlignment.Left, -1, (int)CE.PromptSize, Pal.TextMain);
 
         // 四位记录码：下划线槽 + 已录入位汉字（实证：码位 row5 cols14-17、下划线 row6 同位）
-        float cw = 54;
-        var codeOrigin = new Vector2((Rules.ViewportW - cw * 4) / 2f, 180);
+        float cw = CE.CellW;
+        var codeOrigin = new Vector2((Rules.ViewportW - cw * 4) / 2f, CE.OriginY);
         for (int i = 0; i < 4; i++)
         {
-            var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, 70));
+            var cell = new Rect2(codeOrigin + new Vector2(i * cw, 0), new Vector2(cw, CE.CellH));
             bool filled = i < _flow.Code.Count;
             // CL-45：字底贴下划线槽。槽承载字位——ink 底距 baseline 实测≈descent/2（雅黑44px：descent12/ink距5.5，
             // PIL 五天取样 5/5/5/6/6），故基线=槽线-GetDescent/2；量级随字体缩放，无字级硬编码。
-            float codeSize = 44f;
-            float underY = cell.Position.Y + 64;
+            float codeSize = CE.CodeSize;
+            float underY = cell.Position.Y + CE.UnderlineDy;
             if (filled)
                 DrawString(font, new Vector2(cell.Position.X, underY - font.GetDescent((int)codeSize) / 2f), RecordCodeGrid.CharAtFlat(_flow.Code[i]),
                     HorizontalAlignment.Center, cw, (int)codeSize, Pal.TextMain);
-            DrawRect(new Rect2(cell.Position + new Vector2(6, 64), new Vector2(cw - 12, 4)), Pal.TextDim, true);
+            DrawRect(new Rect2(cell.Position + new Vector2(CE.UnderlineInset, CE.UnderlineDy), new Vector2(cw - CE.UnderlineInset * 2, CE.UnderlineThickness)), Pal.TextDim, true);
         }
 
         // 阶梯汉字网格（每行格位数=RowWidths[r]，格位汉字=字表 CharAt(r,c)，格内居中）
-        const int cellW = 60, cellH = 30;
-        var grid = new Vector2(330, 320);
+        float cellW = CE.GridCellW, cellH = CE.GridCellH;
+        var grid = new Vector2(CE.GridX, CE.GridY);
+        float gridTextSize = CE.GridTextSize;
         for (int r = 0; r < RecordFlow.GridRows; r++)
         {
             int w = RecordFlow.RowWidth(r);
@@ -183,7 +187,7 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
             {
                 var p = new Vector2(grid.X + c * cellW, rowY);   // rowY 已含 grid.Y（勿再 grid+ 双加下移）
                 bool on = _flow.CmdIndex < 0 && _flow.CurRow == r && _flow.CurCol == c;
-                DrawString(font, p, RecordCodeGrid.CharAt(r, c), HorizontalAlignment.Center, cellW, 28,
+                DrawString(font, p, RecordCodeGrid.CharAt(r, c), HorizontalAlignment.Center, cellW, (int)gridTextSize,
                     on ? Pal.White : Pal.TextDim);
             }
         }
@@ -196,7 +200,7 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
             int row = RecordFlow.CmdRowFirst + i;
             var p = new Vector2(cmdX, grid.Y + row * cellH + 24);
             bool on = _flow.CmdIndex == i;
-            DrawString(font, p, cmds[i], HorizontalAlignment.Left, -1, 28, on ? Pal.White : Pal.TextMain);
+            DrawString(font, p, cmds[i], HorizontalAlignment.Left, -1, (int)gridTextSize, on ? Pal.White : Pal.TextMain);
         }
 
         // ▶ 光标：网格内置当前格位紧左侧；命令列置其左侧（实证 0x7B 左向三角）
@@ -225,51 +229,57 @@ private static float BoxListBaseline(Font font, Rect2 box, int rows, float lineG
     // ===== 画面：记录管理菜单 4 项（§3.5，START 后）=====
     private void DrawMenu(Font font)
     {
+        // CL-158：菜单框几何走 rules.json recordCode.menu
+        var RM = Rules.RecordCode.Menu;
         string[] keys = { "menu.start", "menu.register", "menu.delete", "menu.copy" };
-        var box = new Rect2(new Vector2(560, 210), new Vector2(320, 330));
+        var box = new Rect2(new Vector2(RM.BoxX, RM.BoxY), new Vector2(RM.BoxW, RM.BoxH));
         FcWin.Box(this, box);
         for (int i = 0; i < keys.Length; i++)
         {
             bool sel = _flow.MenuIndex == i;
-            DrawCursorItem(font, box.Position + new Vector2(30, BoxListBaseline(font, box, 4, 70, 36) - box.Position.Y + i * 70), T2.T(keys[i]),
-                36, sel ? Pal.White : Pal.TextMain, sel && Blink);
+            DrawCursorItem(font, box.Position + new Vector2(RM.ItemDx, BoxListBaseline(font, box, 4, RM.RowH, (int)RM.ItemSize) - box.Position.Y + i * RM.RowH), T2.T(keys[i]),
+                (int)RM.ItemSize, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
         if (_flow.TodoU07)
         {
             // 修正（文字溢出）：注记贴菜单框左下起排，无框保护——给显式右界（视口右缘留 24px），
             // 超宽文案由 DrawString width 裁剪，不再冲出屏幕。
             float noteX = box.Position.X - 20;
-            DrawString(font, new Vector2(noteX, box.Position.Y + box.Size.Y + 44), T2.T("record.todoU07"),
-                HorizontalAlignment.Left, Rules.ViewportW - noteX - 24, 26, Pal.TextDim);
+            DrawString(font, new Vector2(noteX, box.Position.Y + box.Size.Y + RM.NoteDy), T2.T("record.todoU07"),
+                HorizontalAlignment.Left, Rules.ViewportW - noteX - RM.NoteRightMargin, (int)RM.NoteSize, Pal.TextDim);
         }
     }
 
     // ===== 画面：「从哪个记录开始」+ 槽位框（§3.6）=====
     private void DrawWhichStart(Font font)
     {
+        // CL-158：走 rules.json recordCode.whichStart
+        var WS = Rules.RecordCode.WhichStart;
         string ask = T2.T("record.askStart");
-        var az = font.GetStringSize(ask, HorizontalAlignment.Left, -1, 40);
-        DrawString(font, new Vector2((Rules.ViewportW - az.X) / 2f, 260), ask,
-            HorizontalAlignment.Left, -1, 40, Pal.TextMain);
+        var az = font.GetStringSize(ask, HorizontalAlignment.Left, -1, (int)WS.AskSize);
+        DrawString(font, new Vector2((Rules.ViewportW - az.X) / 2f, WS.AskY), ask,
+            HorizontalAlignment.Left, -1, (int)WS.AskSize, Pal.TextMain);
 
         // 槽位框：▶1 <四位码> L00（L00 语义 U-01，按常量后缀落）
         string slot = T2.T("record.slot", _flow.Slot, _flow.CodeChars(), 0);
-        var slotBox = new Rect2(new Vector2(360, 360), new Vector2(500, 76));
+        var slotBox = new Rect2(new Vector2(WS.BoxX, WS.BoxY), new Vector2(WS.BoxW, WS.BoxH));
         FcWin.Box(this, slotBox);
-        DrawCursorItem(font, slotBox.Position + new Vector2(20, BoxTextBaseline(font, slotBox, 32) - slotBox.Position.Y), slot, 32, Pal.TextMain, Blink);
+        DrawCursorItem(font, slotBox.Position + new Vector2(WS.ItemDx, BoxTextBaseline(font, slotBox, (int)WS.ItemSize) - slotBox.Position.Y), slot, (int)WS.ItemSize, Pal.TextMain, Blink);
     }
 
     // ===== 画面：速度选择 快/中/慢（§3.7，▶ 默认中）=====
     private void DrawSpeed(Font font)
     {
-        var speedBox = new Rect2(new Vector2(960, 330), new Vector2(140, 190));
+        // CL-158：走 rules.json recordCode.speed
+        var SP = Rules.RecordCode.Speed;
+        var speedBox = new Rect2(new Vector2(SP.BoxX, SP.BoxY), new Vector2(SP.BoxW, SP.BoxH));
         FcWin.Box(this, speedBox);
         string[] speeds = T2.T("record.speed").Split('|');
         for (int i = 0; i < speeds.Length; i++)
         {
             bool sel = _flow.SpeedIndex == i;
-            DrawCursorItem(font, speedBox.Position + new Vector2(20, BoxListBaseline(font, speedBox, 3, 52, 32) - speedBox.Position.Y + i * 52), speeds[i],
-                32, sel ? Pal.White : Pal.TextMain, sel && Blink);
+            DrawCursorItem(font, speedBox.Position + new Vector2(SP.ItemDx, BoxListBaseline(font, speedBox, 3, SP.RowH, (int)SP.ItemSize) - speedBox.Position.Y + i * SP.RowH), speeds[i],
+                (int)SP.ItemSize, sel ? Pal.White : Pal.TextMain, sel && Blink);
         }
     }
 }

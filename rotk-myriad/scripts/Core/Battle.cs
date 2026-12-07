@@ -53,7 +53,7 @@ public sealed class BattleSpec
     public List<Battler> Enemies { get; } = new();
     public string Name { get; set; } = "";
     public bool CanFlee { get; set; } = true;
-    // CL-09 阵型语境：地形字符串（遇敌/触发起点地图格，水源='~'；CL-08 落完整地形表）
+    // CL-158 阵型语境：地形语义串（遇敌/触发起点地图格经 tiles.json terrain 推导；水源语义='water'；CL-08 落完整地形表）
     public bool StoryDefeat { get; set; }          // CL-69：剧情战（败北=剧情撤退，不退金币）
     public string StoryDefeatTextKey { get; set; } = "story.defeatRetreat";
     public string Terrain { get; set; } = "";

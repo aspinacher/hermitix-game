@@ -1,0 +1,149 @@
+{
+ "//": "CL-129 ROM 原版武将头像登记（48×48 原生）。来源 kongming.net/doae2/portraits/（223 将全库，文件名带 ROM 偏移）。用途：战斗画面「武将の顔」+ 武将数据界面（说明书 p19③/p21①/p13①）。",
+ "faces": {
+  "liuBei": {
+   "path": "assets/faces/face_liuBei.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "guanYu": {
+   "path": "assets/faces/face_guanYu.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "zhangFei": {
+   "path": "assets/faces/face_zhangFei.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "caoCao": {
+   "path": "assets/faces/face_caoCao.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "jiLing": {
+   "path": "assets/faces/face_jiLing.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "yuanShu": {
+   "path": "assets/faces/face_yuanShu.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "yuanYin": {
+   "path": "assets/faces/face_yuanYin.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "chenLan": {
+   "path": "assets/faces/face_chenLan.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "leiBo": {
+   "path": "assets/faces/face_leiBo.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "zhangXun": {
+   "path": "assets/faces/face_zhangXun.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "cheZhou": {
+   "path": "assets/faces/face_cheZhou.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "chenDeng": {
+   "path": "assets/faces/face_chenDeng.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native)"
+  },
+  "lvFeng": {
+   "path": "assets/faces/face_lvFeng.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native) — Li-Feng_0x06E374"
+  },
+  "leJiu": {
+   "path": "assets/faces/face_leJiu.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native) — Yue-Jiu_0x06E44E"
+  },
+  "zhuLing": {
+   "path": "assets/faces/face_zhuLing.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native) — Zhu-Ling_0x06F785"
+  },
+  "luZhao": {
+   "path": "assets/faces/face_luZhao.png",
+   "exists": true,
+   "size": [
+    48,
+    48
+   ],
+   "source": "kongming.net ROM portrait library (48x48 native) — Lu-Zhao_0x06FC29"
+  }
+ }
+}

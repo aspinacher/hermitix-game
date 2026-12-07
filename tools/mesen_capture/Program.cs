@@ -106,6 +106,45 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "enter-city")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            Console.WriteLine("[ec] 出生框关闭=" + !HasDialogBox() + " 开始从王座一直往下");
+            // 向南直到被挡（关羽挡路=scroll 冻住）
+            string lastSig = "";
+            for (int s = 0; s < 20; s++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var sig = NtHash();
+                Console.WriteLine("[ec] 下" + s + " nt变化=" + (sig != lastSig) + " box=" + HasDialogBox());
+                lastSig = sig;
+            }
+            // 与关羽对话收人：A 慢翻（每 350 帧一次，过打字机），最多 30 次
+            for (int i = 0; i < 30; i++)
+            {
+                Console.WriteLine("[ec] 收人A" + i + " box=" + HasDialogBox() + " txthash=" + TextHash());
+                Press("A", 12);
+                for (int k = 0; k < 350; k++) Thread.Sleep(4);
+                if (i > 3 && !HasDialogBox()) break;
+            }
+            Console.WriteLine("[ec] 收人后 box=" + HasDialogBox());
+            // 继续南下出宫抓市区：NT 变即 dump
+            string sig2 = NtHash();
+            int dumped = 0;
+            for (int s = 0; s < 40; s++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var sg = NtHash();
+                if (sg != sig2) { Dump(outDir + "/c" + s); sig2 = sg; dumped++; Console.WriteLine("[ec] c" + s + " dumped v=" + ReadPpuState().vramAddr.ToString("X4")); }
+            }
+            Console.WriteLine("[ec] done dumped=" + dumped);
+            return 0;
+        }
         if (scene == "trace-map")
         {
             SetEmulationFlag(0x04, true);
@@ -114,7 +153,7 @@ unsafe class Program
             Thread.Sleep(200);
             var bp = new byte[1028];
             void W32(int off, int v) { BitConverter.GetBytes(v).CopyTo(bp, off); }
-            W32(0, 1); bp[4] = 8; W32(8, 8); W32(12, 4); W32(16, 0xD92B); W32(20, 0xD92B); bp[24] = 1;
+            W32(0, 1); bp[4] = 8; W32(8, 8); W32(12, 4); W32(16, 0xD962); W32(20, 0xD962); bp[24] = 1;
             var bp2 = new byte[1028];
             for (int i = 0; i < 1028; i++) bp2[i] = bp[i];
             W32b(bp2, 0, 2); W32b(bp2, 16, 0xD96D); W32b(bp2, 20, 0xD96D);
@@ -137,7 +176,7 @@ unsafe class Program
                     var w = ReadMem(MemNesWorkRam, 0x800);
                     Console.WriteLine("[tm] #" + samples + " PC=" + pcv.ToString("X4") + " A=" + cs[19].ToString("X2") +
                         " ZP: $0C=" + w[0x0C].ToString("X2") + " $0D=" + w[0x0D].ToString("X2") + " $0E=" + w[0x0E].ToString("X2") +
-                        " $0F=" + w[0x0F].ToString("X2") + " $1D=" + w[0x1D].ToString("X2") + " ptr=$" + w[0].ToString("X2") + w[1].ToString("X2"));
+                        " $0F=" + w[0x0F].ToString("X2") + " $48=" + w[0x48].ToString("X2") + " $1D=" + w[0x1D].ToString("X2") + " ptr=$" + w[0].ToString("X2") + w[1].ToString("X2"));
                     ResumeExecution();
                 }
                 else Thread.Sleep(20);
@@ -438,7 +477,7 @@ unsafe class Program
             Press(k, hold);
         }
         int start = _frames;
-        while (_frames < 4200) { if (IsExecutionStopped()) { DumpStopped(); return; } if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+        while (_frames < 1500) { if (IsExecutionStopped()) { DumpStopped(); return; } if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
     }
 
     static void DumpStopped()

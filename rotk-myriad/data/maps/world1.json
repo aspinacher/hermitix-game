@@ -72,13 +72,6 @@
    "toMap": "xuzhou",
    "toX": 12,
    "toY": 14
-  },
-  {
-   "x": 30,
-   "y": 10,
-   "toMap": "world2",
-   "toX": 1,
-   "toY": 4
   }
  ],
  "triggers": [
@@ -116,7 +109,7 @@
    "giveGold": 0,
    "giveItems": [],
    "battle": {
-    "name": "紀靈",
+    "name": "纪灵",
     "canFlee": false,
     "enemies": [
      "jiLing"
@@ -146,7 +139,8 @@
      "shanZei"
     ]
    },
-   "warp": null
+   "warp": null,
+   "requireFlag": "battleJiLing"
   },
   {
    "x": 25,
@@ -160,14 +154,15 @@
    "giveGold": 0,
    "giveItems": [],
    "battle": {
-    "name": "呂豐",
+    "name": "吕丰",
     "canFlee": false,
     "enemies": [
      "lvFeng",
      "shanZei"
     ]
    },
-   "warp": null
+   "warp": null,
+   "requireFlag": "battleYuanYin"
   },
   {
    "x": 26,
@@ -181,7 +176,7 @@
    "giveGold": 0,
    "giveItems": [],
    "battle": {
-    "name": "陳蘭",
+    "name": "陈兰",
     "canFlee": false,
     "enemies": [
      "chenLan",
@@ -189,7 +184,8 @@
      "shanZei"
     ]
    },
-   "warp": null
+   "warp": null,
+   "requireFlag": "battleLvFeng"
   },
   {
    "x": 29,
@@ -216,7 +212,8 @@
      "zhangXun"
     ]
    },
-   "warp": null
+   "warp": null,
+   "requireFlag": "battleChenLan"
   },
   {
    "x": 30,
@@ -242,7 +239,8 @@
     "storyDefeat": true,
     "storyDefeatTextKey": "story.defeatRetreat"
    },
-   "warp": null
+   "warp": null,
+   "requireFlag": "battleYuanShu"
   },
   {
    "x": 29,
@@ -261,7 +259,8 @@
     "toMap": "xuzhou",
     "toX": 11,
     "toY": 13
-   }
+   },
+   "requireFlag": "battleCaoCaoArmy"
   },
   {
    "x": 17,
@@ -290,6 +289,24 @@
    "giveItems": [],
    "battle": null,
    "warp": null
+  },
+  {
+   "x": 29,
+   "y": 10,
+   "flag": "chapterToCh2",
+   "before": [],
+   "after": [],
+   "joinIds": [],
+   "giveGold": 0,
+   "giveItems": [],
+   "battle": null,
+   "warp": {
+    "toMap": "world2",
+    "toX": 1,
+    "toY": 4
+   },
+   "chapter": "ch2",
+   "requireFlag": "returnCityAfterYuan"
   }
  ],
  "encounters": [

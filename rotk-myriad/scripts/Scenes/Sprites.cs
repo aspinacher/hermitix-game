@@ -30,78 +30,48 @@ public static class Sprites
 
     // ===== 清单贴图（characters / npc_roles / tiles 内 path）=====
 
-    /// <summary>角色立绘缩略呈像：size 边长正方形，topLeft=左上角。CL-56 前角色资产=48×48 头像；
-    /// CL-56 起=140×140 全身立绘（战斗界面按 120×120 缩略，名牌/兵力条叠在腰部，沿用 cl34_battle 实证版式）。缺失返回 false。</summary>
-    public static bool Face(Node2D d, Vector2 topLeft, float size, string id)
+
+    /// <summary>CL-129 ROM 原版武将头像（48×48 原生，kongming.net 全 223 将库 + ROM 偏移命名）：
+    /// 战斗画面「武将の顔」与武将数据界面的正脸图。与全身立绘分离——立绘用于地图/战斗站位，
+    /// 头像用于说明书 p19/p21/p13 所述的脸部展示位。缺 face_<id>.png 时不绘制（不做回落）。</summary>
+    /// <summary>CL-157 头像路径：assets/faces/face_&lt;id&gt;.png（与行走图 assets/bodies/ 分目录，不得混放）。</summary>
+    public static string RomFacePath(string id) => "assets/faces/face_" + id + ".png";
+
+    public static bool RomFace(Node2D d, Vector2 topLeft, float size, string id)
     {
-        var c = Assets.Character(id);
-        if (c == null) return false;
-        var tex = Assets.Texture(Assets.Res(PosePath(id, 0, 1, 0)));
-        if (tex == null) return false;
+        var tex = Assets.Texture(Assets.Res(RomFacePath(id)));
+        if (tex == null) return false;   // 无 ROM 头像即不画（不拿立绘充数）
         d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(size, size)), false);
-        // CL-65：战斗界面同样挂点兵器（面南帧）
-        if (c.HasWeapon) FigureWeapon(d, topLeft, size, c.Weapon, 0, 1);
         return true;
     }
 
-    /// <summary>有名角色全身立绘（CL-56）：140×140 原生 → 以 cellTopLeft 所指瓦片格为基准，
-    /// 绘制高=Rules.FigureCells×cell（默认 1.25≈身体实高 1 格，内容占高 0.78-0.81×1.25≈0.98-1.01），
-    /// **底边对齐格底**（脚踩所在格）、**水平居中格心**（头探格顶 0.25 格）——FC 原作地图人物「一格高」风貌。
-    /// 缺失返回 false。</summary>
-    /// <summary>角色姿势路径：<id>_<dir>_<frame>.png（CL-63 动作组规格；缺文件回落 down_0）。</summary>
-    public static string PosePath(string id, int fx, int fy, int frame)
+
+
+
+    /// <summary>CL-147 角色行走图：assets/bodies/&lt;id&gt;_&lt;dir&gt;_&lt;frame&gt;.png（120×120 像素小人，4 向 × 3 帧）。
+    /// 这是地图/宫殿里的人物实体图，与 48×48 的 ROM 头像（face_*，仅战斗/对话脸部位）分工明确。缺失返回 false。</summary>
+    public static bool Body(Node2D d, Vector2 cellTopLeft, float cell, string id, int fx = 0, int fy = 1, int frame = 0)
+    {
+        var tex = Assets.Texture(Assets.Res(BodyPath(id, fx, fy, frame)));
+        if (tex == null) return false;
+        float side = Rules.FigureCells * cell;
+        var topLeft = new Vector2(cellTopLeft.X + (cell - side) * 0.5f, cellTopLeft.Y + cell - side);
+        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(side, side)), false);
+        return true;
+    }
+
+    /// <summary>CL-147 行走图路径：parts/bodies/&lt;id&gt;_&lt;dir&gt;_&lt;frame&gt;.png；dir 由朝向推导。</summary>
+    public static string BodyPath(string id, int fx, int fy, int frame)
     {
         string dir = (fx, fy) switch
         {
             (0, -1) => "up",
             (-1, 0) => "left",
             (1, 0) => "right",
-            _ => "down",     // (0,1) 面南=CL-11 缺省
+            _ => "down",
         };
-        return $"assets/characters/{id}_{dir}_{frame}.png";
+        return $"assets/bodies/{id}_{dir}_{frame}.png";
     }
-
-    /// <summary>有名角色全身立绘（CL-56）+ 姿势组选图（CL-63：按朝向 fx/fy 与走路帧 frame 选图，缺失回落 down_0）。</summary>
-    public static bool Figure(Node2D d, Vector2 cellTopLeft, float cell, string id, int fx = 0, int fy = 1, int frame = 0)
-    {
-        var c = Assets.Character(id);
-        if (c == null) return false;
-        var tex = Assets.Texture(Assets.Res(PosePath(id, fx, fy, frame)))
-                 ?? Assets.Texture(Assets.Res(PosePath(id, 0, 1, 0)));   // 回落：面南站立帧
-        if (tex == null) return false;
-        float side = Rules.FigureCells * cell;
-        var topLeft = new Vector2(cellTopLeft.X + (cell - side) * 0.5f, cellTopLeft.Y + cell - side);
-        d.DrawTextureRect(tex, new Rect2(topLeft, new Vector2(side, side)), false);
-        // CL-65 分层：持械角色在挂点叠加独立兵器贴图（握持点=角色框内 0.5w/0.72h）
-        if (c.HasWeapon)
-            FigureWeapon(d, topLeft, side, c.Weapon, fx, fy);
-        return true;
-    }
-
-
-    /// <summary>挂点兵器绘制（CL-65 R2 分层资产）：兵器竖持贴图，握持点对齐角色手部（按朝向的挂点偏移表）。</summary>
-    public static void FigureWeapon(Node2D d, Vector2 topLeft, float side, string weaponId, int fx, int fy)
-    {
-        if (string.IsNullOrEmpty(weaponId)) return;
-        var tex = Assets.Texture(Assets.Res("assets/characters/weapons/" + weaponId + ".png"));
-        if (tex == null) return;
-        // 挂点偏移（120² 帧上手部像素，按朝向）；兵器握持点=贴图高度 32% 处对齐挂点
-        Vector2 hand = (fx, fy) switch
-        {
-            (0, -1) => new Vector2(60, 86),   // up（背身手垂腰后）
-            (-1, 0) => new Vector2(46, 82),   // left（左手前伸持械）
-            (1, 0) => new Vector2(74, 82),    // right（右手持械）
-            _ => new Vector2(70, 82),         // down（右手持械垂身侧）
-        };
-        float cx = (topLeft.X + hand.X) * (side / 120f);
-        float cy = (topLeft.Y + hand.Y) * (side / 120f);
-        // 兵器高度=角色框 1.32 倍（竖持探头上部）；握持点在贴图 32% 处
-        float h = side * 1.32f;
-        float w = h * (tex.GetWidth() / (float)tex.GetHeight());
-        var pos = new Vector2(cx - w * 0.5f, cy - h * 0.32f);
-        d.DrawTextureRect(tex, new Rect2(pos, new Vector2(w, h)), false);
-    }
-
     /// <summary>脚底接地暗影（CL-63 色差规格规则 2：半透明黑椭圆，把人物从浅色地面压出）。</summary>
     public static void GroundShadow(Node2D d, Vector2 cellTopLeft, float cell, float alpha = 0.25f)
     {
@@ -117,19 +87,6 @@ public static class Sprites
         }
     }
 
-    /// <summary>敌军立绘：140×140 原生 → 以 center 为中心的正方形。缺失返回 false。</summary>
-    public static bool Battler(Node2D d, Vector2 center, float size, string id)
-    {
-        var c = Assets.Character(id);
-        if (c == null) return false;
-        var tex = Assets.Texture(Assets.Res(PosePath(id, 0, 1, 0)));
-        if (tex == null) return false;
-        var tl = center - new Vector2(size * 0.5f, size * 0.5f);
-        d.DrawTextureRect(tex, new Rect2(tl, new Vector2(size, size)), false);
-        // CL-65：敌军持械角色同样挂兵器（当前 frame down_0；面向由 Battler 调用方决定，暂按面南）
-        if (c.HasWeapon) FigureWeapon(d, tl, size, c.Weapon, 0, 1);
-        return true;
-    }
 
     /// <summary>地图 NPC 小人：60×60 原生 → size 边长正方形，topLeft=瓦片格左上角（CL-34：size=MapScene 有效格）。缺失返回 false。</summary>
     public static bool Role(Node2D d, Vector2 topLeft, string role, float size)

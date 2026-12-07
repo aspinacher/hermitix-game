@@ -110,6 +110,8 @@ public sealed class NpcDef
     public string Role { get; set; } = "plain";     // plain | inn | weapon | item | training | depot
     public string Face { get; set; } = "";          // 非空时用 QFace 头像（如 xianDi/caoCao），否则通用小人
     public List<string> Dialog { get; set; } = new();
+    /// <summary>CL-199：NPC 对话入队（用户实测原版：御座曹操对话后朱灵/露昭入队）。空=纯对话。</summary>
+    public List<string> JoinIds { get; set; } = new();
 }
 
 public sealed class ExitDef
@@ -162,6 +164,12 @@ public sealed class TriggerDef
     public List<string> GiveItems { get; set; } = new();
     public BattleInfo? Battle { get; set; }
     public ExitDef? Warp { get; set; }
+    /// <summary>CL-137 前置条件：非空时只有该 flag 已被触发过，本触发器才生效（空=无前置）。
+    /// 用途：章节推进/后续剧情必须等前置事件完成，避免玩家乱走直接跳章。</summary>
+    public string RequireFlag { get; set; } = "";
+    /// <summary>章节推进：非空时本触发器执行后把 GameState.Chapter 切到该章 id（缺省空=不推进）。
+    /// 章首进入文本取 chapters.json 该章 intro（story.chX.enter），由 Main 播放。</summary>
+    public string Chapter { get; set; } = "";
 }
 
 public sealed class ChestDef
@@ -175,6 +183,23 @@ public sealed class ChestDef
     public string Clue { get; set; } = "";
 }
 
+/// <summary>CL-145 ROM 权威快照：某地图每格的 (tile,group) 真值，由 ROM 帧 nt0.csv + attr.txt 生成。
+/// 用途：替代代码里写死的汉字网格，让「与 ROM 一致」成为一条可计算的判定。</summary>
+public sealed class RomRefDef
+{
+    public string Source { get; set; } = "";
+    public List<List<string>> Rows { get; set; } = new();   // "1A/g2" 形式
+
+    /// <summary>地图某格是否与该 ROM 快照一致（字符 → tiles.json 登记的 fcTile → tile/group）。</summary>
+    public bool Matches(MapDef map, int x, int y)
+    {
+        if (y < 0 || y >= Rows.Count || x < 0 || x >= Rows[y].Count) return false;
+        if (y >= map.Tiles.Count || x >= map.Tiles[y].Length) return false;
+        var tile = Assets.Tile(map.Tiles[y][x]);
+        if (tile == null) return false;
+        return tile.RomKey == Rows[y][x];
+    }
+}
 public sealed class MapDef
 {
     public string Id { get; set; } = "";
@@ -239,7 +264,9 @@ public sealed class BattleInfo
     public string Name { get; set; } = "";
     public bool CanFlee { get; set; } = true;
     public List<string> Enemies { get; set; } = new();
-    public string Terrain { get; set; } = "";           // CL-09：战斗地形（遭遇/触发格字符；水源='~'）
+    /// <summary>CL-158 战斗地形=地形语义（water/mountain/forest/plain），
+    /// 由 MapScene 从 tiles.json 的 terrain 字段推导（CL-09 原为地图字符，水源='~'）。</summary>
+    public string Terrain { get; set; } = "";
     public string EnemyFormation { get; set; } = "";    // CL-09：敌阵型 id（空=散開；敌军分配待取证）
     public bool StoryDefeat { get; set; }            // CL-69：剧情战=败北不 game over，走剧情撤退（曹操大军原型）
     public string StoryDefeatTextKey { get; set; } = "story.defeatRetreat";  // 撤退文案键
@@ -264,6 +291,22 @@ public sealed class Data
     private readonly Dictionary<string, MonsterDef> _monsters = new();
 
     public MapDef? GetMap(string id) => _maps.GetValueOrDefault(id);
+
+    /// <summary>CL-145 ROM 权威快照（data/romref/&lt;id&gt;.json）：缺失返回 null。惰性加载并缓存。</summary>
+    public RomRefDef? GetRomRef(string mapId)
+    {
+        if (_romRefs.TryGetValue(mapId, out var cached)) return cached;
+        string path = $"res://data/romref/{mapId}.json";
+        RomRefDef? def = null;
+        if (Io.FileExists(path))
+        {
+            try { def = JsonSerializer.Deserialize<RomRefDef>(Io.ReadAllText(path), Opt); }
+            catch (Exception ex) { Errors.Add($"ROM 快照解析失败 {mapId}: {ex.Message}"); }
+        }
+        _romRefs[mapId] = def;
+        return def;
+    }
+    private readonly Dictionary<string, RomRefDef?> _romRefs = new();
     public GeneralDef? GetGeneral(string id) => _generals.GetValueOrDefault(id);
     public ItemDef? GetItem(string id) => _items.GetValueOrDefault(id);
     public TacticDef? GetTactic(string id) => _tactics.GetValueOrDefault(id);
