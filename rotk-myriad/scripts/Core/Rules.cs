@@ -39,7 +39,12 @@ public static class Rules
         public ReviveRuleDef Revive { get; set; } = new();
         public BattleRuleDef Battle { get; set; } = new();
         public GrowthRuleDef Growth { get; set; } = new();
+        public IntroRuleDef Intro { get; set; } = new();
         public NewGameRuleDef NewGame { get; set; } = new();
+        /// <summary>CL-158 记录码界面布局（原 RecordCodeScene.cs 硬编码）。</summary>
+        public RecordCodeRuleDef RecordCode { get; set; } = new();
+        /// <summary>CL-158 UI 窗口默认几何与列表排版（原 UiStack.cs 硬编码）。</summary>
+        public UiRuleDef Ui { get; set; } = new();
     }
 
     public sealed class ViewportDef { public int W { get; set; } = 1440; public int H { get; set; } = 900; }
@@ -99,6 +104,25 @@ public static class Rules
         public float LinePitch { get; set; } = 64f;
         public float FontSize { get; set; } = 40f;
         public IntroMarkerDef Marker { get; set; } = new();
+
+        /// <summary>CL-144 序章页数与插图分组（原先硬编码在 IntroSequence.IllusFor 与 i<=21）。</summary>
+        public int PageCount { get; set; } = 21;
+        public List<IntroIllusGroup> IllusGroups { get; set; } = new();
+
+        /// <summary>按 1 基页号查插图序号；无匹配返回 0（不画插图）。</summary>
+        public int IllusFor(int page)
+        {
+            foreach (var g in IllusGroups)
+                if (page >= g.PageFrom && page <= g.PageTo) return g.Illus;
+            return 0;
+        }
+    }
+
+    public sealed class IntroIllusGroup
+    {
+        public int PageFrom { get; set; }
+        public int PageTo { get; set; }
+        public int Illus { get; set; }
     }
     public sealed class TitleRuleDef
     {
@@ -141,10 +165,217 @@ public static class Rules
     }
     public sealed class CursorRuleDef { public float BlinkHalfPeriod { get; set; } = 16f / 60f; }
     public sealed class ShopRuleDef { public int InnPrice { get; set; } = 10; public int TrainingPrice { get; set; } = 100; }
-    public sealed class PartyRuleDef { public int MoveMax { get; set; } = 7; public int BattleMax { get; set; } = 5; }
+    public sealed class PartyRuleDef
+    {
+        public int MoveMax { get; set; } = 7;
+        public int BattleMax { get; set; } = 5;
+        /// <summary>CL-146 存档缺员兜底：编队为空时按此顺序补入（原硬编码在 GameState.Load）。</summary>
+        public List<string> FallbackIds { get; set; } = new() { "liuBei", "guanYu", "zhangFei" };
+    }
     public sealed class DefeatRuleDef { public int GoldDivisor { get; set; } = 2; public string FallbackMap { get; set; } = "world1"; }
     public sealed class ReviveRuleDef { public int HpDivisor { get; set; } = 2; }
-    public sealed class BattleRuleDef { public int DefendDamageDivisor { get; set; } = 2; }
+    /// <summary>CL-158 战斗界面布局（说明书 p19）：原 BattleScene.cs private const 全量外置。
+    /// 单位 px，基准=viewport 1440×900；改布局只动 rules.json battle.layout。</summary>
+    public sealed class BattleLayoutDef
+    {
+        public float ListRowH { get; set; } = 62f;
+        public float ListTop { get; set; } = 96f;
+        public float AllyX { get; set; } = 210f;
+        public float AllyBarX { get; set; } = 250f;
+        public float AllyIconX { get; set; } = 470f;
+        public float EnemyIconX { get; set; } = 600f;
+        public float EnemyBarX { get; set; } = 660f;
+        public float EnemyX { get; set; } = 1000f;
+        public float ListIconSize { get; set; } = 52f;
+        public float ListBarW { get; set; } = 190f;
+        public float ListBarH { get; set; } = 16f;
+        public float FaceX { get; set; } = 96f;
+        public float FaceY { get; set; } = 470f;
+        public float FaceSize { get; set; } = 190f;
+        public float FaceSizeBig { get; set; } = 140f;
+        public float CmdX { get; set; } = 330f;
+        public float CmdY { get; set; } = 452f;
+        public float CmdW { get; set; } = 1010f;
+        public float CmdH { get; set; } = 236f;
+        public float MenuX { get; set; } = 790f;
+        public float MenuY { get; set; } = 380f;
+        public float MenuW { get; set; } = 560f;
+        public float MenuH { get; set; } = 376f;
+        public float MsgX { get; set; } = 64f;
+        public float MsgY { get; set; } = 722f;
+        public float MsgW { get; set; } = 1312f;
+        public float MsgH { get; set; } = 150f;
+        public float GroundY { get; set; } = 706f;
+        public float NameSize { get; set; } = 30f;
+        public float HpSize { get; set; } = 26f;
+        public float MarkerSize { get; set; } = 26f;
+        public float CursorSize { get; set; } = 22f;
+        public float IconYOffset { get; set; } = -6f;
+        public float HpYOffset { get; set; } = 26f;
+        public float BarYOffset { get; set; } = 34f;
+        public float MarkerYOffset { get; set; } = -40f;
+        public float CursorBob { get; set; } = 3f;
+        public float CursorSpeed { get; set; } = 6f;
+    }
+
+    /// <summary>CL-158 战场单位（DrawBattler）偏移/尺寸：c=脚下中心点；我军 vs 敌军两套值。</summary>
+    public sealed class BattleStandbyDef
+    {
+        public float PlayerIconDx { get; set; } = -60f;
+        public float PlayerIconDy { get; set; } = -74f;
+        public float PlayerIconSize { get; set; } = 120f;
+        public float EnemyIconDx { get; set; } = -70f;
+        public float EnemyIconDy { get; set; } = -70f;
+        public float EnemyIconSize { get; set; } = 140f;
+        public float PlayerNameDy { get; set; } = 74f;
+        public float EnemyNameDy { get; set; } = 84f;
+        public float PlayerHpBarDy { get; set; } = 84f;
+        public float EnemyHpBarDy { get; set; } = 94f;
+        public float BarW { get; set; } = 120f;
+        public float PlayerHpTextDy { get; set; } = 100f;
+        public float EnemyHpTextDy { get; set; } = 110f;
+        public float MpBarDy { get; set; } = 124f;
+        public float PlayerCursorDy { get; set; } = -128f;
+        public float EnemyCursorDy { get; set; } = -152f;
+        public float NameSize { get; set; } = 22f;
+        public float DeadMarkSize { get; set; } = 30f;
+        public float HpMeasureSize { get; set; } = 16f;
+        public float HpTextSize { get; set; } = 18f;
+    }
+
+    /// <summary>CL-158 战斗规则：
+    /// <see cref="TerrainBg"/> 地形背景瓦片（说明书 p19「戦闘地形背景」，地形语义→ROM 直搬瓦片路径）；
+    /// <see cref="TerrainTileSize"/> 背景瓦片边长 px。<para/>
+    /// 旧代码把这三项（路径+边长）硬编码在 BattleScene.DrawTerrain，且用的是素材搬迁前旧路径，
+    /// 导致地形背景根本不渲染——CL-158 一并外置。</summary>
+    public sealed class BattleRuleDef
+    {
+        public int DefendDamageDivisor { get; set; } = 2;
+        /// <summary>地形语义 → 背景瓦片路径（assets/tiles/fc/*.png）。</summary>
+        public Dictionary<string, string> TerrainBg { get; set; } = new()
+        {
+            ["water"] = "assets/tiles/fc/fcTile_CE_g1.png",
+            ["mountain"] = "assets/tiles/fc/fcTile_80_g0.png",
+            ["forest"] = "assets/tiles/fc/fcTile_88_g2.png",
+            ["plain"] = "assets/tiles/fc/fcTile_CD_g1.png",
+        };
+        public int TerrainTileSize { get; set; } = 60;
+        /// <summary>战斗界面布局（说明书 p19）：位置/尺寸/字号全量外置。</summary>
+        public BattleLayoutDef Layout { get; set; } = new();
+        /// <summary>CL-158 战场单位（立绘/名牌/兵力条）偏移尺寸。</summary>
+        public BattleStandbyDef Standby { get; set; } = new();
+    }
+    /// <summary>CL-158 UI 窗口默认几何与列表排版（rules.json ui）。</summary>
+    public sealed class UiRuleDef
+    {
+        public float MenuDefaultX { get; set; } = 440f;
+        public float MenuDefaultY { get; set; } = 220f;
+        public float MenuDefaultW { get; set; } = 560f;
+        public float MenuRowH { get; set; } = 56f;
+        public float MenuItemH { get; set; } = 64f;
+        public float MenuHeaderH { get; set; } = 100f;
+        public float MsgDefaultX { get; set; } = 107f;
+        public float MsgDefaultY { get; set; } = 551f;
+        public float MsgDefaultW { get; set; } = 1328f;
+        public float MsgDefaultH { get; set; } = 278f;
+        /// <summary>CL-164 消息框文字几何（与 text.intro 同口径）：左边距/字号/行距/续页标记偏移。
+        /// 逐字机必须左对齐固定起点——居中式排版会随字数增加左右移动（用户报障「文字漂移」）。</summary>
+        public float MsgTopPad { get; set; } = 18f;
+        public float MsgPadX { get; set; } = 24f;
+        public float MsgFontSize { get; set; } = 48f;
+        public float MsgLinePitch { get; set; } = 76f;
+        public float MsgMoreDx { get; set; } = -60f;
+        public float MsgMoreDy { get; set; } = -26f;
+        public float MenuTitleDy { get; set; } = 4f;
+        public float MenuTitleDx { get; set; } = 18f;
+        public float MenuTitleSize { get; set; } = 24f;
+        public float ListTopY { get; set; } = 74f;
+        public float ListRowH { get; set; } = 56f;
+        public float ListMarkX { get; set; } = 28f;
+        public float ListTextX { get; set; } = 76f;
+        public float ListTextSize { get; set; } = 30f;
+        public float ListRightPad { get; set; } = 120f;
+    }
+
+    /// <summary>CL-158 记录码「登记哪个记录」+ 槽位框布局。</summary>
+    public sealed class RecordSlotSelectDef
+    {
+        public float BoxX { get; set; } = 600f;
+        public float BoxY { get; set; } = 170f;
+        public float BoxW { get; set; } = 240f;
+        public float BoxH { get; set; } = 150f;
+        public float ItemDx { get; set; } = 28f;
+        public float RowH { get; set; } = 56f;
+        public float ItemSize { get; set; } = 34f;
+        public float AskBoxY { get; set; } = 520f;
+        public float AskBoxH { get; set; } = 96f;
+        public float AskSize { get; set; } = 40f;
+        public float AskPadX { get; set; } = 40f;
+    }
+    /// <summary>CL-158 记录码录入阶梯网格布局。</summary>
+    public sealed class RecordCodeEntryDef
+    {
+        public float PromptY { get; set; } = 120f;
+        public float PromptSize { get; set; } = 40f;
+        public float CellW { get; set; } = 54f;
+        public float OriginY { get; set; } = 180f;
+        public float CellH { get; set; } = 70f;
+        public float UnderlineDy { get; set; } = 64f;
+        public float UnderlineInset { get; set; } = 6f;
+        public float UnderlineThickness { get; set; } = 4f;
+        public float CodeSize { get; set; } = 44f;
+        public float GridX { get; set; } = 330f;
+        public float GridY { get; set; } = 320f;
+        public float GridCellW { get; set; } = 60f;
+        public float GridCellH { get; set; } = 30f;
+        public float GridTextSize { get; set; } = 24f;
+    }
+    /// <summary>CL-158 记录管理菜单布局。</summary>
+    public sealed class RecordMenuDef
+    {
+        public float BoxX { get; set; } = 560f;
+        public float BoxY { get; set; } = 210f;
+        public float BoxW { get; set; } = 320f;
+        public float BoxH { get; set; } = 330f;
+        public float ItemDx { get; set; } = 30f;
+        public float RowH { get; set; } = 70f;
+        public float ItemSize { get; set; } = 36f;
+        public float NoteDy { get; set; } = 44f;
+        public float NoteSize { get; set; } = 26f;
+        public float NoteRightMargin { get; set; } = 24f;
+    }
+    /// <summary>CL-158 「从哪个记录开始」+ 槽位框布局。</summary>
+    public sealed class RecordWhichStartDef
+    {
+        public float AskY { get; set; } = 260f;
+        public float AskSize { get; set; } = 40f;
+        public float BoxX { get; set; } = 360f;
+        public float BoxY { get; set; } = 360f;
+        public float BoxW { get; set; } = 500f;
+        public float BoxH { get; set; } = 76f;
+        public float ItemDx { get; set; } = 20f;
+        public float ItemSize { get; set; } = 32f;
+    }
+    /// <summary>CL-158 记录码速度选择布局。</summary>
+    public sealed class RecordSpeedDef
+    {
+        public float BoxX { get; set; } = 960f;
+        public float BoxY { get; set; } = 330f;
+        public float BoxW { get; set; } = 140f;
+        public float BoxH { get; set; } = 190f;
+        public float ItemDx { get; set; } = 20f;
+        public float RowH { get; set; } = 52f;
+        public float ItemSize { get; set; } = 32f;
+    }
+    /// <summary>CL-158 记录码界面布局总成（rules.json recordCode）。</summary>
+    public sealed class RecordCodeRuleDef
+    {
+        public RecordSlotSelectDef SlotSelect { get; set; } = new();
+        public RecordCodeEntryDef CodeEntry { get; set; } = new();
+        public RecordMenuDef Menu { get; set; } = new();
+        public RecordWhichStartDef WhichStart { get; set; } = new();
+        public RecordSpeedDef Speed { get; set; } = new();
+    }
     /// <summary>成长公式系数（CL-30；数值原创，正本导入后回验——值不动仅搬家）。</summary>
     public sealed class GrowthRuleDef
     {
@@ -156,6 +387,8 @@ public static class Rules
         public int MpPerInt { get; set; } = 2;
         public int LvUpHp { get; set; } = 10;
         public int StatPerLvDivisor { get; set; } = 2;
+        /// <summary>CL-146 等级上限（原硬编码在 BattleScene 结算）。</summary>
+        public int LevelCap { get; set; } = 50;
     }
     public sealed class NewGameRuleDef
     {
@@ -283,11 +516,17 @@ public static class Rules
     public static int TrainingPrice => Def().Shop.TrainingPrice;
     public static int PartyMoveMax => Def().Party.MoveMax;
     public static int PartyBattleMax => Def().Party.BattleMax;
+    public static IReadOnlyList<string> PartyFallbackIds => Def().Party.FallbackIds;
     public static int DefeatGoldDivisor => Def().Defeat.GoldDivisor;
     public static string DefeatFallbackMap => Def().Defeat.FallbackMap;
     public static int ReviveHpDivisor => Def().Revive.HpDivisor;
     public static int DefendDamageDivisor => Def().Battle.DefendDamageDivisor;
+    /// <summary>CL-158 战斗规则全量访问（地形背景/布局等）；Sub-config 形态同 Rules.Camera/Text 的用法。</summary>
+    public static BattleRuleDef Battle => Def().Battle;
+    /// <summary>CL-158 战斗界面布局（说明书 p19）。</summary>
+    public static BattleLayoutDef BattleLayout => Def().Battle.Layout;
     public static int GrowthHpBase => Def().Growth.HpBase;
+    public static int LevelCap => Def().Growth.LevelCap;
     public static int GrowthHpPerLv => Def().Growth.HpPerLv;
     public static int GrowthHpPerStr => Def().Growth.HpPerStr;
     public static int GrowthMpBase => Def().Growth.MpBase;
@@ -301,4 +540,10 @@ public static class Rules
     public static Dictionary<string, int> NewGameBag => Def().NewGame.Bag;
     public static List<string> NewGameTactics => Def().NewGame.Tactics;
     public static string NewGameFallbackMap => Def().NewGame.FallbackMap;
+    /// <summary>CL-158 记录码界面布局。</summary>
+    public static RecordCodeRuleDef RecordCode => Def().RecordCode;
+    /// <summary>CL-158 UI 窗口默认几何与列表排版。</summary>
+    public static UiRuleDef Ui => Def().Ui;
+    public static int IntroPageCount => Def().Intro.PageCount;
+    public static int IntroIllusFor(int page) => Def().Intro.IllusFor(page);
 }

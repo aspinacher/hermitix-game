@@ -23,11 +23,11 @@ unsafe class Program
     const string Dll = "MesenCore.dll";
     const int CpuNes = 8;            // CpuType::Nes
     const int PpuFrameDone = 7;      // ConsoleNotificationType::PpuFrameDone
-    const int MemNesWorkRam = 51;     // MemoryType 枚举序（Core/Shared/MemoryType.h）
-    const int MemNesNametableRam = 52;
-    const int MemNesSpriteRam = 54;
-    const int MemNesPaletteRam = 56;
-    const int MemNesChrRam = 57;
+    const int MemNesWorkRam = 47;       // MemoryType 枚举序（Core/Shared/MemoryType.h 逐位核对）
+    const int MemNesNametableRam = 49;  // NesSaveRam=48 之后
+    const int MemNesSpriteRam = 51;     // NesMapperRam=50 之后
+    const int MemNesPaletteRam = 53;    // NesSecondarySpriteRam=52 之后
+    const int MemNesChrRam = 54;
 
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern uint GetMesenVersion();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void InitDll();
@@ -98,7 +98,17 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
-        if (scene == "palace-spawn") RunBootChain();
+        if (scene == "palace-spawn")
+        {
+            RunBootChain();
+            // 序章 17 页需连打 A（cl35 链同参：每 55 帧一次）
+            int start = _frames;
+            while (_frames < 7200)
+            {
+                if ((_frames - start) % 55 == 0) Press("A", 6);
+                Thread.Sleep(4);
+            }
+        }
         if (target > 0)
         {
             int start = _frames;

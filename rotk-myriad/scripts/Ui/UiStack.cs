@@ -38,8 +38,10 @@ public partial class UiStack : CanvasLayer
     public void ShowMenu(string title, List<string> options, Action<int> onPick, Action? onCancel = null,
                          Vector2? pos = null, Vector2? size = null, HashSet<int>? skipRows = null)
     {
-        var p = pos ?? new Vector2(440, 220);
-        var s = size ?? new Vector2(560, 120 + 64 * options.Count);
+        // CL-158：默认窗几何走 rules.json ui（原硬编码 440/220/560/120/64）
+        var U = Rules.Ui;
+        var p = pos ?? new Vector2(U.MenuDefaultX, U.MenuDefaultY);
+        var s = size ?? new Vector2(U.MenuDefaultW, U.MenuHeaderH + U.MenuItemH * options.Count);
         Push(new MenuWindow(this, title, options, onPick, onCancel, p, s, skipRows));
     }
 }
@@ -62,7 +64,8 @@ public static class FcWin
         Box(d, r, lineW);
         d.DrawRect(new Rect2(r.Position + new Vector2(lineW, lineW), new Vector2(r.Size.X - lineW * 2, titleH)), Pal.WinTitle, true);
         d.DrawRect(new Rect2(r.Position + new Vector2(lineW, lineW + titleH), new Vector2(r.Size.X - lineW * 2, lineW)), Pal.WinFrame, true);
-        d.DrawString(font, r.Position + new Vector2(18, lineW + 4), title, HorizontalAlignment.Left, -1, 24, new Color(0.95f, 0.97f, 1f));
+        // CL-158：标题栏排版走 rules.json ui
+        d.DrawString(font, r.Position + new Vector2(Rules.Ui.MenuTitleDx, lineW + Rules.Ui.MenuTitleDy), title, HorizontalAlignment.Left, -1, (int)Rules.Ui.MenuTitleSize, new Color(0.95f, 0.97f, 1f));
     }
 }
 
@@ -81,23 +84,28 @@ public partial class MsgBox : Control
         _layer = layer; _lines = lines; _done = done;
         // CL-62-C：默认=FC 实证文本框几何（与 IntroSequence 文字框同口径：x153-614/y441-662 of 768×720 等比；
         // 战斗等场景由调用方显式传底部通栏几何，保持原风貌）
-        Position = pos ?? new Vector2(288, 551);
-        Size = size ?? new Vector2(864, 277);
+        // CL-158：默认文本框几何走 rules.json ui（原硬编码 288/551/864/277）
+        Position = pos ?? new Vector2(Rules.Ui.MsgDefaultX, Rules.Ui.MsgDefaultY);
+        Size = size ?? new Vector2(Rules.Ui.MsgDefaultW, Rules.Ui.MsgDefaultH);
     }
 
     public override void _Draw()
     {
-        FcWin.Box(this, new Rect2(Vector2.Zero, Size));
+        // CL-168：ROM 真值对话框（Mesen 捕获实测）= 黑底 + 白细边 + 白字，文字左上锚定。
+        // （Mesen 采集宫殿 spawn 帧：框 x19-254/y147-220，边框白、内底黑、文字白、行距 20px；
+        //  复用成熟模拟器替代此前属性表推测——用户参考图同口径。）
+        var r = new Rect2(Vector2.Zero, Size);
+        DrawRect(r, Pal.Black, true);
+        DrawRect(r, Pal.White, false, 2f);
         var font = FontService.Resolve();
         string text = _lines[_idx];
         int shown = Math.Min(text.Length, (int)_chars);
-        // CL-62-C：文字水平居中 + 按字体度量垂直居中（原左对齐 36,34 在宽框中全挤左侧——用户报障）
-        const int TEXT_SIZE = 30;
-        float cx = Size.X * 0.5f;
-        float baseline = (Size.Y - font.GetHeight(TEXT_SIZE)) * 0.5f + font.GetAscent(TEXT_SIZE);
-        DrawString(font, new Vector2(cx, baseline), text.Substring(0, shown), HorizontalAlignment.Center, -1, TEXT_SIZE, Pal.TextMain);
+        // CL-164 左对齐固定起点 + CL-168 顶部锚定（ROM 文字贴框顶左上，非垂直居中）
+        int size = (int)Rules.Ui.MsgFontSize;
+        float top = Rules.Ui.MsgTopPad + font.GetAscent(size);
+        DrawString(font, new Vector2(Rules.Ui.MsgPadX, top), text.Substring(0, shown), HorizontalAlignment.Left, -1, size, Pal.TextMain);
         if (shown >= text.Length)
-            DrawString(font, new Vector2(Size.X - 60, Size.Y - 26), T2.T("msg.more"), HorizontalAlignment.Left, -1, 26, Pal.Accent);
+            DrawString(font, new Vector2(Size.X + Rules.Ui.MsgMoreDx, Size.Y + Rules.Ui.MsgMoreDy), T2.T("msg.more"), HorizontalAlignment.Left, -1, 26, Pal.Accent);
     }
 
     public override void _Process(double delta)
@@ -147,15 +155,15 @@ public partial class MenuWindow : Control
     {
         FcWin.BoxWithTitle(this, new Rect2(Vector2.Zero, Size), _title, FontService.Resolve());
         var font = FontService.Resolve();
-        int maxRows = Math.Max(1, (int)((Size.Y - 100) / 56));
+        int maxRows = Math.Max(1, (int)((Size.Y - Rules.Ui.MenuHeaderH) / Rules.Ui.ListRowH));
         _scroll = _options.Count <= maxRows ? 0 : Math.Clamp(_index - (maxRows - 1), 0, _options.Count - maxRows);
         for (int i = _scroll; i < Math.Min(_scroll + maxRows, _options.Count); i++)
         {
             bool head = _skip.Contains(i);
             bool sel = i == _index && !head;
-            var y = 74 + (i - _scroll) * 56;
-            DrawString(font, new Vector2(28, y), sel ? "▶" : "　", HorizontalAlignment.Left, -1, 30, sel ? Pal.Accent : Pal.TextDim);
-            DrawString(font, new Vector2(76, y), _options[i], HorizontalAlignment.Left, Size.X - 120, 30, sel ? Pal.TextMain : Pal.TextDim);
+            var y = Rules.Ui.ListTopY + (i - _scroll) * Rules.Ui.ListRowH;
+            DrawString(font, new Vector2(Rules.Ui.ListMarkX, y), sel ? "▶" : "　", HorizontalAlignment.Left, -1, (int)Rules.Ui.ListTextSize, sel ? Pal.Accent : Pal.TextDim);
+            DrawString(font, new Vector2(Rules.Ui.ListTextX, y), _options[i], HorizontalAlignment.Left, Size.X - Rules.Ui.ListRightPad, (int)Rules.Ui.ListTextSize, sel ? Pal.TextMain : Pal.TextDim);
         }
     }
 

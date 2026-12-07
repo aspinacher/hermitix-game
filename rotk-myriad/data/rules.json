@@ -1,113 +1,330 @@
 {
-  "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏与图元（CL-56 figureCells=有名角色全身立绘占格高度倍率，底边对齐格底） / camera 相机视野（CL-41 运行时 [ ] 调整：域/步长/按住重复/提示时长） / text 文本节奏 / title 标题动画与版式（CL-47 三方案：scheme 1 两行式 / 2 错落同行 / 3 分色同行，--title-scheme=N 用户参数可覆盖，裁定后瘦身为单一方案） / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
-  "viewport": {
-    "w": 1440,
-    "h": 900
-  },
-  "map": {
-    "moveTime": 0.15,
-    "//": "CL-62-B2：figureCells=有名角色全身立绘占格高度倍率——绘制高=figureCells×有效格、底边对齐格底（脚踩所格）、水平居中格心。FC 原作角色=16×16px=2×2 BG 瓦片（每屏 30 行 parity 下=2 格），1.25 只有半幅（用户报障「大小不对」）；2.0=原作比例（头探格顶 1 格）。CL-62-B1 起资产=FC sprite 满幅 140×140，满幅绘制即 2 格",
-    "figureCells": 2.0
-  },
-  "camera": {
-    "zoomMin": 0.5,
-    "zoomMax": 4.0,
-    "zoomStep": 0.1,
-    "zoomRepeatSec": 0.15,
-    "zoomHintSec": 1.5
-  },
-  "text": {
-    "charsPerSecond": 42,
-    "pageHold": 1.1,
-    "speedScale": [0.5, 1.0, 1.8],
-    "intro": {
-      "//": "序章版式（CL-42-R6）：插图带=[illusTop,illusBottom] 居中置于顶部，与底部文字框恒不重叠（illusBottom<=box.y 由 Rules.Validate 拦截）；box=FC 实证 768x720 屏 x153-614/y441-662 等比；行距/字号/▼位置外置；首行缩进一格由代码按字体全角槽实测（ROM 实证「每页至三行，首行缩进一格」）。",
-      "illusTop": 40,
-      "illusBottom": 520,
-      "illusMaxW": 1344,
-      "padX": 40,
-      "box": { "x": 287, "y": 551, "w": 864, "h": 277 },
-      "linePitch": 64,
-      "fontSize": 40,
-      "marker": { "dx": -60, "dy": -28, "flashMs": 400, "size": 34 }
-    }
-  },
-  "title": {
-    "logoCycle": 1.2,
-    "pushCycle": 0.8,
-    "layout": {
-      "//": "logo 版式（CL-47 三方案对比开关，2026-12-02）：scheme=1 两行式（主名上行/「万象书」下行）/ 2 错落同行（副组降位缩小，随主名呼吸）/ 3 分色同行（副组固定橙金）。用户参数 --title-scheme=N 可覆盖 scheme（截图对比用），缺省走本表；baseline=DrawString 基线 y；ink=NES 调色板码（48=$30 白，39=$27 橙金）；用户裁定后瘦身为单一方案。",
-      "scheme": 1,
-      "sword": {
-        "//": "CL-42-R4 宝剑·中式长剑（替代原笔触横线）：length=剑长 px（贴图长轴 36:240，粗细=长×36/240=0.15×长）；holdSec=横置静止时长（秒，用户指令「横着不动」）；spinSec=随后绕自身中心旋转一周时长（秒，用户指令「然后剑旋转」）；静止位姿=水平（剑锋朝左、剑柄居右，CL-49 裁定）、位置恒不动；swordTop=剑中心 y（各方案按 288/2=144 半长保持与原版等同的上下净空）",
-        "length": 288,
-        "holdSec": 2.0,
-        "spinSec": 2.0
-      },
-      "s1": {
-        "mainSize": 120,
-        "mainBaseline": 268,
-        "subSize": 76,
-        "subBaseline": 388,
-        "swordTop": 544,
-        "subInk": 48
-      },
-      "s2": {
-        "segASize": 132,
-        "segABaseline": 268,
-        "segBSize": 96,
-        "segBDrop": 28,
-        "swordTop": 434
-      },
-      "s3": {
-        "segASize": 132,
-        "segABaseline": 268,
-        "segBSize": 132,
-        "segBDrop": 0,
-        "swordTop": 434,
-        "subInk": 39
-      }
-    }
-  },
-  "cursor": {
-    "blinkHalfPeriod": 0.26666668
-  },
-  "shop": {
-    "innPrice": 10,
-    "trainingPrice": 100
-  },
-  "party": {
-    "moveMax": 7,
-    "battleMax": 5
-  },
-  "defeat": {
-    "goldDivisor": 2,
-    "fallbackMap": "world1"
-  },
-  "revive": {
-    "hpDivisor": 2
-  },
-  "battle": {
-    "defendDamageDivisor": 2
-  },
-  "growth": {
-    "hpBase": 16,
-    "hpPerLv": 10,
-    "hpPerStr": 3,
-    "mpBase": 4,
-    "mpPerLv": 2,
-    "mpPerInt": 2,
-    "lvUpHp": 10,
-    "statPerLvDivisor": 2
-  },
-  "newGame": {
-    "chapterId": "ch1",
-    "gold": 100,
-    "partyIds": ["liuBei"],
-    "bag": {
-      "chiXinDan": 3
-    },
-    "tactics": ["lianHuo"],
-    "fallbackMap": "xuzhou_palace"
+ "//": "游戏规则配置（CL-30：原散落于代码中的硬编码规则值统一外置——行为值不变仅搬家；改规则只动本表）。分区：viewport 布局基准 / map 地图节奏与图元（CL-56 figureCells=有名角色全身立绘占格高度倍率，底边对齐格底） / camera 相机视野（CL-41 运行时 [ ] 调整：域/步长/按住重复/提示时长） / text 文本节奏 / title 标题动画与版式（CL-47 三方案：scheme 1 两行式 / 2 错落同行 / 3 分色同行，--title-scheme=N 用户参数可覆盖，裁定后瘦身为单一方案） / cursor 光标闪烁 / shop 设施价格 / party 队伍上限 / defeat 败走 / revive 还生 / battle 战斗公式 / newGame 新开局。数值合法域校验见 Rules.cs Validate；rules.json 缺失=Assets.Errors + Rules 缺省内置值兜底（selftest「规则清单零违例」拦截）。",
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "map": {
+  "moveTime": 0.15,
+  "//": "CL-62-B2：figureCells=有名角色全身立绘占格高度倍率——绘制高=figureCells×有效格、底边对齐格底（脚踩所格）、水平居中格心。FC 原作角色=16×16px=2×2 BG 瓦片（每屏 30 行 parity 下=2 格），1.25 只有半幅（用户报障「大小不对」）；2.0=原作比例（头探格顶 1 格）。CL-62-B1 起资产=FC sprite 满幅 140×140，满幅绘制即 2 格",
+  "figureCells": 2.0
+ },
+ "camera": {
+  "zoomMin": 0.5,
+  "zoomMax": 4.0,
+  "zoomStep": 0.1,
+  "zoomRepeatSec": 0.15,
+  "zoomHintSec": 1.5
+ },
+ "text": {
+  "charsPerSecond": 42,
+  "pageHold": 1.1,
+  "speedScale": [
+   0.5,
+   1.0,
+   1.8
+  ],
+  "intro": {
+   "//": "序章版式（CL-42-R6）：插图带=[illusTop,illusBottom] 居中置于顶部，与底部文字框恒不重叠（illusBottom<=box.y 由 Rules.Validate 拦截）；box=FC 实证 768x720 屏 x153-614/y441-662 等比；行距/字号/▼位置外置；首行缩进一格由代码按字体全角槽实测（ROM 实证「每页至三行，首行缩进一格」）。",
+   "illusTop": 40,
+   "illusBottom": 520,
+   "illusMaxW": 1344,
+   "padX": 40,
+   "box": {
+    "x": 287,
+    "y": 551,
+    "w": 864,
+    "h": 277
+   },
+   "linePitch": 64,
+   "fontSize": 40,
+   "marker": {
+    "dx": -60,
+    "dy": -28,
+    "flashMs": 400,
+    "size": 34
+   }
   }
+ },
+ "title": {
+  "logoCycle": 1.2,
+  "pushCycle": 0.8,
+  "layout": {
+   "//": "logo 版式（CL-47 三方案对比开关，2026-12-02）：scheme=1 两行式（主名上行/「万象书」下行）/ 2 错落同行（副组降位缩小，随主名呼吸）/ 3 分色同行（副组固定橙金）。用户参数 --title-scheme=N 可覆盖 scheme（截图对比用），缺省走本表；baseline=DrawString 基线 y；ink=NES 调色板码（48=$30 白，39=$27 橙金）；用户裁定后瘦身为单一方案。",
+   "scheme": 1,
+   "sword": {
+    "//": "CL-42-R4 宝剑·中式长剑（替代原笔触横线）：length=剑长 px（贴图长轴 36:240，粗细=长×36/240=0.15×长）；holdSec=横置静止时长（秒，用户指令「横着不动」）；spinSec=随后绕自身中心旋转一周时长（秒，用户指令「然后剑旋转」）；静止位姿=水平（剑锋朝左、剑柄居右，CL-49 裁定）、位置恒不动；swordTop=剑中心 y（各方案按 288/2=144 半长保持与原版等同的上下净空）",
+    "length": 288,
+    "holdSec": 2.0,
+    "spinSec": 2.0
+   },
+   "s1": {
+    "mainSize": 120,
+    "mainBaseline": 268,
+    "subSize": 76,
+    "subBaseline": 388,
+    "swordTop": 544,
+    "subInk": 48
+   },
+   "s2": {
+    "segASize": 132,
+    "segABaseline": 268,
+    "segBSize": 96,
+    "segBDrop": 28,
+    "swordTop": 434
+   },
+   "s3": {
+    "segASize": 132,
+    "segABaseline": 268,
+    "segBSize": 132,
+    "segBDrop": 0,
+    "swordTop": 434,
+    "subInk": 39
+   }
+  }
+ },
+ "cursor": {
+  "blinkHalfPeriod": 0.26666668
+ },
+ "shop": {
+  "innPrice": 10,
+  "trainingPrice": 100
+ },
+ "party": {
+  "moveMax": 7,
+  "battleMax": 5,
+  "fallbackIds": [
+   "liuBei",
+   "guanYu",
+   "zhangFei"
+  ],
+  "//fallbackIds": "CL-146 存档缺员兜底：编队为空时按此顺序补入（原硬编码在 GameState.Load）"
+ },
+ "defeat": {
+  "goldDivisor": 2,
+  "fallbackMap": "world1"
+ },
+ "revive": {
+  "hpDivisor": 2
+ },
+ "battle": {
+  "defendDamageDivisor": 2,
+  "//terrainBg": "CL-158 战斗地形背景瓦片（说明书 p19）：地形语义 -> ROM 直搬瓦片路径；大小=tileSize。旧代码里是 assets/tiles/fcTile_*.png 旧路径，素材已移至 assets/tiles/fc/，故地形背景此前根本不渲染。",
+  "terrainBg": {
+   "water": "assets/tiles/fc/fcTile_CE_g1.png",
+   "mountain": "assets/tiles/fc/fcTile_80_g0.png",
+   "forest": "assets/tiles/fc/fcTile_88_g2.png",
+   "plain": "assets/tiles/fc/fcTile_CD_g1.png"
+  },
+  "//terrainTileSize": "CL-158 地形背景瓦片边长（px）",
+  "terrainTileSize": 60,
+  "//layout": "CL-158 战斗界面布局（说明书 p19）：以下常量原硬编码于 BattleScene.cs private const，单位 px，基准=viewport 1440x900。改布局只动 JSON。",
+  "layout": {
+   "listRowH": 62,
+   "listTop": 96,
+   "allyX": 210,
+   "allyBarX": 250,
+   "allyIconX": 470,
+   "enemyIconX": 600,
+   "enemyBarX": 660,
+   "enemyX": 1000,
+   "listIconSize": 52,
+   "listBarW": 190,
+   "listBarH": 16,
+   "faceX": 96,
+   "faceY": 470,
+   "faceSize": 190,
+   "faceSizeBig": 140,
+   "cmdX": 330,
+   "cmdY": 452,
+   "cmdW": 1010,
+   "cmdH": 236,
+   "menuX": 790,
+   "menuY": 380,
+   "menuW": 560,
+   "menuH": 376,
+   "msgX": 107,
+   "msgY": 551,
+   "msgW": 1328,
+   "msgH": 278,
+   "groundY": 706,
+   "nameSize": 30,
+   "hpSize": 26,
+   "markerSize": 26,
+   "cursorSize": 22,
+   "iconYOffset": -6,
+   "hpYOffset": 26,
+   "barYOffset": 34,
+   "markerYOffset": -40,
+   "cursorBob": 3,
+   "cursorSpeed": 6,
+   "//standby": "CL-158 战场单位（DrawBattler）偏移/尺寸：c=脚下中心点；我军 vs 敌军两套值。原 BattleScene.cs 内联字面量。",
+   "standby": {
+    "playerIconDx": -60,
+    "playerIconDy": -74,
+    "playerIconSize": 120,
+    "enemyIconDx": -70,
+    "enemyIconDy": -70,
+    "enemyIconSize": 140,
+    "playerNameDy": 74,
+    "enemyNameDy": 84,
+    "playerHpBarDy": 84,
+    "enemyHpBarDy": 94,
+    "barW": 120,
+    "playerHpTextDy": 100,
+    "enemyHpTextDy": 110,
+    "mpBarDy": 124,
+    "playerCursorDy": -128,
+    "enemyCursorDy": -152,
+    "nameSize": 22,
+    "deadMarkSize": 30,
+    "hpMeasureSize": 16,
+    "hpTextSize": 18
+   }
+  }
+ },
+ "growth": {
+  "hpBase": 16,
+  "hpPerLv": 10,
+  "hpPerStr": 3,
+  "mpBase": 4,
+  "mpPerLv": 2,
+  "mpPerInt": 2,
+  "lvUpHp": 10,
+  "statPerLvDivisor": 2,
+  "levelCap": 50,
+  "//levelCap": "CL-146 等级上限（原硬编码 BattleScene 结算 while 循环）"
+ },
+ "intro": {
+  "//": "序章插图分组（CL-144 从代码搬到配置）：pageFrom/pageTo 为 1 基页号闭区间，illus 为插图序号",
+  "pageCount": 21,
+  "illusGroups": [
+   {
+    "pageFrom": 1,
+    "pageTo": 4,
+    "illus": 2
+   },
+   {
+    "pageFrom": 5,
+    "pageTo": 10,
+    "illus": 1
+   },
+   {
+    "pageFrom": 11,
+    "pageTo": 13,
+    "illus": 2
+   },
+   {
+    "pageFrom": 14,
+    "pageTo": 21,
+    "illus": 3
+   }
+  ]
+ },
+ "newGame": {
+  "chapterId": "ch1",
+  "gold": 100,
+  "partyIds": [
+   "liuBei"
+  ],
+  "bag": {
+   "chiXinDan": 3
+  },
+  "tactics": [
+   "lianHuo"
+  ],
+  "fallbackMap": "xuzhou_palace"
+ },
+ "recordCode": {
+  "//": "CL-158 记录码界面布局：以下常量原硬编码于 RecordCodeScene.cs，单位 px，基准=viewport 1440x900。改布局只动 JSON。",
+  "slotSelect": {
+   "boxX": 600,
+   "boxY": 170,
+   "boxW": 240,
+   "boxH": 150,
+   "itemDx": 28,
+   "rowH": 56,
+   "itemSize": 34,
+   "askBoxY": 520,
+   "askBoxH": 96,
+   "askSize": 40,
+   "askPadX": 40
+  },
+  "codeEntry": {
+   "promptY": 120,
+   "promptSize": 40,
+   "cellW": 54,
+   "originY": 180,
+   "cellH": 70,
+   "underlineDy": 64,
+   "underlineInset": 6,
+   "underlineThickness": 4,
+   "codeSize": 44,
+   "gridX": 330,
+   "gridY": 320,
+   "gridCellW": 60,
+   "gridCellH": 30,
+   "gridTextSize": 24
+  },
+  "menu": {
+   "boxX": 560,
+   "boxY": 210,
+   "boxW": 320,
+   "boxH": 330,
+   "itemDx": 30,
+   "rowH": 70,
+   "itemSize": 36,
+   "noteDy": 44,
+   "noteSize": 26,
+   "noteRightMargin": 24
+  },
+  "whichStart": {
+   "askY": 260,
+   "askSize": 40,
+   "boxX": 360,
+   "boxY": 360,
+   "boxW": 500,
+   "boxH": 76,
+   "itemDx": 20,
+   "itemSize": 32
+  },
+  "speed": {
+   "boxX": 960,
+   "boxY": 330,
+   "boxW": 140,
+   "boxH": 190,
+   "itemDx": 20,
+   "rowH": 52,
+   "itemSize": 32
+  }
+ },
+ "ui": {
+  "//": "CL-158 UI 窗口默认几何与列表排版：以下常量原硬编码于 UiStack.cs，单位 px。",
+  "menuDefaultX": 440,
+  "menuDefaultY": 220,
+  "menuDefaultW": 560,
+  "menuRowH": 56,
+  "menuItemH": 64,
+  "menuHeaderH": 100,
+  "msgDefaultX": 107,
+  "msgDefaultY": 551,
+  "msgDefaultW": 1328,
+  "msgDefaultH": 278,
+  "menuTitleDy": 4,
+  "menuTitleDx": 18,
+  "menuTitleSize": 24,
+  "listTopY": 74,
+  "listRowH": 56,
+  "listMarkX": 28,
+  "listTextX": 76,
+  "listTextSize": 30,
+  "listRightPad": 120,
+  "msgPadX": 24,
+  "msgTopPad": 18,
+  "msgFontSize": 48,
+  "msgLinePitch": 76,
+  "msgMoreDx": -60,
+  "msgMoreDy": -26,
+  "//msg": "CL-164: MsgBox text geometry; left-aligned fixed origin (MsgPadX=40, same as text.intro.padX) to stop per-character horizontal drift; font size and line pitch match the intro."
+ }
 }
