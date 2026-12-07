@@ -17,6 +17,7 @@
 | `stitch.py` | 多帧 NT 缝合 | Mesen sN/ 帧目录 | 绝对 tile 网格 CSV |
 | `grid_to_map.py` | 网格 → 地图 JSON | stitch CSV | maps/*.json |
 | `tile_render.py` | CHR → 瓦片 PNG | chr.bin + tile-table + pal | assets/tiles/fc/*.png |
+| `semantics.py` | 连通域布局 spawn/exits | 地图 JSON | 带 spawn/exits 的地图 JSON |
 
 ## 数据源
 
@@ -48,7 +49,7 @@ Mesen 多帧采集 (sN/)
 - tile_render 补 93 张 PNG（CHR 512 tile + tile-table 256 条，零跳过）
 - tiles.json 登记后复跑: **2176/2176 = 100.00%，0 未登记**
 
-## 已知边界（v0.2）
+## 帧质量过滤（CL-203）
 
 - **地图数据正确性未验收**：缝合结果虽 100% 覆盖 tiles.json，但生成的网格尚无 NPC/出口/spawn 的语义规划，
   直接替换 xuzhou.json 会让 selftest 的「出口格可通行 / spawn 可走」门禁失败（已实测，已回滚）。

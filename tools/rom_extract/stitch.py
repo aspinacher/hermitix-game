@@ -24,11 +24,13 @@ SCREEN_ROWS = 30
 
 
 def read_meta(p):
+    """返回 (scroll_x, scroll_y, vram_v)。vram_v 用于识别过渡帧。"""
     t = Path(p).read_text(encoding="utf-8", errors="replace")
     m = re.search(r"scroll=\((-?\d+),(-?\d+)\)", t)
     if not m:
         return None
-    return int(m.group(1)), int(m.group(2))
+    v = re.search(r"vram_v=([0-9A-Fa-f]+)", t)
+    return int(m.group(1)), int(m.group(2)), (v.group(1).upper() if v else "")
 
 
 def read_nt(p):
@@ -85,11 +87,18 @@ def stitch(capture_dir):
 
     cells = {}
     used = []
+    skipped = []
     for fd in frames:
         meta = read_meta(fd / "meta.txt")
         if not meta:
+            skipped.append((fd.name, "no meta"))
             continue
-        sx, sy = meta
+        sx, sy, vv = meta
+        # 过滤: scroll_y 必须 8 对齐。非对齐 = 过渡/传送帧（CL-203 实测 s17 y=148）
+        # 这类帧的 NT 上半是上一张地图的残留，缝合会污染整段行。
+        if sy % 8 != 0:
+            skipped.append((fd.name, f"scroll_y={sy} 未 8 对齐"))
+            continue
         scroll_tile_row = sy // 8
         nt = read_nt(fd / "nt0.csv")
         attr = read_attr(fd / "nt0_attr.txt")
@@ -98,7 +107,7 @@ def stitch(capture_dir):
             for c in range(min(SCREEN_COLS, len(nt[r]))):
                 cells[(abs_row, c)] = (nt[r][c], attr[r][c] if r < len(attr) and c < len(attr[r]) else 0)
         used.append((fd.name, sx, sy, scroll_tile_row))
-    return cells, used
+    return cells, used, skipped
 
 
 def main():
@@ -107,7 +116,7 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    cells, used = stitch(args.capture_dir)
+    cells, used, skipped = stitch(args.capture_dir)
     if not cells:
         raise SystemExit("没有缝合出任何格")
 
@@ -115,7 +124,9 @@ def main():
     cols = sorted({k[1] for k in cells})
     print(f"[stitch] 帧 {len(used)} 个, 覆盖 {len(rows)} 行 x {len(cols)} 列 = {len(cells)} 格")
     print(f"[stitch] 行范围 {rows[0]}..{rows[-1]}, 列范围 {cols[0]}..{cols[-1]}")
-    print(f"[stitch] 帧明细: " + ", ".join(f"{n}({x},{y})->r{tr}" for n, x, y, tr in used))
+    print(f"[stitch] 采用帧: " + ", ".join(f"{n}({x},{y})->r{tr}" for n, x, y, tr in used))
+    if skipped:
+        print(f"[stitch] 剔除帧 ({len(skipped)}): " + ", ".join(f"{n}[{r}]" for n, r in skipped))
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

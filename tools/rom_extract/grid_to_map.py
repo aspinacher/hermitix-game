@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--name", default="")
     ap.add_argument("--row-min", type=int, default=None, help="裁剪起始绝对行（含）")
     ap.add_argument("--row-max", type=int, default=None, help="裁剪结束绝对行（含）")
+    ap.add_argument("--col-max", type=int, default=None, help="裁剪结束绝对列（含）；NES 常需裁掉 cols 30-31 滚动沟")
     ap.add_argument("--fallback", default=".", help="未登记格的填充字符")
     ap.add_argument("--miss-report", default=None, help="未登记 (tile,pal) 统计输出路径")
     args = ap.parse_args()
@@ -71,6 +72,8 @@ def main():
     r0 = max(r0, rows[0])
     r1 = min(r1, rows[-1])
     c0, c1 = cols[0], cols[-1]
+    if args.col_max is not None:
+        c1 = min(c1, args.col_max)
     H = r1 - r0 + 1
     W = c1 - c0 + 1
     print(f"[grid_to_map] 裁剪 行 {r0}..{r1} ({H}) x 列 {c0}..{c1} ({W})")

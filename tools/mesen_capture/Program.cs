@@ -414,6 +414,45 @@ unsafe class Program
             Console.WriteLine("[done] -> " + outDir);
             return 0;
         }
+        if (scene == "city-both")
+        {
+            // CL-203：市区南北全范围采集。
+            // city-walk 只向南（出宫方向），漏掉市区北段（宫殿附近）。本 scene 先向南走到城南，
+            // 再一路向北顶到地图北端，两个方向都按 NT 变化 dump，缝合即可覆盖整张图。
+            RunBootChain();
+            int start = _frames;
+            while (_frames < 7200) { if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++)
+            {
+                if (!HasDialogBox()) break;
+                Press("A", 8);
+                for (int k = 0; k < 50; k++) Thread.Sleep(4);
+            }
+            Console.WriteLine("[cb] dialog closed=" + !HasDialogBox());
+            string lastSig = "";
+            int dumped = 0;
+            // 阶段 1：向南 70 步（出宫 → 市区 → 城南）
+            for (int step = 0; step < 70; step++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var sig = NtHash();
+                if (sig != lastSig) { Dump(outDir + "/s" + step); lastSig = sig; dumped++; }
+            }
+            Console.WriteLine("[cb] 南向 dump=" + dumped + " vram=" + ReadPpuState().vramAddr.ToString("X4"));
+            // 阶段 2：向北 90 步（城南 → 市区 → 宫殿附近 → 地图北端）
+            int north = 0;
+            for (int step = 0; step < 90; step++)
+            {
+                Press("Up", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var sig = NtHash();
+                if (sig != lastSig) { Dump(outDir + "/n" + step); lastSig = sig; dumped++; north++; }
+            }
+            Console.WriteLine("[cb] 北向 dump=" + north + " vram=" + ReadPpuState().vramAddr.ToString("X4") + " 总=" + dumped);
+            Console.WriteLine("[done] -> " + outDir);
+            return 0;
+        }
         if (scene == "palace-spawn")
         {
             RunBootChain();
