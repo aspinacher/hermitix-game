@@ -98,6 +98,32 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "event-probe")
+        {
+            RunBootChain();
+            int start = _frames;
+            while (_frames < 7200) { if ((_frames - start) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            Console.WriteLine("[probe] 出生对话关闭=" + !HasDialogBox());
+            // 南下一格一步走到事件框出现（FC 事件=踏步触发，最多 24 步）
+            int hit = -1;
+            for (int s = 0; s < 24; s++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                if (HasDialogBox()) { hit = s; Console.WriteLine("[probe] 事件触发于第 " + s + " 步 t=" + _frames); break; }
+            }
+            if (hit < 0) Console.WriteLine("[probe] 24 步内无事件框");
+            // 慢按 A（每 300 帧一次），打印对话框文本区哈希 + OAM（光标/选项）
+            for (int i = 0; i < 24; i++)
+            {
+                Console.WriteLine("[probe] t=" + _frames + " box=" + HasDialogBox() + " txthash=" + TextHash() + " oam=" + OamSig());
+                Press("A", 10);
+                for (int k = 0; k < 300; k++) Thread.Sleep(4);
+            }
+            Console.WriteLine("[probe] 结束 box=" + HasDialogBox() + " txthash=" + TextHash());
+            return 0;
+        }
         if (scene == "city-walk")
         {
             RunBootChain();
@@ -115,13 +141,8 @@ unsafe class Program
             string lastSig = "";
             for (int step = 0; step < 70; step++)
             {
-                // 关事件对话框：打字机 ~14 帧/字，按 A 后等 120 帧让文字走完/翻页，再判是否还有框
-                for (int i = 0; i < 12; i++)
-                {
-                    if (!HasDialogBox()) break;
-                    Press("A", 10);
-                    for (int k = 0; k < 120; k++) Thread.Sleep(4);
-                }
+                // CL-169 教训：步行中按 A 会与关羽对话触发入队框（反复重开卡死）——走路绝不按 A
+                // （出生对话框已在步行前统一关闭；此后有框=真事件，单独dump后由人工判读）
                 Press("Down", 30);
                 for (int k = 0; k < 45; k++) Thread.Sleep(4);
                 var sig = NtHash();
@@ -248,6 +269,22 @@ unsafe class Program
         byte sx = buf[52];                           // ScrollX@52
         uint fc = BitConverter.ToUInt32(buf, 28);   // FrameCount@28
         return (v, sx, fc);
+    }
+
+    static string TextHash()
+    {
+        var vram = ReadMem(MemNesNametableRam, 0x800);
+        var seg = new byte[10 * 26];
+        for (int ty = 18; ty < 28; ty++) for (int tx = 2; tx < 28; tx++) seg[(ty - 18) * 26 + (tx - 2)] = vram[ty * 32 + tx];
+        return Convert.ToHexString(System.Security.Cryptography.MD5.HashData(seg)).Substring(0, 12);
+    }
+
+    static string OamSig()
+    {
+        var o = ReadMem(MemNesSpriteRam, 0x100);
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < 6; i++) sb.Append(o[i * 4].ToString("X2") + o[i * 4 + 1].ToString("X2") + " ");
+        return sb.ToString();
     }
 
     static bool HasDialogBox()
