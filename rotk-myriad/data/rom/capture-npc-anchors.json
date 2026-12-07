@@ -1,0 +1,636 @@
+{
+ "source": "Mesen 采集帧 OAM 直读（y,tile,attr,x）+ 采集帧 NT 内容自标定行偏移",
+ "scene": "palace_south_corridor",
+ "scene_note": "采集帧实为宫殿场景（御座厅+南出走廊），非徐州市区：证据=map_render 整图预览为御座红毯+柱廊+重复段，CL-195 长卷截图显示献帝御座与袁术令对话框；故本文件命名为 capture-npc-anchors 而非 city-*",
+ "captures": "D:\\WorkSpace\\hermitix-game\\.tmp\\mesen_out\\cityboth",
+ "map": "D:\\WorkSpace\\hermitix-game\\rotk-myriad\\data\\maps\\candidates\\xuzhou_rom.json",
+ "frames_total": 18,
+ "frames_aligned": 12,
+ "scene_row_offset": 2,
+ "nt_match_ratio": 0.5455,
+ "nt_match_ratio_second": 0.5073,
+ "note": "静态站位=跨帧跨 scroll 重复出现的精灵格；unconfirmed=仅单帧出现（含玩家行走帧），身份待证",
+ "anchors": [
+  {
+   "col": 15,
+   "col_end": 16,
+   "row": 39,
+   "row_end": 40,
+   "tiles": [
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+   ],
+   "cells": [
+    {
+     "col": 15,
+     "row": 39,
+     "tiles": [
+      88,
+      94
+     ]
+    },
+    {
+     "col": 15,
+     "row": 40,
+     "tiles": [
+      89,
+      95
+     ]
+    },
+    {
+     "col": 16,
+     "row": 39,
+     "tiles": [
+      90,
+      92
+     ]
+    },
+    {
+     "col": 16,
+     "row": 40,
+     "tiles": [
+      91,
+      93
+     ]
+    }
+   ],
+   "map_col": 15,
+   "map_row": 37,
+   "map_row_end": 38,
+   "map_cells": [
+    {
+     "col": 15,
+     "row": 37
+    },
+    {
+     "col": 15,
+     "row": 38
+    },
+    {
+     "col": 16,
+     "row": 37
+    },
+    {
+     "col": 16,
+     "row": 38
+    }
+   ]
+  },
+  {
+   "col": 17,
+   "col_end": 18,
+   "row": 39,
+   "row_end": 40,
+   "tiles": [
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "cells": [
+    {
+     "col": 17,
+     "row": 39,
+     "tiles": [
+      112,
+      118
+     ]
+    },
+    {
+     "col": 17,
+     "row": 40,
+     "tiles": [
+      113,
+      119
+     ]
+    },
+    {
+     "col": 18,
+     "row": 39,
+     "tiles": [
+      114,
+      116
+     ]
+    },
+    {
+     "col": 18,
+     "row": 40,
+     "tiles": [
+      115,
+      117
+     ]
+    }
+   ],
+   "map_col": 17,
+   "map_row": 37,
+   "map_row_end": 38,
+   "map_cells": [
+    {
+     "col": 17,
+     "row": 37
+    },
+    {
+     "col": 17,
+     "row": 38
+    },
+    {
+     "col": 18,
+     "row": 37
+    },
+    {
+     "col": 18,
+     "row": 38
+    }
+   ]
+  },
+  {
+   "col": 19,
+   "col_end": 20,
+   "row": 43,
+   "row_end": 46,
+   "tiles": [
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183
+   ],
+   "cells": [
+    {
+     "col": 19,
+     "row": 43,
+     "tiles": [
+      152,
+      156
+     ]
+    },
+    {
+     "col": 19,
+     "row": 44,
+     "tiles": [
+      153,
+      157
+     ]
+    },
+    {
+     "col": 19,
+     "row": 45,
+     "tiles": [
+      176,
+      180
+     ]
+    },
+    {
+     "col": 19,
+     "row": 46,
+     "tiles": [
+      177,
+      181
+     ]
+    },
+    {
+     "col": 20,
+     "row": 43,
+     "tiles": [
+      154,
+      158
+     ]
+    },
+    {
+     "col": 20,
+     "row": 44,
+     "tiles": [
+      155,
+      159
+     ]
+    },
+    {
+     "col": 20,
+     "row": 45,
+     "tiles": [
+      178,
+      182
+     ]
+    },
+    {
+     "col": 20,
+     "row": 46,
+     "tiles": [
+      179,
+      183
+     ]
+    }
+   ],
+   "map_col": 19,
+   "map_row": 41,
+   "map_row_end": 44,
+   "map_cells": [
+    {
+     "col": 19,
+     "row": 41
+    },
+    {
+     "col": 19,
+     "row": 42
+    },
+    {
+     "col": 19,
+     "row": 43
+    },
+    {
+     "col": 19,
+     "row": 44
+    },
+    {
+     "col": 20,
+     "row": 41
+    },
+    {
+     "col": 20,
+     "row": 42
+    },
+    {
+     "col": 20,
+     "row": 43
+    },
+    {
+     "col": 20,
+     "row": 44
+    }
+   ]
+  }
+ ],
+ "unconfirmed": [
+  {
+   "col": 15,
+   "col_end": 16,
+   "row": 15,
+   "row_end": 70,
+   "tiles": [
+    20,
+    21,
+    22,
+    23,
+    36,
+    37,
+    38,
+    39
+   ],
+   "cells": [
+    {
+     "col": 15,
+     "row": 15,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 16,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 45,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 46,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 47,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 48,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 49,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 50,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 51,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 52,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 53,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 54,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 55,
+     "tiles": [
+      20,
+      38
+     ]
+    },
+    {
+     "col": 15,
+     "row": 56,
+     "tiles": [
+      21,
+      39
+     ]
+    },
+    {
+     "col": 15,
+     "row": 57,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 58,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 65,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 66,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 15,
+     "row": 69,
+     "tiles": [
+      20
+     ]
+    },
+    {
+     "col": 15,
+     "row": 70,
+     "tiles": [
+      21
+     ]
+    },
+    {
+     "col": 16,
+     "row": 15,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 16,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 45,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 46,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 47,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 48,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 49,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 50,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 51,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 52,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 53,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 54,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 55,
+     "tiles": [
+      22,
+      36
+     ]
+    },
+    {
+     "col": 16,
+     "row": 56,
+     "tiles": [
+      23,
+      37
+     ]
+    },
+    {
+     "col": 16,
+     "row": 57,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 58,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 65,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 66,
+     "tiles": [
+      23
+     ]
+    },
+    {
+     "col": 16,
+     "row": 69,
+     "tiles": [
+      22
+     ]
+    },
+    {
+     "col": 16,
+     "row": 70,
+     "tiles": [
+      23
+     ]
+    }
+   ],
+   "map_col": 15,
+   "map_row": 13,
+   "map_row_end": 68
+  },
+  {
+   "col": 17,
+   "col_end": 18,
+   "row": 55,
+   "row_end": 56,
+   "tiles": [
+    204,
+    205,
+    206,
+    207
+   ],
+   "cells": [
+    {
+     "col": 17,
+     "row": 55,
+     "tiles": [
+      204
+     ]
+    },
+    {
+     "col": 17,
+     "row": 56,
+     "tiles": [
+      205
+     ]
+    },
+    {
+     "col": 18,
+     "row": 55,
+     "tiles": [
+      206
+     ]
+    },
+    {
+     "col": 18,
+     "row": 56,
+     "tiles": [
+      207
+     ]
+    }
+   ],
+   "map_col": 17,
+   "map_row": 53,
+   "map_row_end": 54
+  }
+ ]
+}
