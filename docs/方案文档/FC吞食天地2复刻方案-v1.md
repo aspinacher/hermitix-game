@@ -94,7 +94,7 @@ rotk-myriad/data/rom_extracted/
 - [x] MesenCapture 无头采集工具可用
 - [x] map_decode2.py 权威解码器可用
 - [x] 数据表（map-grid/blocks/tile-table/attr-table/event-records）已就位
-- [x] `tools/rom_extract/` 骨架 + README + map_extract.py v0.1 + validate.py v0.1
+- [x] `tools/rom_extract/` 骨架 + 5 个脚本：map_extract / stitch / grid_to_map / tile_render / validate
 - [x] 提取产物目录雏形（.tmp 验证期，迁移到 rotk-myriad/data/rom_extracted/ 待 v1.0）
 - [ ] `build_all.py` 单命令全量提取 + manifest 生成（v0.2）
 
@@ -107,7 +107,7 @@ rotk-myriad/data/rom_extracted/
 ### 阶段 1：地图提取与渲染验证
 
 - [ ] map_extract.py：输入地图编号 → 输出 tile grid + attr grid JSON
-- [ ] 地图渲染层改造：从 rom_extracted 读数据，不再读手写汉字网格
+- [ ] 地图渲染层改造：从 rom_extracted 读数据，不再读手写汉字网格（脚本链已通，待链路正式接入）
 - [ ] validate.py：提取的地图与 Mesen 运行态截图逐格比对，通过率 ≥ 99%
 - [ ] 宫殿地图（xuzhou_palace）全量重建并通过比对
 - [ ] 市区地图（xuzhou）全量重建并通过比对
