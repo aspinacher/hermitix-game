@@ -105,17 +105,16 @@ unsafe class Program
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
         if (scene == "trace-map")
         {
-            RunBootChain();
-            int st = _frames;
-            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
-            Console.WriteLine("[tm] 到达 spawn，下断点 0xD96D");
+            Console.WriteLine("[tm] LoadRom 后立即下断点 0xD96D（宫殿装载必经）");
             InitializeDebugger();
             Thread.Sleep(200);
-            // Breakpoint: id=1, cpu=8, type=Execute(4?), start=end=0xD96D, enabled
             var bp = new byte[1028];
             void W32(int off, int v) { BitConverter.GetBytes(v).CopyTo(bp, off); }
             W32(0, 1); bp[4] = 8; W32(12, 4); W32(16, 0xD96D); W32(20, 0xD96D); bp[24] = 1;
             fixed (byte* pb = bp) SetBreakpoints(pb, 1);
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
             int samples = 0;
             for (int i = 0; i < 4000 && samples < 40; i++)
             {
