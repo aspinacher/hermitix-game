@@ -98,6 +98,27 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "pos-anchor")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            // 出生位已知 (14,13)（宫殿 spawn）。向左点按一次=走一格
+            for (int round = 0; round < 3; round++)
+            {
+                var a = ReadMem(MemNesWorkRam, 0x800);
+                Press("Left", 8);
+                for (int k = 0; k < 60; k++) Thread.Sleep(4);
+                var b = ReadMem(MemNesWorkRam, 0x800);
+                Console.WriteLine("[pa] round" + round + " diffs (delta 应为 ±1 格相关):");
+                for (int i = 0; i < 0x800; i++)
+                    if (a[i] != b[i])
+                        Console.WriteLine("   off=$" + i.ToString("X4") + " " + a[i].ToString("X2") + "->" + b[i].ToString("X2") + " delta=" + ((sbyte)b[i] - (sbyte)a[i]));
+            }
+            Console.WriteLine("[pa] done");
+            return 0;
+        }
         if (scene == "y-scan")
         {
             RunBootChain();
