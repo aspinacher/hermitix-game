@@ -41,6 +41,13 @@
    "desc": "徐州市区：董承 NPC 对话「吾等歃血为盟共灭曹贼 皇叔何故突然离京」",
    "use": "问题3 市区NPC基准",
    "date": "2026-12-07"
+  },
+  {
+   "id": "nestopia-city-cave-clue-07",
+   "path": "assets/inputs/2026-12-07-nestopia-city-cave-clue-07.png",
+   "desc": "徐州市区「役所」前 NPC（程普？）对话：「伪帝袁术在城东南的山洞里，路上有纪灵等把守」——山洞线索",
+   "use": "问题3 市区NPC对话基准",
+   "date": "2026-12-07"
   }
  ]
 }
