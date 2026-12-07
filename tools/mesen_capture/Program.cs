@@ -98,6 +98,52 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "scan-gate")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            for (int i = 0; i < 14; i++) { Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4); }
+            var w0 = ReadMem(MemNesWorkRam, 0x800);
+            int x0 = w0[0];
+            Console.WriteLine("[sg] 城门 X=" + x0);
+            // 从 -3 到 +3 逐位：走到该 X 偏移 → 按 Down → 看 WRAM $00 区与整块哈希是否变
+            for (int off = -3; off <= 3; off++)
+            {
+                int cur = ReadMem(MemNesWorkRam, 0x800)[0];
+                int delta = (x0 + off * 8) - cur;
+                if (delta != 0) { Press(delta < 0 ? "Left" : "Right", Math.Abs(delta) / 2 + 6); for (int k = 0; k < 45; k++) Thread.Sleep(4); }
+                var before = ReadMem(MemNesWorkRam, 0x800);
+                string bh = Convert.ToHexString(System.Security.Cryptography.MD5.HashData(before)).Substring(0, 8);
+                Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                var after = ReadMem(MemNesWorkRam, 0x800);
+                string ah = Convert.ToHexString(System.Security.Cryptography.MD5.HashData(after)).Substring(0, 8);
+                Console.WriteLine("[sg] off=" + off + " X=" + before[0] + " -> Down -> X=" + after[0] + " hash " + bh + "->" + ah + (bh == ah ? " (无变化=撞墙)" : " (有变化=可通过!)"));
+            }
+            Console.WriteLine("[sg] done");
+            return 0;
+        }
+        if (scene == "find-pos")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            for (int i = 0; i < 14; i++) { Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4); }
+            var a = ReadMem(MemNesWorkRam, 0x800);
+            Press("Left", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4);
+            var b = ReadMem(MemNesWorkRam, 0x800);
+            Press("Right", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4);
+            var c = ReadMem(MemNesWorkRam, 0x800);
+            for (int i = 0; i < 0x800; i++)
+            {
+                if (a[i] != b[i] || a[i] != c[i])
+                    Console.WriteLine("[fp] off=$" + i.ToString("X4") + " a=" + a[i].ToString("X2") + " b(Left)=" + b[i].ToString("X2") + " c(Right)=" + c[i].ToString("X2"));
+            }
+            Console.WriteLine("[fp] done");
+            return 0;
+        }
         if (scene == "find-gate")
         {
             RunBootChain();
