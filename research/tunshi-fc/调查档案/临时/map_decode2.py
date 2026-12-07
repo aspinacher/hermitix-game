@@ -35,7 +35,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abs
 import romcfg
 
 ROM = romcfg.resolve_rom('original')
-OUT = r'D:/workspace/hermitix-game/research/tunshi-fc/数据表/maps'
+OUT = r'D:/WorkSpace/hermitix-game/research/tunshi-fc/数据表/maps'
 
 raw = open(ROM, 'rb').read()
 PRG = raw[0x10:]
