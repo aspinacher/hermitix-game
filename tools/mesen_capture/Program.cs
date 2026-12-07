@@ -98,6 +98,30 @@ unsafe class Program
         RegisterNotificationCallback(_cb);
         Console.WriteLine("[mesen] running=" + IsRunning());
         int target = scene == "palace-spawn" ? 7200 : untilFrames;
+        if (scene == "find-gate")
+        {
+            RunBootChain();
+            int st = _frames;
+            while (_frames < 7200) { if ((_frames - st) % 55 == 0) Press("A", 6); Thread.Sleep(4); }
+            for (int i = 0; i < 24; i++) { if (!HasDialogBox()) break; Press("A", 10); for (int k = 0; k < 120; k++) Thread.Sleep(4); }
+            // 下到城门（trace-walk 实测 14 步到 scroll 336 墙前）
+            for (int i = 0; i < 14; i++) { Press("Down", 30); for (int k = 0; k < 45; k++) Thread.Sleep(4); }
+            var w0 = ReadMem(MemNesWorkRam, 0x800);
+            Console.WriteLine("[fg] 城门位 X=" + w0[0x33] + " Y=" + w0[0x41F]);
+            // 各方向试探 3 步，看坐标是否变化
+            foreach (var dir in new[] { "Down", "Right", "Left" })
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Press(dir, 30);
+                    for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                    var w = ReadMem(MemNesWorkRam, 0x800);
+                    Console.WriteLine("[fg] " + dir + (i + 1) + " X=" + w[0x33] + " Y=" + w[0x41F] + " scrollY=" + ((ReadPpuState().vramAddr >> 5 & 0x1F) * 8 + ((ReadPpuState().vramAddr >> 11) & 1) * 240 + ((ReadPpuState().vramAddr >> 12) & 7)));
+                }
+            }
+            Console.WriteLine("[fg] done");
+            return 0;
+        }
         if (scene == "gate-pass")
         {
             RunBootChain();
