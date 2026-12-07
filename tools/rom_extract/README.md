@@ -158,7 +158,56 @@ $48 = (map_id & 1) ? (B700[map_id>>1] & 0x0F)
 
 **调色板分组**：attr bit0-1 选 0-3 组；但 pal.txt 有 8 组，
 sprite 可能用 0-3，BG 用 4-7（待验）。
-## 已知边界（v0.7）
+
+## CHR 与 sprite 的根本问题（CL-209，未解决）
+
+**实测结论：采集的 `chr.bin` 快照不含角色 sprite 像素。**
+
+证据链：
+1. `chr.bin` 8192B = 512 tile，PT0（偏移 0）与 PT1（偏移 4096）都已渲染全览
+2. PT0 全 512 tile：噪声状随机像素，无任何可辨认图形
+3. PT1 全 256 tile：**汉字字库 + 建筑纹样**，无人物
+4. OAM 里角色用 tile 0x14/0x5C/0x98 等，在两个 PT 里都不是人物
+
+**推断**：本作 CHR RAM 是动态分页的（ROM 结构档 M9 记载：
+boot 时上传 224 瓦片到 PT0 与 PT1；S4 记载字库上传到 PT1 tile 0x100+）。
+角色 sprite 的 CHR 数据在 MMC3 的 reg2-5 分页中，可能：
+- 采集帧时该页已被切走（Mesen 快照只捕获当前 PPU 可见的 8KB）
+- 或被上传到 PPU 但采集代码没有正确 dump（需检查 MesenCapture 的 chr.bin 导出实现）
+
+**验证方向**（下一轮）：
+1. 读 `tools/mesen_capture/Program.cs` 的 chr.bin dump 实现，确认是 `PPU.GetChrRom()` 还是逐字节读
+2. 若是 `GetChrRom()` 且本作 CHR-RAM 为空则返回空；需改为读 PPU 内存 `$0000-$1FFF`
+3. 或在角色出现的帧上（如参考图 02 那样的对话帧）设断点 dump
+
+**当前可用结论**：
+- `pal.txt` 文本 CSV 解析已修正（8 组 x 4 色）
+- OAM 结构已实证：每角色 4 sprite = 2x2 = 16x16，字段 `y,tile,attr,x`
+- 角色像素尺寸经参考图 02 交叉验证 = **16x16**（大头小身 Q 版）
+
+## sprite 提取的未解问题（CL-210，**诚实登记：未解决**）
+
+**已确认的事实**（有证据）：
+1. `pal.txt` 是文本 CSV，32 项 = 8 组 x 4 色 —— 已修正
+2. OAM 字段 `y, tile, attr, x`，y>=240 隐藏
+3. `chr.bin` 8KB 全览已渲染：PT0 是噪声、PT1 是**汉字字库 + 建筑纹样**
+4. 参考图 02 交叉验证：原作角色（关羽/刘备）是 16x16 大头小身 Q 版
+
+**未解决的问题**：
+按 8x16 模式（y 差 8 + tile 连续）提取出的图，与参考图 02 的角色**不是同一个东西**：
+- 参考图关羽：白/粉色武将轮廓，有手臂衣摆
+- 我提取的：红金配色的对称图案，更像建筑装饰纹样
+
+**可能原因**（待验证，非结论）：
+1. `chr.bin` 快照不含角色 sprite 页 —— 本作 CHR-RAM 由 MMC3 reg2-5 动态分页，
+   Mesen 的 `GetMemoryValues(MemNesChrRam, 0, 0x2000)` 只取当前映射的 8KB
+2. 采集帧 `city4/s0` 时角色尚未出现或已消失（该帧 scroll=240，是城中段）
+3. sprite 的实际 CHR 页需要从 Mesen 的 PPU 分页寄存器（reg2-5）反查
+
+**下一轮第一动作**：
+在**参考图 02 那样有明显角色+对话框的帧**上采集（不是走路帧），
+并同时 dump MMC3 的 reg2-5 值，据此定位 sprite 的 CHR 页。
+## 已知边界（v0.9）
 
 - 新地图暂存为候选：rotk-myriad/data/maps/candidates/xuzhou_rom.json（30x84）
   不接入现役流程——现役 4 项 selftest 断言（CL-03 宫门关羽 (9,7)、CL-05 史書官站位、
