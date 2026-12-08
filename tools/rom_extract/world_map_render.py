@@ -42,10 +42,21 @@ DEFAULT_CHR = ROOT / ".tmp" / "mesen_out" / "worldmap" / "w0" / "chr.bin"
 # 真正可靠的路径是拿到「真·大地图帧」的 CHR-RAM（运行态真值），
 # 或从固定 bank trace 出世界地图场景的 CHR 装载调用链。
 # ==========================================================================
-CHR_BANK = 0x18
-CHR_SRC_OFF = 0x0010
-CHR_PT0_BANK = CHR_BANK
-CHR_PT0_OFF = CHR_SRC_OFF
+# CHR 源候选表（CL-220）。每项 = bank + CPU 基址 + 源步长 + 目标 pattern table + 说明。
+# 步长 8 = 1bpp 源（每瓦片取源 8 字节作 plane0，plane1 补 0）；16 = 2bpp 源。
+# pt_base = 该源被写入的 CHR-RAM 基址（$0010=PT0, $1000=PT1）；
+# first_delta = $C63A 首个 tile 的源字节偏移（模式1下 Y 从 mode 开始，首 tile 实际读 source+1）。
+CHR_SOURCES = {
+    "legacy": {"bank": 0x18, "cpu": 0x8010, "stride": 16, "pt_base": 0x0000, "first_delta": 0,
+               "note": "CL-217 旧默认（未定案，空白平凡解嫌疑）"},
+    "cl220": {"bank": 0x0E, "cpu": 0x9400, "stride": 8, "pt_base": 0x0000, "first_delta": 0,
+              "note": "CL-220 扫出的最高像素接缝候选（实为 PT0 假设，已被 CL-220 取证排除）"},
+    "cl220b": {"bank": 0x18, "cpu": 0x8010, "stride": 8, "pt_base": 0x0000, "first_delta": 0,
+               "note": "CL-220 备选（bank $18 改 1bpp 步长）"},
+    "df93": {"bank": 0x0E, "cpu": 0x9400, "stride": 8, "pt_base": 0x1000, "first_delta": 0,
+             "note": "CL-220 字节级定案：$DF93 通道（模式1=1bpp，源 PRG 0x1D400，128 tile→PT1 $1000-$17FF）"},
+}
+CHR_SOURCE_DEFAULT = "legacy"
 
 GRID = 0x32 * 0x2000 + 0x1000      # CPU $9000 (bank $32)
 NCOL, NROW = 128, 32
@@ -56,14 +67,13 @@ CMAP = {(0, 0): (0x18, 0x18, 0x28), (1, 0): (0x2E, 0x4A, 0x24),
         (0, 1): (0x7A, 0x8B, 0x5A), (1, 1): (0xF0, 0xF0, 0xD8)}
 
 class World:
-    def __init__(self, rom_path, chr_path=None, legacy=False, axis="rom", chr_mode="rom"):
+    def __init__(self, rom_path, chr_path=None, legacy=False, axis="rom", chr_mode="rom", chr_source=None):
         raw = Path(rom_path).read_bytes()
         self.prg = raw[0x10:]
+        self.chr_source = chr_source or CHR_SOURCE_DEFAULT
         if chr_mode == "rom":
-            # ROM 静态重建（CL-219 裁决，优先）
+            # ROM 静态重建（CL-219/220 候选集）
             self.chr = self._build_chr_rom()
-            self.chr_src = ("ROM 静态重建 PT0【未定案】：bank $%02X, PRG off $%04X (= PRG $%06X)" % (
-                CHR_PT0_BANK, CHR_PT0_OFF, CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF))
         elif chr_path and Path(chr_path).exists():
             self.chr = Path(chr_path).read_bytes()
             self.chr_src = str(chr_path)
@@ -77,24 +87,40 @@ class World:
         self._tbl = {}
 
     def _build_chr_rom(self):
-        """从 ROM 静态重建世界地图使用的 PT0。
+        """从 ROM 静态重建世界地图使用的 CHR。
 
-        机制（chr-hunt 已确证 + CL-217 实测复核）：
-        · tile 0x10-0x7F：由 $DFA6 通道 A1 上传，
-          bank = (($49>>3)*2)+$10，源 CPU = $8000 + 8*($49&7)，
-          每瓦片 16B 取前 8B（plane1 由 $C64F 填 0）。
-        · tile 0x00-0x0F：不被 $DFA6 覆盖。实测在本图语境下这些号是**空/背景瓦片**：
-          低区留空时像素接缝 sum=1.1088，填 boot 字库（0x37200）反而降到 0.6008
-          ⇒ 字库属别的场景（宫殿/UI），世界地图此处应为空白。
+        CL-220 起提供多个候选源（每个候选 = bank + CPU 基址 + 源步长 + 目标 pattern table）：
+
+        * legacy  : bank $18 / $8010 / 16B 步长 / PT0（CL-217 旧默认，**已知未定案**）
+        * cl220   : bank $0E / $9400 / 8B 步长 / PT0（CL-220 扫出的最高像素接缝候选，
+                    但「有墨」指标显示其空白平凡解嫌疑大，须与零假设对照后才可采信）
+        * cl220b  : bank $18 / $8010 / 8B 步长 / PT0
+
+        步长 8 = 1bpp 源（每瓦片取源 8 字节作 plane0，plane1 补 0）；
+        步长 16 = 2bpp 源（直接取 16 字节）。
         """
+        cfg = CHR_SOURCES[self.chr_source]
+        bank, cpu, stride = cfg["bank"], cfg["cpu"], cfg["stride"]
+        pt_base = cfg.get("pt_base", 0x0000)
+        self.pt_base = pt_base
+        src = bank * 0x2000 + (cpu - 0x8000)
         buf = bytearray(0x2000)
-        # 低区 0x00-0x0F 留空（世界地图语境下是背景瓦片）
-        # 高区 0x10-0x7F：$DFA6 通道 A1
-        src = CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF
-        for k in range(128):
-            off = src + 16 * k
-            tile = self.prg[off:off + 8] + b"\x00" * 8
-            buf[0x10 * 16 + k * 16: 0x10 * 16 + k * 16 + 16] = tile
+        count = 0x100
+        for n in range(count):
+            off = src + n * stride
+            if off + stride > len(self.prg):
+                break
+            if stride == 16:
+                tile = bytes(self.prg[off:off + 16])
+            else:
+                # 模式1：8B 源作 plane0，plane1 由 $C64F 填常量 $00
+                tile = bytes(self.prg[off:off + 8]) + b"\x00" * 8
+            base = pt_base + n * 16
+            if base + 16 > len(buf):
+                break
+            buf[base:base + 16] = tile
+        self.chr_src = "ROM 静态重建：%s（bank $%02X, CPU $%04X, 源步长 %dB, 目标 PT 基址 $%04X, %s）" % (
+            self.chr_source, bank, cpu, stride, pt_base, cfg["note"])
         return bytes(buf)
 
     def grid_cell(self, d, f):
@@ -150,8 +176,11 @@ class World:
         return self.table(group, t, bit)
 
     def chr_tile(self, n):
-        off = n * 16
-        if off + 16 > len(self.chr):
+        """按 BG pattern table 基址取瓦片。
+        CL-220 起 BG 可能使用 PT1（$1000），故取址 = pt_base + tile号*16。
+        """
+        off = getattr(self, "pt_base", 0x0000) + n * 16
+        if off < 0 or off + 16 > len(self.chr):
             return b"\x00" * 16
         return self.chr[off:off + 16]
 
@@ -187,55 +216,79 @@ class World:
                                 px[ox0 + x, oy0 + y] = CMAP[((p0 >> bit) & 1, (p1 >> bit) & 1)]
         return img
 
-    def selftest(self):
-        """客观接缝指标。两种判据必须分开看：
-
-        结构指标：接缝两侧 CHR **号**相等 —— 只检验 tile 表选对了吗，与 CHR 内容无关。
-        像素指标：接缝两侧 CHR **像素**相等 —— 检验 CHR 内容与 CHR 号→CHR-RAM 映射。
+    def _q_index(self, sub_x, sub_y):
+        """记录内象限下标。必须与 cell_image 的取法一致：
+        rom -> q = 2*sub_y + sub_x（记录序 TL,TR,BL,BR）
+        hx-first -> q = 2*sub_x + sub_y（记录序 TL,BL,TR,BR）
         """
-        h_ok = h_tot = 0
-        ph_ok = ph_tot = 0
-        hn_ok = hn_tot = 0
+        return 2 * sub_y + sub_x if self.axis == "rom" else 2 * sub_x + sub_y
+
+    def _seams(self):
+        """产出所有相邻格接缝上的（CHR号A, CHR号B, 方向）。
+        16x16 单位含 2x2 个 CHR 瓦片，故每个接缝按子行/子列各取一次。
+        """
         for d in range(NCOL - 1):
             for f in range(NROW):
                 for ur in range(8):
                     a = self.unit_quads(d, f, 7, ur)
                     b = self.unit_quads(d + 1, f, 0, ur)
-                    for ka, kb in ((1, 0), (3, 2)):
-                        h_tot += 1
-                        if a[ka] == b[kb]:
-                            h_ok += 1
-                        ph_tot += 1
-                        ta = self.chr_tile(a[ka])
-                        tb = self.chr_tile(b[kb])
-                        if ta == tb:
-                            ph_ok += 1
-                        if any(ta) and any(tb):
-                            hn_tot += 1
-                            if ta == tb:
-                                hn_ok += 1
-        v_ok = v_tot = 0
-        pv_ok = pv_tot = 0
-        nh_ok = nh_tot = 0
-        nv_ok = nv_tot = 0
+                    for sub_y in range(2):
+                        yield a[self._q_index(1, sub_y)], b[self._q_index(0, sub_y)], "h"
         for d in range(NCOL):
             for f in range(NROW - 1):
                 for uc in range(8):
                     a = self.unit_quads(d, f, uc, 7)
                     b = self.unit_quads(d, f + 1, uc, 0)
-                    for ka, kb in ((2, 0), (3, 1)):
-                        v_tot += 1
-                        if a[ka] == b[kb]:
-                            v_ok += 1
-                        pv_tot += 1
-                        ta = self.chr_tile(a[ka])
-                        tb = self.chr_tile(b[kb])
-                        if ta == tb:
-                            pv_ok += 1
-                        if any(ta) and any(tb):
-                            nv_tot += 1
-                            if ta == tb:
-                                nv_ok += 1
+                    yield a[self._q_index(0, 1)], b[self._q_index(0, 0)], "v"
+                    yield a[self._q_index(1, 1)], b[self._q_index(1, 0)], "v"
+
+    @staticmethod
+    def _tile_col(t, col):
+        """取 8x8 瓦片某一列的颜色下标（0..3，bit0=plane0, bit1=plane1）。"""
+        p0, p1 = t[:8], t[8:16]
+        bit = 7 - col
+        return [((p0[y] >> bit) & 1) | (((p1[y] >> bit) & 1) << 1) for y in range(8)]
+
+    def selftest(self):
+        """客观接缝指标（CL-220 修正版）。三种判据必须分开看：
+
+        * 结构：接缝两侧 CHR **号**相等 —— 与 CHR 内容无关，用于裁块链/轴向。
+        * 像素：接缝列逐像素相等 —— 检验 CHR 内容。
+        * 像素·有墨：只统计「至少一侧该行非零」的接缝像素 —— 排除空白平凡一致。
+
+        CL-220 修正三处旧缺陷：
+        1) 旧实现硬编码象限配对、**完全没有使用 self.axis**，因此两种轴向得数相同；
+        2) 旧「像素·非空」按**瓦片**过滤（任一字节非零），空白接缝像素仍大量计入，仍会被平凡解抬高；
+        3) 旧像素比较按整块 16 字节相等，未按接缝列逐像素比较。
+        现在三种指标共用同一采样集合（无内容过滤），两轴可直接比较。
+        """
+        h_ok = h_tot = v_ok = v_tot = 0
+        ph_ok = ph_tot = pv_ok = pv_tot = 0
+        ink_h_ok = ink_h_tot = ink_v_ok = ink_v_tot = 0
+        for ta, tb, kind in self._seams():
+            if kind == "h":
+                h_tot += 1
+                h_ok += (ta == tb)
+                ca, cb = self._tile_col(self.chr_tile(ta), 7), self._tile_col(self.chr_tile(tb), 0)
+            else:
+                v_tot += 1
+                v_ok += (ta == tb)
+                ca, cb = self._tile_col(self.chr_tile(ta), 0), self._tile_col(self.chr_tile(tb), 7)
+            same = sum(1 for x, y in zip(ca, cb) if x == y)
+            if kind == "h":
+                ph_tot += 1
+                ph_ok += same
+            else:
+                pv_tot += 1
+                pv_ok += same
+            for x, y in zip(ca, cb):
+                if x or y:
+                    if kind == "h":
+                        ink_h_tot += 1
+                        ink_h_ok += (x == y)
+                    else:
+                        ink_v_tot += 1
+                        ink_v_ok += (x == y)
         nums = []
         for d in range(0, NCOL, 4):
             for f in range(0, NROW, 2):
@@ -243,16 +296,17 @@ class World:
                     for ur in range(8):
                         nums.extend(self.unit_quads(d, f, uc, ur))
         print("[selftest] 口径=%s" % ("旧(×64/128B块/+0x300/行主序/属性按格)" if self.legacy else "新(×72/72B块/+0x400/列主序/属性按列)"))
+        print("[selftest] 轴向=%s（q=%s）" % (self.axis, "2*sub_y+sub_x" if self.axis == "rom" else "2*sub_x+sub_y"))
         print("[selftest] CHR 源=%s" % self.chr_src)
         print("[selftest] [结构] 水平接缝 CHR号一致率 = %.4f (%d/%d)" % (h_ok / h_tot, h_ok, h_tot))
         print("[selftest] [结构] 垂直接缝 CHR号一致率 = %.4f (%d/%d)" % (v_ok / v_tot, v_ok, v_tot))
         print("[selftest] [结构] 合计 = %.4f" % ((h_ok + v_ok) / (h_tot + v_tot)))
-        print("[selftest] [像素] 水平接缝像素一致率 = %.4f (%d/%d)" % (ph_ok / ph_tot, ph_ok, ph_tot))
-        print("[selftest] [像素] 垂直接缝像素一致率 = %.4f (%d/%d)" % (pv_ok / pv_tot, pv_ok, pv_tot))
-        print("[selftest] [像素·非空] 水平接缝 = %.4f (%d/%d)" % (hn_ok / hn_tot if hn_tot else 0, hn_ok, hn_tot))
-        print("[selftest] [像素·非空] 垂直接缝 = %.4f (%d/%d)" % (nv_ok / nv_tot if nv_tot else 0, nv_ok, nv_tot))
-        print("[selftest] [像素·非空] 合计 = %.4f" % ((hn_ok + nv_ok) / (hn_tot + nv_tot) if (hn_tot + nv_tot) else 0))
-        print("[selftest] 注：非空样本才是有效判据 —— 全样本会被「空瓦片平凡一致」抬高")
+        print("[selftest] [像素] 水平接缝列一致率 = %.4f (%d/%d)" % (ph_ok / (8 * ph_tot), ph_ok, 8 * ph_tot))
+        print("[selftest] [像素] 垂直接缝列一致率 = %.4f (%d/%d)" % (pv_ok / (8 * pv_tot), pv_ok, 8 * pv_tot))
+        print("[selftest] [像素·有墨] 水平 = %.4f (%d/%d)" % (ink_h_ok / ink_h_tot if ink_h_tot else 0, ink_h_ok, ink_h_tot))
+        print("[selftest] [像素·有墨] 垂直 = %.4f (%d/%d)" % (ink_v_ok / ink_v_tot if ink_v_tot else 0, ink_v_ok, ink_v_tot))
+        print("[selftest] [像素·有墨] 合计 = %.4f" % ((ink_h_ok + ink_v_ok) / (ink_h_tot + ink_v_tot) if (ink_h_tot + ink_v_tot) else 0))
+        print("[selftest] 注：「像素·有墨」排除空白接缝像素的平凡一致，是防平凡解后的主判据")
         print("[selftest] CHR 号域 = %d..%d，<=0xDF 比例 %.4f，种类 %d" % (min(nums), max(nums), sum(1 for v in nums if v <= 0xDF) / len(nums), len(set(nums))))
 
 def main():
@@ -266,9 +320,10 @@ def main():
     ap.add_argument("--selftest", action="store_true", help="只跑客观指标")
     ap.add_argument("--legacy", action="store_true", help="旧口径（对照用）")
     ap.add_argument("--axis", default="rom", choices=["rom", "hx-first"], help="象限轴向：rom=q=2*行+列；hx-first=q=2*列+行")
-    ap.add_argument("--chr-mode", default="rom", choices=["rom", "capture"], help="CHR 源：rom=ROM 静态重建（CL-217 裁决）；capture=用采集帧 chr.bin")
+    ap.add_argument("--chr-mode", default="rom", choices=["rom", "capture"], help="CHR 源模式：rom=ROM 静态重建；capture=用采集帧 chr.bin")
+    ap.add_argument("--chr-source", default=CHR_SOURCE_DEFAULT, choices=sorted(CHR_SOURCES), help="ROM 静态重建的 CHR 源候选（CL-220）")
     args = ap.parse_args()
-    w = World(args.rom, args.chr, legacy=args.legacy, axis=args.axis, chr_mode=args.chr_mode)
+    w = World(args.rom, args.chr, legacy=args.legacy, axis=args.axis, chr_mode=args.chr_mode, chr_source=args.chr_source)
     if args.selftest and not args.out:
         w.selftest()
         return

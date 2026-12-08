@@ -32,7 +32,8 @@
    "id": "nestopia-city-formation-npc-05",
    "path": "assets/inputs/2026-12-07-nestopia-city-formation-npc-05.png",
    "desc": "徐州市区实景：灰石官道+草地+河+树木+带「發」招牌建筑；NPC 对话「有五员武将就可以布阵了」",
-   "use": "问题3 市区重建基准",
+   "warning": "2026-12-08 Codex 判读：画面为纯红底室内训练/役所场景，无城墙门楼，非徐州市区实景；禁止作为市区地图真值或施工数据源。",
+   "use": "问题3 市区重建基准（经 Codex 复核后已降级为不可用参考）",
    "date": "2026-12-07"
   },
   {
