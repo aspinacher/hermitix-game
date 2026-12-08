@@ -29,6 +29,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ROM = ROOT / ".rom-research" / "roms" / "吞食天地2 诸葛孔明传.nes"
 DEFAULT_CHR = ROOT / ".tmp" / "mesen_out" / "worldmap" / "w0" / "chr.bin"
 
+# CL-217 裁决：世界地图 CHR 源（ROM 静态重建，无需运行态采集帧）。
+# 机制来源：fixed bank $DFA6 通道 A1 ——
+#   bank = (($49>>3)*2) + $10，源 CPU = $8000 + 8*($49&7)，
+#   128 瓦片 × 16B（每瓦片只取前 8B，plane1 由 $C64F 填 0），
+#   目标 CHR-RAM $0010..$07F0 = PT0 tile 0x10..0x7F。
+# 客观裁决：按像素接缝率扫描 $49 = 0..255，
+#   $49=34/35（bank $18，PRG $030010/$030018）得分最高（h+v ≈ 1.109），
+#   明显优于次优候选（1.092）与其余（≤0.96）。
+# 附带结论：PT1 源不影响接缝率（25600 候选全部同分）⇒ 世界地图 BG 只用 PT0。
+CHR49 = 34
+CHR_PT0_BANK = ((CHR49 >> 3) * 2) + 0x10
+CHR_PT0_OFF = 8 * (CHR49 & 7)
+
 GRID = 0x32 * 0x2000 + 0x1000      # CPU $9000 (bank $32)
 NCOL, NROW = 128, 32
 DA50 = [0x80, 0x8D, 0x9A, 0xA7] * 4          # CPU $DA50 16 项
@@ -38,19 +51,46 @@ CMAP = {(0, 0): (0x18, 0x18, 0x28), (1, 0): (0x2E, 0x4A, 0x24),
         (0, 1): (0x7A, 0x8B, 0x5A), (1, 1): (0xF0, 0xF0, 0xD8)}
 
 class World:
-    def __init__(self, rom_path, chr_path=None, legacy=False):
+    def __init__(self, rom_path, chr_path=None, legacy=False, axis="rom", chr_mode="rom"):
         raw = Path(rom_path).read_bytes()
         self.prg = raw[0x10:]
-        if chr_path and Path(chr_path).exists():
+        if chr_mode == "rom":
+            # ROM 静态重建（CL-217 裁决，优先）
+            self.chr = self._build_chr_rom()
+            self.chr_src = ("ROM 静态重建 PT0：bank $%02X, $49=%d, PRG $%06X" % (
+                CHR_PT0_BANK, CHR49, CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF))
+        elif chr_path and Path(chr_path).exists():
             self.chr = Path(chr_path).read_bytes()
             self.chr_src = str(chr_path)
         else:
-            # 兜底：PRG 0x37200 标题字库（已知与世界地图不符，仅为无采集帧时可用）
+            # 兜底：PRG 0x37200 标题字库（已知与世界地图不符）
             self.chr = self.prg[0x37200:0x37200 + 0x2000]
             self.chr_src = "PRG 0x37200（标题字库兜底，非世界地图真值）"
         self.legacy = legacy
+        self.axis = axis          # "rom" = q=2*row+col（ROM 口径）；"hx-first" = q=2*col+row
         self._blk = {}
         self._tbl = {}
+
+    def _build_chr_rom(self):
+        """从 ROM 静态重建世界地图使用的 PT0。
+
+        机制（chr-hunt 已确证 + CL-217 实测复核）：
+        · tile 0x10-0x7F：由 $DFA6 通道 A1 上传，
+          bank = (($49>>3)*2)+$10，源 CPU = $8000 + 8*($49&7)，
+          每瓦片 16B 取前 8B（plane1 由 $C64F 填 0）。
+        · tile 0x00-0x0F：不被 $DFA6 覆盖。实测在本图语境下这些号是**空/背景瓦片**：
+          低区留空时像素接缝 sum=1.1088，填 boot 字库（0x37200）反而降到 0.6008
+          ⇒ 字库属别的场景（宫殿/UI），世界地图此处应为空白。
+        """
+        buf = bytearray(0x2000)
+        # 低区 0x00-0x0F 留空（世界地图语境下是背景瓦片）
+        # 高区 0x10-0x7F：$DFA6 通道 A1
+        src = CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF
+        for k in range(128):
+            off = src + 16 * k
+            tile = self.prg[off:off + 8] + b"\x00" * 8
+            buf[0x10 * 16 + k * 16: 0x10 * 16 + k * 16 + 16] = tile
+        return bytes(buf)
 
     def grid_cell(self, d, f):
         off = GRID + d * 64 + f * 2
@@ -111,7 +151,14 @@ class World:
         return self.chr[off:off + 16]
 
     def cell_image(self, d, f):
-        """世界格 → 128×128 px（8×8 单位 × 16×16 px，每单位 4 个 8×8 CHR 象限）。"""
+        """世界格 → 128×128 px（8×8 单位 × 16×16 px，每单位 4 个 8×8 CHR 象限）。
+
+        象限下标 = ROM 的 q = 2*($0C&1) + ($0E&1)；
+        $0C 为垂直轴（sub_row）、$0E 为水平轴（sub_col）⇒ q = 2*sub_row + sub_col。
+        故记录序（q=0..3）= TL, BL, TR, BR。
+        --axis hx-first 时改用 q = 2*sub_col + sub_row（记录序 TL,TR,BL,BR），
+        供两版对照裁决用。
+        """
         from PIL import Image
         img = Image.new("RGB", (128, 128), (0, 0, 0))
         px = img.load()
@@ -120,7 +167,10 @@ class World:
                 rec = self.unit_quads(d, f, uc, ur)
                 for hx in range(2):
                     for hy in range(2):
-                        t = rec[2 * hx + hy]      # 记录序 TL,TR,BL,BR
+                        if self.axis == "hx-first":
+                            t = rec[2 * hx + hy]      # TL,TR,BL,BR
+                        else:
+                            t = rec[2 * hy + hx]      # TL,BL,TR,BR（ROM: q=2*row+col）
                         tile = self.chr_tile(t)
                         ox0 = uc * 16 + hx * 8
                         oy0 = ur * 16 + hy * 8
@@ -140,6 +190,7 @@ class World:
         """
         h_ok = h_tot = 0
         ph_ok = ph_tot = 0
+        hn_ok = hn_tot = 0
         for d in range(NCOL - 1):
             for f in range(NROW):
                 for ur in range(8):
@@ -150,10 +201,18 @@ class World:
                         if a[ka] == b[kb]:
                             h_ok += 1
                         ph_tot += 1
-                        if self.chr_tile(a[ka]) == self.chr_tile(b[kb]):
+                        ta = self.chr_tile(a[ka])
+                        tb = self.chr_tile(b[kb])
+                        if ta == tb:
                             ph_ok += 1
+                        if any(ta) and any(tb):
+                            hn_tot += 1
+                            if ta == tb:
+                                hn_ok += 1
         v_ok = v_tot = 0
         pv_ok = pv_tot = 0
+        nh_ok = nh_tot = 0
+        nv_ok = nv_tot = 0
         for d in range(NCOL):
             for f in range(NROW - 1):
                 for uc in range(8):
@@ -164,8 +223,14 @@ class World:
                         if a[ka] == b[kb]:
                             v_ok += 1
                         pv_tot += 1
-                        if self.chr_tile(a[ka]) == self.chr_tile(b[kb]):
+                        ta = self.chr_tile(a[ka])
+                        tb = self.chr_tile(b[kb])
+                        if ta == tb:
                             pv_ok += 1
+                        if any(ta) and any(tb):
+                            nv_tot += 1
+                            if ta == tb:
+                                nv_ok += 1
         nums = []
         for d in range(0, NCOL, 4):
             for f in range(0, NROW, 2):
@@ -179,6 +244,10 @@ class World:
         print("[selftest] [结构] 合计 = %.4f" % ((h_ok + v_ok) / (h_tot + v_tot)))
         print("[selftest] [像素] 水平接缝像素一致率 = %.4f (%d/%d)" % (ph_ok / ph_tot, ph_ok, ph_tot))
         print("[selftest] [像素] 垂直接缝像素一致率 = %.4f (%d/%d)" % (pv_ok / pv_tot, pv_ok, pv_tot))
+        print("[selftest] [像素·非空] 水平接缝 = %.4f (%d/%d)" % (hn_ok / hn_tot if hn_tot else 0, hn_ok, hn_tot))
+        print("[selftest] [像素·非空] 垂直接缝 = %.4f (%d/%d)" % (nv_ok / nv_tot if nv_tot else 0, nv_ok, nv_tot))
+        print("[selftest] [像素·非空] 合计 = %.4f" % ((hn_ok + nv_ok) / (hn_tot + nv_tot) if (hn_tot + nv_tot) else 0))
+        print("[selftest] 注：非空样本才是有效判据 —— 全样本会被「空瓦片平凡一致」抬高")
         print("[selftest] CHR 号域 = %d..%d，<=0xDF 比例 %.4f，种类 %d" % (min(nums), max(nums), sum(1 for v in nums if v <= 0xDF) / len(nums), len(set(nums))))
 
 def main():
@@ -191,8 +260,10 @@ def main():
     ap.add_argument("--crop", default=None, help="裁剪 D0,F0,W,H（世界格坐标）")
     ap.add_argument("--selftest", action="store_true", help="只跑客观指标")
     ap.add_argument("--legacy", action="store_true", help="旧口径（对照用）")
+    ap.add_argument("--axis", default="rom", choices=["rom", "hx-first"], help="象限轴向：rom=q=2*行+列；hx-first=q=2*列+行")
+    ap.add_argument("--chr-mode", default="rom", choices=["rom", "capture"], help="CHR 源：rom=ROM 静态重建（CL-217 裁决）；capture=用采集帧 chr.bin")
     args = ap.parse_args()
-    w = World(args.rom, args.chr, legacy=args.legacy)
+    w = World(args.rom, args.chr, legacy=args.legacy, axis=args.axis, chr_mode=args.chr_mode)
     if args.selftest and not args.out:
         w.selftest()
         return
