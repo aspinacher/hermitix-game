@@ -414,6 +414,70 @@ unsafe class Program
             Console.WriteLine("[done] -> " + outDir);
             return 0;
         }
+        if (scene == "world-map")
+        {
+            // CL-216：采世界地图（大事图）真实运行态 —— CHR-RAM + NT + OAM + 调色板。
+            // 目的：作为静态解码的**运行态基准**，并暴露世界地图场景实际使用的 CHR 位图源。
+            // 流程：序章 → 出宫 → 市区 → 第一章大地图。
+            RunBootChain();
+            int start = _frames;
+            while (_frames < 7200)
+            {
+                if ((_frames - start) % 55 == 0) Press("A", 6);
+                Thread.Sleep(4);
+            }
+            for (int i = 0; i < 24; i++)
+            {
+                if (!HasDialogBox()) break;
+                Press("A", 10);
+                for (int k = 0; k < 120; k++) Thread.Sleep(4);
+            }
+            Console.WriteLine("[wm] 序章结束，开始寻路大地图");
+            string lastSig = "";
+            int dumped = 0;
+            void DumpIf(string tag)
+            {
+                var sg = NtHash();
+                if (sg != lastSig)
+                {
+                    Dump(outDir + "/" + tag);
+                    lastSig = sg;
+                    dumped++;
+                    var ps = ReadPpuState();
+                    int sy = ((ps.vramAddr >> 5) & 0x1F) * 8 + ((ps.vramAddr >> 11) & 1) * 240 + ((ps.vramAddr >> 12) & 7);
+                    Console.WriteLine("[wm] " + tag + " dumped v=" + ps.vramAddr.ToString("X4") +
+                        " scroll=(" + ps.scrollX + "," + sy + ") oam=" + OamSig());
+                }
+            }
+            void ClearDialogs(int rounds)
+            {
+                for (int i = 0; i < rounds; i++)
+                {
+                    if (!HasDialogBox()) break;
+                    Press("A", 10);
+                    for (int k = 0; k < 200; k++) Thread.Sleep(4);
+                }
+            }
+            // 阶段 1：宫殿内向下探索（关羽事件在走廊，处置后继续南下出宫）
+            for (int step = 0; step < 40; step++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                DumpIf("p" + step);
+                ClearDialogs(10);
+            }
+            // 阶段 2：向右探索（出宫方向可能朝东），每步左右轮换扩大覆盖
+            string[] dirs = { "Right", "Down", "Right", "Down", "Left", "Down" };
+            for (int step = 0; step < 120; step++)
+            {
+                Press(dirs[step % dirs.Length], 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                DumpIf("e" + step);
+                ClearDialogs(10);
+            }
+            Console.WriteLine("[wm] done dumped=" + dumped);
+            return 0;
+        }
         if (scene == "city-both")
         {
             // CL-203：市区南北全范围采集。
