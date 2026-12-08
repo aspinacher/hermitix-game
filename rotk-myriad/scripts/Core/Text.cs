@@ -67,6 +67,12 @@ public static class T2
         catch (System.Exception e) { GD.PrintErr("[T2] 文本表加载失败: " + e.Message); }
     }
 
+    /// <summary>
+    /// 文本表命中探测（CL-221）：用于「键或直写文案」并存的数据源。
+    /// 命中不污染 _missing（探测不是缺失）；不命中也不记缺失。
+    /// </summary>
+    public static bool Has(string key) => key != null && _zh.ContainsKey(key);
+
     public static string T(string key)
     {
         if (_zh.TryGetValue(key, out var v)) return v;

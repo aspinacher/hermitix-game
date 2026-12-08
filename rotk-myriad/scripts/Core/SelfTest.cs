@@ -1320,6 +1320,29 @@ public static class SelfTest
             }
             return true;
         });
+        // CL-221 回归：地图触发器/NPC 对白存在「文本表键」与「直写中文」两种写法，
+        // ShowMessages 必须在入口解析键 —— 否则 world1~world5 的键式台词会在游戏里
+        // 显示成裸键字符串（world.zhangFei.before）。此处逐条验证解析结果不是裸键、不是占位符。
+        Check("CL-221 触发器/NPC 对白：键式对白解析为正文，直写中文原样保留", () =>
+        {
+            foreach (var mapId in new[] { "xuzhou_palace", "xuzhou", "world1", "world2", "world3", "world4", "world5" })
+            {
+                var m = main.Db.GetMap(mapId);
+                if (m == null) continue;
+                foreach (var t in m.Triggers)
+                {
+                    foreach (var line in t.Before)
+                    {
+                        var shown = T2.Has(line) ? T2.T(line) : line;
+                        if (shown.Contains("【")) return false;          // 未定义键
+                        if (T2.Has(line) && shown == line) return false; // 键未被解析
+                        if (shown.Contains("world.") || shown.Contains("story.")) return false;
+                    }
+                }
+            }
+            // 文本表用繁体「張飛」（ROM 实录口径），断言按实际字形比对
+            return T2.Has("world.zhangFei.before") && T2.T("world.zhangFei.before").Contains("張飛");
+        });
         Check("标题画面要素（实证 boot2/menu1；logo=项目名三件套 main/sep/sub 由版式拼接；副题 2026-12-02 用户裁定多余移除）", () =>
             T2.T("title.logoMain") == "三国演义"
             && T2.T("title.logoSep") == "·"

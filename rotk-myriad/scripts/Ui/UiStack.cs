@@ -27,11 +27,25 @@ public partial class UiStack : CanvasLayer
         if (GodotObject.IsInstanceValid(c)) { RemoveChild(c); c.QueueFree(); }
     }
 
+    /// <summary>
+    /// 显示消息段。<b>CL-221 修正</b>：触发器 before/after、runIn 对白、NPC 对白的数据源
+    /// 两种写法并存 —— 文本表键（如 world.zhangFei.before）与直写中文句子。
+    /// 旧实现把整行原样交给 MsgBox 绘制，导致「键」形式的台词在游戏里显示成
+    /// `world.zhangFei.before` 这种裸键字符串（world1~world5 全部触发器对白 + 多个 NPC 对白）。
+    /// 这里统一在入口解析：命中文本表则取其值，未命中则按原文显示（中文直写台词不受影响）。
+    /// </summary>
     public void ShowMessages(List<string> lines, Action? onDone = null,
                              Vector2? pos = null, Vector2? size = null)
     {
         if (lines == null || lines.Count == 0) { onDone?.Invoke(); return; }
-        Push(new MsgBox(this, lines, onDone, pos, size));
+        var resolved = new List<string>(lines.Count);
+        foreach (var line in lines)
+        {
+            if (line == null) continue;
+            resolved.Add(T2.Has(line) ? T2.T(line) : line);
+        }
+        if (resolved.Count == 0) { onDone?.Invoke(); return; }
+        Push(new MsgBox(this, resolved, onDone, pos, size));
     }
 
     /// <param name="skipRows">组头行索引（不可选，导航跳过）——CL-07 兵法菜单按 school 分组用。</param>

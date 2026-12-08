@@ -146,9 +146,27 @@ def collect_npc_label_keys():
     return keys
 
 
+def looks_like_text_key(s):
+    """CL-221：区分「文本表键」与「直写文案」。
+    地图触发器/NPC 对白两种写法并存：
+      键式   world.zhangFei.before / story.ch1.enter  （含点、无中文、无空格）
+      直写式 （汉帝坐于御座，神色忧戚。）            （含中文/标点/空格）
+    只有键式才应参与 D4 文本键闭合；直写式是成句文案，不是键。"""
+    if not s or not isinstance(s, str):
+        return False
+    if any('\u4e00' <= ch <= '\u9fff' for ch in s):   # 含汉字
+        return False
+    if any(ch.isspace() for ch in s):                 # 含空白
+        return False
+    if any(ch in s for ch in '，。！？；：、（）「」『』…—·《》【】'):
+        return False
+    return True
+
+
 def collect_map_dialog_keys():
     """CL-92：data/maps/*.json 触发器 before/after 是文本表动态引用。
-    计入 D4 引用集（消除 json 数据引用键的孤儿误报；同时真孤儿可检出）。"""
+    计入 D4 引用集（消除 json 数据引用键的孤儿误报；同时真孤儿可检出）。
+    CL-221：仅「键式」条目计入；直写中文文案不是键（见 looks_like_text_key）。"""
     keys = set()
     md = os.path.join(ROOT, 'data', 'maps')
     if not os.path.isdir(md):
@@ -164,7 +182,12 @@ def collect_map_dialog_keys():
         for t in (m.get('triggers') or []):
             for field in ('before', 'after'):
                 for k in (t.get(field) or []):
-                    if isinstance(k, str) and k and not k.startswith('//'):
+                    if isinstance(k, str) and k and not k.startswith('//') and looks_like_text_key(k):
+                        keys.add(k)
+            ri = t.get('runIn') or {}
+            for field in ('before', 'afterYes', 'afterNo'):
+                for k in (ri.get(field) or []):
+                    if isinstance(k, str) and k and not k.startswith('//') and looks_like_text_key(k):
                         keys.add(k)
     return keys
 
