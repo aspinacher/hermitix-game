@@ -29,18 +29,23 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ROM = ROOT / ".rom-research" / "roms" / "吞食天地2 诸葛孔明传.nes"
 DEFAULT_CHR = ROOT / ".tmp" / "mesen_out" / "worldmap" / "w0" / "chr.bin"
 
-# CL-217 裁决：世界地图 CHR 源（ROM 静态重建，无需运行态采集帧）。
-# 机制来源：fixed bank $DFA6 通道 A1 ——
-#   bank = (($49>>3)*2) + $10，源 CPU = $8000 + 8*($49&7)，
-#   128 瓦片 × 16B（每瓦片只取前 8B，plane1 由 $C64F 填 0），
-#   目标 CHR-RAM $0010..$07F0 = PT0 tile 0x10..0x7F。
-# 客观裁决：按像素接缝率扫描 $49 = 0..255，
-#   $49=34/35（bank $18，PRG $030010/$030018）得分最高（h+v ≈ 1.109），
-#   明显优于次优候选（1.092）与其余（≤0.96）。
-# 附带结论：PT1 源不影响接缝率（25600 候选全部同分）⇒ 世界地图 BG 只用 PT0。
-CHR49 = 34
-CHR_PT0_BANK = ((CHR49 >> 3) * 2) + 0x10
-CHR_PT0_OFF = 8 * (CHR49 & 7)
+# ==========================================================================
+# ⚠️ CHR 源【未定案】—— CL-219 五轮拟合全部失败，详见
+#    docs/数据资料/世界地图CHR源未定案-CL219负面结论-20261208.md
+#
+# 下面这个默认值是「已知最不差」而非「已验证」。两次高分成像均被识图/结构检验证伪：
+#   · CL-217 bank $18 off $0010：全样本接缝 0.55，剔空后仅 0.20/0.07；识图判「有字母字形」。
+#   · CL-219 bank $15 off $0AE0：内部缝 0.81/世界格 0.97，但 95/112 高区瓦片为均质
+#     （实心块/空白），彼此接边天然匹配 ⇒ 平凡解；识图判「均质网点、无地形」。
+# 已排除的假设（均见文档）：1bpp/2bpp × stride 8/16 × 槽位偏移 $00-$FF × 24 种象限排列。
+#
+# 真正可靠的路径是拿到「真·大地图帧」的 CHR-RAM（运行态真值），
+# 或从固定 bank trace 出世界地图场景的 CHR 装载调用链。
+# ==========================================================================
+CHR_BANK = 0x18
+CHR_SRC_OFF = 0x0010
+CHR_PT0_BANK = CHR_BANK
+CHR_PT0_OFF = CHR_SRC_OFF
 
 GRID = 0x32 * 0x2000 + 0x1000      # CPU $9000 (bank $32)
 NCOL, NROW = 128, 32
@@ -55,10 +60,10 @@ class World:
         raw = Path(rom_path).read_bytes()
         self.prg = raw[0x10:]
         if chr_mode == "rom":
-            # ROM 静态重建（CL-217 裁决，优先）
+            # ROM 静态重建（CL-219 裁决，优先）
             self.chr = self._build_chr_rom()
-            self.chr_src = ("ROM 静态重建 PT0：bank $%02X, $49=%d, PRG $%06X" % (
-                CHR_PT0_BANK, CHR49, CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF))
+            self.chr_src = ("ROM 静态重建 PT0【未定案】：bank $%02X, PRG off $%04X (= PRG $%06X)" % (
+                CHR_PT0_BANK, CHR_PT0_OFF, CHR_PT0_BANK * 0x2000 + CHR_PT0_OFF))
         elif chr_path and Path(chr_path).exists():
             self.chr = Path(chr_path).read_bytes()
             self.chr_src = str(chr_path)
