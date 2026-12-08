@@ -19,9 +19,10 @@ tell "we reached the world map" from "we changed palace screen".
 """
 
 WORLD_TILE_MIN = 0x00
-WORLD_TILE_MAX = 0x6E
-PALACE_TILE_MIN = 0x80
-PALACE_TILE_MAX = 0xDC
+WORLD_TILE_MAX = 0x7F          # hard separator: palace/city both use 0x80..0xF5
+WORLD_TILE_STRICT_MAX = 0x6E    # static world-grid CHR number domain (95 distinct)
+HIGH_TILE_MIN = 0x80             # palace AND city both live above this
+HIGH_TILE_MAX = 0xFF
 
 
 def tile_domain(rows):
@@ -36,31 +37,33 @@ def classify(rows, world_max=WORLD_TILE_MAX):
 
     scene is one of:
       "world"      - every tile number <= world_max (inside the world CHR domain)
-      "palace"     - every tile number >= PALACE_TILE_MIN
+      "interior"   - every tile number >= HIGH_TILE_MIN (palace / city interiors)
       "mixed"      - spans both domains => stitched / wrong scene
       "other"      - neither domain
     """
     lo, hi, distinct, vals = tile_domain(rows)
     in_world = all(v <= world_max for v in vals)
-    in_palace = all(v >= PALACE_TILE_MIN for v in vals)
+    in_high = all(v >= HIGH_TILE_MIN for v in vals)
     detail = "min=%02X max=%02X distinct=%d n=%d" % (lo, hi, distinct, sum(len(r) for r in rows))
-    if in_world and not in_palace:
+    if in_world and not in_high:
         return "world", detail
-    if in_palace and not in_world:
-        return "palace", detail
-    if in_world and in_palace:
+    if in_high and not in_world:
+        return "interior", detail
+    if in_world and in_high:
         return "mixed", detail
     return "other", detail
 
 
-def looks_like_world(rows, world_max=WORLD_TILE_MAX, require_ratio=0.98, min_distinct=8):
+def looks_like_world(rows, world_max=WORLD_TILE_MAX, require_ratio=0.98, min_distinct=12):
     """Strict gate for a genuine world-map frame.
 
     Conditions (all required):
       * at least `min_distinct` distinct tile numbers (a blank / transition
         screen is all $00 and must NOT pass),
-      * at least `require_ratio` of tile numbers inside the world CHR domain,
-      * no tile number in the palace-only band 0x80..0xDC.
+      * at least `require_ratio` of tile numbers at or below `world_max`
+        (default 0x7F: palace AND city both use tile numbers 0x80..0xF5,
+        so the <=0x7F domain is the hard separator),
+      * no tile number in the high band 0x80..0xFF.
     """
     vals = [v for row in rows for v in row]
     if not vals:
@@ -69,7 +72,14 @@ def looks_like_world(rows, world_max=WORLD_TILE_MAX, require_ratio=0.98, min_dis
         return False
     ok = sum(1 for v in vals if v <= world_max)
     ratio = ok / len(vals)
-    return ratio >= require_ratio and not any(PALACE_TILE_MIN <= v <= PALACE_TILE_MAX for v in vals)
+    return ratio >= require_ratio and not any(HIGH_TILE_MIN <= v <= HIGH_TILE_MAX for v in vals)
+
+
+def within_static_world_domain(rows, strict_max=WORLD_TILE_STRICT_MAX):
+    """True when every tile number is inside the static world-grid CHR domain
+    0x00..0x6E (95 distinct) — a tighter check than looks_like_world()."""
+    vals = [v for row in rows for v in row]
+    return bool(vals) and all(v <= strict_max for v in vals)
 
 
 if __name__ == "__main__":
