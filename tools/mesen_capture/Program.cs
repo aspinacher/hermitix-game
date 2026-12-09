@@ -123,14 +123,8 @@ unsafe class Program
                 Console.WriteLine("[ec] 下" + s + " nt变化=" + (sig != lastSig) + " box=" + HasDialogBox());
                 lastSig = sig;
             }
-            // 与关羽对话收人：A 慢翻（每 350 帧一次，过打字机），最多 30 次
-            for (int i = 0; i < 30; i++)
-            {
-                Console.WriteLine("[ec] 收人A" + i + " box=" + HasDialogBox() + " txthash=" + TextHash());
-                Press("A", 12);
-                for (int k = 0; k < 350; k++) Thread.Sleep(4);
-                if (i > 3 && !HasDialogBox()) break;
-            }
+            // 与关羽对话收人：CL-223 用共享例程走完整段对话（文字稳定时 ↑ 选「是」再 A）
+            RunDialogueUntilClosed(40, "ec");
             Console.WriteLine("[ec] 收人后 box=" + HasDialogBox());
             // 继续南下出宫抓市区：NT 变即 dump
             string sig2 = NtHash();
@@ -322,13 +316,8 @@ unsafe class Program
             Step("Down", 14);
             Console.WriteLine("[gp] 到城门 box=" + HasDialogBox());
             Step("Right", 3);
-            // 对话：关羽在身侧 → A 慢翻（每 350 帧）
-            for (int i = 0; i < 14; i++)
-            {
-                Console.WriteLine("[gp] A" + i + " box=" + HasDialogBox() + " txthash=" + TextHash());
-                Press("A", 12);
-                for (int q = 0; q < 350; q++) Thread.Sleep(4);
-            }
+            // 对话：关羽在身侧 → CL-223 共享例程（文字稳定时 ↑ 选「是」再 A）
+            RunDialogueUntilClosed(40, "gp");
             Console.WriteLine("[gp] 对话后 box=" + HasDialogBox());
             Step("Left", 3);
             // 南行抓市区：NT 变即 dump
@@ -377,13 +366,9 @@ unsafe class Program
                 if (HasDialogBox()) { hit = s; Console.WriteLine("[probe] 事件触发于第 " + s + " 步 t=" + _frames); break; }
             }
             if (hit < 0) Console.WriteLine("[probe] 24 步内无事件框");
-            // 慢按 A（每 300 帧一次），打印对话框文本区哈希 + OAM（光标/选项）
-            for (int i = 0; i < 24; i++)
-            {
-                Console.WriteLine("[probe] t=" + _frames + " box=" + HasDialogBox() + " txthash=" + TextHash() + " oam=" + OamSig());
-                Press("A", 10);
-                for (int k = 0; k < 300; k++) Thread.Sleep(4);
-            }
+            // CL-223：共享例程走完整段对话（文字稳定时 ↑ 选「是」再 A）
+            RunDialogueUntilClosed(40, "probe");
+            Console.WriteLine("[probe] 结束 box=" + HasDialogBox() + " txthash=" + TextHash());
             Console.WriteLine("[probe] 结束 box=" + HasDialogBox() + " txthash=" + TextHash());
             return 0;
         }
@@ -665,6 +650,69 @@ unsafe class Program
         return (v, sx, fc);
     }
 
+    // 是否框应答（CL-223）：原作该框是竖排两选项：上「是」下「否」
+    // （assets/inputs/2026-12-07-nestopia-palace-guanyu-join-02.png，Codex 判读）。
+    // 默认光标在下方「否」，此时按 A 会答否 -> 事件在触发格上循环重开、永远入不了队。
+    // 修法：先按一次 ↑ 把光标移到「是」，再按 A。
+    // 判定用两个**客观**信号（不依赖 HasDialogBox —— 它只查 NT col0 的 0x7D，实测会漏）：
+    //   ① 文字区哈希稳定（打字机渲染完）；② NT0 里 0x7B 计数 >= 4（是否框的边框 tile）。
+    static int ChoiceBoxCount()
+    {
+        var vram = ReadMem(MemNesNametableRam, 0x400);
+        int n = 0;
+        for (int i = 0; i < 0x400; i++) if (vram[i] == 0x7B) n++;
+        return n;
+    }
+
+    // 是否框应答（CL-223）：原作该框是竖排两选项：上「是」下「否」
+    // （assets/inputs/2026-12-07-nestopia-palace-guanyu-join-02.png，Codex 判读）。
+    // 默认光标在下方「否」，此时按 A 会答否 -> 事件在触发格上循环重开、永远入不了队。
+    // 修法：先按一次 ↑ 把光标移到「是」，再按 A。
+    // 判定：**只靠「文字区哈希与上次采样相同」**（打字机渲染完 => 到了选择节点）。
+    //   · 不再要求 0x7B 计数 —— 实测计数只有 0~1，按 ≥4 判定永远不会触发（假设错误）。
+    //   · 普通对话页上 ↑ 是空操作、随后 A 照常翻页 ⇒ 无副作用；
+    //   · 是否框页上 ↑ 把光标从「否」移到「是」，A 确认 ⇒ 事件完成。
+    //
+    // RunDialogueUntilClosed：把整段事件对话走完。
+    //   · 文字在变（打字机）→ 等
+    //   · 文字稳定（渲染完）→ ↑ + A（普通页=翻页；是否框页=选「是」并确认）
+    //   · 连续 3 次没有对话框 => 事件结束
+    static int RunDialogueUntilClosed(int maxRounds, string tag)
+    {
+        string prev = "";
+        int closed = 0;
+        for (int i = 0; i < maxRounds; i++)
+        {
+            bool box = HasDialogBox();
+            string th = TextHash();
+            Console.WriteLine("[" + tag + "] r" + i + " box=" + box + " txthash=" + th);
+            if (!box)
+            {
+                if (++closed >= 3) { Console.WriteLine("[" + tag + "] 事件结束"); return i; }
+            }
+            else
+            {
+                closed = 0;
+                if (prev.Length > 0 && th == prev)
+                {
+                    Console.WriteLine("[" + tag + "] 文字稳定 -> ↑ + A（选「是」）");
+                    Press("Up", 8);
+                    for (int k = 0; k < 30; k++) Thread.Sleep(4);
+                    Press("A", 12);
+                    for (int k = 0; k < 120; k++) Thread.Sleep(4);
+                }
+                else
+                {
+                    Press("A", 12);
+                    for (int k = 0; k < 350; k++) Thread.Sleep(4);
+                }
+            }
+            prev = TextHash();
+        }
+        Console.WriteLine("[" + tag + "] 达到上限 " + maxRounds + " 轮，box=" + HasDialogBox());
+        return maxRounds;
+    }
+
     static string TextHash()
     {
         var vram = ReadMem(MemNesNametableRam, 0x800);
@@ -681,11 +729,21 @@ unsafe class Program
         return sb.ToString();
     }
 
+    // 对话框检测（CL-223 修正）：旧版只查「NT0 col0 的 row17..26 是否有 0x7D」，
+    // 而 0x7D 是**框角** tile，御前对话的框角不在那个位置 → 永远返回 false →
+    // 「关闭对话」循环成了空操作 → 游戏一直停在脚本态（脚本态会吞掉全部方向输入）→ 探针走不动。
+    // 修法：扫**整页 NT0** 找 0x7D。实测：普通宫殿帧 0x7D=0，事件帧 evp01 0x7D=2。
+    static int DialogBoxCount()
+    {
+        var vram = ReadMem(MemNesNametableRam, 0x400);
+        int n = 0;
+        for (int i = 0; i < 0x400; i++) if (vram[i] == 0x7D) n++;
+        return n;
+    }
+
     static bool HasDialogBox()
     {
-        var vram = ReadMem(MemNesNametableRam, 0x800);
-        for (int ty = 17; ty < 27; ty++) if (vram[ty * 32] == 0x7D) return true;
-        return false;
+        return DialogBoxCount() > 0;
     }
 
     static string NtHash()
