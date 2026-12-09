@@ -57,9 +57,7 @@ CHR_SOURCES = {
     "cl220b": {"bank": 0x18, "cpu": 0x8010, "stride": 8, "pt_base": 0x0000, "first_delta": 0,
                "note": "CL-220 备选（bank $18 改 1bpp 步长）"},
     "df93": {"bank": 0x0E, "cpu": 0x9400, "stride": 8, "pt_base": 0x1000, "first_delta": 0,
-             "note": "CL-220 字节级定案的 $DF93 通道（模式1=1bpp，源 PRG 0x1D400，128 tile→PT1 $1000-$17FF）；"
-                    "**CL-222 已排除**：该页经 Codex 判读为『日文假名+数字』字库，非地形 CHR。
-                    保留仅为复核对照，不是可用源。"},
+             "note": "CL-220 字节级定案的 $DF93 通道（模式1=1bpp，源 PRG 0x1D400，128 tile→PT1 $1000-$17FF）；CL-222 已排除：该页经 Codex 判读为日文假名+数字字库，非地形 CHR；保留仅为复核对照，不是可用源。"},
 }
 CHR_SOURCE_DEFAULT = "legacy"
 
