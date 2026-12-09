@@ -179,10 +179,22 @@ unsafe partial class Program
             LoadStateFile(loadState);
             Console.WriteLine("[sl] loaded state=" + loadState);
             for (int k = 0; k < 60; k++) Thread.Sleep(4);
+            int relaySteps = untilFrames > 0 ? untilFrames : 0;
+            string relayPath = Path.Combine(outDir, "relay.state");
+            string lastSig = NtHash();
             Dump(outDir + "/s0");
+            for (int step = 0; step < relaySteps; step++)
+            {
+                Press("Down", 30);
+                for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                if (HasDialogBox()) RunDialogueUntilClosed(20, "sl");
+                var sg = NtHash();
+                if (sg != lastSig) { Dump(outDir + "/s" + step); lastSig = sg; Console.WriteLine("[sl] step" + step + " NT changed -> dump"); }
+            }
+            SaveStateFile(relayPath);
             var ps = ReadPpuState();
             int sy = ((ps.vramAddr >> 5) & 0x1F) * 8 + ((ps.vramAddr >> 11) & 1) * 240 + ((ps.vramAddr >> 12) & 7);
-            Console.WriteLine("[sl] dumped v=" + ps.vramAddr.ToString("X4") + " scroll=(" + ps.scrollX + "," + sy + ")");
+            Console.WriteLine("[sl] saved relay=" + relayPath + " steps=" + relaySteps + " scroll=(" + ps.scrollX + "," + sy + ")");
             return 0;
         }
         if (scene == "trace-map")
