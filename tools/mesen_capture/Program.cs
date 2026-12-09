@@ -23,7 +23,10 @@ unsafe class Program
     const string Dll = "MesenCore.dll";
     const int CpuNes = 8;            // CpuType::Nes
     const int PpuFrameDone = 7;      // ConsoleNotificationType::PpuFrameDone
-    const int MemNesWorkRam = 47;       // MemoryType 枚举序（Core/Shared/MemoryType.h 逐位核对）
+    // enum 值按 MesenCore.dll 2.1.1 实测内存尺寸签名定案（.tmp/mesen_sig 探针，2026-12-10）：
+    // 46=0x800(6502内部RAM) 49=0x800(NT RAM/2KB) 51=0x100(OAM) 52=0x20(调色板) 54=0x2000(CHR-RAM)
+    // 旧值 47 实测无效（GetMemorySize<=0），wram.bin 取错内存 ⇒ 修正为 46。
+    const int MemNesWorkRam = 46;       // NesInternalRam（6502 $0000-$07FF），实测 0x800
     const int MemNesNametableRam = 49;  // NesSaveRam=48 之后
     const int MemNesSpriteRam = 51;     // NesMapperRam=50 之后
     const int MemNesPaletteRam = 53;    // NesSecondarySpriteRam=52 之后
