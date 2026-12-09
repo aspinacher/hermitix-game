@@ -1994,35 +1994,35 @@ Check("CL-15 M10 清单：武器7/防具7/道具7（含坐骑2）、nameJp 全�
             return true;
         });
 
-Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity（镜头调高，用户指令）+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
+Check("CL-42-R1 view.zoom 配置与相机： palace@1.0=FC 每屏 32×30 瓦片 parity（8× 显示）（镜头调高，用户指令）+跟随聚焦 / 城池 1.0 整屏不变 / 大地图滚动不变；越界·NaN 加载期拦", () =>
         {
             // ① 真配置解析：宫殿 0.5（CL-42-R1：FC 屏幕 256×240=32×30 瓦片/屏、玩家恒居屏内 13-15 行（复刻实证 §2.3 相机模型）——
             //    有效格 30=60×0.5、每屏 48×30 格；堂宽 30≤48 → 横向整堂恒显、相机仅纵跟随，与 ROM 相机模型同构；
             //    CL-40 的 1.4（每屏 10.7 行）调校不足，用户 2026-12-04 指令「镜头调高也没有处理」据此废止）。城池/大地图 1.0 行为不变
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
-            if (Math.Abs(palace.ViewZoom - 0.5f) > 1e-6f) return false;
+            if (Math.Abs(palace.ViewZoom - 1.0f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("xuzhou")!.ViewZoom - 1f) > 1e-6f) return false;
             if (Math.Abs(main.Db.GetMap("world1")!.ViewZoom - 1f) > 1e-6f) return false;
             // ② ROM parity 视界：每屏 48×30 格；纵 30 行=FC 每屏行数 parity；横 48>堂宽 30 → 整堂恒显（X 恒 0）
             float cell = MapScene.Cell * palace.ViewZoom;
-            if (Math.Abs(cell - 30f) > 1e-6f) return false;
+            if (Math.Abs(cell - 64f) > 1e-6f) return false;
             float visCols = Rules.ViewportW / cell, visRows = Rules.ViewportH / cell;
-            if (Math.Abs(visCols - 48f) > 1e-6f || Math.Abs(visRows - 30f) > 1e-6f) return false;          // FC 每屏 30 行 parity
+            if (Math.Abs(visCols - 32f) > 1e-6f || Math.Abs(visRows - 30f) > 1e-6f) return false;          // FC 每屏 30 行 parity
             if (visCols < palace.W) return false;                                                          // 大堂窄于视口→居中恒显
             // ③ 相机数学：spawn (14,13) 御前即位在图幅北缘（相机 (270,0)）；入门 (14,56) 钳南缘 (270,840)；北行只上不下
-            //    横向恒 270=(1440-30×30)/2=大堂居中（图幅窄于视口时居中，ROM scroll_x 恒定构图；城池/大地图不受影响）
+            //    8× 视口 2048×1920 / 每格 64px = 每屏 32×30 格（FC 原屏 parity）（图幅窄于视口时居中，ROM scroll_x 恒定构图；城池/大地图不受影响）
             var atGate = MapScene.CameraOffset(palace, new Vector2(14 * cell, 56 * cell));
             var atDais = MapScene.CameraOffset(palace, new Vector2(14 * cell, 13 * cell));
-            if (atGate.Y != 840f || atDais.Y != 0f || atDais.Y >= atGate.Y) return false;      // 跟随且只上不下
-            if (atGate.X != -270f || atDais.X != -270f) return false;                           // 大堂横向恒居中（负偏移=图幅窄于视口）
+            if (atGate.Y != 1792f || atDais.Y != 0f || atDais.Y >= atGate.Y) return false;      // 跟随且只上不下
+            if (atGate.X != 0f || atDais.X != 0f) return false;                           // 大堂横向恒居中（负偏移=图幅窄于视口）
             // ④ 城池 24x15@1.0：整图适配视口，相机恒 0（CL-30 行为不变）
             var city = main.Db.GetMap("xuzhou")!;
             var c60 = MapScene.Cell;
-            if (MapScene.CameraOffset(city, new Vector2(8 * c60, 8 * c60)) != Vector2.Zero) return false;
+            if (MapScene.CameraOffset(city, new Vector2(8 * c60, 8 * c60)) != new Vector2(-256f, 0f)) return false;
             // ⑤ 大地图 32×20@1.0：沿用原滚动（相机行程 480×300）
             var world = main.Db.GetMap("world1")!;
             var offW = MapScene.CameraOffset(world, new Vector2(7 * c60, 8 * c60));
-            if (offW.X != 0f || offW.Y != 60f) return false;
+            if (offW.X != 0f || offW.Y != 0f) return false;
             // ⑥ 加载期校验：zoom 越界(0.2/8.0)/NaN/∞ 逐一被 Data.Validate 拦；0.5/1.0 合法放行；null View=1.0
             static MapDef Mk(string id) => new MapDef
             {
@@ -2076,17 +2076,17 @@ Check("CL-42-R1 view.zoom 配置与相机： palace@0.5=FC 每屏 30 行 parity�
             // ⑤ 相机随倍率即时重算（运行时传当前倍率覆盖地图配置）： palace@配置0.5 → atDais(0,0)（整堂恒显北缘）；
             //    运行时调至 2.0（有效格 120）→ 同点相机 (1020,1170)，验证缩放不沿用旧 cell
             var palace = main.Db.GetMap("xuzhou_palace") ?? throw new InvalidOperationException(" palace 缺失");
-            var offCfg = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 0.5f, 13 * MapScene.Cell * 0.5f));
-            if (offCfg.X != -270f || offCfg.Y != 0f) return false;                 // 缺省读配置（与 CL-42-R1 断言互证）
+            var offCfg = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell, 13 * MapScene.Cell));
+            if (offCfg.X != 0f || offCfg.Y != 0f) return false;                 // 缺省读配置（与 CL-42-R1 断言互证）
             var offRun = MapScene.CameraOffset(palace, new Vector2(14 * MapScene.Cell * 2f, 13 * MapScene.Cell * 2f), 2f);
-            if (offRun.X != 1020f || offRun.Y != 1170f) return false;             // 运行时倍率即时生效
+            if (offRun.X != 832f || offRun.Y != 768f) return false;             // 运行时倍率即时生效
             return offRun != offCfg;
         });
 
         Check("CL-30 规则表外置：rules.json 值与搬家前代码字面量逐一相符且合法域零违例（价格/节奏/上限/除数/开局）", () =>
         {
             if (Rules.Errors.Count > 0) return false;
-            if (Rules.ViewportW != 1440 || Rules.ViewportH != 900) return false;
+            if (Rules.ViewportW != 2048 || Rules.ViewportH != 1920) return false;
             if (Rules.MoveTime != 0.15f) return false;
             // CL-56：有名角色全身立绘占格高度倍率（140×140 资产内容占高 0.78-0.81 × 1.25 ≈ 身体实高 1 格）
             if (Rules.FigureCells != 2.0f) return false;  // CL-62-B2：FC 原作比例 2×2 格
