@@ -127,13 +127,20 @@ unsafe class Program
             RunDialogueUntilClosed(40, "ec");
             Console.WriteLine("[ec] 收人后 box=" + HasDialogBox());
             // 继续南下出宫抓市区：NT 变即 dump。
-            // CL-223：出殿后还要继续向南很多步（宫殿第二页名表 scroll_y 到 480 才到南端），
+            // CL-223/224：出殿后还要继续向南很多步（宫殿第二页名表 scroll_y 到 480 才到南端），
             // 且中途可能再触发事件 —— 每步都要能应答对话。
+            // CL-224：到 scroll_y >= 460 后改为左右横移（宫门横向通道），并继续南探，
+            // 直到 scroll_y 不再变化（到底）或连续 20 步无变化（卡住）。
             string sig2 = NtHash();
             int dumped = 0;
-            for (int s = 0; s < 120; s++)
+            int sameCount = 0;
+            string[] dirs = { "Down", "Down", "Down", "Down", "Right", "Down", "Down", "Left" };
+            for (int s = 0; s < 260; s++)
             {
-                Press("Down", 30);
+                var ps0 = ReadPpuState();
+                int sy0 = ((ps0.vramAddr >> 5) & 0x1F) * 8 + ((ps0.vramAddr >> 11) & 1) * 240 + ((ps0.vramAddr >> 12) & 7);
+                string d = sy0 >= 460 ? ((s / 4) % 2 == 0 ? "Right" : "Left") : dirs[s % dirs.Length];
+                Press(d, 30);
                 for (int k = 0; k < 45; k++) Thread.Sleep(4);
                 if (HasDialogBox()) { RunDialogueUntilClosed(30, "ecw"); }
                 var sg = NtHash();
@@ -144,12 +151,16 @@ unsafe class Program
                     Dump(outDir + "/c" + s);
                     sig2 = sg;
                     dumped++;
-                    Console.WriteLine("[ec] c" + s + " dumped scroll=(" + ps.scrollX + "," + sy + ") nt_y_bit=" + ((ps.vramAddr >> 11) & 1));
+                    sameCount = 0;
+                    Console.WriteLine("[ec] c" + s + " dumped dir=" + d + " scroll=(" + ps.scrollX + "," + sy + ") nt_y_bit=" + ((ps.vramAddr >> 11) & 1));
                 }
-                else if (s % 10 == 0)
+                else
                 {
-                    Console.WriteLine("[ec] step" + s + " scroll=(" + ps.scrollX + "," + sy + ") no-change");
+                    sameCount++;
+                    if (s % 10 == 0 || sameCount % 20 == 0)
+                        Console.WriteLine("[ec] step" + s + " dir=" + d + " scroll=(" + ps.scrollX + "," + sy + ") no-change x" + sameCount);
                 }
+                if (sameCount >= 60) { Console.WriteLine("[ec] 连续 60 步无变化，停止南探"); break; }
             }
             Console.WriteLine("[ec] done dumped=" + dumped);
             return 0;
@@ -772,7 +783,10 @@ unsafe class Program
     {
         Directory.CreateDirectory(outDir);
         var chr = ReadMem(MemNesChrRam, 0x2000);
-        var vram = ReadMem(MemNesNametableRam, 0x800);
+        // CL-224：命名表 RAM 读 4KB（$2000-$2FFF = NT0..NT3）。scroll_y>240 时视口会落到
+        // $2800（纵向第二页），只读 2KB 就没有那一页的瓦片；只读 0x800 会画错屏。
+        // 另：命名表是 32x32 tile（1024B），旧版只写 30 行 => scroll_y>208 时底部缺行。
+        var vram = ReadMem(MemNesNametableRam, 0x1000);
         var pal = ReadMem(MemNesPaletteRam, 0x20);
         var oam = ReadMem(MemNesSpriteRam, 0x100);
         var wram = ReadMem(MemNesWorkRam, 0x800);
@@ -780,10 +794,10 @@ unsafe class Program
         File.WriteAllBytes(Path.Combine(outDir, "oam.bin"), oam);
         File.WriteAllBytes(Path.Combine(outDir, "wram.bin"), wram);
         File.WriteAllText(Path.Combine(outDir, "pal.txt"), string.Join(",", pal.Select(b => b.ToString("X02"))));
-        for (int pg = 0; pg < 2; pg++)
+        for (int pg = 0; pg < 4; pg++)
         {
             var sb = new StringBuilder();
-            for (int ty = 0; ty < 30; ty++)
+            for (int ty = 0; ty < 32; ty++)
             {
                 for (int tx = 0; tx < 32; tx++)
                     sb.Append(vram[pg * 0x400 + ty * 32 + tx].ToString("X02")).Append(tx < 31 ? "," : "");
