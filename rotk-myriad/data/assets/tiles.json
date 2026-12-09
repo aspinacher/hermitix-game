@@ -1,3079 +1,3119 @@
 [
- {
-  "tile": "#",
-  "name": "FC直搬·宫墙/外墙·瓦片80(色组g0)",
-  "path": "assets/tiles/fc/fcTile_80_g0.png",
-  "blocked": true,
-  "group": "80",
-  "palette": 0,
-  "tileValue": "80",
-  "terrain": ""
- },
- {
-  "//": "瓦片贴图清单（CL-29 贴图化 / CL-30 通行配置化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）+ blocked 通行属性。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；blocked=true=阻断（不可走入，原 MapScene.Blocked() 硬编码集 '~T^#HWBRC'），缺省 false=可走；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
-  "tile": ".",
-  "name": "FC直搬·大地/草原·瓦片CD(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CD_g0.png",
-  "blocked": false,
-  "group": "CD",
-  "palette": 0,
-  "tileValue": "CD",
-  "terrain": "plain"
- },
- {
-  "tile": "=",
-  "name": "FC直搬·土路·瓦片CB(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CB_g0.png",
-  "blocked": false,
-  "group": "CB",
-  "palette": 0,
-  "tileValue": "CB",
-  "terrain": ""
- },
- {
-  "tile": "A",
-  "name": "FC直搬·御座纹样·瓦片8C(色组g0)",
-  "path": "assets/tiles/fc/fcTile_8C_g0.png",
-  "blocked": true,
-  "group": "8C",
-  "palette": 0,
-  "tileValue": "8C",
-  "terrain": ""
- },
- {
-  "tile": "D",
-  "name": "城门",
-  "path": "assets/tiles/fc/fcTile_A5_g0.png",
-  "blocked": false,
-  "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
-  "group": "A5",
-  "palette": 0,
-  "tileValue": "A5",
-  "terrain": ""
- },
- {
-  "tile": "E",
-  "name": "FC直搬·御座纹样·瓦片8D(色组g0)",
-  "path": "assets/tiles/fc/fcTile_8D_g0.png",
-  "blocked": true,
-  "group": "8D",
-  "palette": 0,
-  "tileValue": "8D",
-  "terrain": ""
- },
- {
-  "tile": "F",
-  "name": "房舍",
-  "path": "assets/tiles/fc/fcTile_E4_g0.png",
-  "blocked": true,
-  "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
-  "group": "E4",
-  "palette": 0,
-  "tileValue": "E4",
-  "terrain": ""
- },
- {
-  "tile": "G",
-  "name": "宫门",
-  "path": "assets/tiles/fc/fcTile_D0_g0.png",
-  "blocked": false,
-  "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
-  "group": "D0",
-  "palette": 0,
-  "tileValue": "D0",
-  "terrain": ""
- },
- {
-  "tile": "I",
-  "name": "FC直搬·御座纹样·瓦片8E(色组g0)",
-  "path": "assets/tiles/fc/fcTile_8E_g0.png",
-  "blocked": true,
-  "group": "8E",
-  "palette": 0,
-  "tileValue": "8E",
-  "terrain": ""
- },
- {
-  "tile": "J",
-  "name": "FC直搬·御座前条纹毯·瓦片CB(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CB_g0.png",
-  "blocked": false,
-  "group": "CB",
-  "palette": 0,
-  "tileValue": "CB",
-  "terrain": ""
- },
- {
-  "tile": "L",
-  "name": "FC直搬·御座纹样·瓦片8F(色组g0)",
-  "path": "assets/tiles/fc/fcTile_8F_g0.png",
-  "blocked": true,
-  "group": "8F",
-  "palette": 0,
-  "tileValue": "8F",
-  "terrain": ""
- },
- {
-  "tile": "M",
-  "name": "FC直搬·御座纹样·瓦片9C(色组g0)",
-  "path": "assets/tiles/fc/fcTile_9C_g0.png",
-  "blocked": true,
-  "group": "9C",
-  "palette": 0,
-  "tileValue": "9C",
-  "terrain": ""
- },
- {
-  "tile": "N",
-  "name": "FC直搬·御座纹样·瓦片9D(色组g0)",
-  "path": "assets/tiles/fc/fcTile_9D_g0.png",
-  "blocked": true,
-  "group": "9D",
-  "palette": 0,
-  "tileValue": "9D",
-  "terrain": ""
- },
- {
-  "tile": "O",
-  "name": "FC直搬·御座纹样·瓦片9E(色组g0)",
-  "path": "assets/tiles/fc/fcTile_9E_g0.png",
-  "blocked": true,
-  "group": "9E",
-  "palette": 0,
-  "tileValue": "9E",
-  "terrain": ""
- },
- {
-  "tile": "Q",
-  "name": "FC直搬·御座纹样·瓦片9F(色组g0)",
-  "path": "assets/tiles/fc/fcTile_9F_g0.png",
-  "blocked": true,
-  "group": "9F",
-  "palette": 0,
-  "tileValue": "9F",
-  "terrain": ""
- },
- {
-  "tile": "S",
-  "name": "FC直搬·台阶·瓦片91(色组g3)",
-  "path": "assets/tiles/fc/fcTile_91_g3.png",
-  "blocked": false,
-  "group": "91",
-  "palette": 3,
-  "tileValue": "91",
-  "terrain": ""
- },
- {
-  "tile": "T",
-  "name": "树木",
-  "path": "assets/tiles/fc/fcTile_04_g3.png",
-  "blocked": true,
-  "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal） CL-68 ROM 直提（bank28 树冠+g3 绿）",
-  "group": "04",
-  "palette": 3,
-  "tileValue": "04",
-  "terrain": "forest"
- },
- {
-  "tile": "^",
-  "name": "山",
-  "path": "assets/tiles/fc/fcTile_03_g0.png",
-  "blocked": true,
-  "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal）",
-  "group": "03",
-  "palette": 0,
-  "tileValue": "03",
-  "terrain": "mountain"
- },
- {
-  "tile": "b",
-  "name": "木桥",
-  "path": "assets/tiles/bridge.png",
-  "blocked": false,
-  "group": "b",
-  "palette": -1,
-  "tileValue": "",
-  "terrain": ""
- },
- {
-  "tile": "~",
-  "name": "水",
-  "path": "assets/tiles/fc/fcTile_03_g1.png",
-  "blocked": true,
-  "note": " CL-68 ROM 直提（bank26 水域+g1 蓝）",
-  "group": "03",
-  "palette": 1,
-  "tileValue": "03",
-  "terrain": "water"
- },
- {
-  "tile": "n",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A5(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A5_g0.png",
-  "blocked": true,
-  "group": "A5",
-  "palette": 0,
-  "tileValue": "A5",
-  "terrain": ""
- },
- {
-  "tile": "o",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A6(色组g2)",
-  "path": "assets/tiles/fc/fcTile_A6_g2.png",
-  "blocked": true,
-  "group": "A6",
-  "palette": 2,
-  "tileValue": "A6",
-  "terrain": ""
- },
- {
-  "tile": "p",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A7_g0.png",
-  "blocked": true,
-  "group": "A7",
-  "palette": 0,
-  "tileValue": "A7",
-  "terrain": ""
- },
- {
-  "tile": "q",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g2)",
-  "path": "assets/tiles/fc/fcTile_A7_g2.png",
-  "blocked": true,
-  "group": "A7",
-  "palette": 2,
-  "tileValue": "A7",
-  "terrain": ""
- },
- {
-  "tile": "r",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A8(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A8_g0.png",
-  "blocked": true,
-  "group": "A8",
-  "palette": 0,
-  "tileValue": "A8",
-  "terrain": ""
- },
- {
-  "tile": "s",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B6(色组g2)",
-  "path": "assets/tiles/fc/fcTile_B6_g2.png",
-  "blocked": true,
-  "group": "B6",
-  "palette": 2,
-  "tileValue": "B6",
-  "terrain": ""
- },
- {
-  "tile": "t",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g0)",
-  "path": "assets/tiles/fc/fcTile_B7_g0.png",
-  "blocked": true,
-  "group": "B7",
-  "palette": 0,
-  "tileValue": "B7",
-  "terrain": ""
- },
- {
-  "tile": "u",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g2)",
-  "path": "assets/tiles/fc/fcTile_B7_g2.png",
-  "blocked": true,
-  "group": "B7",
-  "palette": 2,
-  "tileValue": "B7",
-  "terrain": ""
- },
- {
-  "tile": "v",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B8(色组g0)",
-  "path": "assets/tiles/fc/fcTile_B8_g0.png",
-  "blocked": true,
-  "group": "B8",
-  "palette": 0,
-  "tileValue": "B8",
-  "terrain": ""
- },
- {
-  "tile": "w",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CE(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CE_g0.png",
-  "blocked": true,
-  "group": "CE",
-  "palette": 0,
-  "tileValue": "CE",
-  "terrain": ""
- },
- {
-  "tile": "x",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CF(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CF_g0.png",
-  "blocked": true,
-  "group": "CF",
-  "palette": 0,
-  "tileValue": "CF",
-  "terrain": ""
- },
- {
-  "tile": "y",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DB(色组g0)",
-  "path": "assets/tiles/fc/fcTile_DB_g0.png",
-  "blocked": true,
-  "group": "DB",
-  "palette": 0,
-  "tileValue": "DB",
-  "terrain": ""
- },
- {
-  "tile": "z",
-  "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DF(色组g0)",
-  "path": "assets/tiles/fc/fcTile_DF_g0.png",
-  "blocked": true,
-  "group": "DF",
-  "palette": 0,
-  "tileValue": "DF",
-  "terrain": ""
- },
- {
-  "tile": "X",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g0)",
-  "path": "assets/tiles/fc/fcTile_83_g0.png",
-  "blocked": true,
-  "group": "83",
-  "palette": 0,
-  "tileValue": "83",
-  "terrain": ""
- },
- {
-  "tile": "H",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g3)",
-  "path": "assets/tiles/fc/fcTile_83_g3.png",
-  "blocked": true,
-  "group": "83",
-  "palette": 3,
-  "tileValue": "83",
-  "terrain": ""
- },
- {
-  "tile": "U",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g0)",
-  "path": "assets/tiles/fc/fcTile_84_g0.png",
-  "blocked": true,
-  "group": "84",
-  "palette": 0,
-  "tileValue": "84",
-  "terrain": ""
- },
- {
-  "tile": "V",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g3)",
-  "path": "assets/tiles/fc/fcTile_84_g3.png",
-  "blocked": true,
-  "group": "84",
-  "palette": 3,
-  "tileValue": "84",
-  "terrain": ""
- },
- {
-  "tile": "Y",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g0)",
-  "path": "assets/tiles/fc/fcTile_85_g0.png",
-  "blocked": true,
-  "group": "85",
-  "palette": 0,
-  "tileValue": "85",
-  "terrain": ""
- },
- {
-  "tile": "Z",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g3)",
-  "path": "assets/tiles/fc/fcTile_85_g3.png",
-  "blocked": true,
-  "group": "85",
-  "palette": 3,
-  "tileValue": "85",
-  "terrain": ""
- },
- {
-  "tile": "0",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g0)",
-  "path": "assets/tiles/fc/fcTile_86_g0.png",
-  "blocked": true,
-  "group": "86",
-  "palette": 0,
-  "tileValue": "86",
-  "terrain": ""
- },
- {
-  "tile": "1",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g3)",
-  "path": "assets/tiles/fc/fcTile_86_g3.png",
-  "blocked": true,
-  "group": "86",
-  "palette": 3,
-  "tileValue": "86",
-  "terrain": ""
- },
- {
-  "tile": "2",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g0)",
-  "path": "assets/tiles/fc/fcTile_93_g0.png",
-  "blocked": true,
-  "group": "93",
-  "palette": 0,
-  "tileValue": "93",
-  "terrain": ""
- },
- {
-  "tile": "3",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g3)",
-  "path": "assets/tiles/fc/fcTile_93_g3.png",
-  "blocked": true,
-  "group": "93",
-  "palette": 3,
-  "tileValue": "93",
-  "terrain": ""
- },
- {
-  "tile": "4",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g0)",
-  "path": "assets/tiles/fc/fcTile_94_g0.png",
-  "blocked": true,
-  "group": "94",
-  "palette": 0,
-  "tileValue": "94",
-  "terrain": ""
- },
- {
-  "tile": "5",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g3)",
-  "path": "assets/tiles/fc/fcTile_94_g3.png",
-  "blocked": true,
-  "group": "94",
-  "palette": 3,
-  "tileValue": "94",
-  "terrain": ""
- },
- {
-  "tile": "6",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g0)",
-  "path": "assets/tiles/fc/fcTile_95_g0.png",
-  "blocked": true,
-  "group": "95",
-  "palette": 0,
-  "tileValue": "95",
-  "terrain": ""
- },
- {
-  "tile": "7",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g3)",
-  "path": "assets/tiles/fc/fcTile_95_g3.png",
-  "blocked": true,
-  "group": "95",
-  "palette": 3,
-  "tileValue": "95",
-  "terrain": ""
- },
- {
-  "tile": "8",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g0)",
-  "path": "assets/tiles/fc/fcTile_96_g0.png",
-  "blocked": true,
-  "group": "96",
-  "palette": 0,
-  "tileValue": "96",
-  "terrain": ""
- },
- {
-  "tile": "9",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g3)",
-  "path": "assets/tiles/fc/fcTile_96_g3.png",
-  "blocked": true,
-  "group": "96",
-  "palette": 3,
-  "tileValue": "96",
-  "terrain": ""
- },
- {
-  "tile": "!",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片DC(色组g1)",
-  "path": "assets/tiles/fc/fcTile_DC_g1.png",
-  "blocked": true,
-  "group": "DC",
-  "palette": 1,
-  "tileValue": "DC",
-  "terrain": ""
- },
- {
-  "tile": "$",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片E4(色组g3)",
-  "path": "assets/tiles/fc/fcTile_E4_g3.png",
-  "blocked": true,
-  "group": "E4",
-  "palette": 3,
-  "tileValue": "E4",
-  "terrain": ""
- },
- {
-  "tile": "%",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片E5(色组g3)",
-  "path": "assets/tiles/fc/fcTile_E5_g3.png",
-  "blocked": true,
-  "group": "E5",
-  "palette": 3,
-  "tileValue": "E5",
-  "terrain": ""
- },
- {
-  "tile": "&",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片F4(色组g3)",
-  "path": "assets/tiles/fc/fcTile_F4_g3.png",
-  "blocked": true,
-  "group": "F4",
-  "palette": 3,
-  "tileValue": "F4",
-  "terrain": ""
- },
- {
-  "tile": "-",
-  "name": "FC直搬·竖纹立柱/廊柱列·瓦片F5(色组g3)",
-  "path": "assets/tiles/fc/fcTile_F5_g3.png",
-  "blocked": true,
-  "group": "F5",
-  "palette": 3,
-  "tileValue": "F5",
-  "terrain": ""
- },
- {
-  "tile": "a",
-  "name": "FC直搬·匾额横幅·瓦片C0(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C0_g0.png",
-  "blocked": true,
-  "group": "C0",
-  "palette": 0,
-  "tileValue": "C0",
-  "terrain": ""
- },
- {
-  "tile": "c",
-  "name": "FC直搬·匾额横幅·瓦片C1(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C1_g0.png",
-  "blocked": true,
-  "group": "C1",
-  "palette": 0,
-  "tileValue": "C1",
-  "terrain": ""
- },
- {
-  "tile": "d",
-  "name": "FC直搬·匾额横幅·瓦片C2(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C2_g0.png",
-  "blocked": true,
-  "group": "C2",
-  "palette": 0,
-  "tileValue": "C2",
-  "terrain": ""
- },
- {
-  "tile": "e",
-  "name": "FC直搬·匾额横幅·瓦片C3(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C3_g0.png",
-  "blocked": true,
-  "group": "C3",
-  "palette": 0,
-  "tileValue": "C3",
-  "terrain": ""
- },
- {
-  "tile": "f",
-  "name": "FC直搬·匾额横幅·瓦片C4(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C4_g0.png",
-  "blocked": true,
-  "group": "C4",
-  "palette": 0,
-  "tileValue": "C4",
-  "terrain": ""
- },
- {
-  "tile": "g",
-  "name": "FC直搬·匾额横幅·瓦片C5(色组g0)",
-  "path": "assets/tiles/fc/fcTile_C5_g0.png",
-  "blocked": true,
-  "group": "C5",
-  "palette": 0,
-  "tileValue": "C5",
-  "terrain": ""
- },
- {
-  "tile": "h",
-  "name": "FC直搬·匾额横幅·瓦片D0(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D0_g0.png",
-  "blocked": true,
-  "group": "D0",
-  "palette": 0,
-  "tileValue": "D0",
-  "terrain": ""
- },
- {
-  "tile": "i",
-  "name": "FC直搬·匾额横幅·瓦片D1(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D1_g0.png",
-  "blocked": true,
-  "group": "D1",
-  "palette": 0,
-  "tileValue": "D1",
-  "terrain": ""
- },
- {
-  "tile": "j",
-  "name": "FC直搬·匾额横幅·瓦片D2(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D2_g0.png",
-  "blocked": true,
-  "group": "D2",
-  "palette": 0,
-  "tileValue": "D2",
-  "terrain": ""
- },
- {
-  "tile": "k",
-  "name": "FC直搬·匾额横幅·瓦片D3(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D3_g0.png",
-  "blocked": true,
-  "group": "D3",
-  "palette": 0,
-  "tileValue": "D3",
-  "terrain": ""
- },
- {
-  "tile": "l",
-  "name": "FC直搬·匾额横幅·瓦片D4(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D4_g0.png",
-  "blocked": true,
-  "group": "D4",
-  "palette": 0,
-  "tileValue": "D4",
-  "terrain": ""
- },
- {
-  "tile": "m",
-  "name": "FC直搬·匾额横幅·瓦片D5(色组g0)",
-  "path": "assets/tiles/fc/fcTile_D5_g0.png",
-  "blocked": true,
-  "group": "D5",
-  "palette": 0,
-  "tileValue": "D5",
-  "terrain": ""
- },
- {
-  "tile": "锦",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)",
-  "path": "assets/tiles/fc/fcTile_87_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "绣",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)",
-  "path": "assets/tiles/fc/fcTile_88_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "88",
-  "terrain": ""
- },
- {
-  "tile": "绮",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片89(色组g2)",
-  "path": "assets/tiles/fc/fcTile_89_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "89",
-  "terrain": ""
- },
- {
-  "tile": "罗",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)",
-  "path": "assets/tiles/fc/fcTile_98_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "98",
-  "terrain": ""
- },
- {
-  "tile": "绫",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)",
-  "path": "assets/tiles/fc/fcTile_99_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "99",
-  "terrain": ""
- },
- {
-  "tile": "绢",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A0_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "缎",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A1(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A1_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A1",
-  "terrain": ""
- },
- {
-  "tile": "纨",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A2_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A2",
-  "terrain": ""
- },
- {
-  "tile": "缯",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A3(色组g0)",
-  "path": "assets/tiles/fc/fcTile_A3_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A3",
-  "terrain": ""
- },
- {
-  "tile": "缂",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)",
-  "path": "assets/tiles/fc/fcTile_B0_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "绒",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片B1(色组g0)",
-  "path": "assets/tiles/fc/fcTile_B1_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "B1",
-  "terrain": ""
- },
- {
-  "tile": "毡",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)",
-  "path": "assets/tiles/fc/fcTile_B2_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "B2",
-  "terrain": ""
- },
- {
-  "tile": "瑜",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CC_g0.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "瑾",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)",
-  "path": "assets/tiles/fc/fcTile_CC_g1.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "璟",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g0)",
-  "path": "assets/tiles/fc/fcTile_CD_g0.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "CD",
-  "terrain": "plain"
- },
- {
-  "tile": "璞",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)",
-  "path": "assets/tiles/fc/fcTile_CD_g1.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "CD",
-  "terrain": ""
- },
- {
-  "tile": "墙",
-  "name": "FC直搬·宫墙/外墙·瓦片80(色组g0)",
-  "path": "assets/tiles/fc/fcTile_80_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "80",
-  "terrain": ""
- },
- {
-  "tile": "垣",
-  "name": "FC直搬·宫墙/外墙·瓦片80(色组g3)",
-  "path": "assets/tiles/fc/fcTile_80_g3.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 3,
-  "tileValue": "80",
-  "terrain": ""
- },
- {
-  "tile": "堵",
-  "name": "FC直搬·宫墙/外墙·瓦片81(色组g0)",
-  "path": "assets/tiles/fc/fcTile_81_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "81",
-  "terrain": ""
- },
- {
-  "tile": "垛",
-  "name": "FC直搬·宫墙/外墙·瓦片81(色组g3)",
-  "path": "assets/tiles/fc/fcTile_81_g3.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 3,
-  "tileValue": "81",
-  "terrain": ""
- },
- {
-  "tile": "堞",
-  "name": "FC直搬·宫墙/外墙·瓦片82(色组g0)",
-  "path": "assets/tiles/fc/fcTile_82_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "82",
-  "terrain": ""
- },
- {
-  "tile": "墀",
-  "name": "FC直搬·宫墙/外墙·瓦片90(色组g0)",
-  "path": "assets/tiles/fc/fcTile_90_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "90",
-  "terrain": ""
- },
- {
-  "tile": "墉",
-  "name": "FC直搬·宫墙/外墙·瓦片90(色组g3)",
-  "path": "assets/tiles/fc/fcTile_90_g3.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 3,
-  "tileValue": "90",
-  "terrain": ""
- },
- {
-  "tile": "埵",
-  "name": "FC直搬·宫墙/外墙·瓦片91(色组g3)",
-  "path": "assets/tiles/fc/fcTile_91_g3.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 3,
-  "tileValue": "91",
-  "terrain": ""
- },
- {
-  "tile": "堧",
-  "name": "FC直搬·宫墙/外墙·瓦片92(色组g0)",
-  "path": "assets/tiles/fc/fcTile_92_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "92",
-  "terrain": ""
- },
- {
-  "tile": "陛",
-  "name": "FC直搬·宫墙/外墙·瓦片DE(色组g0)",
-  "path": "assets/tiles/fc/fcTile_DE_g0.png",
-  "group": "W",
-  "blocked": true,
-  "palette": 0,
-  "tileValue": "DE",
-  "terrain": ""
- },
- {
-  "tile": "虚",
-  "name": "FC虚空·黑底·0A原作空格（匾额/图外黑带；CL-52 修复 T-1 替代草原映射，色=palette NES 0F 黑）",
-  "path": "assets/tiles/scene/void.png",
-  "blocked": false,
-  "group": "虚",
-  "palette": -1,
-  "tileValue": "",
-  "terrain": ""
- },
- {
-  "tile": "一",
-  "name": "FC直搬·宫殿瓦片B0_g1",
-  "path": "assets/tiles/fc/fcTile_B0_g1.png",
-  "blocked": true,
-  "group": "B0",
-  "palette": 1,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "丁",
-  "name": "FC直搬·宫殿瓦片A0_g3",
-  "path": "assets/tiles/fc/fcTile_A0_g3.png",
-  "blocked": true,
-  "group": "A0",
-  "palette": 3,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "丂",
-  "name": "FC直搬·宫殿瓦片B0_g3",
-  "path": "assets/tiles/fc/fcTile_B0_g3.png",
-  "blocked": true,
-  "group": "B0",
-  "palette": 3,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "七",
-  "name": "FC直搬·宫殿瓦片A2_g3",
-  "path": "assets/tiles/fc/fcTile_A2_g3.png",
-  "blocked": true,
-  "group": "A2",
-  "palette": 3,
-  "tileValue": "A2",
-  "terrain": ""
- },
- {
-  "tile": "丄",
-  "name": "FC直搬·宫殿瓦片B2_g3",
-  "path": "assets/tiles/fc/fcTile_B2_g3.png",
-  "blocked": true,
-  "group": "B2",
-  "palette": 3,
-  "tileValue": "B2",
-  "terrain": ""
- },
- {
-  "tile": "丅",
-  "name": "FC直搬·宫殿瓦片A2_g1",
-  "path": "assets/tiles/fc/fcTile_A2_g1.png",
-  "blocked": true,
-  "group": "A2",
-  "palette": 1,
-  "tileValue": "A2",
-  "terrain": ""
- },
- {
-  "tile": "丆",
-  "name": "FC直搬·宫殿瓦片83_g1",
-  "path": "assets/tiles/fc/fcTile_83_g1.png",
-  "blocked": true,
-  "group": "83",
-  "palette": 1,
-  "tileValue": "83",
-  "terrain": ""
- },
- {
-  "tile": "万",
-  "name": "FC直搬·宫殿瓦片84_g1",
-  "path": "assets/tiles/fc/fcTile_84_g1.png",
-  "blocked": true,
-  "group": "84",
-  "palette": 1,
-  "tileValue": "84",
-  "terrain": ""
- },
- {
-  "tile": "丈",
-  "name": "FC直搬·宫殿瓦片A0_g1",
-  "path": "assets/tiles/fc/fcTile_A0_g1.png",
-  "blocked": true,
-  "group": "A0",
-  "palette": 1,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "三",
-  "name": "FC直搬·宫殿瓦片94_g1",
-  "path": "assets/tiles/fc/fcTile_94_g1.png",
-  "blocked": true,
-  "group": "94",
-  "palette": 1,
-  "tileValue": "94",
-  "terrain": ""
- },
- {
-  "tile": "豈",
-  "name": "FC直搬·宫殿瓦片CD_g3",
-  "path": "assets/tiles/fc/fcTile_CD_g3.png",
-  "blocked": true,
-  "group": "CD",
-  "palette": 3,
-  "tileValue": "CD",
-  "terrain": ""
- },
- {
-  "tile": "豉",
-  "name": "FC直搬·宫殿瓦片E4_g1",
-  "path": "assets/tiles/fc/fcTile_E4_g1.png",
-  "blocked": true,
-  "group": "E4",
-  "palette": 1,
-  "tileValue": "E4",
-  "terrain": ""
- },
- {
-  "tile": "豌",
-  "name": "FC直搬·宫殿瓦片A5_g3",
-  "path": "assets/tiles/fc/fcTile_A5_g3.png",
-  "blocked": true,
-  "group": "A5",
-  "palette": 3,
-  "tileValue": "A5",
-  "terrain": ""
- },
- {
-  "tile": "豢",
-  "name": "FC直搬·宫殿瓦片F4_g1",
-  "path": "assets/tiles/fc/fcTile_F4_g1.png",
-  "blocked": true,
-  "group": "F4",
-  "palette": 1,
-  "tileValue": "F4",
-  "terrain": ""
- },
- {
-  "tile": "豺",
-  "name": "FC直搬·宫殿瓦片F5_g1",
-  "path": "assets/tiles/fc/fcTile_F5_g1.png",
-  "blocked": true,
-  "group": "F5",
-  "palette": 1,
-  "tileValue": "F5",
-  "terrain": ""
- },
- {
-  "tile": "貂",
-  "name": "FC直搬·宫殿瓦片DB_g3",
-  "path": "assets/tiles/fc/fcTile_DB_g3.png",
-  "blocked": true,
-  "group": "DB",
-  "palette": 3,
-  "tileValue": "DB",
-  "terrain": ""
- },
- {
-  "tile": "貅",
-  "name": "FC直搬·宫殿瓦片DF_g1",
-  "path": "assets/tiles/fc/fcTile_DF_g1.png",
-  "blocked": true,
-  "group": "DF",
-  "palette": 1,
-  "tileValue": "DF",
-  "terrain": ""
- },
- {
-  "tile": "貉",
-  "name": "FC直搬·宫殿瓦片CC_g3",
-  "path": "assets/tiles/fc/fcTile_CC_g3.png",
-  "blocked": true,
-  "group": "CC",
-  "palette": 3,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "階",
-  "name": "FC直搬·宫殿瓦片97_g0",
-  "path": "assets/tiles/fc/fcTile_97_g0.png",
-  "blocked": false,
-  "group": "97",
-  "palette": 0,
-  "tileValue": "97",
-  "terrain": ""
- },
- {
-  "tile": "鰗",
-  "name": "FC直搬·宫殿瓦片83_g2",
-  "path": "assets/tiles/fc/fcTile_83_g2.png",
-  "blocked": true,
-  "group": "83",
-  "palette": 2,
-  "tileValue": "83",
-  "terrain": ""
- },
- {
-  "tile": "鰘",
-  "name": "FC直搬·宫殿瓦片84_g2",
-  "path": "assets/tiles/fc/fcTile_84_g2.png",
-  "blocked": true,
-  "group": "84",
-  "palette": 2,
-  "tileValue": "84",
-  "terrain": ""
- },
- {
-  "tile": "鰙",
-  "name": "FC直搬·宫殿瓦片85_g1",
-  "path": "assets/tiles/fc/fcTile_85_g1.png",
-  "blocked": true,
-  "group": "85",
-  "palette": 1,
-  "tileValue": "85",
-  "terrain": ""
- },
- {
-  "tile": "鰚",
-  "name": "FC直搬·宫殿瓦片87_g2",
-  "path": "assets/tiles/fc/fcTile_87_g2.png",
-  "blocked": true,
-  "group": "87",
-  "palette": 2,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "鰛",
-  "name": "FC直搬·宫殿瓦片87_g3",
-  "path": "assets/tiles/fc/fcTile_87_g3.png",
-  "blocked": true,
-  "group": "87",
-  "palette": 3,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "鰜",
-  "name": "FC直搬·宫殿瓦片88_g0",
-  "path": "assets/tiles/fc/fcTile_88_g0.png",
-  "blocked": true,
-  "group": "88",
-  "palette": 0,
-  "tileValue": "88",
-  "terrain": ""
- },
- {
-  "tile": "鰟",
-  "name": "FC直搬·宫殿瓦片8D_g3",
-  "path": "assets/tiles/fc/fcTile_8D_g3.png",
-  "blocked": true,
-  "group": "8D",
-  "palette": 3,
-  "tileValue": "8D",
-  "terrain": ""
- },
- {
-  "tile": "鰡",
-  "name": "FC直搬·宫殿瓦片8F_g3",
-  "path": "assets/tiles/fc/fcTile_8F_g3.png",
-  "blocked": true,
-  "group": "8F",
-  "palette": 3,
-  "tileValue": "8F",
-  "terrain": ""
- },
- {
-  "tile": "鰢",
-  "name": "FC直搬·宫殿瓦片91_g0",
-  "path": "assets/tiles/fc/fcTile_91_g0.png",
-  "blocked": true,
-  "group": "91",
-  "palette": 0,
-  "tileValue": "91",
-  "terrain": ""
- },
- {
-  "tile": "鰣",
-  "name": "FC直搬·宫殿瓦片93_g1",
-  "path": "assets/tiles/fc/fcTile_93_g1.png",
-  "blocked": true,
-  "group": "93",
-  "palette": 1,
-  "tileValue": "93",
-  "terrain": ""
- },
- {
-  "tile": "鰤",
-  "name": "FC直搬·宫殿瓦片95_g1",
-  "path": "assets/tiles/fc/fcTile_95_g1.png",
-  "blocked": true,
-  "group": "95",
-  "palette": 1,
-  "tileValue": "95",
-  "terrain": ""
- },
- {
-  "tile": "鰥",
-  "name": "FC直搬·宫殿瓦片96_g1",
-  "path": "assets/tiles/fc/fcTile_96_g1.png",
-  "blocked": true,
-  "group": "96",
-  "palette": 1,
-  "tileValue": "96",
-  "terrain": ""
- },
- {
-  "tile": "鰦",
-  "name": "FC直搬·宫殿瓦片98_g0",
-  "path": "assets/tiles/fc/fcTile_98_g0.png",
-  "blocked": true,
-  "group": "98",
-  "palette": 0,
-  "tileValue": "98",
-  "terrain": ""
- },
- {
-  "tile": "鰧",
-  "name": "FC直搬·宫殿瓦片99_g0",
-  "path": "assets/tiles/fc/fcTile_99_g0.png",
-  "blocked": true,
-  "group": "99",
-  "palette": 0,
-  "tileValue": "99",
-  "terrain": ""
- },
- {
-  "tile": "鰩",
-  "name": "FC直搬·宫殿瓦片9D_g3",
-  "path": "assets/tiles/fc/fcTile_9D_g3.png",
-  "blocked": true,
-  "group": "9D",
-  "palette": 3,
-  "tileValue": "9D",
-  "terrain": ""
- },
- {
-  "tile": "鰫",
-  "name": "FC直搬·宫殿瓦片9F_g3",
-  "path": "assets/tiles/fc/fcTile_9F_g3.png",
-  "blocked": true,
-  "group": "9F",
-  "palette": 3,
-  "tileValue": "9F",
-  "terrain": ""
- },
- {
-  "tile": "鰬",
-  "name": "FC直搬·宫殿瓦片A5_g2",
-  "path": "assets/tiles/fc/fcTile_A5_g2.png",
-  "blocked": true,
-  "group": "A5",
-  "palette": 2,
-  "tileValue": "A5",
-  "terrain": ""
- },
- {
-  "tile": "鰮",
-  "name": "FC直搬·宫殿瓦片B6_g0",
-  "path": "assets/tiles/fc/fcTile_B6_g0.png",
-  "blocked": true,
-  "group": "B6",
-  "palette": 0,
-  "tileValue": "B6",
-  "terrain": ""
- },
- {
-  "tile": "鰯",
-  "name": "FC直搬·宫殿瓦片B6_g1",
-  "path": "assets/tiles/fc/fcTile_B6_g1.png",
-  "blocked": true,
-  "group": "B6",
-  "palette": 1,
-  "tileValue": "B6",
-  "terrain": ""
- },
- {
-  "tile": "鰰",
-  "name": "FC直搬·宫殿瓦片B7_g3",
-  "path": "assets/tiles/fc/fcTile_B7_g3.png",
-  "blocked": true,
-  "group": "B7",
-  "palette": 3,
-  "tileValue": "B7",
-  "terrain": ""
- },
- {
-  "tile": "鰱",
-  "name": "FC直搬·宫殿瓦片C0_g2",
-  "path": "assets/tiles/fc/fcTile_C0_g2.png",
-  "blocked": true,
-  "group": "C0",
-  "palette": 2,
-  "tileValue": "C0",
-  "terrain": ""
- },
- {
-  "tile": "鰳",
-  "name": "FC直搬·宫殿瓦片C2_g2",
-  "path": "assets/tiles/fc/fcTile_C2_g2.png",
-  "blocked": true,
-  "group": "C2",
-  "palette": 2,
-  "tileValue": "C2",
-  "terrain": ""
- },
- {
-  "tile": "鰴",
-  "name": "FC直搬·宫殿瓦片C3_g2",
-  "path": "assets/tiles/fc/fcTile_C3_g2.png",
-  "blocked": true,
-  "group": "C3",
-  "palette": 2,
-  "tileValue": "C3",
-  "terrain": ""
- },
- {
-  "tile": "鰵",
-  "name": "FC直搬·宫殿瓦片C4_g2",
-  "path": "assets/tiles/fc/fcTile_C4_g2.png",
-  "blocked": true,
-  "group": "C4",
-  "palette": 2,
-  "tileValue": "C4",
-  "terrain": ""
- },
- {
-  "tile": "鰶",
-  "name": "FC直搬·宫殿瓦片C5_g2",
-  "path": "assets/tiles/fc/fcTile_C5_g2.png",
-  "blocked": true,
-  "group": "C5",
-  "palette": 2,
-  "tileValue": "C5",
-  "terrain": ""
- },
- {
-  "tile": "鰷",
-  "name": "FC直搬·宫殿瓦片CB_g2",
-  "path": "assets/tiles/fc/fcTile_CB_g2.png",
-  "blocked": true,
-  "group": "CB",
-  "palette": 2,
-  "tileValue": "CB",
-  "terrain": ""
- },
- {
-  "tile": "鰸",
-  "name": "FC直搬·宫殿瓦片CC_g2",
-  "path": "assets/tiles/fc/fcTile_CC_g2.png",
-  "blocked": true,
-  "group": "CC",
-  "palette": 2,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "鰹",
-  "name": "FC直搬·宫殿瓦片0A_g0",
-  "path": "assets/tiles/fc/fcTile_0A_g0.png",
-  "blocked": false,
-  "group": "0A",
-  "palette": 0,
-  "tileValue": "0A",
-  "terrain": ""
- },
- {
-  "tile": "鰺",
-  "name": "FC直搬·宫殿瓦片CF_g2",
-  "path": "assets/tiles/fc/fcTile_CF_g2.png",
-  "blocked": true,
-  "group": "CF",
-  "palette": 2,
-  "tileValue": "CF",
-  "terrain": ""
- },
- {
-  "tile": "鰻",
-  "name": "FC直搬·宫殿瓦片0A_g2",
-  "path": "assets/tiles/fc/fcTile_0A_g2.png",
-  "blocked": false,
-  "group": "0A",
-  "palette": 2,
-  "tileValue": "0A",
-  "terrain": ""
- },
- {
-  "tile": "鰼",
-  "name": "FC直搬·宫殿瓦片DB_g2",
-  "path": "assets/tiles/fc/fcTile_DB_g2.png",
-  "blocked": true,
-  "group": "DB",
-  "palette": 2,
-  "tileValue": "DB",
-  "terrain": ""
- },
- {
-  "tile": "鰾",
-  "name": "FC直搬·宫殿瓦片0A_g3",
-  "path": "assets/tiles/fc/fcTile_0A_g3.png",
-  "blocked": false,
-  "group": "0A",
-  "palette": 3,
-  "tileValue": "0A",
-  "terrain": ""
- },
- {
-  "tile": "鱀",
-  "name": "FC直搬·宫殿瓦片E5_g2",
-  "path": "assets/tiles/fc/fcTile_E5_g2.png",
-  "blocked": true,
-  "group": "E5",
-  "palette": 2,
-  "tileValue": "E5",
-  "terrain": ""
- },
- {
-  "tile": "鱁",
-  "name": "FC直搬·宫殿瓦片F4_g0",
-  "path": "assets/tiles/fc/fcTile_F4_g0.png",
-  "blocked": true,
-  "group": "F4",
-  "palette": 0,
-  "tileValue": "F4",
-  "terrain": ""
- },
- {
-  "tile": "鱃",
-  "name": "FC直搬·宫殿瓦片E4_g2",
-  "path": "assets/tiles/fc/fcTile_E4_g2.png",
-  "blocked": true,
-  "group": "E4",
-  "palette": 2,
-  "tileValue": "E4",
-  "terrain": ""
- },
- {
-  "tile": "鱄",
-  "name": "FC直搬·宫殿瓦片C1_g2",
-  "path": "assets/tiles/fc/fcTile_C1_g2.png",
-  "blocked": true,
-  "group": "C1",
-  "palette": 2,
-  "tileValue": "C1",
-  "terrain": ""
- },
- {
-  "tile": "鱅",
-  "name": "FC直搬·宫殿瓦片CE_g1",
-  "path": "assets/tiles/fc/fcTile_CE_g1.png",
-  "blocked": true,
-  "group": "CE",
-  "palette": 1,
-  "tileValue": "CE",
-  "terrain": ""
- },
- {
-  "tile": "鱆",
-  "name": "FC直搬·宫殿瓦片DB_g1",
-  "path": "assets/tiles/fc/fcTile_DB_g1.png",
-  "blocked": true,
-  "group": "DB",
-  "palette": 1,
-  "tileValue": "DB",
-  "terrain": ""
- },
- {
-  "tile": "厹",
-  "name": "FC直搬·色组g0补全·瓦片89",
-  "path": "assets/tiles/fc/fcTile_89_g0.png",
-  "blocked": false,
-  "group": "89",
-  "palette": 0,
-  "tileValue": "89",
-  "terrain": ""
- },
- {
-  "tile": "尢",
-  "name": "FC直搬·色组g0补全·瓦片A6",
-  "path": "assets/tiles/fc/fcTile_A6_g0.png",
-  "blocked": false,
-  "group": "A6",
-  "palette": 0,
-  "tileValue": "A6",
-  "terrain": ""
- },
- {
-  "tile": "彑",
-  "name": "FC直搬·色组g0补全·瓦片DC",
-  "path": "assets/tiles/fc/fcTile_DC_g0.png",
-  "blocked": false,
-  "group": "DC",
-  "palette": 0,
-  "tileValue": "DC",
-  "terrain": ""
- },
- {
-  "tile": "忄",
-  "name": "FC直搬·色组g0补全·瓦片E5",
-  "path": "assets/tiles/fc/fcTile_E5_g0.png",
-  "blocked": false,
-  "group": "E5",
-  "palette": 0,
-  "tileValue": "E5",
-  "terrain": ""
- },
- {
-  "tile": "扌",
-  "name": "FC直搬·色组g0补全·瓦片F5",
-  "path": "assets/tiles/fc/fcTile_F5_g0.png",
-  "blocked": false,
-  "group": "F5",
-  "palette": 0,
-  "tileValue": "F5",
-  "terrain": ""
- },
- {
-  "tile": "㐀",
-  "name": "ROM直搬·宫殿瓦片CD(色组g2)",
-  "path": "assets/tiles/fc/fcTile_CD_g2.png",
-  "blocked": false,
-  "group": "CD",
-  "palette": 2,
-  "tileValue": "CD",
-  "terrain": ""
- },
- {
-  "tile": "㐁",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_CC_g1.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "㐂",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_CD_g1.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "CD",
-  "terrain": ""
- },
- {
-  "tile": "㐃",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_87_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "㐄",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_88_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "88",
-  "terrain": ""
- },
- {
-  "tile": "㐅",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_98_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "98",
-  "terrain": ""
- },
- {
-  "tile": "㐆",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_99_g2.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 2,
-  "tileValue": "99",
-  "terrain": ""
- },
- {
-  "tile": "㐇",
-  "name": "FC直搬·土路·瓦片CB(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_CB_g0.png",
-  "blocked": false,
-  "group": "CB",
-  "palette": 0,
-  "tileValue": "CB",
-  "terrain": ""
- },
- {
-  "tile": "㐈",
-  "name": "FC直搬·宫殿瓦片A2_g1·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_A2_g1.png",
-  "blocked": false,
-  "group": "A2",
-  "palette": 1,
-  "tileValue": "A2",
-  "terrain": ""
- },
- {
-  "tile": "㐉",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_B0_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "㐊",
-  "name": "FC直搬·宫殿瓦片B0_g1·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_B0_g1.png",
-  "blocked": false,
-  "group": "B0",
-  "palette": 1,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "㐋",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_A0_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "㐌",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_A2_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "A2",
-  "terrain": ""
- },
- {
-  "tile": "㐍",
-  "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_B2_g0.png",
-  "group": "K",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "B2",
-  "terrain": ""
- },
- {
-  "tile": "㐎",
-  "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_CC_g0.png",
-  "group": "P",
-  "blocked": false,
-  "palette": 0,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "㐏",
-  "name": "FC直搬·宫殿瓦片CB_g2·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_CB_g2.png",
-  "blocked": false,
-  "group": "CB",
-  "palette": 2,
-  "tileValue": "CB",
-  "terrain": ""
- },
- {
-  "tile": "㐐",
-  "name": "FC直搬·宫殿瓦片CD_g3·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_CD_g3.png",
-  "blocked": false,
-  "group": "CD",
-  "palette": 3,
-  "tileValue": "CD",
-  "terrain": ""
- },
- {
-  "tile": "㐑",
-  "name": "FC直搬·宫殿瓦片87_g3·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_87_g3.png",
-  "blocked": false,
-  "group": "87",
-  "palette": 3,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "㐒",
-  "name": "FC直搬·宫殿瓦片CC_g3·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_CC_g3.png",
-  "blocked": false,
-  "group": "CC",
-  "palette": 3,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "㐓",
-  "name": "FC直搬·色组g0补全·瓦片DC·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_DC_g0.png",
-  "blocked": true,
-  "group": "DC",
-  "palette": 0,
-  "tileValue": "DC",
-  "terrain": ""
- },
- {
-  "tile": "㐔",
-  "name": "ROM直搬·宫殿瓦片85(色组g2)",
-  "path": "assets/tiles/fc/fcTile_85_g2.png",
-  "blocked": true,
-  "group": "85",
-  "palette": 2,
-  "tileValue": "85",
-  "terrain": ""
- },
- {
-  "tile": "㐕",
-  "name": "ROM直搬·宫殿瓦片86(色组g1)",
-  "path": "assets/tiles/fc/fcTile_86_g1.png",
-  "blocked": true,
-  "group": "86",
-  "palette": 1,
-  "tileValue": "86",
-  "terrain": ""
- },
- {
-  "tile": "㐖",
-  "name": "ROM直搬·宫殿瓦片87(色组g1)",
-  "path": "assets/tiles/fc/fcTile_87_g1.png",
-  "group": "87",
-  "blocked": true,
-  "palette": 1,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "㐗",
-  "name": "ROM直搬·宫殿瓦片B1(色组g1)",
-  "path": "assets/tiles/fc/fcTile_B1_g1.png",
-  "group": "B1",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "B1",
-  "terrain": ""
- },
- {
-  "tile": "㐘",
-  "name": "FC直搬·宫殿瓦片A0_g3·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_A0_g3.png",
-  "blocked": false,
-  "group": "A0",
-  "palette": 3,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "㐙",
-  "name": "FC直搬·宫殿瓦片B0_g3·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_B0_g3.png",
-  "blocked": false,
-  "group": "B0",
-  "palette": 3,
-  "tileValue": "B0",
-  "terrain": ""
- },
- {
-  "tile": "㐚",
-  "name": "ROM直搬·宫殿瓦片87(色组g1)·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_87_g1.png",
-  "group": "87",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "87",
-  "terrain": ""
- },
- {
-  "tile": "㐛",
-  "name": "ROM直搬·宫殿瓦片93(色组g2)",
-  "path": "assets/tiles/fc/fcTile_93_g2.png",
-  "blocked": true,
-  "group": "93",
-  "palette": 2,
-  "tileValue": "93",
-  "terrain": ""
- },
- {
-  "tile": "㐜",
-  "name": "ROM直搬·宫殿瓦片94(色组g2)",
-  "path": "assets/tiles/fc/fcTile_94_g2.png",
-  "blocked": true,
-  "group": "94",
-  "palette": 2,
-  "tileValue": "94",
-  "terrain": ""
- },
- {
-  "tile": "㐝",
-  "name": "ROM直搬·宫殿瓦片A1(色组g1)",
-  "path": "assets/tiles/fc/fcTile_A1_g1.png",
-  "group": "A1",
-  "blocked": false,
-  "palette": 1,
-  "tileValue": "A1",
-  "terrain": ""
- },
- {
-  "tile": "㐞",
-  "name": "ROM直搬·宫殿瓦片A1(色组g3)",
-  "path": "assets/tiles/fc/fcTile_A1_g3.png",
-  "group": "A1",
-  "blocked": false,
-  "palette": 3,
-  "tileValue": "A1",
-  "terrain": ""
- },
- {
-  "tile": "㐟",
-  "name": "ROM直搬·宫殿瓦片B1(色组g3)",
-  "path": "assets/tiles/fc/fcTile_B1_g3.png",
-  "group": "B1",
-  "blocked": false,
-  "palette": 3,
-  "tileValue": "B1",
-  "terrain": ""
- },
- {
-  "tile": "㐠",
-  "name": "ROM直搬·宫殿瓦片D0(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D0_g2.png",
-  "blocked": true,
-  "group": "D0",
-  "palette": 2,
-  "tileValue": "D0",
-  "terrain": ""
- },
- {
-  "tile": "㐡",
-  "name": "ROM直搬·宫殿瓦片D1(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D1_g2.png",
-  "blocked": true,
-  "group": "D1",
-  "palette": 2,
-  "tileValue": "D1",
-  "terrain": ""
- },
- {
-  "tile": "㐢",
-  "name": "ROM直搬·宫殿瓦片D2(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D2_g2.png",
-  "blocked": true,
-  "group": "D2",
-  "palette": 2,
-  "tileValue": "D2",
-  "terrain": ""
- },
- {
-  "tile": "㐣",
-  "name": "ROM直搬·宫殿瓦片D3(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D3_g2.png",
-  "blocked": true,
-  "group": "D3",
-  "palette": 2,
-  "tileValue": "D3",
-  "terrain": ""
- },
- {
-  "tile": "㐤",
-  "name": "ROM直搬·宫殿瓦片E5(色组g1)",
-  "path": "assets/tiles/fc/fcTile_E5_g1.png",
-  "blocked": true,
-  "group": "E5",
-  "palette": 1,
-  "tileValue": "E5",
-  "terrain": ""
- },
- {
-  "tile": "㐥",
-  "name": "FC直搬·色组g0补全·瓦片A6·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_A6_g0.png",
-  "blocked": true,
-  "group": "A6",
-  "palette": 0,
-  "tileValue": "A6",
-  "terrain": ""
- },
- {
-  "tile": "㐦",
-  "name": "FC直搬·宫殿瓦片CC_g2·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_CC_g2.png",
-  "blocked": false,
-  "group": "CC",
-  "palette": 2,
-  "tileValue": "CC",
-  "terrain": ""
- },
- {
-  "tile": "㐧",
-  "name": "FC直搬·色组g0补全·瓦片E5·通行别名(blocked=阻断)",
-  "path": "assets/tiles/fc/fcTile_E5_g0.png",
-  "blocked": true,
-  "group": "E5",
-  "palette": 0,
-  "tileValue": "E5",
-  "terrain": ""
- },
- {
-  "tile": "㐨",
-  "name": "FC直搬·宫殿瓦片A0_g1·通行别名(blocked=通行)",
-  "path": "assets/tiles/fc/fcTile_A0_g1.png",
-  "blocked": false,
-  "group": "A0",
-  "palette": 1,
-  "tileValue": "A0",
-  "terrain": ""
- },
- {
-  "tile": "㐩",
-  "name": "ROM直搬·宫殿瓦片D4(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D4_g2.png",
-  "blocked": true,
-  "group": "D4",
-  "palette": 2,
-  "tileValue": "D4",
-  "terrain": ""
- },
- {
-  "tile": "㐪",
-  "name": "ROM直搬·宫殿瓦片D5(色组g2)",
-  "path": "assets/tiles/fc/fcTile_D5_g2.png",
-  "blocked": true,
-  "group": "D5",
-  "palette": 2,
-  "tileValue": "D5",
-  "terrain": ""
- },
- {
-  "tile": "㐫",
-  "name": "ROM直搬·宫殿瓦片8C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_8C_g3.png",
-  "blocked": true,
-  "group": "8C",
-  "palette": 3,
-  "tileValue": "8C",
-  "terrain": ""
- },
- {
-  "tile": "㐬",
-  "name": "ROM直搬·宫殿瓦片9C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_9C_g3.png",
-  "blocked": true,
-  "group": "9C",
-  "palette": 3,
-  "tileValue": "9C",
-  "terrain": ""
- },
- {
-  "tile": "㐭",
-  "name": "ROM直搬·宫殿瓦片8E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_8E_g3.png",
-  "blocked": true,
-  "group": "8E",
-  "palette": 3,
-  "tileValue": "8E",
-  "terrain": ""
- },
- {
-  "tile": "㐮",
-  "name": "ROM直搬·宫殿瓦片9E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_9E_g3.png",
-  "blocked": true,
-  "group": "9E",
-  "palette": 3,
-  "tileValue": "9E",
-  "terrain": ""
- },
- {
-  "tile": "㐯",
-  "name": "FC直搬·瓦片80(色组g1)",
-  "path": "assets/tiles/fc/fcTile_80_g1.png",
-  "blocked": false,
-  "group": "80",
-  "palette": 1,
-  "tileValue": "80",
-  "terrain": ""
- },
- {
-  "tile": "㐰",
-  "name": "FC直搬·瓦片0D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_0D_g3.png",
-  "blocked": false,
-  "group": "0D",
-  "palette": 3,
-  "tileValue": "0D",
-  "terrain": ""
- },
- {
-  "tile": "㐱",
-  "name": "FC直搬·瓦片0D(色组g0)",
-  "path": "assets/tiles/fc/fcTile_0D_g0.png",
-  "blocked": false,
-  "group": "0D",
-  "palette": 0,
-  "tileValue": "0D",
-  "terrain": ""
- },
- {
-  "tile": "㐲",
-  "name": "FC直搬·瓦片7D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_7D_g3.png",
-  "blocked": false,
-  "group": "7D",
-  "palette": 3,
-  "tileValue": "7D",
-  "terrain": ""
- },
- {
-  "tile": "㐳",
-  "name": "FC直搬·瓦片90(色组g1)",
-  "path": "assets/tiles/fc/fcTile_90_g1.png",
-  "blocked": false,
-  "group": "90",
-  "palette": 1,
-  "tileValue": "90",
-  "terrain": ""
- },
- {
-  "tile": "㐴",
-  "name": "FC直搬·瓦片7D(色组g0)",
-  "path": "assets/tiles/fc/fcTile_7D_g0.png",
-  "blocked": false,
-  "group": "7D",
-  "palette": 0,
-  "tileValue": "7D",
-  "terrain": ""
- },
- {
-  "tile": "㐵",
-  "name": "FC直搬·瓦片78(色组g3)",
-  "path": "assets/tiles/fc/fcTile_78_g3.png",
-  "blocked": false,
-  "group": "78",
-  "palette": 3,
-  "tileValue": "78",
-  "terrain": ""
- },
- {
-  "tile": "㐶",
-  "name": "FC直搬·瓦片79(色组g3)",
-  "path": "assets/tiles/fc/fcTile_79_g3.png",
-  "blocked": false,
-  "group": "79",
-  "palette": 3,
-  "tileValue": "79",
-  "terrain": ""
- },
- {
-  "tile": "㐷",
-  "name": "FC直搬·瓦片0B(色组g0)",
-  "path": "assets/tiles/fc/fcTile_0B_g0.png",
-  "blocked": false,
-  "group": "0B",
-  "palette": 0,
-  "tileValue": "0B",
-  "terrain": ""
- },
- {
-  "tile": "㐸",
-  "name": "FC直搬·瓦片7A(色组g0)",
-  "path": "assets/tiles/fc/fcTile_7A_g0.png",
-  "blocked": false,
-  "group": "7A",
-  "palette": 0,
-  "tileValue": "7A",
-  "terrain": ""
- },
- {
-  "tile": "㐹",
-  "name": "FC直搬·瓦片88(色组g1)",
-  "path": "assets/tiles/fc/fcTile_88_g1.png",
-  "blocked": false,
-  "group": "88",
-  "palette": 1,
-  "tileValue": "88",
-  "terrain": ""
- },
- {
-  "tile": "㐺",
-  "name": "FC直搬·瓦片89(色组g1)",
-  "path": "assets/tiles/fc/fcTile_89_g1.png",
-  "blocked": false,
-  "group": "89",
-  "palette": 1,
-  "tileValue": "89",
-  "terrain": ""
- },
- {
-  "tile": "㐻",
-  "name": "FC直搬·瓦片98(色组g1)",
-  "path": "assets/tiles/fc/fcTile_98_g1.png",
-  "blocked": false,
-  "group": "98",
-  "palette": 1,
-  "tileValue": "98",
-  "terrain": ""
- },
- {
-  "tile": "㐼",
-  "name": "FC直搬·瓦片99(色组g1)",
-  "path": "assets/tiles/fc/fcTile_99_g1.png",
-  "blocked": false,
-  "group": "99",
-  "palette": 1,
-  "tileValue": "99",
-  "terrain": ""
- },
- {
-  "tile": "㐽",
-  "name": "FC直搬·瓦片40(色组g3)",
-  "path": "assets/tiles/fc/fcTile_40_g3.png",
-  "blocked": false,
-  "group": "40",
-  "palette": 3,
-  "tileValue": "40",
-  "terrain": ""
- },
- {
-  "tile": "㐾",
-  "name": "FC直搬·瓦片42(色组g3)",
-  "path": "assets/tiles/fc/fcTile_42_g3.png",
-  "blocked": false,
-  "group": "42",
-  "palette": 3,
-  "tileValue": "42",
-  "terrain": ""
- },
- {
-  "tile": "㐿",
-  "name": "FC直搬·瓦片44(色组g3)",
-  "path": "assets/tiles/fc/fcTile_44_g3.png",
-  "blocked": false,
-  "group": "44",
-  "palette": 3,
-  "tileValue": "44",
-  "terrain": ""
- },
- {
-  "tile": "㑀",
-  "name": "FC直搬·瓦片46(色组g3)",
-  "path": "assets/tiles/fc/fcTile_46_g3.png",
-  "blocked": false,
-  "group": "46",
-  "palette": 3,
-  "tileValue": "46",
-  "terrain": ""
- },
- {
-  "tile": "㑁",
-  "name": "FC直搬·瓦片48(色组g3)",
-  "path": "assets/tiles/fc/fcTile_48_g3.png",
-  "blocked": false,
-  "group": "48",
-  "palette": 3,
-  "tileValue": "48",
-  "terrain": ""
- },
- {
-  "tile": "㑂",
-  "name": "FC直搬·瓦片4A(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4A_g3.png",
-  "blocked": false,
-  "group": "4A",
-  "palette": 3,
-  "tileValue": "4A",
-  "terrain": ""
- },
- {
-  "tile": "㑃",
-  "name": "FC直搬·瓦片4C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4C_g3.png",
-  "blocked": false,
-  "group": "4C",
-  "palette": 3,
-  "tileValue": "4C",
-  "terrain": ""
- },
- {
-  "tile": "㑄",
-  "name": "FC直搬·瓦片4E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4E_g3.png",
-  "blocked": false,
-  "group": "4E",
-  "palette": 3,
-  "tileValue": "4E",
-  "terrain": ""
- },
- {
-  "tile": "㑅",
-  "name": "FC直搬·瓦片20(色组g3)",
-  "path": "assets/tiles/fc/fcTile_20_g3.png",
-  "blocked": false,
-  "group": "20",
-  "palette": 3,
-  "tileValue": "20",
-  "terrain": ""
- },
- {
-  "tile": "㑆",
-  "name": "FC直搬·瓦片22(色组g3)",
-  "path": "assets/tiles/fc/fcTile_22_g3.png",
-  "blocked": false,
-  "group": "22",
-  "palette": 3,
-  "tileValue": "22",
-  "terrain": ""
- },
- {
-  "tile": "㑇",
-  "name": "FC直搬·瓦片41(色组g3)",
-  "path": "assets/tiles/fc/fcTile_41_g3.png",
-  "blocked": false,
-  "group": "41",
-  "palette": 3,
-  "tileValue": "41",
-  "terrain": ""
- },
- {
-  "tile": "㑈",
-  "name": "FC直搬·瓦片43(色组g3)",
-  "path": "assets/tiles/fc/fcTile_43_g3.png",
-  "blocked": false,
-  "group": "43",
-  "palette": 3,
-  "tileValue": "43",
-  "terrain": ""
- },
- {
-  "tile": "㑉",
-  "name": "FC直搬·瓦片45(色组g3)",
-  "path": "assets/tiles/fc/fcTile_45_g3.png",
-  "blocked": false,
-  "group": "45",
-  "palette": 3,
-  "tileValue": "45",
-  "terrain": ""
- },
- {
-  "tile": "㑊",
-  "name": "FC直搬·瓦片47(色组g3)",
-  "path": "assets/tiles/fc/fcTile_47_g3.png",
-  "blocked": false,
-  "group": "47",
-  "palette": 3,
-  "tileValue": "47",
-  "terrain": ""
- },
- {
-  "tile": "㑋",
-  "name": "FC直搬·瓦片0E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_0E_g3.png",
-  "blocked": false,
-  "group": "0E",
-  "palette": 3,
-  "tileValue": "0E",
-  "terrain": ""
- },
- {
-  "tile": "㑌",
-  "name": "FC直搬·瓦片49(色组g3)",
-  "path": "assets/tiles/fc/fcTile_49_g3.png",
-  "blocked": false,
-  "group": "49",
-  "palette": 3,
-  "tileValue": "49",
-  "terrain": ""
- },
- {
-  "tile": "㑍",
-  "name": "FC直搬·瓦片4B(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4B_g3.png",
-  "blocked": false,
-  "group": "4B",
-  "palette": 3,
-  "tileValue": "4B",
-  "terrain": ""
- },
- {
-  "tile": "㑎",
-  "name": "FC直搬·瓦片4D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4D_g3.png",
-  "blocked": false,
-  "group": "4D",
-  "palette": 3,
-  "tileValue": "4D",
-  "terrain": ""
- },
- {
-  "tile": "㑏",
-  "name": "FC直搬·瓦片4F(色组g3)",
-  "path": "assets/tiles/fc/fcTile_4F_g3.png",
-  "blocked": false,
-  "group": "4F",
-  "palette": 3,
-  "tileValue": "4F",
-  "terrain": ""
- },
- {
-  "tile": "㑐",
-  "name": "FC直搬·瓦片21(色组g3)",
-  "path": "assets/tiles/fc/fcTile_21_g3.png",
-  "blocked": false,
-  "group": "21",
-  "palette": 3,
-  "tileValue": "21",
-  "terrain": ""
- },
- {
-  "tile": "㑑",
-  "name": "FC直搬·瓦片23(色组g3)",
-  "path": "assets/tiles/fc/fcTile_23_g3.png",
-  "blocked": false,
-  "group": "23",
-  "palette": 3,
-  "tileValue": "23",
-  "terrain": ""
- },
- {
-  "tile": "㑒",
-  "name": "FC直搬·瓦片50(色组g3)",
-  "path": "assets/tiles/fc/fcTile_50_g3.png",
-  "blocked": false,
-  "group": "50",
-  "palette": 3,
-  "tileValue": "50",
-  "terrain": ""
- },
- {
-  "tile": "㑓",
-  "name": "FC直搬·瓦片52(色组g3)",
-  "path": "assets/tiles/fc/fcTile_52_g3.png",
-  "blocked": false,
-  "group": "52",
-  "palette": 3,
-  "tileValue": "52",
-  "terrain": ""
- },
- {
-  "tile": "㑔",
-  "name": "FC直搬·瓦片54(色组g3)",
-  "path": "assets/tiles/fc/fcTile_54_g3.png",
-  "blocked": false,
-  "group": "54",
-  "palette": 3,
-  "tileValue": "54",
-  "terrain": ""
- },
- {
-  "tile": "㑕",
-  "name": "FC直搬·瓦片56(色组g3)",
-  "path": "assets/tiles/fc/fcTile_56_g3.png",
-  "blocked": false,
-  "group": "56",
-  "palette": 3,
-  "tileValue": "56",
-  "terrain": ""
- },
- {
-  "tile": "㑖",
-  "name": "FC直搬·瓦片58(色组g3)",
-  "path": "assets/tiles/fc/fcTile_58_g3.png",
-  "blocked": false,
-  "group": "58",
-  "palette": 3,
-  "tileValue": "58",
-  "terrain": ""
- },
- {
-  "tile": "㑗",
-  "name": "FC直搬·瓦片5A(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5A_g3.png",
-  "blocked": false,
-  "group": "5A",
-  "palette": 3,
-  "tileValue": "5A",
-  "terrain": ""
- },
- {
-  "tile": "㑘",
-  "name": "FC直搬·瓦片5C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5C_g3.png",
-  "blocked": false,
-  "group": "5C",
-  "palette": 3,
-  "tileValue": "5C",
-  "terrain": ""
- },
- {
-  "tile": "㑙",
-  "name": "FC直搬·瓦片5E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5E_g3.png",
-  "blocked": false,
-  "group": "5E",
-  "palette": 3,
-  "tileValue": "5E",
-  "terrain": ""
- },
- {
-  "tile": "㑚",
-  "name": "FC直搬·瓦片60(色组g3)",
-  "path": "assets/tiles/fc/fcTile_60_g3.png",
-  "blocked": false,
-  "group": "60",
-  "palette": 3,
-  "tileValue": "60",
-  "terrain": ""
- },
- {
-  "tile": "㑛",
-  "name": "FC直搬·瓦片62(色组g3)",
-  "path": "assets/tiles/fc/fcTile_62_g3.png",
-  "blocked": false,
-  "group": "62",
-  "palette": 3,
-  "tileValue": "62",
-  "terrain": ""
- },
- {
-  "tile": "㑜",
-  "name": "FC直搬·瓦片64(色组g3)",
-  "path": "assets/tiles/fc/fcTile_64_g3.png",
-  "blocked": false,
-  "group": "64",
-  "palette": 3,
-  "tileValue": "64",
-  "terrain": ""
- },
- {
-  "tile": "㑝",
-  "name": "FC直搬·瓦片66(色组g3)",
-  "path": "assets/tiles/fc/fcTile_66_g3.png",
-  "blocked": false,
-  "group": "66",
-  "palette": 3,
-  "tileValue": "66",
-  "terrain": ""
- },
- {
-  "tile": "㑞",
-  "name": "FC直搬·瓦片68(色组g3)",
-  "path": "assets/tiles/fc/fcTile_68_g3.png",
-  "blocked": false,
-  "group": "68",
-  "palette": 3,
-  "tileValue": "68",
-  "terrain": ""
- },
- {
-  "tile": "㑟",
-  "name": "FC直搬·瓦片6A(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6A_g3.png",
-  "blocked": false,
-  "group": "6A",
-  "palette": 3,
-  "tileValue": "6A",
-  "terrain": ""
- },
- {
-  "tile": "㑠",
-  "name": "FC直搬·瓦片24(色组g3)",
-  "path": "assets/tiles/fc/fcTile_24_g3.png",
-  "blocked": false,
-  "group": "24",
-  "palette": 3,
-  "tileValue": "24",
-  "terrain": ""
- },
- {
-  "tile": "㑡",
-  "name": "FC直搬·瓦片26(色组g3)",
-  "path": "assets/tiles/fc/fcTile_26_g3.png",
-  "blocked": false,
-  "group": "26",
-  "palette": 3,
-  "tileValue": "26",
-  "terrain": ""
- },
- {
-  "tile": "㑢",
-  "name": "FC直搬·瓦片51(色组g3)",
-  "path": "assets/tiles/fc/fcTile_51_g3.png",
-  "blocked": false,
-  "group": "51",
-  "palette": 3,
-  "tileValue": "51",
-  "terrain": ""
- },
- {
-  "tile": "㑣",
-  "name": "FC直搬·瓦片53(色组g3)",
-  "path": "assets/tiles/fc/fcTile_53_g3.png",
-  "blocked": false,
-  "group": "53",
-  "palette": 3,
-  "tileValue": "53",
-  "terrain": ""
- },
- {
-  "tile": "㑤",
-  "name": "FC直搬·瓦片55(色组g3)",
-  "path": "assets/tiles/fc/fcTile_55_g3.png",
-  "blocked": false,
-  "group": "55",
-  "palette": 3,
-  "tileValue": "55",
-  "terrain": ""
- },
- {
-  "tile": "㑥",
-  "name": "FC直搬·瓦片57(色组g3)",
-  "path": "assets/tiles/fc/fcTile_57_g3.png",
-  "blocked": false,
-  "group": "57",
-  "palette": 3,
-  "tileValue": "57",
-  "terrain": ""
- },
- {
-  "tile": "㑦",
-  "name": "FC直搬·瓦片59(色组g3)",
-  "path": "assets/tiles/fc/fcTile_59_g3.png",
-  "blocked": false,
-  "group": "59",
-  "palette": 3,
-  "tileValue": "59",
-  "terrain": ""
- },
- {
-  "tile": "㑧",
-  "name": "FC直搬·瓦片5B(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5B_g3.png",
-  "blocked": false,
-  "group": "5B",
-  "palette": 3,
-  "tileValue": "5B",
-  "terrain": ""
- },
- {
-  "tile": "㑨",
-  "name": "FC直搬·瓦片5D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5D_g3.png",
-  "blocked": false,
-  "group": "5D",
-  "palette": 3,
-  "tileValue": "5D",
-  "terrain": ""
- },
- {
-  "tile": "㑩",
-  "name": "FC直搬·瓦片5F(色组g3)",
-  "path": "assets/tiles/fc/fcTile_5F_g3.png",
-  "blocked": false,
-  "group": "5F",
-  "palette": 3,
-  "tileValue": "5F",
-  "terrain": ""
- },
- {
-  "tile": "㑪",
-  "name": "FC直搬·瓦片61(色组g3)",
-  "path": "assets/tiles/fc/fcTile_61_g3.png",
-  "blocked": false,
-  "group": "61",
-  "palette": 3,
-  "tileValue": "61",
-  "terrain": ""
- },
- {
-  "tile": "㑫",
-  "name": "FC直搬·瓦片63(色组g3)",
-  "path": "assets/tiles/fc/fcTile_63_g3.png",
-  "blocked": false,
-  "group": "63",
-  "palette": 3,
-  "tileValue": "63",
-  "terrain": ""
- },
- {
-  "tile": "㑬",
-  "name": "FC直搬·瓦片65(色组g3)",
-  "path": "assets/tiles/fc/fcTile_65_g3.png",
-  "blocked": false,
-  "group": "65",
-  "palette": 3,
-  "tileValue": "65",
-  "terrain": ""
- },
- {
-  "tile": "㑭",
-  "name": "FC直搬·瓦片67(色组g3)",
-  "path": "assets/tiles/fc/fcTile_67_g3.png",
-  "blocked": false,
-  "group": "67",
-  "palette": 3,
-  "tileValue": "67",
-  "terrain": ""
- },
- {
-  "tile": "㑮",
-  "name": "FC直搬·瓦片69(色组g3)",
-  "path": "assets/tiles/fc/fcTile_69_g3.png",
-  "blocked": false,
-  "group": "69",
-  "palette": 3,
-  "tileValue": "69",
-  "terrain": ""
- },
- {
-  "tile": "㑯",
-  "name": "FC直搬·瓦片6B(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6B_g3.png",
-  "blocked": false,
-  "group": "6B",
-  "palette": 3,
-  "tileValue": "6B",
-  "terrain": ""
- },
- {
-  "tile": "㑰",
-  "name": "FC直搬·瓦片25(色组g0)",
-  "path": "assets/tiles/fc/fcTile_25_g0.png",
-  "blocked": false,
-  "group": "25",
-  "palette": 0,
-  "tileValue": "25",
-  "terrain": ""
- },
- {
-  "tile": "㑱",
-  "name": "FC直搬·瓦片27(色组g0)",
-  "path": "assets/tiles/fc/fcTile_27_g0.png",
-  "blocked": false,
-  "group": "27",
-  "palette": 0,
-  "tileValue": "27",
-  "terrain": ""
- },
- {
-  "tile": "㑲",
-  "name": "FC直搬·瓦片6C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6C_g3.png",
-  "blocked": false,
-  "group": "6C",
-  "palette": 3,
-  "tileValue": "6C",
-  "terrain": ""
- },
- {
-  "tile": "㑳",
-  "name": "FC直搬·瓦片6E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6E_g3.png",
-  "blocked": false,
-  "group": "6E",
-  "palette": 3,
-  "tileValue": "6E",
-  "terrain": ""
- },
- {
-  "tile": "㑴",
-  "name": "FC直搬·瓦片70(色组g3)",
-  "path": "assets/tiles/fc/fcTile_70_g3.png",
-  "blocked": false,
-  "group": "70",
-  "palette": 3,
-  "tileValue": "70",
-  "terrain": ""
- },
- {
-  "tile": "㑵",
-  "name": "FC直搬·瓦片72(色组g3)",
-  "path": "assets/tiles/fc/fcTile_72_g3.png",
-  "blocked": false,
-  "group": "72",
-  "palette": 3,
-  "tileValue": "72",
-  "terrain": ""
- },
- {
-  "tile": "㑶",
-  "name": "FC直搬·瓦片10(色组g3)",
-  "path": "assets/tiles/fc/fcTile_10_g3.png",
-  "blocked": false,
-  "group": "10",
-  "palette": 3,
-  "tileValue": "10",
-  "terrain": ""
- },
- {
-  "tile": "㑷",
-  "name": "FC直搬·瓦片12(色组g3)",
-  "path": "assets/tiles/fc/fcTile_12_g3.png",
-  "blocked": false,
-  "group": "12",
-  "palette": 3,
-  "tileValue": "12",
-  "terrain": ""
- },
- {
-  "tile": "㑸",
-  "name": "FC直搬·瓦片14(色组g3)",
-  "path": "assets/tiles/fc/fcTile_14_g3.png",
-  "blocked": false,
-  "group": "14",
-  "palette": 3,
-  "tileValue": "14",
-  "terrain": ""
- },
- {
-  "tile": "㑹",
-  "name": "FC直搬·瓦片16(色组g3)",
-  "path": "assets/tiles/fc/fcTile_16_g3.png",
-  "blocked": false,
-  "group": "16",
-  "palette": 3,
-  "tileValue": "16",
-  "terrain": ""
- },
- {
-  "tile": "㑺",
-  "name": "FC直搬·瓦片18(色组g3)",
-  "path": "assets/tiles/fc/fcTile_18_g3.png",
-  "blocked": false,
-  "group": "18",
-  "palette": 3,
-  "tileValue": "18",
-  "terrain": ""
- },
- {
-  "tile": "㑻",
-  "name": "FC直搬·瓦片1A(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1A_g3.png",
-  "blocked": false,
-  "group": "1A",
-  "palette": 3,
-  "tileValue": "1A",
-  "terrain": ""
- },
- {
-  "tile": "㑼",
-  "name": "FC直搬·瓦片1C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1C_g3.png",
-  "blocked": false,
-  "group": "1C",
-  "palette": 3,
-  "tileValue": "1C",
-  "terrain": ""
- },
- {
-  "tile": "㑽",
-  "name": "FC直搬·瓦片1E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1E_g3.png",
-  "blocked": false,
-  "group": "1E",
-  "palette": 3,
-  "tileValue": "1E",
-  "terrain": ""
- },
- {
-  "tile": "㑾",
-  "name": "FC直搬·瓦片6D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6D_g3.png",
-  "blocked": false,
-  "group": "6D",
-  "palette": 3,
-  "tileValue": "6D",
-  "terrain": ""
- },
- {
-  "tile": "㑿",
-  "name": "FC直搬·瓦片6F(色组g3)",
-  "path": "assets/tiles/fc/fcTile_6F_g3.png",
-  "blocked": false,
-  "group": "6F",
-  "palette": 3,
-  "tileValue": "6F",
-  "terrain": ""
- },
- {
-  "tile": "㒀",
-  "name": "FC直搬·瓦片71(色组g3)",
-  "path": "assets/tiles/fc/fcTile_71_g3.png",
-  "blocked": false,
-  "group": "71",
-  "palette": 3,
-  "tileValue": "71",
-  "terrain": ""
- },
- {
-  "tile": "㒁",
-  "name": "FC直搬·瓦片73(色组g3)",
-  "path": "assets/tiles/fc/fcTile_73_g3.png",
-  "blocked": false,
-  "group": "73",
-  "palette": 3,
-  "tileValue": "73",
-  "terrain": ""
- },
- {
-  "tile": "㒂",
-  "name": "FC直搬·瓦片11(色组g3)",
-  "path": "assets/tiles/fc/fcTile_11_g3.png",
-  "blocked": false,
-  "group": "11",
-  "palette": 3,
-  "tileValue": "11",
-  "terrain": ""
- },
- {
-  "tile": "㒃",
-  "name": "FC直搬·瓦片13(色组g3)",
-  "path": "assets/tiles/fc/fcTile_13_g3.png",
-  "blocked": false,
-  "group": "13",
-  "palette": 3,
-  "tileValue": "13",
-  "terrain": ""
- },
- {
-  "tile": "㒄",
-  "name": "FC直搬·瓦片15(色组g3)",
-  "path": "assets/tiles/fc/fcTile_15_g3.png",
-  "blocked": false,
-  "group": "15",
-  "palette": 3,
-  "tileValue": "15",
-  "terrain": ""
- },
- {
-  "tile": "㒅",
-  "name": "FC直搬·瓦片17(色组g3)",
-  "path": "assets/tiles/fc/fcTile_17_g3.png",
-  "blocked": false,
-  "group": "17",
-  "palette": 3,
-  "tileValue": "17",
-  "terrain": ""
- },
- {
-  "tile": "㒆",
-  "name": "FC直搬·瓦片19(色组g3)",
-  "path": "assets/tiles/fc/fcTile_19_g3.png",
-  "blocked": false,
-  "group": "19",
-  "palette": 3,
-  "tileValue": "19",
-  "terrain": ""
- },
- {
-  "tile": "㒇",
-  "name": "FC直搬·瓦片1B(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1B_g3.png",
-  "blocked": false,
-  "group": "1B",
-  "palette": 3,
-  "tileValue": "1B",
-  "terrain": ""
- },
- {
-  "tile": "㒈",
-  "name": "FC直搬·瓦片1D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1D_g3.png",
-  "blocked": false,
-  "group": "1D",
-  "palette": 3,
-  "tileValue": "1D",
-  "terrain": ""
- },
- {
-  "tile": "㒉",
-  "name": "FC直搬·瓦片1F(色组g3)",
-  "path": "assets/tiles/fc/fcTile_1F_g3.png",
-  "blocked": false,
-  "group": "1F",
-  "palette": 3,
-  "tileValue": "1F",
-  "terrain": ""
- },
- {
-  "tile": "㒊",
-  "name": "FC直搬·瓦片DC(色组g3)",
-  "path": "assets/tiles/fc/fcTile_DC_g3.png",
-  "blocked": false,
-  "group": "DC",
-  "palette": 3,
-  "tileValue": "DC",
-  "terrain": ""
- },
- {
-  "tile": "㒋",
-  "name": "FC直搬·瓦片7B(色组g0)",
-  "path": "assets/tiles/fc/fcTile_7B_g0.png",
-  "blocked": false,
-  "group": "7B",
-  "palette": 0,
-  "tileValue": "7B",
-  "terrain": ""
- },
- {
-  "tile": "㒠",
-  "name": "FC直搬·瓦片34(色组g3)",
-  "path": "assets/tiles/fc/fcTile_34_g3.png",
-  "blocked": false,
-  "group": "34",
-  "palette": 3,
-  "tileValue": "34",
-  "terrain": ""
- },
- {
-  "tile": "㒡",
-  "name": "FC直搬·瓦片36(色组g3)",
-  "path": "assets/tiles/fc/fcTile_36_g3.png",
-  "blocked": false,
-  "group": "36",
-  "palette": 3,
-  "tileValue": "36",
-  "terrain": ""
- },
- {
-  "tile": "㒢",
-  "name": "FC直搬·瓦片38(色组g3)",
-  "path": "assets/tiles/fc/fcTile_38_g3.png",
-  "blocked": false,
-  "group": "38",
-  "palette": 3,
-  "tileValue": "38",
-  "terrain": ""
- },
- {
-  "tile": "㒣",
-  "name": "FC直搬·瓦片3A(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3A_g3.png",
-  "blocked": false,
-  "group": "3A",
-  "palette": 3,
-  "tileValue": "3A",
-  "terrain": ""
- },
- {
-  "tile": "㒤",
-  "name": "FC直搬·瓦片3C(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3C_g3.png",
-  "blocked": false,
-  "group": "3C",
-  "palette": 3,
-  "tileValue": "3C",
-  "terrain": ""
- },
- {
-  "tile": "㒥",
-  "name": "FC直搬·瓦片3E(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3E_g3.png",
-  "blocked": false,
-  "group": "3E",
-  "palette": 3,
-  "tileValue": "3E",
-  "terrain": ""
- },
- {
-  "tile": "㒦",
-  "name": "FC直搬·瓦片35(色组g3)",
-  "path": "assets/tiles/fc/fcTile_35_g3.png",
-  "blocked": false,
-  "group": "35",
-  "palette": 3,
-  "tileValue": "35",
-  "terrain": ""
- },
- {
-  "tile": "㒧",
-  "name": "FC直搬·瓦片37(色组g3)",
-  "path": "assets/tiles/fc/fcTile_37_g3.png",
-  "blocked": false,
-  "group": "37",
-  "palette": 3,
-  "tileValue": "37",
-  "terrain": ""
- },
- {
-  "tile": "㒨",
-  "name": "FC直搬·瓦片39(色组g3)",
-  "path": "assets/tiles/fc/fcTile_39_g3.png",
-  "blocked": false,
-  "group": "39",
-  "palette": 3,
-  "tileValue": "39",
-  "terrain": ""
- },
- {
-  "tile": "㒩",
-  "name": "FC直搬·瓦片3B(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3B_g3.png",
-  "blocked": false,
-  "group": "3B",
-  "palette": 3,
-  "tileValue": "3B",
-  "terrain": ""
- },
- {
-  "tile": "㒪",
-  "name": "FC直搬·瓦片3D(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3D_g3.png",
-  "blocked": false,
-  "group": "3D",
-  "palette": 3,
-  "tileValue": "3D",
-  "terrain": ""
- },
- {
-  "tile": "㒫",
-  "name": "FC直搬·瓦片3F(色组g3)",
-  "path": "assets/tiles/fc/fcTile_3F_g3.png",
-  "blocked": false,
-  "group": "3F",
-  "palette": 3,
-  "tileValue": "3F",
-  "terrain": ""
- }
+  {
+    "tile": "#",
+    "name": "FC直搬·宫墙/外墙·瓦片80(色组g0)",
+    "path": "assets/tiles/fc/fcTile_80_g0.png",
+    "blocked": true,
+    "group": "80",
+    "palette": 0,
+    "tileValue": "80",
+    "terrain": ""
+  },
+  {
+    "//": "瓦片贴图清单（CL-29 贴图化 / CL-30 通行配置化）：瓦片字符 → 贴图路径（assets/tiles/<name>.png，60×60 原生=MapScene.Cell）+ blocked 通行属性。地图数据（*.json tiles）使用的每个字符必须在此登记（Data.Validate 死链门禁）；blocked=true=阻断（不可走入，原 MapScene.Blocked() 硬编码集 '~T^#HWBRC'），缺省 false=可走；贴图缺失记入 Assets.Missing（docs/素材需求清单.md），不以代码自绘替代。",
+    "tile": ".",
+    "name": "FC直搬·大地/草原·瓦片CD(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CD_g0.png",
+    "blocked": false,
+    "group": "CD",
+    "palette": 0,
+    "tileValue": "CD",
+    "terrain": "plain"
+  },
+  {
+    "tile": "=",
+    "name": "FC直搬·土路·瓦片CB(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CB_g0.png",
+    "blocked": false,
+    "group": "CB",
+    "palette": 0,
+    "tileValue": "CB",
+    "terrain": ""
+  },
+  {
+    "tile": "A",
+    "name": "FC直搬·御座纹样·瓦片8C(色组g0)",
+    "path": "assets/tiles/fc/fcTile_8C_g0.png",
+    "blocked": true,
+    "group": "8C",
+    "palette": 0,
+    "tileValue": "8C",
+    "terrain": ""
+  },
+  {
+    "tile": "D",
+    "name": "城门",
+    "path": "assets/tiles/fc/fcTile_A5_g0.png",
+    "blocked": false,
+    "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
+    "group": "A5",
+    "palette": 0,
+    "tileValue": "A5",
+    "terrain": ""
+  },
+  {
+    "tile": "E",
+    "name": "FC直搬·御座纹样·瓦片8D(色组g0)",
+    "path": "assets/tiles/fc/fcTile_8D_g0.png",
+    "blocked": true,
+    "group": "8D",
+    "palette": 0,
+    "tileValue": "8D",
+    "terrain": ""
+  },
+  {
+    "tile": "F",
+    "name": "房舍",
+    "path": "assets/tiles/fc/fcTile_E4_g0.png",
+    "blocked": true,
+    "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
+    "group": "E4",
+    "palette": 0,
+    "tileValue": "E4",
+    "terrain": ""
+  },
+  {
+    "tile": "G",
+    "name": "宫门",
+    "path": "assets/tiles/fc/fcTile_D0_g0.png",
+    "blocked": false,
+    "note": " CL-68 ROM 直搬（城市捕获 E4 墙纹/A5 暗窟/D0 城门纹）",
+    "group": "D0",
+    "palette": 0,
+    "tileValue": "D0",
+    "terrain": ""
+  },
+  {
+    "tile": "I",
+    "name": "FC直搬·御座纹样·瓦片8E(色组g0)",
+    "path": "assets/tiles/fc/fcTile_8E_g0.png",
+    "blocked": true,
+    "group": "8E",
+    "palette": 0,
+    "tileValue": "8E",
+    "terrain": ""
+  },
+  {
+    "tile": "J",
+    "name": "FC直搬·御座前条纹毯·瓦片CB(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CB_g0.png",
+    "blocked": false,
+    "group": "CB",
+    "palette": 0,
+    "tileValue": "CB",
+    "terrain": ""
+  },
+  {
+    "tile": "L",
+    "name": "FC直搬·御座纹样·瓦片8F(色组g0)",
+    "path": "assets/tiles/fc/fcTile_8F_g0.png",
+    "blocked": true,
+    "group": "8F",
+    "palette": 0,
+    "tileValue": "8F",
+    "terrain": ""
+  },
+  {
+    "tile": "M",
+    "name": "FC直搬·御座纹样·瓦片9C(色组g0)",
+    "path": "assets/tiles/fc/fcTile_9C_g0.png",
+    "blocked": true,
+    "group": "9C",
+    "palette": 0,
+    "tileValue": "9C",
+    "terrain": ""
+  },
+  {
+    "tile": "N",
+    "name": "FC直搬·御座纹样·瓦片9D(色组g0)",
+    "path": "assets/tiles/fc/fcTile_9D_g0.png",
+    "blocked": true,
+    "group": "9D",
+    "palette": 0,
+    "tileValue": "9D",
+    "terrain": ""
+  },
+  {
+    "tile": "O",
+    "name": "FC直搬·御座纹样·瓦片9E(色组g0)",
+    "path": "assets/tiles/fc/fcTile_9E_g0.png",
+    "blocked": true,
+    "group": "9E",
+    "palette": 0,
+    "tileValue": "9E",
+    "terrain": ""
+  },
+  {
+    "tile": "Q",
+    "name": "FC直搬·御座纹样·瓦片9F(色组g0)",
+    "path": "assets/tiles/fc/fcTile_9F_g0.png",
+    "blocked": true,
+    "group": "9F",
+    "palette": 0,
+    "tileValue": "9F",
+    "terrain": ""
+  },
+  {
+    "tile": "S",
+    "name": "FC直搬·台阶·瓦片91(色组g3)",
+    "path": "assets/tiles/fc/fcTile_91_g3.png",
+    "blocked": false,
+    "group": "91",
+    "palette": 3,
+    "tileValue": "91",
+    "terrain": ""
+  },
+  {
+    "tile": "T",
+    "name": "树木",
+    "path": "assets/tiles/fc/fcTile_04_g3.png",
+    "blocked": true,
+    "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal） CL-68 ROM 直提（bank28 树冠+g3 绿）",
+    "group": "04",
+    "palette": 3,
+    "tileValue": "04",
+    "terrain": "forest"
+  },
+  {
+    "tile": "^",
+    "name": "山",
+    "path": "assets/tiles/fc/fcTile_03_g0.png",
+    "blocked": true,
+    "note": " CL-68 ROM 直提（bank26 岩体/bank28 树冠，boot CHR+世界 pal）",
+    "group": "03",
+    "palette": 0,
+    "tileValue": "03",
+    "terrain": "mountain"
+  },
+  {
+    "tile": "b",
+    "name": "木桥",
+    "path": "assets/tiles/bridge.png",
+    "blocked": false,
+    "group": "b",
+    "palette": -1,
+    "tileValue": "",
+    "terrain": ""
+  },
+  {
+    "tile": "~",
+    "name": "水",
+    "path": "assets/tiles/fc/fcTile_03_g1.png",
+    "blocked": true,
+    "note": " CL-68 ROM 直提（bank26 水域+g1 蓝）",
+    "group": "03",
+    "palette": 1,
+    "tileValue": "03",
+    "terrain": "water"
+  },
+  {
+    "tile": "n",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A5(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A5_g0.png",
+    "blocked": true,
+    "group": "A5",
+    "palette": 0,
+    "tileValue": "A5",
+    "terrain": ""
+  },
+  {
+    "tile": "o",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A6(色组g2)",
+    "path": "assets/tiles/fc/fcTile_A6_g2.png",
+    "blocked": true,
+    "group": "A6",
+    "palette": 2,
+    "tileValue": "A6",
+    "terrain": ""
+  },
+  {
+    "tile": "p",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A7_g0.png",
+    "blocked": true,
+    "group": "A7",
+    "palette": 0,
+    "tileValue": "A7",
+    "terrain": ""
+  },
+  {
+    "tile": "q",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A7(色组g2)",
+    "path": "assets/tiles/fc/fcTile_A7_g2.png",
+    "blocked": true,
+    "group": "A7",
+    "palette": 2,
+    "tileValue": "A7",
+    "terrain": ""
+  },
+  {
+    "tile": "r",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片A8(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A8_g0.png",
+    "blocked": true,
+    "group": "A8",
+    "palette": 0,
+    "tileValue": "A8",
+    "terrain": ""
+  },
+  {
+    "tile": "s",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B6(色组g2)",
+    "path": "assets/tiles/fc/fcTile_B6_g2.png",
+    "blocked": true,
+    "group": "B6",
+    "palette": 2,
+    "tileValue": "B6",
+    "terrain": ""
+  },
+  {
+    "tile": "t",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g0)",
+    "path": "assets/tiles/fc/fcTile_B7_g0.png",
+    "blocked": true,
+    "group": "B7",
+    "palette": 0,
+    "tileValue": "B7",
+    "terrain": ""
+  },
+  {
+    "tile": "u",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B7(色组g2)",
+    "path": "assets/tiles/fc/fcTile_B7_g2.png",
+    "blocked": true,
+    "group": "B7",
+    "palette": 2,
+    "tileValue": "B7",
+    "terrain": ""
+  },
+  {
+    "tile": "v",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片B8(色组g0)",
+    "path": "assets/tiles/fc/fcTile_B8_g0.png",
+    "blocked": true,
+    "group": "B8",
+    "palette": 0,
+    "tileValue": "B8",
+    "terrain": ""
+  },
+  {
+    "tile": "w",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CE(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CE_g0.png",
+    "blocked": true,
+    "group": "CE",
+    "palette": 0,
+    "tileValue": "CE",
+    "terrain": ""
+  },
+  {
+    "tile": "x",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片CF(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CF_g0.png",
+    "blocked": true,
+    "group": "CF",
+    "palette": 0,
+    "tileValue": "CF",
+    "terrain": ""
+  },
+  {
+    "tile": "y",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DB(色组g0)",
+    "path": "assets/tiles/fc/fcTile_DB_g0.png",
+    "blocked": true,
+    "group": "DB",
+    "palette": 0,
+    "tileValue": "DB",
+    "terrain": ""
+  },
+  {
+    "tile": "z",
+    "name": "FC直搬·帘幕横带/横栏杆/台沿横带·瓦片DF(色组g0)",
+    "path": "assets/tiles/fc/fcTile_DF_g0.png",
+    "blocked": true,
+    "group": "DF",
+    "palette": 0,
+    "tileValue": "DF",
+    "terrain": ""
+  },
+  {
+    "tile": "X",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g0)",
+    "path": "assets/tiles/fc/fcTile_83_g0.png",
+    "blocked": true,
+    "group": "83",
+    "palette": 0,
+    "tileValue": "83",
+    "terrain": ""
+  },
+  {
+    "tile": "H",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片83(色组g3)",
+    "path": "assets/tiles/fc/fcTile_83_g3.png",
+    "blocked": true,
+    "group": "83",
+    "palette": 3,
+    "tileValue": "83",
+    "terrain": ""
+  },
+  {
+    "tile": "U",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g0)",
+    "path": "assets/tiles/fc/fcTile_84_g0.png",
+    "blocked": true,
+    "group": "84",
+    "palette": 0,
+    "tileValue": "84",
+    "terrain": ""
+  },
+  {
+    "tile": "V",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片84(色组g3)",
+    "path": "assets/tiles/fc/fcTile_84_g3.png",
+    "blocked": true,
+    "group": "84",
+    "palette": 3,
+    "tileValue": "84",
+    "terrain": ""
+  },
+  {
+    "tile": "Y",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g0)",
+    "path": "assets/tiles/fc/fcTile_85_g0.png",
+    "blocked": true,
+    "group": "85",
+    "palette": 0,
+    "tileValue": "85",
+    "terrain": ""
+  },
+  {
+    "tile": "Z",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片85(色组g3)",
+    "path": "assets/tiles/fc/fcTile_85_g3.png",
+    "blocked": true,
+    "group": "85",
+    "palette": 3,
+    "tileValue": "85",
+    "terrain": ""
+  },
+  {
+    "tile": "0",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g0)",
+    "path": "assets/tiles/fc/fcTile_86_g0.png",
+    "blocked": true,
+    "group": "86",
+    "palette": 0,
+    "tileValue": "86",
+    "terrain": ""
+  },
+  {
+    "tile": "1",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片86(色组g3)",
+    "path": "assets/tiles/fc/fcTile_86_g3.png",
+    "blocked": true,
+    "group": "86",
+    "palette": 3,
+    "tileValue": "86",
+    "terrain": ""
+  },
+  {
+    "tile": "2",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g0)",
+    "path": "assets/tiles/fc/fcTile_93_g0.png",
+    "blocked": true,
+    "group": "93",
+    "palette": 0,
+    "tileValue": "93",
+    "terrain": ""
+  },
+  {
+    "tile": "3",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片93(色组g3)",
+    "path": "assets/tiles/fc/fcTile_93_g3.png",
+    "blocked": true,
+    "group": "93",
+    "palette": 3,
+    "tileValue": "93",
+    "terrain": ""
+  },
+  {
+    "tile": "4",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g0)",
+    "path": "assets/tiles/fc/fcTile_94_g0.png",
+    "blocked": true,
+    "group": "94",
+    "palette": 0,
+    "tileValue": "94",
+    "terrain": ""
+  },
+  {
+    "tile": "5",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片94(色组g3)",
+    "path": "assets/tiles/fc/fcTile_94_g3.png",
+    "blocked": true,
+    "group": "94",
+    "palette": 3,
+    "tileValue": "94",
+    "terrain": ""
+  },
+  {
+    "tile": "6",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g0)",
+    "path": "assets/tiles/fc/fcTile_95_g0.png",
+    "blocked": true,
+    "group": "95",
+    "palette": 0,
+    "tileValue": "95",
+    "terrain": ""
+  },
+  {
+    "tile": "7",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片95(色组g3)",
+    "path": "assets/tiles/fc/fcTile_95_g3.png",
+    "blocked": true,
+    "group": "95",
+    "palette": 3,
+    "tileValue": "95",
+    "terrain": ""
+  },
+  {
+    "tile": "8",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g0)",
+    "path": "assets/tiles/fc/fcTile_96_g0.png",
+    "blocked": true,
+    "group": "96",
+    "palette": 0,
+    "tileValue": "96",
+    "terrain": ""
+  },
+  {
+    "tile": "9",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片96(色组g3)",
+    "path": "assets/tiles/fc/fcTile_96_g3.png",
+    "blocked": true,
+    "group": "96",
+    "palette": 3,
+    "tileValue": "96",
+    "terrain": ""
+  },
+  {
+    "tile": "!",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片DC(色组g1)",
+    "path": "assets/tiles/fc/fcTile_DC_g1.png",
+    "blocked": true,
+    "group": "DC",
+    "palette": 1,
+    "tileValue": "DC",
+    "terrain": ""
+  },
+  {
+    "tile": "$",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片E4(色组g3)",
+    "path": "assets/tiles/fc/fcTile_E4_g3.png",
+    "blocked": true,
+    "group": "E4",
+    "palette": 3,
+    "tileValue": "E4",
+    "terrain": ""
+  },
+  {
+    "tile": "%",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片E5(色组g3)",
+    "path": "assets/tiles/fc/fcTile_E5_g3.png",
+    "blocked": true,
+    "group": "E5",
+    "palette": 3,
+    "tileValue": "E5",
+    "terrain": ""
+  },
+  {
+    "tile": "&",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片F4(色组g3)",
+    "path": "assets/tiles/fc/fcTile_F4_g3.png",
+    "blocked": true,
+    "group": "F4",
+    "palette": 3,
+    "tileValue": "F4",
+    "terrain": ""
+  },
+  {
+    "tile": "-",
+    "name": "FC直搬·竖纹立柱/廊柱列·瓦片F5(色组g3)",
+    "path": "assets/tiles/fc/fcTile_F5_g3.png",
+    "blocked": true,
+    "group": "F5",
+    "palette": 3,
+    "tileValue": "F5",
+    "terrain": ""
+  },
+  {
+    "tile": "a",
+    "name": "FC直搬·匾额横幅·瓦片C0(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C0_g0.png",
+    "blocked": true,
+    "group": "C0",
+    "palette": 0,
+    "tileValue": "C0",
+    "terrain": ""
+  },
+  {
+    "tile": "c",
+    "name": "FC直搬·匾额横幅·瓦片C1(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C1_g0.png",
+    "blocked": true,
+    "group": "C1",
+    "palette": 0,
+    "tileValue": "C1",
+    "terrain": ""
+  },
+  {
+    "tile": "d",
+    "name": "FC直搬·匾额横幅·瓦片C2(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C2_g0.png",
+    "blocked": true,
+    "group": "C2",
+    "palette": 0,
+    "tileValue": "C2",
+    "terrain": ""
+  },
+  {
+    "tile": "e",
+    "name": "FC直搬·匾额横幅·瓦片C3(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C3_g0.png",
+    "blocked": true,
+    "group": "C3",
+    "palette": 0,
+    "tileValue": "C3",
+    "terrain": ""
+  },
+  {
+    "tile": "f",
+    "name": "FC直搬·匾额横幅·瓦片C4(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C4_g0.png",
+    "blocked": true,
+    "group": "C4",
+    "palette": 0,
+    "tileValue": "C4",
+    "terrain": ""
+  },
+  {
+    "tile": "g",
+    "name": "FC直搬·匾额横幅·瓦片C5(色组g0)",
+    "path": "assets/tiles/fc/fcTile_C5_g0.png",
+    "blocked": true,
+    "group": "C5",
+    "palette": 0,
+    "tileValue": "C5",
+    "terrain": ""
+  },
+  {
+    "tile": "h",
+    "name": "FC直搬·匾额横幅·瓦片D0(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D0_g0.png",
+    "blocked": true,
+    "group": "D0",
+    "palette": 0,
+    "tileValue": "D0",
+    "terrain": ""
+  },
+  {
+    "tile": "i",
+    "name": "FC直搬·匾额横幅·瓦片D1(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D1_g0.png",
+    "blocked": true,
+    "group": "D1",
+    "palette": 0,
+    "tileValue": "D1",
+    "terrain": ""
+  },
+  {
+    "tile": "j",
+    "name": "FC直搬·匾额横幅·瓦片D2(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D2_g0.png",
+    "blocked": true,
+    "group": "D2",
+    "palette": 0,
+    "tileValue": "D2",
+    "terrain": ""
+  },
+  {
+    "tile": "k",
+    "name": "FC直搬·匾额横幅·瓦片D3(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D3_g0.png",
+    "blocked": true,
+    "group": "D3",
+    "palette": 0,
+    "tileValue": "D3",
+    "terrain": ""
+  },
+  {
+    "tile": "l",
+    "name": "FC直搬·匾额横幅·瓦片D4(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D4_g0.png",
+    "blocked": true,
+    "group": "D4",
+    "palette": 0,
+    "tileValue": "D4",
+    "terrain": ""
+  },
+  {
+    "tile": "m",
+    "name": "FC直搬·匾额横幅·瓦片D5(色组g0)",
+    "path": "assets/tiles/fc/fcTile_D5_g0.png",
+    "blocked": true,
+    "group": "D5",
+    "palette": 0,
+    "tileValue": "D5",
+    "terrain": ""
+  },
+  {
+    "tile": "锦",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)",
+    "path": "assets/tiles/fc/fcTile_87_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "绣",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)",
+    "path": "assets/tiles/fc/fcTile_88_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "88",
+    "terrain": ""
+  },
+  {
+    "tile": "绮",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片89(色组g2)",
+    "path": "assets/tiles/fc/fcTile_89_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "89",
+    "terrain": ""
+  },
+  {
+    "tile": "罗",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)",
+    "path": "assets/tiles/fc/fcTile_98_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "98",
+    "terrain": ""
+  },
+  {
+    "tile": "绫",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)",
+    "path": "assets/tiles/fc/fcTile_99_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "99",
+    "terrain": ""
+  },
+  {
+    "tile": "绢",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A0_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "缎",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A1(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A1_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A1",
+    "terrain": ""
+  },
+  {
+    "tile": "纨",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A2_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A2",
+    "terrain": ""
+  },
+  {
+    "tile": "缯",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A3(色组g0)",
+    "path": "assets/tiles/fc/fcTile_A3_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A3",
+    "terrain": ""
+  },
+  {
+    "tile": "缂",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)",
+    "path": "assets/tiles/fc/fcTile_B0_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "绒",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B1(色组g0)",
+    "path": "assets/tiles/fc/fcTile_B1_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "B1",
+    "terrain": ""
+  },
+  {
+    "tile": "毡",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)",
+    "path": "assets/tiles/fc/fcTile_B2_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "B2",
+    "terrain": ""
+  },
+  {
+    "tile": "瑜",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CC_g0.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "瑾",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)",
+    "path": "assets/tiles/fc/fcTile_CC_g1.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "璟",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g0)",
+    "path": "assets/tiles/fc/fcTile_CD_g0.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "CD",
+    "terrain": "plain"
+  },
+  {
+    "tile": "璞",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)",
+    "path": "assets/tiles/fc/fcTile_CD_g1.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "CD",
+    "terrain": ""
+  },
+  {
+    "tile": "墙",
+    "name": "FC直搬·宫墙/外墙·瓦片80(色组g0)",
+    "path": "assets/tiles/fc/fcTile_80_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "80",
+    "terrain": ""
+  },
+  {
+    "tile": "垣",
+    "name": "FC直搬·宫墙/外墙·瓦片80(色组g3)",
+    "path": "assets/tiles/fc/fcTile_80_g3.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 3,
+    "tileValue": "80",
+    "terrain": ""
+  },
+  {
+    "tile": "堵",
+    "name": "FC直搬·宫墙/外墙·瓦片81(色组g0)",
+    "path": "assets/tiles/fc/fcTile_81_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "81",
+    "terrain": ""
+  },
+  {
+    "tile": "垛",
+    "name": "FC直搬·宫墙/外墙·瓦片81(色组g3)",
+    "path": "assets/tiles/fc/fcTile_81_g3.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 3,
+    "tileValue": "81",
+    "terrain": ""
+  },
+  {
+    "tile": "堞",
+    "name": "FC直搬·宫墙/外墙·瓦片82(色组g0)",
+    "path": "assets/tiles/fc/fcTile_82_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "82",
+    "terrain": ""
+  },
+  {
+    "tile": "墀",
+    "name": "FC直搬·宫墙/外墙·瓦片90(色组g0)",
+    "path": "assets/tiles/fc/fcTile_90_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "90",
+    "terrain": ""
+  },
+  {
+    "tile": "墉",
+    "name": "FC直搬·宫墙/外墙·瓦片90(色组g3)",
+    "path": "assets/tiles/fc/fcTile_90_g3.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 3,
+    "tileValue": "90",
+    "terrain": ""
+  },
+  {
+    "tile": "埵",
+    "name": "FC直搬·宫墙/外墙·瓦片91(色组g3)",
+    "path": "assets/tiles/fc/fcTile_91_g3.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 3,
+    "tileValue": "91",
+    "terrain": ""
+  },
+  {
+    "tile": "堧",
+    "name": "FC直搬·宫墙/外墙·瓦片92(色组g0)",
+    "path": "assets/tiles/fc/fcTile_92_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "92",
+    "terrain": ""
+  },
+  {
+    "tile": "陛",
+    "name": "FC直搬·宫墙/外墙·瓦片DE(色组g0)",
+    "path": "assets/tiles/fc/fcTile_DE_g0.png",
+    "group": "W",
+    "blocked": true,
+    "palette": 0,
+    "tileValue": "DE",
+    "terrain": ""
+  },
+  {
+    "tile": "虚",
+    "name": "FC虚空·黑底·0A原作空格（匾额/图外黑带；CL-52 修复 T-1 替代草原映射，色=palette NES 0F 黑）",
+    "path": "assets/tiles/scene/void.png",
+    "blocked": false,
+    "group": "虚",
+    "palette": -1,
+    "tileValue": "",
+    "terrain": ""
+  },
+  {
+    "tile": "一",
+    "name": "FC直搬·宫殿瓦片B0_g1",
+    "path": "assets/tiles/fc/fcTile_B0_g1.png",
+    "blocked": true,
+    "group": "B0",
+    "palette": 1,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "丁",
+    "name": "FC直搬·宫殿瓦片A0_g3",
+    "path": "assets/tiles/fc/fcTile_A0_g3.png",
+    "blocked": true,
+    "group": "A0",
+    "palette": 3,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "丂",
+    "name": "FC直搬·宫殿瓦片B0_g3",
+    "path": "assets/tiles/fc/fcTile_B0_g3.png",
+    "blocked": true,
+    "group": "B0",
+    "palette": 3,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "七",
+    "name": "FC直搬·宫殿瓦片A2_g3",
+    "path": "assets/tiles/fc/fcTile_A2_g3.png",
+    "blocked": true,
+    "group": "A2",
+    "palette": 3,
+    "tileValue": "A2",
+    "terrain": ""
+  },
+  {
+    "tile": "丄",
+    "name": "FC直搬·宫殿瓦片B2_g3",
+    "path": "assets/tiles/fc/fcTile_B2_g3.png",
+    "blocked": true,
+    "group": "B2",
+    "palette": 3,
+    "tileValue": "B2",
+    "terrain": ""
+  },
+  {
+    "tile": "丅",
+    "name": "FC直搬·宫殿瓦片A2_g1",
+    "path": "assets/tiles/fc/fcTile_A2_g1.png",
+    "blocked": true,
+    "group": "A2",
+    "palette": 1,
+    "tileValue": "A2",
+    "terrain": ""
+  },
+  {
+    "tile": "丆",
+    "name": "FC直搬·宫殿瓦片83_g1",
+    "path": "assets/tiles/fc/fcTile_83_g1.png",
+    "blocked": true,
+    "group": "83",
+    "palette": 1,
+    "tileValue": "83",
+    "terrain": ""
+  },
+  {
+    "tile": "万",
+    "name": "FC直搬·宫殿瓦片84_g1",
+    "path": "assets/tiles/fc/fcTile_84_g1.png",
+    "blocked": true,
+    "group": "84",
+    "palette": 1,
+    "tileValue": "84",
+    "terrain": ""
+  },
+  {
+    "tile": "丈",
+    "name": "FC直搬·宫殿瓦片A0_g1",
+    "path": "assets/tiles/fc/fcTile_A0_g1.png",
+    "blocked": true,
+    "group": "A0",
+    "palette": 1,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "三",
+    "name": "FC直搬·宫殿瓦片94_g1",
+    "path": "assets/tiles/fc/fcTile_94_g1.png",
+    "blocked": true,
+    "group": "94",
+    "palette": 1,
+    "tileValue": "94",
+    "terrain": ""
+  },
+  {
+    "tile": "豈",
+    "name": "FC直搬·宫殿瓦片CD_g3",
+    "path": "assets/tiles/fc/fcTile_CD_g3.png",
+    "blocked": true,
+    "group": "CD",
+    "palette": 3,
+    "tileValue": "CD",
+    "terrain": ""
+  },
+  {
+    "tile": "豉",
+    "name": "FC直搬·宫殿瓦片E4_g1",
+    "path": "assets/tiles/fc/fcTile_E4_g1.png",
+    "blocked": true,
+    "group": "E4",
+    "palette": 1,
+    "tileValue": "E4",
+    "terrain": ""
+  },
+  {
+    "tile": "豌",
+    "name": "FC直搬·宫殿瓦片A5_g3",
+    "path": "assets/tiles/fc/fcTile_A5_g3.png",
+    "blocked": true,
+    "group": "A5",
+    "palette": 3,
+    "tileValue": "A5",
+    "terrain": ""
+  },
+  {
+    "tile": "豢",
+    "name": "FC直搬·宫殿瓦片F4_g1",
+    "path": "assets/tiles/fc/fcTile_F4_g1.png",
+    "blocked": true,
+    "group": "F4",
+    "palette": 1,
+    "tileValue": "F4",
+    "terrain": ""
+  },
+  {
+    "tile": "豺",
+    "name": "FC直搬·宫殿瓦片F5_g1",
+    "path": "assets/tiles/fc/fcTile_F5_g1.png",
+    "blocked": true,
+    "group": "F5",
+    "palette": 1,
+    "tileValue": "F5",
+    "terrain": ""
+  },
+  {
+    "tile": "貂",
+    "name": "FC直搬·宫殿瓦片DB_g3",
+    "path": "assets/tiles/fc/fcTile_DB_g3.png",
+    "blocked": true,
+    "group": "DB",
+    "palette": 3,
+    "tileValue": "DB",
+    "terrain": ""
+  },
+  {
+    "tile": "貅",
+    "name": "FC直搬·宫殿瓦片DF_g1",
+    "path": "assets/tiles/fc/fcTile_DF_g1.png",
+    "blocked": true,
+    "group": "DF",
+    "palette": 1,
+    "tileValue": "DF",
+    "terrain": ""
+  },
+  {
+    "tile": "貉",
+    "name": "FC直搬·宫殿瓦片CC_g3",
+    "path": "assets/tiles/fc/fcTile_CC_g3.png",
+    "blocked": true,
+    "group": "CC",
+    "palette": 3,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "階",
+    "name": "FC直搬·宫殿瓦片97_g0",
+    "path": "assets/tiles/fc/fcTile_97_g0.png",
+    "blocked": false,
+    "group": "97",
+    "palette": 0,
+    "tileValue": "97",
+    "terrain": ""
+  },
+  {
+    "tile": "鰗",
+    "name": "FC直搬·宫殿瓦片83_g2",
+    "path": "assets/tiles/fc/fcTile_83_g2.png",
+    "blocked": true,
+    "group": "83",
+    "palette": 2,
+    "tileValue": "83",
+    "terrain": ""
+  },
+  {
+    "tile": "鰘",
+    "name": "FC直搬·宫殿瓦片84_g2",
+    "path": "assets/tiles/fc/fcTile_84_g2.png",
+    "blocked": true,
+    "group": "84",
+    "palette": 2,
+    "tileValue": "84",
+    "terrain": ""
+  },
+  {
+    "tile": "鰙",
+    "name": "FC直搬·宫殿瓦片85_g1",
+    "path": "assets/tiles/fc/fcTile_85_g1.png",
+    "blocked": true,
+    "group": "85",
+    "palette": 1,
+    "tileValue": "85",
+    "terrain": ""
+  },
+  {
+    "tile": "鰚",
+    "name": "FC直搬·宫殿瓦片87_g2",
+    "path": "assets/tiles/fc/fcTile_87_g2.png",
+    "blocked": true,
+    "group": "87",
+    "palette": 2,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "鰛",
+    "name": "FC直搬·宫殿瓦片87_g3",
+    "path": "assets/tiles/fc/fcTile_87_g3.png",
+    "blocked": true,
+    "group": "87",
+    "palette": 3,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "鰜",
+    "name": "FC直搬·宫殿瓦片88_g0",
+    "path": "assets/tiles/fc/fcTile_88_g0.png",
+    "blocked": true,
+    "group": "88",
+    "palette": 0,
+    "tileValue": "88",
+    "terrain": ""
+  },
+  {
+    "tile": "鰟",
+    "name": "FC直搬·宫殿瓦片8D_g3",
+    "path": "assets/tiles/fc/fcTile_8D_g3.png",
+    "blocked": true,
+    "group": "8D",
+    "palette": 3,
+    "tileValue": "8D",
+    "terrain": ""
+  },
+  {
+    "tile": "鰡",
+    "name": "FC直搬·宫殿瓦片8F_g3",
+    "path": "assets/tiles/fc/fcTile_8F_g3.png",
+    "blocked": true,
+    "group": "8F",
+    "palette": 3,
+    "tileValue": "8F",
+    "terrain": ""
+  },
+  {
+    "tile": "鰢",
+    "name": "FC直搬·宫殿瓦片91_g0",
+    "path": "assets/tiles/fc/fcTile_91_g0.png",
+    "blocked": true,
+    "group": "91",
+    "palette": 0,
+    "tileValue": "91",
+    "terrain": ""
+  },
+  {
+    "tile": "鰣",
+    "name": "FC直搬·宫殿瓦片93_g1",
+    "path": "assets/tiles/fc/fcTile_93_g1.png",
+    "blocked": true,
+    "group": "93",
+    "palette": 1,
+    "tileValue": "93",
+    "terrain": ""
+  },
+  {
+    "tile": "鰤",
+    "name": "FC直搬·宫殿瓦片95_g1",
+    "path": "assets/tiles/fc/fcTile_95_g1.png",
+    "blocked": true,
+    "group": "95",
+    "palette": 1,
+    "tileValue": "95",
+    "terrain": ""
+  },
+  {
+    "tile": "鰥",
+    "name": "FC直搬·宫殿瓦片96_g1",
+    "path": "assets/tiles/fc/fcTile_96_g1.png",
+    "blocked": true,
+    "group": "96",
+    "palette": 1,
+    "tileValue": "96",
+    "terrain": ""
+  },
+  {
+    "tile": "鰦",
+    "name": "FC直搬·宫殿瓦片98_g0",
+    "path": "assets/tiles/fc/fcTile_98_g0.png",
+    "blocked": true,
+    "group": "98",
+    "palette": 0,
+    "tileValue": "98",
+    "terrain": ""
+  },
+  {
+    "tile": "鰧",
+    "name": "FC直搬·宫殿瓦片99_g0",
+    "path": "assets/tiles/fc/fcTile_99_g0.png",
+    "blocked": true,
+    "group": "99",
+    "palette": 0,
+    "tileValue": "99",
+    "terrain": ""
+  },
+  {
+    "tile": "鰩",
+    "name": "FC直搬·宫殿瓦片9D_g3",
+    "path": "assets/tiles/fc/fcTile_9D_g3.png",
+    "blocked": true,
+    "group": "9D",
+    "palette": 3,
+    "tileValue": "9D",
+    "terrain": ""
+  },
+  {
+    "tile": "鰫",
+    "name": "FC直搬·宫殿瓦片9F_g3",
+    "path": "assets/tiles/fc/fcTile_9F_g3.png",
+    "blocked": true,
+    "group": "9F",
+    "palette": 3,
+    "tileValue": "9F",
+    "terrain": ""
+  },
+  {
+    "tile": "鰬",
+    "name": "FC直搬·宫殿瓦片A5_g2",
+    "path": "assets/tiles/fc/fcTile_A5_g2.png",
+    "blocked": true,
+    "group": "A5",
+    "palette": 2,
+    "tileValue": "A5",
+    "terrain": ""
+  },
+  {
+    "tile": "鰮",
+    "name": "FC直搬·宫殿瓦片B6_g0",
+    "path": "assets/tiles/fc/fcTile_B6_g0.png",
+    "blocked": true,
+    "group": "B6",
+    "palette": 0,
+    "tileValue": "B6",
+    "terrain": ""
+  },
+  {
+    "tile": "鰯",
+    "name": "FC直搬·宫殿瓦片B6_g1",
+    "path": "assets/tiles/fc/fcTile_B6_g1.png",
+    "blocked": true,
+    "group": "B6",
+    "palette": 1,
+    "tileValue": "B6",
+    "terrain": ""
+  },
+  {
+    "tile": "鰰",
+    "name": "FC直搬·宫殿瓦片B7_g3",
+    "path": "assets/tiles/fc/fcTile_B7_g3.png",
+    "blocked": true,
+    "group": "B7",
+    "palette": 3,
+    "tileValue": "B7",
+    "terrain": ""
+  },
+  {
+    "tile": "鰱",
+    "name": "FC直搬·宫殿瓦片C0_g2",
+    "path": "assets/tiles/fc/fcTile_C0_g2.png",
+    "blocked": true,
+    "group": "C0",
+    "palette": 2,
+    "tileValue": "C0",
+    "terrain": ""
+  },
+  {
+    "tile": "鰳",
+    "name": "FC直搬·宫殿瓦片C2_g2",
+    "path": "assets/tiles/fc/fcTile_C2_g2.png",
+    "blocked": true,
+    "group": "C2",
+    "palette": 2,
+    "tileValue": "C2",
+    "terrain": ""
+  },
+  {
+    "tile": "鰴",
+    "name": "FC直搬·宫殿瓦片C3_g2",
+    "path": "assets/tiles/fc/fcTile_C3_g2.png",
+    "blocked": true,
+    "group": "C3",
+    "palette": 2,
+    "tileValue": "C3",
+    "terrain": ""
+  },
+  {
+    "tile": "鰵",
+    "name": "FC直搬·宫殿瓦片C4_g2",
+    "path": "assets/tiles/fc/fcTile_C4_g2.png",
+    "blocked": true,
+    "group": "C4",
+    "palette": 2,
+    "tileValue": "C4",
+    "terrain": ""
+  },
+  {
+    "tile": "鰶",
+    "name": "FC直搬·宫殿瓦片C5_g2",
+    "path": "assets/tiles/fc/fcTile_C5_g2.png",
+    "blocked": true,
+    "group": "C5",
+    "palette": 2,
+    "tileValue": "C5",
+    "terrain": ""
+  },
+  {
+    "tile": "鰷",
+    "name": "FC直搬·宫殿瓦片CB_g2",
+    "path": "assets/tiles/fc/fcTile_CB_g2.png",
+    "blocked": true,
+    "group": "CB",
+    "palette": 2,
+    "tileValue": "CB",
+    "terrain": ""
+  },
+  {
+    "tile": "鰸",
+    "name": "FC直搬·宫殿瓦片CC_g2",
+    "path": "assets/tiles/fc/fcTile_CC_g2.png",
+    "blocked": true,
+    "group": "CC",
+    "palette": 2,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "鰹",
+    "name": "FC直搬·宫殿瓦片0A_g0",
+    "path": "assets/tiles/fc/fcTile_0A_g0.png",
+    "blocked": false,
+    "group": "0A",
+    "palette": 0,
+    "tileValue": "0A",
+    "terrain": ""
+  },
+  {
+    "tile": "鰺",
+    "name": "FC直搬·宫殿瓦片CF_g2",
+    "path": "assets/tiles/fc/fcTile_CF_g2.png",
+    "blocked": true,
+    "group": "CF",
+    "palette": 2,
+    "tileValue": "CF",
+    "terrain": ""
+  },
+  {
+    "tile": "鰻",
+    "name": "FC直搬·宫殿瓦片0A_g2",
+    "path": "assets/tiles/fc/fcTile_0A_g2.png",
+    "blocked": false,
+    "group": "0A",
+    "palette": 2,
+    "tileValue": "0A",
+    "terrain": ""
+  },
+  {
+    "tile": "鰼",
+    "name": "FC直搬·宫殿瓦片DB_g2",
+    "path": "assets/tiles/fc/fcTile_DB_g2.png",
+    "blocked": true,
+    "group": "DB",
+    "palette": 2,
+    "tileValue": "DB",
+    "terrain": ""
+  },
+  {
+    "tile": "鰾",
+    "name": "FC直搬·宫殿瓦片0A_g3",
+    "path": "assets/tiles/fc/fcTile_0A_g3.png",
+    "blocked": false,
+    "group": "0A",
+    "palette": 3,
+    "tileValue": "0A",
+    "terrain": ""
+  },
+  {
+    "tile": "鱀",
+    "name": "FC直搬·宫殿瓦片E5_g2",
+    "path": "assets/tiles/fc/fcTile_E5_g2.png",
+    "blocked": true,
+    "group": "E5",
+    "palette": 2,
+    "tileValue": "E5",
+    "terrain": ""
+  },
+  {
+    "tile": "鱁",
+    "name": "FC直搬·宫殿瓦片F4_g0",
+    "path": "assets/tiles/fc/fcTile_F4_g0.png",
+    "blocked": true,
+    "group": "F4",
+    "palette": 0,
+    "tileValue": "F4",
+    "terrain": ""
+  },
+  {
+    "tile": "鱃",
+    "name": "FC直搬·宫殿瓦片E4_g2",
+    "path": "assets/tiles/fc/fcTile_E4_g2.png",
+    "blocked": true,
+    "group": "E4",
+    "palette": 2,
+    "tileValue": "E4",
+    "terrain": ""
+  },
+  {
+    "tile": "鱄",
+    "name": "FC直搬·宫殿瓦片C1_g2",
+    "path": "assets/tiles/fc/fcTile_C1_g2.png",
+    "blocked": true,
+    "group": "C1",
+    "palette": 2,
+    "tileValue": "C1",
+    "terrain": ""
+  },
+  {
+    "tile": "鱅",
+    "name": "FC直搬·宫殿瓦片CE_g1",
+    "path": "assets/tiles/fc/fcTile_CE_g1.png",
+    "blocked": true,
+    "group": "CE",
+    "palette": 1,
+    "tileValue": "CE",
+    "terrain": ""
+  },
+  {
+    "tile": "鱆",
+    "name": "FC直搬·宫殿瓦片DB_g1",
+    "path": "assets/tiles/fc/fcTile_DB_g1.png",
+    "blocked": true,
+    "group": "DB",
+    "palette": 1,
+    "tileValue": "DB",
+    "terrain": ""
+  },
+  {
+    "tile": "厹",
+    "name": "FC直搬·色组g0补全·瓦片89",
+    "path": "assets/tiles/fc/fcTile_89_g0.png",
+    "blocked": false,
+    "group": "89",
+    "palette": 0,
+    "tileValue": "89",
+    "terrain": ""
+  },
+  {
+    "tile": "尢",
+    "name": "FC直搬·色组g0补全·瓦片A6",
+    "path": "assets/tiles/fc/fcTile_A6_g0.png",
+    "blocked": false,
+    "group": "A6",
+    "palette": 0,
+    "tileValue": "A6",
+    "terrain": ""
+  },
+  {
+    "tile": "彑",
+    "name": "FC直搬·色组g0补全·瓦片DC",
+    "path": "assets/tiles/fc/fcTile_DC_g0.png",
+    "blocked": false,
+    "group": "DC",
+    "palette": 0,
+    "tileValue": "DC",
+    "terrain": ""
+  },
+  {
+    "tile": "忄",
+    "name": "FC直搬·色组g0补全·瓦片E5",
+    "path": "assets/tiles/fc/fcTile_E5_g0.png",
+    "blocked": false,
+    "group": "E5",
+    "palette": 0,
+    "tileValue": "E5",
+    "terrain": ""
+  },
+  {
+    "tile": "扌",
+    "name": "FC直搬·色组g0补全·瓦片F5",
+    "path": "assets/tiles/fc/fcTile_F5_g0.png",
+    "blocked": false,
+    "group": "F5",
+    "palette": 0,
+    "tileValue": "F5",
+    "terrain": ""
+  },
+  {
+    "tile": "㐀",
+    "name": "ROM直搬·宫殿瓦片CD(色组g2)",
+    "path": "assets/tiles/fc/fcTile_CD_g2.png",
+    "blocked": false,
+    "group": "CD",
+    "palette": 2,
+    "tileValue": "CD",
+    "terrain": ""
+  },
+  {
+    "tile": "㐁",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g1)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_CC_g1.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "㐂",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CD(色组g1)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_CD_g1.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "CD",
+    "terrain": ""
+  },
+  {
+    "tile": "㐃",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片87(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_87_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "㐄",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片88(色组g2)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_88_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "88",
+    "terrain": ""
+  },
+  {
+    "tile": "㐅",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片98(色组g2)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_98_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "98",
+    "terrain": ""
+  },
+  {
+    "tile": "㐆",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片99(色组g2)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_99_g2.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 2,
+    "tileValue": "99",
+    "terrain": ""
+  },
+  {
+    "tile": "㐇",
+    "name": "FC直搬·土路·瓦片CB(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_CB_g0.png",
+    "blocked": false,
+    "group": "CB",
+    "palette": 0,
+    "tileValue": "CB",
+    "terrain": ""
+  },
+  {
+    "tile": "㐈",
+    "name": "FC直搬·宫殿瓦片A2_g1·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_A2_g1.png",
+    "blocked": false,
+    "group": "A2",
+    "palette": 1,
+    "tileValue": "A2",
+    "terrain": ""
+  },
+  {
+    "tile": "㐉",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B0(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_B0_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐊",
+    "name": "FC直搬·宫殿瓦片B0_g1·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_B0_g1.png",
+    "blocked": false,
+    "group": "B0",
+    "palette": 1,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐋",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A0(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_A0_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐌",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片A2(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_A2_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "A2",
+    "terrain": ""
+  },
+  {
+    "tile": "㐍",
+    "name": "FC直搬·红毯甬道/织金毯·瓦片B2(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_B2_g0.png",
+    "group": "K",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "B2",
+    "terrain": ""
+  },
+  {
+    "tile": "㐎",
+    "name": "FC直搬·汉白玉大理石地坪·瓦片CC(色组g0)·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_CC_g0.png",
+    "group": "P",
+    "blocked": false,
+    "palette": 0,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "㐏",
+    "name": "FC直搬·宫殿瓦片CB_g2·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_CB_g2.png",
+    "blocked": false,
+    "group": "CB",
+    "palette": 2,
+    "tileValue": "CB",
+    "terrain": ""
+  },
+  {
+    "tile": "㐐",
+    "name": "FC直搬·宫殿瓦片CD_g3·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_CD_g3.png",
+    "blocked": false,
+    "group": "CD",
+    "palette": 3,
+    "tileValue": "CD",
+    "terrain": ""
+  },
+  {
+    "tile": "㐑",
+    "name": "FC直搬·宫殿瓦片87_g3·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_87_g3.png",
+    "blocked": false,
+    "group": "87",
+    "palette": 3,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "㐒",
+    "name": "FC直搬·宫殿瓦片CC_g3·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_CC_g3.png",
+    "blocked": false,
+    "group": "CC",
+    "palette": 3,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "㐓",
+    "name": "FC直搬·色组g0补全·瓦片DC·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_DC_g0.png",
+    "blocked": true,
+    "group": "DC",
+    "palette": 0,
+    "tileValue": "DC",
+    "terrain": ""
+  },
+  {
+    "tile": "㐔",
+    "name": "ROM直搬·宫殿瓦片85(色组g2)",
+    "path": "assets/tiles/fc/fcTile_85_g2.png",
+    "blocked": true,
+    "group": "85",
+    "palette": 2,
+    "tileValue": "85",
+    "terrain": ""
+  },
+  {
+    "tile": "㐕",
+    "name": "ROM直搬·宫殿瓦片86(色组g1)",
+    "path": "assets/tiles/fc/fcTile_86_g1.png",
+    "blocked": true,
+    "group": "86",
+    "palette": 1,
+    "tileValue": "86",
+    "terrain": ""
+  },
+  {
+    "tile": "㐖",
+    "name": "ROM直搬·宫殿瓦片87(色组g1)",
+    "path": "assets/tiles/fc/fcTile_87_g1.png",
+    "group": "87",
+    "blocked": true,
+    "palette": 1,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "㐗",
+    "name": "ROM直搬·宫殿瓦片B1(色组g1)",
+    "path": "assets/tiles/fc/fcTile_B1_g1.png",
+    "group": "B1",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "B1",
+    "terrain": ""
+  },
+  {
+    "tile": "㐘",
+    "name": "FC直搬·宫殿瓦片A0_g3·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_A0_g3.png",
+    "blocked": false,
+    "group": "A0",
+    "palette": 3,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐙",
+    "name": "FC直搬·宫殿瓦片B0_g3·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_B0_g3.png",
+    "blocked": false,
+    "group": "B0",
+    "palette": 3,
+    "tileValue": "B0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐚",
+    "name": "ROM直搬·宫殿瓦片87(色组g1)·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_87_g1.png",
+    "group": "87",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "87",
+    "terrain": ""
+  },
+  {
+    "tile": "㐛",
+    "name": "ROM直搬·宫殿瓦片93(色组g2)",
+    "path": "assets/tiles/fc/fcTile_93_g2.png",
+    "blocked": true,
+    "group": "93",
+    "palette": 2,
+    "tileValue": "93",
+    "terrain": ""
+  },
+  {
+    "tile": "㐜",
+    "name": "ROM直搬·宫殿瓦片94(色组g2)",
+    "path": "assets/tiles/fc/fcTile_94_g2.png",
+    "blocked": true,
+    "group": "94",
+    "palette": 2,
+    "tileValue": "94",
+    "terrain": ""
+  },
+  {
+    "tile": "㐝",
+    "name": "ROM直搬·宫殿瓦片A1(色组g1)",
+    "path": "assets/tiles/fc/fcTile_A1_g1.png",
+    "group": "A1",
+    "blocked": false,
+    "palette": 1,
+    "tileValue": "A1",
+    "terrain": ""
+  },
+  {
+    "tile": "㐞",
+    "name": "ROM直搬·宫殿瓦片A1(色组g3)",
+    "path": "assets/tiles/fc/fcTile_A1_g3.png",
+    "group": "A1",
+    "blocked": false,
+    "palette": 3,
+    "tileValue": "A1",
+    "terrain": ""
+  },
+  {
+    "tile": "㐟",
+    "name": "ROM直搬·宫殿瓦片B1(色组g3)",
+    "path": "assets/tiles/fc/fcTile_B1_g3.png",
+    "group": "B1",
+    "blocked": false,
+    "palette": 3,
+    "tileValue": "B1",
+    "terrain": ""
+  },
+  {
+    "tile": "㐠",
+    "name": "ROM直搬·宫殿瓦片D0(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D0_g2.png",
+    "blocked": true,
+    "group": "D0",
+    "palette": 2,
+    "tileValue": "D0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐡",
+    "name": "ROM直搬·宫殿瓦片D1(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D1_g2.png",
+    "blocked": true,
+    "group": "D1",
+    "palette": 2,
+    "tileValue": "D1",
+    "terrain": ""
+  },
+  {
+    "tile": "㐢",
+    "name": "ROM直搬·宫殿瓦片D2(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D2_g2.png",
+    "blocked": true,
+    "group": "D2",
+    "palette": 2,
+    "tileValue": "D2",
+    "terrain": ""
+  },
+  {
+    "tile": "㐣",
+    "name": "ROM直搬·宫殿瓦片D3(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D3_g2.png",
+    "blocked": true,
+    "group": "D3",
+    "palette": 2,
+    "tileValue": "D3",
+    "terrain": ""
+  },
+  {
+    "tile": "㐤",
+    "name": "ROM直搬·宫殿瓦片E5(色组g1)",
+    "path": "assets/tiles/fc/fcTile_E5_g1.png",
+    "blocked": true,
+    "group": "E5",
+    "palette": 1,
+    "tileValue": "E5",
+    "terrain": ""
+  },
+  {
+    "tile": "㐥",
+    "name": "FC直搬·色组g0补全·瓦片A6·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_A6_g0.png",
+    "blocked": true,
+    "group": "A6",
+    "palette": 0,
+    "tileValue": "A6",
+    "terrain": ""
+  },
+  {
+    "tile": "㐦",
+    "name": "FC直搬·宫殿瓦片CC_g2·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_CC_g2.png",
+    "blocked": false,
+    "group": "CC",
+    "palette": 2,
+    "tileValue": "CC",
+    "terrain": ""
+  },
+  {
+    "tile": "㐧",
+    "name": "FC直搬·色组g0补全·瓦片E5·通行别名(blocked=阻断)",
+    "path": "assets/tiles/fc/fcTile_E5_g0.png",
+    "blocked": true,
+    "group": "E5",
+    "palette": 0,
+    "tileValue": "E5",
+    "terrain": ""
+  },
+  {
+    "tile": "㐨",
+    "name": "FC直搬·宫殿瓦片A0_g1·通行别名(blocked=通行)",
+    "path": "assets/tiles/fc/fcTile_A0_g1.png",
+    "blocked": false,
+    "group": "A0",
+    "palette": 1,
+    "tileValue": "A0",
+    "terrain": ""
+  },
+  {
+    "tile": "㐩",
+    "name": "ROM直搬·宫殿瓦片D4(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D4_g2.png",
+    "blocked": true,
+    "group": "D4",
+    "palette": 2,
+    "tileValue": "D4",
+    "terrain": ""
+  },
+  {
+    "tile": "㐪",
+    "name": "ROM直搬·宫殿瓦片D5(色组g2)",
+    "path": "assets/tiles/fc/fcTile_D5_g2.png",
+    "blocked": true,
+    "group": "D5",
+    "palette": 2,
+    "tileValue": "D5",
+    "terrain": ""
+  },
+  {
+    "tile": "㐫",
+    "name": "ROM直搬·宫殿瓦片8C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_8C_g3.png",
+    "blocked": true,
+    "group": "8C",
+    "palette": 3,
+    "tileValue": "8C",
+    "terrain": ""
+  },
+  {
+    "tile": "㐬",
+    "name": "ROM直搬·宫殿瓦片9C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_9C_g3.png",
+    "blocked": true,
+    "group": "9C",
+    "palette": 3,
+    "tileValue": "9C",
+    "terrain": ""
+  },
+  {
+    "tile": "㐭",
+    "name": "ROM直搬·宫殿瓦片8E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_8E_g3.png",
+    "blocked": true,
+    "group": "8E",
+    "palette": 3,
+    "tileValue": "8E",
+    "terrain": ""
+  },
+  {
+    "tile": "㐮",
+    "name": "ROM直搬·宫殿瓦片9E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_9E_g3.png",
+    "blocked": true,
+    "group": "9E",
+    "palette": 3,
+    "tileValue": "9E",
+    "terrain": ""
+  },
+  {
+    "tile": "㐯",
+    "name": "FC直搬·瓦片80(色组g1)",
+    "path": "assets/tiles/fc/fcTile_80_g1.png",
+    "blocked": false,
+    "group": "80",
+    "palette": 1,
+    "tileValue": "80",
+    "terrain": ""
+  },
+  {
+    "tile": "㐰",
+    "name": "FC直搬·瓦片0D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_0D_g3.png",
+    "blocked": false,
+    "group": "0D",
+    "palette": 3,
+    "tileValue": "0D",
+    "terrain": ""
+  },
+  {
+    "tile": "㐱",
+    "name": "FC直搬·瓦片0D(色组g0)",
+    "path": "assets/tiles/fc/fcTile_0D_g0.png",
+    "blocked": false,
+    "group": "0D",
+    "palette": 0,
+    "tileValue": "0D",
+    "terrain": ""
+  },
+  {
+    "tile": "㐲",
+    "name": "FC直搬·瓦片7D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_7D_g3.png",
+    "blocked": false,
+    "group": "7D",
+    "palette": 3,
+    "tileValue": "7D",
+    "terrain": ""
+  },
+  {
+    "tile": "㐳",
+    "name": "FC直搬·瓦片90(色组g1)",
+    "path": "assets/tiles/fc/fcTile_90_g1.png",
+    "blocked": false,
+    "group": "90",
+    "palette": 1,
+    "tileValue": "90",
+    "terrain": ""
+  },
+  {
+    "tile": "㐴",
+    "name": "FC直搬·瓦片7D(色组g0)",
+    "path": "assets/tiles/fc/fcTile_7D_g0.png",
+    "blocked": false,
+    "group": "7D",
+    "palette": 0,
+    "tileValue": "7D",
+    "terrain": ""
+  },
+  {
+    "tile": "㐵",
+    "name": "FC直搬·瓦片78(色组g3)",
+    "path": "assets/tiles/fc/fcTile_78_g3.png",
+    "blocked": false,
+    "group": "78",
+    "palette": 3,
+    "tileValue": "78",
+    "terrain": ""
+  },
+  {
+    "tile": "㐶",
+    "name": "FC直搬·瓦片79(色组g3)",
+    "path": "assets/tiles/fc/fcTile_79_g3.png",
+    "blocked": false,
+    "group": "79",
+    "palette": 3,
+    "tileValue": "79",
+    "terrain": ""
+  },
+  {
+    "tile": "㐷",
+    "name": "FC直搬·瓦片0B(色组g0)",
+    "path": "assets/tiles/fc/fcTile_0B_g0.png",
+    "blocked": false,
+    "group": "0B",
+    "palette": 0,
+    "tileValue": "0B",
+    "terrain": ""
+  },
+  {
+    "tile": "㐸",
+    "name": "FC直搬·瓦片7A(色组g0)",
+    "path": "assets/tiles/fc/fcTile_7A_g0.png",
+    "blocked": false,
+    "group": "7A",
+    "palette": 0,
+    "tileValue": "7A",
+    "terrain": ""
+  },
+  {
+    "tile": "㐹",
+    "name": "FC直搬·瓦片88(色组g1)",
+    "path": "assets/tiles/fc/fcTile_88_g1.png",
+    "blocked": false,
+    "group": "88",
+    "palette": 1,
+    "tileValue": "88",
+    "terrain": ""
+  },
+  {
+    "tile": "㐺",
+    "name": "FC直搬·瓦片89(色组g1)",
+    "path": "assets/tiles/fc/fcTile_89_g1.png",
+    "blocked": false,
+    "group": "89",
+    "palette": 1,
+    "tileValue": "89",
+    "terrain": ""
+  },
+  {
+    "tile": "㐻",
+    "name": "FC直搬·瓦片98(色组g1)",
+    "path": "assets/tiles/fc/fcTile_98_g1.png",
+    "blocked": false,
+    "group": "98",
+    "palette": 1,
+    "tileValue": "98",
+    "terrain": ""
+  },
+  {
+    "tile": "㐼",
+    "name": "FC直搬·瓦片99(色组g1)",
+    "path": "assets/tiles/fc/fcTile_99_g1.png",
+    "blocked": false,
+    "group": "99",
+    "palette": 1,
+    "tileValue": "99",
+    "terrain": ""
+  },
+  {
+    "tile": "㐽",
+    "name": "FC直搬·瓦片40(色组g3)",
+    "path": "assets/tiles/fc/fcTile_40_g3.png",
+    "blocked": false,
+    "group": "40",
+    "palette": 3,
+    "tileValue": "40",
+    "terrain": ""
+  },
+  {
+    "tile": "㐾",
+    "name": "FC直搬·瓦片42(色组g3)",
+    "path": "assets/tiles/fc/fcTile_42_g3.png",
+    "blocked": false,
+    "group": "42",
+    "palette": 3,
+    "tileValue": "42",
+    "terrain": ""
+  },
+  {
+    "tile": "㐿",
+    "name": "FC直搬·瓦片44(色组g3)",
+    "path": "assets/tiles/fc/fcTile_44_g3.png",
+    "blocked": false,
+    "group": "44",
+    "palette": 3,
+    "tileValue": "44",
+    "terrain": ""
+  },
+  {
+    "tile": "㑀",
+    "name": "FC直搬·瓦片46(色组g3)",
+    "path": "assets/tiles/fc/fcTile_46_g3.png",
+    "blocked": false,
+    "group": "46",
+    "palette": 3,
+    "tileValue": "46",
+    "terrain": ""
+  },
+  {
+    "tile": "㑁",
+    "name": "FC直搬·瓦片48(色组g3)",
+    "path": "assets/tiles/fc/fcTile_48_g3.png",
+    "blocked": false,
+    "group": "48",
+    "palette": 3,
+    "tileValue": "48",
+    "terrain": ""
+  },
+  {
+    "tile": "㑂",
+    "name": "FC直搬·瓦片4A(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4A_g3.png",
+    "blocked": false,
+    "group": "4A",
+    "palette": 3,
+    "tileValue": "4A",
+    "terrain": ""
+  },
+  {
+    "tile": "㑃",
+    "name": "FC直搬·瓦片4C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4C_g3.png",
+    "blocked": false,
+    "group": "4C",
+    "palette": 3,
+    "tileValue": "4C",
+    "terrain": ""
+  },
+  {
+    "tile": "㑄",
+    "name": "FC直搬·瓦片4E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4E_g3.png",
+    "blocked": false,
+    "group": "4E",
+    "palette": 3,
+    "tileValue": "4E",
+    "terrain": ""
+  },
+  {
+    "tile": "㑅",
+    "name": "FC直搬·瓦片20(色组g3)",
+    "path": "assets/tiles/fc/fcTile_20_g3.png",
+    "blocked": false,
+    "group": "20",
+    "palette": 3,
+    "tileValue": "20",
+    "terrain": ""
+  },
+  {
+    "tile": "㑆",
+    "name": "FC直搬·瓦片22(色组g3)",
+    "path": "assets/tiles/fc/fcTile_22_g3.png",
+    "blocked": false,
+    "group": "22",
+    "palette": 3,
+    "tileValue": "22",
+    "terrain": ""
+  },
+  {
+    "tile": "㑇",
+    "name": "FC直搬·瓦片41(色组g3)",
+    "path": "assets/tiles/fc/fcTile_41_g3.png",
+    "blocked": false,
+    "group": "41",
+    "palette": 3,
+    "tileValue": "41",
+    "terrain": ""
+  },
+  {
+    "tile": "㑈",
+    "name": "FC直搬·瓦片43(色组g3)",
+    "path": "assets/tiles/fc/fcTile_43_g3.png",
+    "blocked": false,
+    "group": "43",
+    "palette": 3,
+    "tileValue": "43",
+    "terrain": ""
+  },
+  {
+    "tile": "㑉",
+    "name": "FC直搬·瓦片45(色组g3)",
+    "path": "assets/tiles/fc/fcTile_45_g3.png",
+    "blocked": false,
+    "group": "45",
+    "palette": 3,
+    "tileValue": "45",
+    "terrain": ""
+  },
+  {
+    "tile": "㑊",
+    "name": "FC直搬·瓦片47(色组g3)",
+    "path": "assets/tiles/fc/fcTile_47_g3.png",
+    "blocked": false,
+    "group": "47",
+    "palette": 3,
+    "tileValue": "47",
+    "terrain": ""
+  },
+  {
+    "tile": "㑋",
+    "name": "FC直搬·瓦片0E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_0E_g3.png",
+    "blocked": false,
+    "group": "0E",
+    "palette": 3,
+    "tileValue": "0E",
+    "terrain": ""
+  },
+  {
+    "tile": "㑌",
+    "name": "FC直搬·瓦片49(色组g3)",
+    "path": "assets/tiles/fc/fcTile_49_g3.png",
+    "blocked": false,
+    "group": "49",
+    "palette": 3,
+    "tileValue": "49",
+    "terrain": ""
+  },
+  {
+    "tile": "㑍",
+    "name": "FC直搬·瓦片4B(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4B_g3.png",
+    "blocked": false,
+    "group": "4B",
+    "palette": 3,
+    "tileValue": "4B",
+    "terrain": ""
+  },
+  {
+    "tile": "㑎",
+    "name": "FC直搬·瓦片4D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4D_g3.png",
+    "blocked": false,
+    "group": "4D",
+    "palette": 3,
+    "tileValue": "4D",
+    "terrain": ""
+  },
+  {
+    "tile": "㑏",
+    "name": "FC直搬·瓦片4F(色组g3)",
+    "path": "assets/tiles/fc/fcTile_4F_g3.png",
+    "blocked": false,
+    "group": "4F",
+    "palette": 3,
+    "tileValue": "4F",
+    "terrain": ""
+  },
+  {
+    "tile": "㑐",
+    "name": "FC直搬·瓦片21(色组g3)",
+    "path": "assets/tiles/fc/fcTile_21_g3.png",
+    "blocked": false,
+    "group": "21",
+    "palette": 3,
+    "tileValue": "21",
+    "terrain": ""
+  },
+  {
+    "tile": "㑑",
+    "name": "FC直搬·瓦片23(色组g3)",
+    "path": "assets/tiles/fc/fcTile_23_g3.png",
+    "blocked": false,
+    "group": "23",
+    "palette": 3,
+    "tileValue": "23",
+    "terrain": ""
+  },
+  {
+    "tile": "㑒",
+    "name": "FC直搬·瓦片50(色组g3)",
+    "path": "assets/tiles/fc/fcTile_50_g3.png",
+    "blocked": false,
+    "group": "50",
+    "palette": 3,
+    "tileValue": "50",
+    "terrain": ""
+  },
+  {
+    "tile": "㑓",
+    "name": "FC直搬·瓦片52(色组g3)",
+    "path": "assets/tiles/fc/fcTile_52_g3.png",
+    "blocked": false,
+    "group": "52",
+    "palette": 3,
+    "tileValue": "52",
+    "terrain": ""
+  },
+  {
+    "tile": "㑔",
+    "name": "FC直搬·瓦片54(色组g3)",
+    "path": "assets/tiles/fc/fcTile_54_g3.png",
+    "blocked": false,
+    "group": "54",
+    "palette": 3,
+    "tileValue": "54",
+    "terrain": ""
+  },
+  {
+    "tile": "㑕",
+    "name": "FC直搬·瓦片56(色组g3)",
+    "path": "assets/tiles/fc/fcTile_56_g3.png",
+    "blocked": false,
+    "group": "56",
+    "palette": 3,
+    "tileValue": "56",
+    "terrain": ""
+  },
+  {
+    "tile": "㑖",
+    "name": "FC直搬·瓦片58(色组g3)",
+    "path": "assets/tiles/fc/fcTile_58_g3.png",
+    "blocked": false,
+    "group": "58",
+    "palette": 3,
+    "tileValue": "58",
+    "terrain": ""
+  },
+  {
+    "tile": "㑗",
+    "name": "FC直搬·瓦片5A(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5A_g3.png",
+    "blocked": false,
+    "group": "5A",
+    "palette": 3,
+    "tileValue": "5A",
+    "terrain": ""
+  },
+  {
+    "tile": "㑘",
+    "name": "FC直搬·瓦片5C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5C_g3.png",
+    "blocked": false,
+    "group": "5C",
+    "palette": 3,
+    "tileValue": "5C",
+    "terrain": ""
+  },
+  {
+    "tile": "㑙",
+    "name": "FC直搬·瓦片5E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5E_g3.png",
+    "blocked": false,
+    "group": "5E",
+    "palette": 3,
+    "tileValue": "5E",
+    "terrain": ""
+  },
+  {
+    "tile": "㑚",
+    "name": "FC直搬·瓦片60(色组g3)",
+    "path": "assets/tiles/fc/fcTile_60_g3.png",
+    "blocked": false,
+    "group": "60",
+    "palette": 3,
+    "tileValue": "60",
+    "terrain": ""
+  },
+  {
+    "tile": "㑛",
+    "name": "FC直搬·瓦片62(色组g3)",
+    "path": "assets/tiles/fc/fcTile_62_g3.png",
+    "blocked": false,
+    "group": "62",
+    "palette": 3,
+    "tileValue": "62",
+    "terrain": ""
+  },
+  {
+    "tile": "㑜",
+    "name": "FC直搬·瓦片64(色组g3)",
+    "path": "assets/tiles/fc/fcTile_64_g3.png",
+    "blocked": false,
+    "group": "64",
+    "palette": 3,
+    "tileValue": "64",
+    "terrain": ""
+  },
+  {
+    "tile": "㑝",
+    "name": "FC直搬·瓦片66(色组g3)",
+    "path": "assets/tiles/fc/fcTile_66_g3.png",
+    "blocked": false,
+    "group": "66",
+    "palette": 3,
+    "tileValue": "66",
+    "terrain": ""
+  },
+  {
+    "tile": "㑞",
+    "name": "FC直搬·瓦片68(色组g3)",
+    "path": "assets/tiles/fc/fcTile_68_g3.png",
+    "blocked": false,
+    "group": "68",
+    "palette": 3,
+    "tileValue": "68",
+    "terrain": ""
+  },
+  {
+    "tile": "㑟",
+    "name": "FC直搬·瓦片6A(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6A_g3.png",
+    "blocked": false,
+    "group": "6A",
+    "palette": 3,
+    "tileValue": "6A",
+    "terrain": ""
+  },
+  {
+    "tile": "㑠",
+    "name": "FC直搬·瓦片24(色组g3)",
+    "path": "assets/tiles/fc/fcTile_24_g3.png",
+    "blocked": false,
+    "group": "24",
+    "palette": 3,
+    "tileValue": "24",
+    "terrain": ""
+  },
+  {
+    "tile": "㑡",
+    "name": "FC直搬·瓦片26(色组g3)",
+    "path": "assets/tiles/fc/fcTile_26_g3.png",
+    "blocked": false,
+    "group": "26",
+    "palette": 3,
+    "tileValue": "26",
+    "terrain": ""
+  },
+  {
+    "tile": "㑢",
+    "name": "FC直搬·瓦片51(色组g3)",
+    "path": "assets/tiles/fc/fcTile_51_g3.png",
+    "blocked": false,
+    "group": "51",
+    "palette": 3,
+    "tileValue": "51",
+    "terrain": ""
+  },
+  {
+    "tile": "㑣",
+    "name": "FC直搬·瓦片53(色组g3)",
+    "path": "assets/tiles/fc/fcTile_53_g3.png",
+    "blocked": false,
+    "group": "53",
+    "palette": 3,
+    "tileValue": "53",
+    "terrain": ""
+  },
+  {
+    "tile": "㑤",
+    "name": "FC直搬·瓦片55(色组g3)",
+    "path": "assets/tiles/fc/fcTile_55_g3.png",
+    "blocked": false,
+    "group": "55",
+    "palette": 3,
+    "tileValue": "55",
+    "terrain": ""
+  },
+  {
+    "tile": "㑥",
+    "name": "FC直搬·瓦片57(色组g3)",
+    "path": "assets/tiles/fc/fcTile_57_g3.png",
+    "blocked": false,
+    "group": "57",
+    "palette": 3,
+    "tileValue": "57",
+    "terrain": ""
+  },
+  {
+    "tile": "㑦",
+    "name": "FC直搬·瓦片59(色组g3)",
+    "path": "assets/tiles/fc/fcTile_59_g3.png",
+    "blocked": false,
+    "group": "59",
+    "palette": 3,
+    "tileValue": "59",
+    "terrain": ""
+  },
+  {
+    "tile": "㑧",
+    "name": "FC直搬·瓦片5B(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5B_g3.png",
+    "blocked": false,
+    "group": "5B",
+    "palette": 3,
+    "tileValue": "5B",
+    "terrain": ""
+  },
+  {
+    "tile": "㑨",
+    "name": "FC直搬·瓦片5D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5D_g3.png",
+    "blocked": false,
+    "group": "5D",
+    "palette": 3,
+    "tileValue": "5D",
+    "terrain": ""
+  },
+  {
+    "tile": "㑩",
+    "name": "FC直搬·瓦片5F(色组g3)",
+    "path": "assets/tiles/fc/fcTile_5F_g3.png",
+    "blocked": false,
+    "group": "5F",
+    "palette": 3,
+    "tileValue": "5F",
+    "terrain": ""
+  },
+  {
+    "tile": "㑪",
+    "name": "FC直搬·瓦片61(色组g3)",
+    "path": "assets/tiles/fc/fcTile_61_g3.png",
+    "blocked": false,
+    "group": "61",
+    "palette": 3,
+    "tileValue": "61",
+    "terrain": ""
+  },
+  {
+    "tile": "㑫",
+    "name": "FC直搬·瓦片63(色组g3)",
+    "path": "assets/tiles/fc/fcTile_63_g3.png",
+    "blocked": false,
+    "group": "63",
+    "palette": 3,
+    "tileValue": "63",
+    "terrain": ""
+  },
+  {
+    "tile": "㑬",
+    "name": "FC直搬·瓦片65(色组g3)",
+    "path": "assets/tiles/fc/fcTile_65_g3.png",
+    "blocked": false,
+    "group": "65",
+    "palette": 3,
+    "tileValue": "65",
+    "terrain": ""
+  },
+  {
+    "tile": "㑭",
+    "name": "FC直搬·瓦片67(色组g3)",
+    "path": "assets/tiles/fc/fcTile_67_g3.png",
+    "blocked": false,
+    "group": "67",
+    "palette": 3,
+    "tileValue": "67",
+    "terrain": ""
+  },
+  {
+    "tile": "㑮",
+    "name": "FC直搬·瓦片69(色组g3)",
+    "path": "assets/tiles/fc/fcTile_69_g3.png",
+    "blocked": false,
+    "group": "69",
+    "palette": 3,
+    "tileValue": "69",
+    "terrain": ""
+  },
+  {
+    "tile": "㑯",
+    "name": "FC直搬·瓦片6B(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6B_g3.png",
+    "blocked": false,
+    "group": "6B",
+    "palette": 3,
+    "tileValue": "6B",
+    "terrain": ""
+  },
+  {
+    "tile": "㑰",
+    "name": "FC直搬·瓦片25(色组g0)",
+    "path": "assets/tiles/fc/fcTile_25_g0.png",
+    "blocked": false,
+    "group": "25",
+    "palette": 0,
+    "tileValue": "25",
+    "terrain": ""
+  },
+  {
+    "tile": "㑱",
+    "name": "FC直搬·瓦片27(色组g0)",
+    "path": "assets/tiles/fc/fcTile_27_g0.png",
+    "blocked": false,
+    "group": "27",
+    "palette": 0,
+    "tileValue": "27",
+    "terrain": ""
+  },
+  {
+    "tile": "㑲",
+    "name": "FC直搬·瓦片6C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6C_g3.png",
+    "blocked": false,
+    "group": "6C",
+    "palette": 3,
+    "tileValue": "6C",
+    "terrain": ""
+  },
+  {
+    "tile": "㑳",
+    "name": "FC直搬·瓦片6E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6E_g3.png",
+    "blocked": false,
+    "group": "6E",
+    "palette": 3,
+    "tileValue": "6E",
+    "terrain": ""
+  },
+  {
+    "tile": "㑴",
+    "name": "FC直搬·瓦片70(色组g3)",
+    "path": "assets/tiles/fc/fcTile_70_g3.png",
+    "blocked": false,
+    "group": "70",
+    "palette": 3,
+    "tileValue": "70",
+    "terrain": ""
+  },
+  {
+    "tile": "㑵",
+    "name": "FC直搬·瓦片72(色组g3)",
+    "path": "assets/tiles/fc/fcTile_72_g3.png",
+    "blocked": false,
+    "group": "72",
+    "palette": 3,
+    "tileValue": "72",
+    "terrain": ""
+  },
+  {
+    "tile": "㑶",
+    "name": "FC直搬·瓦片10(色组g3)",
+    "path": "assets/tiles/fc/fcTile_10_g3.png",
+    "blocked": false,
+    "group": "10",
+    "palette": 3,
+    "tileValue": "10",
+    "terrain": ""
+  },
+  {
+    "tile": "㑷",
+    "name": "FC直搬·瓦片12(色组g3)",
+    "path": "assets/tiles/fc/fcTile_12_g3.png",
+    "blocked": false,
+    "group": "12",
+    "palette": 3,
+    "tileValue": "12",
+    "terrain": ""
+  },
+  {
+    "tile": "㑸",
+    "name": "FC直搬·瓦片14(色组g3)",
+    "path": "assets/tiles/fc/fcTile_14_g3.png",
+    "blocked": false,
+    "group": "14",
+    "palette": 3,
+    "tileValue": "14",
+    "terrain": ""
+  },
+  {
+    "tile": "㑹",
+    "name": "FC直搬·瓦片16(色组g3)",
+    "path": "assets/tiles/fc/fcTile_16_g3.png",
+    "blocked": false,
+    "group": "16",
+    "palette": 3,
+    "tileValue": "16",
+    "terrain": ""
+  },
+  {
+    "tile": "㑺",
+    "name": "FC直搬·瓦片18(色组g3)",
+    "path": "assets/tiles/fc/fcTile_18_g3.png",
+    "blocked": false,
+    "group": "18",
+    "palette": 3,
+    "tileValue": "18",
+    "terrain": ""
+  },
+  {
+    "tile": "㑻",
+    "name": "FC直搬·瓦片1A(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1A_g3.png",
+    "blocked": false,
+    "group": "1A",
+    "palette": 3,
+    "tileValue": "1A",
+    "terrain": ""
+  },
+  {
+    "tile": "㑼",
+    "name": "FC直搬·瓦片1C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1C_g3.png",
+    "blocked": false,
+    "group": "1C",
+    "palette": 3,
+    "tileValue": "1C",
+    "terrain": ""
+  },
+  {
+    "tile": "㑽",
+    "name": "FC直搬·瓦片1E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1E_g3.png",
+    "blocked": false,
+    "group": "1E",
+    "palette": 3,
+    "tileValue": "1E",
+    "terrain": ""
+  },
+  {
+    "tile": "㑾",
+    "name": "FC直搬·瓦片6D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6D_g3.png",
+    "blocked": false,
+    "group": "6D",
+    "palette": 3,
+    "tileValue": "6D",
+    "terrain": ""
+  },
+  {
+    "tile": "㑿",
+    "name": "FC直搬·瓦片6F(色组g3)",
+    "path": "assets/tiles/fc/fcTile_6F_g3.png",
+    "blocked": false,
+    "group": "6F",
+    "palette": 3,
+    "tileValue": "6F",
+    "terrain": ""
+  },
+  {
+    "tile": "㒀",
+    "name": "FC直搬·瓦片71(色组g3)",
+    "path": "assets/tiles/fc/fcTile_71_g3.png",
+    "blocked": false,
+    "group": "71",
+    "palette": 3,
+    "tileValue": "71",
+    "terrain": ""
+  },
+  {
+    "tile": "㒁",
+    "name": "FC直搬·瓦片73(色组g3)",
+    "path": "assets/tiles/fc/fcTile_73_g3.png",
+    "blocked": false,
+    "group": "73",
+    "palette": 3,
+    "tileValue": "73",
+    "terrain": ""
+  },
+  {
+    "tile": "㒂",
+    "name": "FC直搬·瓦片11(色组g3)",
+    "path": "assets/tiles/fc/fcTile_11_g3.png",
+    "blocked": false,
+    "group": "11",
+    "palette": 3,
+    "tileValue": "11",
+    "terrain": ""
+  },
+  {
+    "tile": "㒃",
+    "name": "FC直搬·瓦片13(色组g3)",
+    "path": "assets/tiles/fc/fcTile_13_g3.png",
+    "blocked": false,
+    "group": "13",
+    "palette": 3,
+    "tileValue": "13",
+    "terrain": ""
+  },
+  {
+    "tile": "㒄",
+    "name": "FC直搬·瓦片15(色组g3)",
+    "path": "assets/tiles/fc/fcTile_15_g3.png",
+    "blocked": false,
+    "group": "15",
+    "palette": 3,
+    "tileValue": "15",
+    "terrain": ""
+  },
+  {
+    "tile": "㒅",
+    "name": "FC直搬·瓦片17(色组g3)",
+    "path": "assets/tiles/fc/fcTile_17_g3.png",
+    "blocked": false,
+    "group": "17",
+    "palette": 3,
+    "tileValue": "17",
+    "terrain": ""
+  },
+  {
+    "tile": "㒆",
+    "name": "FC直搬·瓦片19(色组g3)",
+    "path": "assets/tiles/fc/fcTile_19_g3.png",
+    "blocked": false,
+    "group": "19",
+    "palette": 3,
+    "tileValue": "19",
+    "terrain": ""
+  },
+  {
+    "tile": "㒇",
+    "name": "FC直搬·瓦片1B(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1B_g3.png",
+    "blocked": false,
+    "group": "1B",
+    "palette": 3,
+    "tileValue": "1B",
+    "terrain": ""
+  },
+  {
+    "tile": "㒈",
+    "name": "FC直搬·瓦片1D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1D_g3.png",
+    "blocked": false,
+    "group": "1D",
+    "palette": 3,
+    "tileValue": "1D",
+    "terrain": ""
+  },
+  {
+    "tile": "㒉",
+    "name": "FC直搬·瓦片1F(色组g3)",
+    "path": "assets/tiles/fc/fcTile_1F_g3.png",
+    "blocked": false,
+    "group": "1F",
+    "palette": 3,
+    "tileValue": "1F",
+    "terrain": ""
+  },
+  {
+    "tile": "㒊",
+    "name": "FC直搬·瓦片DC(色组g3)",
+    "path": "assets/tiles/fc/fcTile_DC_g3.png",
+    "blocked": false,
+    "group": "DC",
+    "palette": 3,
+    "tileValue": "DC",
+    "terrain": ""
+  },
+  {
+    "tile": "㒋",
+    "name": "FC直搬·瓦片7B(色组g0)",
+    "path": "assets/tiles/fc/fcTile_7B_g0.png",
+    "blocked": false,
+    "group": "7B",
+    "palette": 0,
+    "tileValue": "7B",
+    "terrain": ""
+  },
+  {
+    "tile": "㒠",
+    "name": "FC直搬·瓦片34(色组g3)",
+    "path": "assets/tiles/fc/fcTile_34_g3.png",
+    "blocked": false,
+    "group": "34",
+    "palette": 3,
+    "tileValue": "34",
+    "terrain": ""
+  },
+  {
+    "tile": "㒡",
+    "name": "FC直搬·瓦片36(色组g3)",
+    "path": "assets/tiles/fc/fcTile_36_g3.png",
+    "blocked": false,
+    "group": "36",
+    "palette": 3,
+    "tileValue": "36",
+    "terrain": ""
+  },
+  {
+    "tile": "㒢",
+    "name": "FC直搬·瓦片38(色组g3)",
+    "path": "assets/tiles/fc/fcTile_38_g3.png",
+    "blocked": false,
+    "group": "38",
+    "palette": 3,
+    "tileValue": "38",
+    "terrain": ""
+  },
+  {
+    "tile": "㒣",
+    "name": "FC直搬·瓦片3A(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3A_g3.png",
+    "blocked": false,
+    "group": "3A",
+    "palette": 3,
+    "tileValue": "3A",
+    "terrain": ""
+  },
+  {
+    "tile": "㒤",
+    "name": "FC直搬·瓦片3C(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3C_g3.png",
+    "blocked": false,
+    "group": "3C",
+    "palette": 3,
+    "tileValue": "3C",
+    "terrain": ""
+  },
+  {
+    "tile": "㒥",
+    "name": "FC直搬·瓦片3E(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3E_g3.png",
+    "blocked": false,
+    "group": "3E",
+    "palette": 3,
+    "tileValue": "3E",
+    "terrain": ""
+  },
+  {
+    "tile": "㒦",
+    "name": "FC直搬·瓦片35(色组g3)",
+    "path": "assets/tiles/fc/fcTile_35_g3.png",
+    "blocked": false,
+    "group": "35",
+    "palette": 3,
+    "tileValue": "35",
+    "terrain": ""
+  },
+  {
+    "tile": "㒧",
+    "name": "FC直搬·瓦片37(色组g3)",
+    "path": "assets/tiles/fc/fcTile_37_g3.png",
+    "blocked": false,
+    "group": "37",
+    "palette": 3,
+    "tileValue": "37",
+    "terrain": ""
+  },
+  {
+    "tile": "㒨",
+    "name": "FC直搬·瓦片39(色组g3)",
+    "path": "assets/tiles/fc/fcTile_39_g3.png",
+    "blocked": false,
+    "group": "39",
+    "palette": 3,
+    "tileValue": "39",
+    "terrain": ""
+  },
+  {
+    "tile": "㒩",
+    "name": "FC直搬·瓦片3B(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3B_g3.png",
+    "blocked": false,
+    "group": "3B",
+    "palette": 3,
+    "tileValue": "3B",
+    "terrain": ""
+  },
+  {
+    "tile": "㒪",
+    "name": "FC直搬·瓦片3D(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3D_g3.png",
+    "blocked": false,
+    "group": "3D",
+    "palette": 3,
+    "tileValue": "3D",
+    "terrain": ""
+  },
+  {
+    "tile": "㒫",
+    "name": "FC直搬·瓦片3F(色组g3)",
+    "path": "assets/tiles/fc/fcTile_3F_g3.png",
+    "blocked": false,
+    "group": "3F",
+    "palette": 3,
+    "tileValue": "3F",
+    "terrain": ""
+  },
+  {
+    "tile": "々",
+    "tileValue": "88",
+    "palette": 0,
+    "blocked": false,
+    "path": "assets/tiles/fc/fcTile_88_g0.png",
+    "name": "FC直搬·88_g0可走别名",
+    "group": "88",
+    "terrain": ""
+  },
+  {
+    "tile": "〆",
+    "tileValue": "98",
+    "palette": 0,
+    "blocked": false,
+    "path": "assets/tiles/fc/fcTile_98_g0.png",
+    "name": "FC直搬·98_g0可走别名",
+    "group": "98",
+    "terrain": ""
+  },
+  {
+    "tile": "〇",
+    "tileValue": "99",
+    "palette": 0,
+    "blocked": false,
+    "path": "assets/tiles/fc/fcTile_99_g0.png",
+    "name": "FC直搬·99_g0可走别名",
+    "group": "99",
+    "terrain": ""
+  },
+  {
+    "tile": "〻",
+    "tileValue": "F5",
+    "palette": 0,
+    "blocked": true,
+    "path": "assets/tiles/fc/fcTile_F5_g0.png",
+    "name": "FC直搬·F5_g0阻挡别名",
+    "group": "F5",
+    "terrain": ""
+  }
 ]
