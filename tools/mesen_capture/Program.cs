@@ -42,6 +42,7 @@ unsafe class Program
     static extern bool LoadRom([MarshalAs(UnmanagedType.LPStr)] string filename, [MarshalAs(UnmanagedType.LPStr)] string? patchFile);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern bool IsRunning();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void Stop();
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void LoadStateFile([MarshalAs(UnmanagedType.LPUTF8Str)] string filepath);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetKeyState(ushort scanCode, bool state);
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void ResetKeyState();
     [DllImport(Dll, CallingConvention = CallingConvention.StdCall)] static extern void SetEmulationFlag(int flag, bool enabled);
@@ -78,7 +79,7 @@ unsafe class Program
 
     static int Main(string[] args)
     {
-        string? scene = null, rom = null, home = "D:/Documents/Mesen2", outDir = null;
+        string? scene = null, rom = null, home = "D:/Documents/Mesen2", outDir = null, loadState = null;
         int untilFrames = 0, spamEvery = 0, settle = 120;
         string spamKey = "A";
         for (int i = 0; i < args.Length; i++)
@@ -89,6 +90,7 @@ unsafe class Program
                 case "--rom": rom = args[++i]; break;
                 case "--home": home = args[++i]; break;
                 case "--out": outDir = args[++i]; break;
+                case "--load-state": loadState = args[++i]; break;
                 case "--frames": untilFrames = int.Parse(args[++i]); break;
                 case "--spam": var s = args[++i].Split(":"); spamKey = s[0]; spamEvery = int.Parse(s[1]); break;
                 case "--settle": settle = int.Parse(args[++i]); break;
@@ -166,6 +168,18 @@ unsafe class Program
                 if (sameCount >= 60) { Console.WriteLine("[ec] 连续 60 步无变化，停止南探"); break; }
             }
             Console.WriteLine("[ec] done dumped=" + dumped);
+            return 0;
+        }
+        if (scene == "state-load")
+        {
+            if (loadState == null || !File.Exists(loadState)) { Console.Error.WriteLine("[sl] state file missing: " + loadState); return 4; }
+            LoadStateFile(loadState);
+            Console.WriteLine("[sl] loaded state=" + loadState);
+            for (int k = 0; k < 60; k++) Thread.Sleep(4);
+            Dump(outDir + "/s0");
+            var ps = ReadPpuState();
+            int sy = ((ps.vramAddr >> 5) & 0x1F) * 8 + ((ps.vramAddr >> 11) & 1) * 240 + ((ps.vramAddr >> 12) & 7);
+            Console.WriteLine("[sl] dumped v=" + ps.vramAddr.ToString("X4") + " scroll=(" + ps.scrollX + "," + sy + ")");
             return 0;
         }
         if (scene == "trace-map")
