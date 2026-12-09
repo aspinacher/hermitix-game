@@ -10,7 +10,10 @@
   属性：块+0x40+列 → 每列 1 字节；bit(7-行) = 1 选主表(+0x400)，0 选备用表(+0x000)。
   tile 表：group = (列<80 ? 0 : 7)；CPU 基址 = $DA50[group]×0x100；
     表项 = 基址 + tile×4 + (属性位?0x400:0)；bank = $DA60[group]；
-    PRG = bank×0x2000 + (CPU-0x8000)。记录 4 字节序 = TL,TR,BL,BR。
+    PRG = bank×0x2000 + (CPU-0x8000)。
+    **记录 4 字节序 = TL,BL,TR,BR**（CL-222 字节级定案：$D189-$D19C 名表写入序
+    $0F -> $0E ⇒ $0E/$0F 是水平轴、$0C/$0D 是垂直轴 ⇒ q = 2*($0C&1)+($0E&1) = 2*row+col；
+    CL-216 文档表格「记录序改为 TL,TR,BL,BR」一行已被 CL-222 推翻）。
   CHR：**运行态 CHR-RAM**（默认取 .tmp/mesen_out/worldmap/w0/chr.bin；
     实测与 PRG 0x37200 标题字库相差 2416 字节 ⇒ 标题字库不可用作世界地图 CHR 源）。
     可用 --chr 指定其它采集帧的 chr.bin。
@@ -54,7 +57,9 @@ CHR_SOURCES = {
     "cl220b": {"bank": 0x18, "cpu": 0x8010, "stride": 8, "pt_base": 0x0000, "first_delta": 0,
                "note": "CL-220 备选（bank $18 改 1bpp 步长）"},
     "df93": {"bank": 0x0E, "cpu": 0x9400, "stride": 8, "pt_base": 0x1000, "first_delta": 0,
-             "note": "CL-220 字节级定案：$DF93 通道（模式1=1bpp，源 PRG 0x1D400，128 tile→PT1 $1000-$17FF）"},
+             "note": "CL-220 字节级定案的 $DF93 通道（模式1=1bpp，源 PRG 0x1D400，128 tile→PT1 $1000-$17FF）；"
+                    "**CL-222 已排除**：该页经 Codex 判读为『日文假名+数字』字库，非地形 CHR。
+                    保留仅为复核对照，不是可用源。"},
 }
 CHR_SOURCE_DEFAULT = "legacy"
 
@@ -352,7 +357,12 @@ def main():
         mp.parent.mkdir(parents=True, exist_ok=True)
         mp.write_text(json.dumps({
             "source": "ROM 世界网格直读（GRID=0x65000，128x32 格，每格 128x128 px；块步长 72 字节）",
-            "chr_source": w.chr_src,
+            # CL-222：CHR 源仍未定案（$DF93 页经 Codex 判读为假名数字字库，已排除）。
+            # 这里只记录「本次渲染用了哪个候选」，不把它写成已验证的 CHR 真值；
+            # 真正的 CHR 页必须来自运行态 CHR-RAM（见 docs/数据资料/世界地图CHR源候选排除记录-CL222-20261209.md）。
+            "chr_source_candidate_used_for_this_render": w.chr_src,
+            "chr_source_status": "UNRESOLVED（CL-222：静态穷举三轮全被 Codex 否决；待运行态 CHR-RAM 定案）",
+            "axis": "rom（CL-222 字节级定案：$D189-$D19C 名表写入序 $0F->$0E ⇒ $0E/$0F 为水平轴，$0C/$0D 为垂直轴 ⇒ q=2*row+col，记录序 TL,BL,TR,BR）",
             "cols": NCOL, "rows": NROW, "cell_px": 128,
             "cells": meta_cells}, ensure_ascii=False, indent=1), encoding="utf-8")
         print("[world_map_render] -> %s（%d 格）" % (mp, len(meta_cells)))
