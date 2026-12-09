@@ -22,7 +22,7 @@ namespace Wanxiang.Scenes;
 /// </summary>
 public partial class MapScene : Node2D
 {
-    public const int Cell = 60;   // 贴图原生格边长（tiles.json 60×60 制作基准）
+    public const int Cell = 64;   // 贴图原生格边长（用户裁决：FC 8×8 tile ×8 = 64×64；tiles.json 64×64 制作基准）
 
     private MapDef _map = null!;
     private Vector2 _fromPx;      // 移动起点（格）
