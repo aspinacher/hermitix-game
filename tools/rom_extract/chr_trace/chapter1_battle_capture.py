@@ -156,61 +156,168 @@ def main():
     print("[STORY] frame=%d candidates=%d" % (nes.frame, shots[0]))
     maybe_capture("after_story")
 
-    for phase in range(24):
-        for _ in range(70):
-            nes.run_frames(1)
-            if has_box():
-                press("A", 6)
-            elif has_menu():
-                press("B", 6)
-        press("DOWN", 12)
-        for _ in range(34):
-            nes.run_frames(1)
-            if has_box():
-                press("A", 6)
-            elif has_menu():
-                press("B", 6)
-        if phase % 4 == 0:
-            maybe_capture("walk%d_f%d" % (phase, nes.frame))
-        if nes.frame >= args.max_frames:
-            break
-    print("[WALK] frame=%d candidates=%d" % (nes.frame, shots[0]))
+    # ---- movement phase -------------------------------------------------
+    # Objective scene tracking (no image judgment): world_scene_gate.classify
+    # splits the NT tile-number domain into world (<=0x7F) vs interior (>=0x80).
+    # We also track the scroll position, because the palace is a vertical map:
+    # leaving it means scroll_y grows past the palace rows.
+    import world_scene_gate as gate
 
-    for phase in range(40):
-        press("RIGHT", 12)
-        for _ in range(34):
+    scene_hist = []
+    last_scene = None
+
+    def scene_now():
+        s, detail = gate.classify(nt0_rows())
+        return s, detail
+
+    def note(tag):
+        nonlocal last_scene
+        s, detail = scene_now()
+        if s != last_scene:
+            scene_hist.append((nes.frame, tag, s, detail))
+            print("[SCENE] f=%d %s -> %s (%s)" % (nes.frame, tag, s, detail))
+            last_scene = s
+        return s
+
+    def clear_ui(frames=40):
+        """Dismiss dialogue boxes and event prompts so movement input is not
+        eaten.
+
+        CL-223 / Codex diagnosis of the stuck frame: the player was inside the
+        御前 (Emperor) dialogue EVENT - in that state the game swallows all
+        directional input, so scroll_y never moves no matter how long DOWN is
+        held. The event only ends when A is pressed through every page AND the
+        window is closed.
+
+        Also: the right-hand COMMAND MENU (对话/调查/队列/武将/道具/谋略) is open
+        in the palace scene. It is toggled with START and is closed with B.
+        While it is open, directional input does not move the player either - so
+        it MUST be closed before walking.
+        """
+        a_tries = 0
+        for _ in range(frames):
             nes.run_frames(1)
             if has_box():
                 press("A", 6)
+                a_tries += 1
             elif has_menu():
-                press("B", 6)
+                # A completes the event; B closes the command menu. Try A first
+                # (pressing B on the 关羽 join event cancels it and re-triggers
+                # it forever), then fall back to B for the command menu.
+                if a_tries < 6:
+                    press("A", 6)
+                    a_tries += 1
+                else:
+                    press("B", 6)
+                    a_tries = 0
+            else:
+                a_tries = 0
+
+    def move(direction, hold=70, settle=16):
+        """Sustained hold. The NES walk speed is ~1 px/frame, so a 12-frame
+        tap every 76 frames (16% duty cycle) barely moves the player - the
+        palace is 58 logical rows deep and needs ~700 px of downward walking.
+        """
+        press(direction, hold)
+        clear_ui(settle)
+
+    def solve_guan_yu():
+        """The 关羽 join event is a HARD GATE (docs 阶段总结-2026-12-07 ⑦⑧):
+        standing on the trigger cell re-opens the event as soon as it closes,
+        so A-mashing freezes the player there. The documented escape is:
+        walk to 关羽, press A to start the dialogue, advance SLOWLY page by
+        page (not a mash), then answer the yes/no prompt with a direction key
+        + A.
+        """
+        print("[GY] handling 关羽 event")
         for _ in range(40):
             nes.run_frames(1)
-            if has_box():
-                press("A", 6)
-        if phase % 3 == 0:
-            maybe_capture("right%d_f%d" % (phase, nes.frame))
-        if nes.frame >= args.max_frames:
-            break
-    print("[RIGHT] frame=%d candidates=%d" % (nes.frame, shots[0]))
-
-    for phase in range(40):
-        press("DOWN", 12)
-        for _ in range(34):
+            if not has_box() and not has_menu():
+                break
+            # advance one page per ~20 frames: slow enough that the event does
+            # not re-trigger while we are still inside it
+            press("A", 4)
+            nes.run_frames(20)
+        # the yes/no prompt: answer with a direction key then A
+        for d in ("UP", "DOWN", "LEFT", "RIGHT"):
+            press(d, 4)
+            nes.run_frames(10)
+            press("A", 6)
+            nes.run_frames(20)
+            if not has_box() and not has_menu():
+                print("[GY] answered with %s" % d)
+                break
+        for _ in range(30):
             nes.run_frames(1)
             if has_box():
                 press("A", 6)
             elif has_menu():
                 press("B", 6)
-        for _ in range(40):
-            nes.run_frames(1)
-            if has_box():
-                press("A", 6)
-        if phase % 3 == 0:
-            maybe_capture("down%d_f%d" % (phase, nes.frame))
+
+    print("=== MOVE: leave palace -> city -> bridge ===")
+    # The palace is a tall vertical map (58 logical rows, exit row 57). The
+    # proven walk series replica_story4/wk001..wk015 shows scroll_y advancing
+    # 0 -> 224 while the player (x=128) walks DOWN, so DOWN is the way out.
+    # But after the story the player is already at scroll_y=224 (bottom of the
+    # screen) and DOWN cannot advance further - the exit is the walk UP to the
+    # south corridor. So: go UP first to reach the palace entrance, then walk
+    # DOWN through the whole palace.
+    plans = []
+    for _ in range(14):
+        plans.append("UP")
+    for _ in range(40):
+        plans.append("DOWN")
+    for _ in range(16):
+        plans.append("RIGHT")
+    for _ in range(22):
+        plans.append("DOWN")
+    for _ in range(16):
+        plans.append("RIGHT")
+    for _ in range(22):
+        plans.append("DOWN")
+
+    stuck = 0
+    last_pos = (nes.scroll_x, nes.scroll_y)
+    for i, d in enumerate(plans):
         if nes.frame >= args.max_frames:
             break
-    print("[DOWN] frame=%d candidates=%d" % (nes.frame, shots[0]))
+        move(d)
+        clear_ui(24)
+        # the 关羽 gate: when a dialogue box is up, answer it properly
+        if has_box():
+            solve_guan_yu()
+        s = note("plan%d_%s" % (i, d))
+        if i % 3 == 0 or s == "world":
+            maybe_capture("plan%d_%s_f%d" % (i, d, nes.frame))
+        if i % 8 == 0:
+            print("[MOVE] step=%d dir=%s f=%d scroll=(%d,%d) scene=%s box=%s menu=%s"
+                  % (i, d, nes.frame, nes.scroll_x, nes.scroll_y, s, has_box(), has_menu()))
+        cur = (nes.scroll_x, nes.scroll_y)
+        if cur == last_pos:
+            stuck += 1
+        else:
+            stuck = 0
+            last_pos = cur
+        if s == "world":
+            print("[MOVE] reached world domain at frame %d" % nes.frame)
+            break
+        if stuck >= 6:
+            # The command menu (START-toggled) blocks movement. Codex confirmed
+            # it is open in the palace scene. Close it with START (the game
+            # toggles it) and with B as a fallback, then retry the direction.
+            print("[MOVE] stuck at scroll=%s; closing command menu" % (cur,))
+            press("START", 6)
+            for _ in range(20):
+                nes.run_frames(1)
+            press("B", 6)
+            for _ in range(20):
+                nes.run_frames(1)
+            move(d, 60, 20)
+            stuck = 0
+    print("[MOVE] frame=%d scroll=(%d,%d) candidates=%d scene_hist=%s"
+          % (nes.frame, nes.scroll_x, nes.scroll_y, shots[0],
+             " -> ".join("%s@%d" % (h[2], h[0]) for h in scene_hist)))
+
     print("[DONE] %d distinct candidate screens captured -> %s" % (shots[0], out))
     return 0
 
