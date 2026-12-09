@@ -126,15 +126,30 @@ unsafe class Program
             // 与关羽对话收人：CL-223 用共享例程走完整段对话（文字稳定时 ↑ 选「是」再 A）
             RunDialogueUntilClosed(40, "ec");
             Console.WriteLine("[ec] 收人后 box=" + HasDialogBox());
-            // 继续南下出宫抓市区：NT 变即 dump
+            // 继续南下出宫抓市区：NT 变即 dump。
+            // CL-223：出殿后还要继续向南很多步（宫殿第二页名表 scroll_y 到 480 才到南端），
+            // 且中途可能再触发事件 —— 每步都要能应答对话。
             string sig2 = NtHash();
             int dumped = 0;
-            for (int s = 0; s < 40; s++)
+            for (int s = 0; s < 120; s++)
             {
                 Press("Down", 30);
                 for (int k = 0; k < 45; k++) Thread.Sleep(4);
+                if (HasDialogBox()) { RunDialogueUntilClosed(30, "ecw"); }
                 var sg = NtHash();
-                if (sg != sig2) { Dump(outDir + "/c" + s); sig2 = sg; dumped++; Console.WriteLine("[ec] c" + s + " dumped v=" + ReadPpuState().vramAddr.ToString("X4")); }
+                var ps = ReadPpuState();
+                int sy = ((ps.vramAddr >> 5) & 0x1F) * 8 + ((ps.vramAddr >> 11) & 1) * 240 + ((ps.vramAddr >> 12) & 7);
+                if (sg != sig2)
+                {
+                    Dump(outDir + "/c" + s);
+                    sig2 = sg;
+                    dumped++;
+                    Console.WriteLine("[ec] c" + s + " dumped scroll=(" + ps.scrollX + "," + sy + ") nt_y_bit=" + ((ps.vramAddr >> 11) & 1));
+                }
+                else if (s % 10 == 0)
+                {
+                    Console.WriteLine("[ec] step" + s + " scroll=(" + ps.scrollX + "," + sy + ") no-change");
+                }
             }
             Console.WriteLine("[ec] done dumped=" + dumped);
             return 0;

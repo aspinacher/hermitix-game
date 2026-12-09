@@ -50,21 +50,33 @@ def tile_pixels(raw, off):
     return out
 
 
+def resolve(capdir, stem, suffix):
+    """Mesen dumps use <stem>_<suffix>; nesemu captures use <stem>_<suffix> too,
+    but Mesen per-frame dirs are <capdir>/<stem>/<suffix>. Try both."""
+    a = capdir / (stem + "_" + suffix)
+    if a.exists():
+        return a
+    b = capdir / stem / suffix
+    if b.exists():
+        return b
+    raise FileNotFoundError(str(a) + " / " + str(b))
+
+
 def main():
     capdir = Path(sys.argv[1])
     stem = sys.argv[2]
     outp = Path(sys.argv[3])
     scale = int(sys.argv[4]) if len(sys.argv) > 4 else 3
 
-    meta = (capdir / (stem + "_meta.txt")).read_text(encoding="utf-8", errors="replace")
+    meta = resolve(capdir, stem, "meta.txt").read_text(encoding="utf-8", errors="replace")
     mc = re.search(r"ctrl=([0-9A-Fa-f]+)", meta)
     ctrl = int(mc.group(1), 16) if mc else 0
     bg_pt = 0x1000 if (ctrl & 0x10) else 0x0000
-    raw = load_chr(capdir / (stem + "_chr.bin"))
-    pal = load_pal(capdir / (stem + "_pal.txt"))
+    raw = load_chr(resolve(capdir, stem, "chr.bin"))
+    pal = load_pal(resolve(capdir, stem, "pal.txt"))
 
     rows = []
-    for line in (capdir / (stem + "_nt0.csv")).read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in resolve(capdir, stem, "nt0.csv").read_text(encoding="utf-8", errors="replace").splitlines():
         vals = [int(x, 16) for x in line.replace(",", " ").split() if x]
         if vals:
             rows.append(vals)
