@@ -1,0 +1,45 @@
+{
+ "id": "world-mapid159",
+ "name": "世界图 map_id=159 区域（CL-222 静态网格真值候选）",
+ "isWorld": true,
+ "view": {
+  "zoom": 0.5
+ },
+ "w": 8,
+ "h": 5,
+ "tiles": [
+  "????㐾㐾㐾㐾",
+  "^^^^㐾㐾㐾㐾",
+  "^?㑒㑒㑖??㒃",
+  "^??㐾㑖?㑒㒃",
+  "^㑒?㑒㑖?㑒㒃"
+ ],
+ "spawn": {
+  "x": 0,
+  "y": 0,
+  "fx": 1,
+  "fy": 0
+ },
+ "npcs": [],
+ "exits": [],
+ "triggers": [],
+ "encounters": [],
+ "chests": [],
+ "_provenance": {
+  "source": "ROM 静态世界网格直读（GRID_BASE=0x32*0x2000+0x1000），CL-222 轴向=rom",
+  "map_id": 159,
+  "event_idx": 25,
+  "tile_group": 10,
+  "grid_bbox": [
+   120,
+   0,
+   127,
+   4
+  ],
+  "event_points_in_grid": 1,
+  "unregistered_tile_numbers": {
+   "01": 12
+  },
+  "note": "布局级真值（tile 号位置）；画面像素待 CHR 页定案。? = 该 tile 号在 tiles.json 未登记"
+ }
+}
