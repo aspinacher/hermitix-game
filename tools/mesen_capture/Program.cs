@@ -80,7 +80,7 @@ unsafe partial class Program
 
     static int Main(string[] args)
     {
-        string? scene = null, rom = null, home = "D:/Documents/Mesen2", outDir = null, loadState = null, saveState = null;
+        string? scene = null, rom = null, home = "D:/Documents/Mesen2", outDir = null, loadState = null, saveState = null, relayDir = "Down";
         int untilFrames = 0, spamEvery = 0, settle = 120;
         string spamKey = "A";
         for (int i = 0; i < args.Length; i++)
@@ -93,6 +93,7 @@ unsafe partial class Program
                 case "--out": outDir = args[++i]; break;
                 case "--load-state": loadState = args[++i]; break;
                 case "--save-state": saveState = args[++i]; break;
+                case "--dir": relayDir = args[++i]; break;
                 case "--frames": untilFrames = int.Parse(args[++i]); break;
                 case "--spam": var s = args[++i].Split(":"); spamKey = s[0]; spamEvery = int.Parse(s[1]); break;
                 case "--settle": settle = int.Parse(args[++i]); break;
@@ -185,7 +186,7 @@ unsafe partial class Program
             Dump(outDir + "/s0");
             for (int step = 0; step < relaySteps; step++)
             {
-                Press("Down", 30);
+                Press(relayDir, 30);
                 for (int k = 0; k < 45; k++) Thread.Sleep(4);
                 if (HasDialogBox()) RunDialogueUntilClosed(20, "sl");
                 var sg = NtHash();
