@@ -676,6 +676,16 @@ unsafe class Program
         return (v, sx, fc);
     }
 
+    // PpuState 布局（Mesen2 NesTypes.h / UI/Interop/ConsoleState/NesState.cs 逐字段核对）：
+    // StatusFlags(@0,3B) + Mask(@3,8B) → Control: BackgroundPatternAddr(u16)@11、
+    // SpritePatternAddr(u16)@13、LargeSprites(bool)@21。W2 用真值 PT 位，不再让 Python 猜 ctrl&0x10。
+    static (ushort bgPt, ushort spritePt, bool largeSprites) ReadPpuControl()
+    {
+        var buf = new byte[64];
+        fixed (byte* p = buf) { GetPpuState(p, CpuNes); }
+        return (BitConverter.ToUInt16(buf, 11), BitConverter.ToUInt16(buf, 13), buf[21] != 0);
+    }
+
     // 是否框应答（CL-223）：原作该框是竖排两选项：上「是」下「否」
     // （assets/inputs/2026-12-07-nestopia-palace-guanyu-join-02.png，Codex 判读）。
     // 默认光标在下方「否」，此时按 A 会答否 -> 事件在触发格上循环重开、永远入不了队。
@@ -808,10 +818,14 @@ unsafe class Program
                 string.Join(",", Enumerable.Range(0, 0x40).Select(i => vram[pg * 0x400 + 0x3C0 + i].ToString("X02"))));
         }
         var (v, sx, fc) = ReadPpuState();
+        var (bgPt, spritePt, largeSprites) = ReadPpuControl();
         int fineY = (v >> 12) & 7, coarseY = (v >> 5) & 0x1F, ntY = (v >> 11) & 1;
         int sy = fineY + coarseY * 8 + ntY * 240;
         File.WriteAllText(Path.Combine(outDir, "meta.txt"),
-            "frame=" + fc + " callback_frames=" + _frames + " scroll=(" + sx + "," + sy + ") vram_v=" + v.ToString("X4") + " nt_y_bit=" + ntY + " mirror=horizontal");
+            "frame=" + fc + " callback_frames=" + _frames + " scroll=(" + sx + "," + sy + ") vram_v=" + v.ToString("X4") +
+            " nt_y_bit=" + ntY + " mirror=horizontal" +
+            " ctrl=" + ((spritePt != 0 ? 0x08 : 0) | (bgPt != 0 ? 0x10 : 0) | (largeSprites ? 0x20 : 0)).ToString("X2") +
+            " bg_pt=" + bgPt.ToString("X4") + " sprite_pt=" + spritePt.ToString("X4") + " large_sprites=" + (largeSprites ? "1" : "0"));
         Console.WriteLine("[ppu] v=" + v.ToString("X4") + " scrollX=" + sx + " scrollY=" + sy + " frameCount=" + fc);
         try { TakeScreenshot(); Console.WriteLine("[ppu] screenshot requested"); }
         catch (Exception e) { Console.Error.WriteLine("[warn] screenshot: " + e.Message); }
