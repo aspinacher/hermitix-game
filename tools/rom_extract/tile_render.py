@@ -110,8 +110,9 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--group", type=int, default=0, help="tile 表 group_1D")
     ap.add_argument("--tiles", required=True, help="tile:pal 逗号分隔, 如 80:1,0D:3")
-    ap.add_argument("--scale", type=int, default=4, help="放大倍数 (16*scale=边长)")
-    ap.add_argument("--crop", type=int, default=60, help="最终边长")
+    # 1:1 口径（用户 2026-12-09）：FC 原始像素放大严格 8×，禁止 7.5×/60px 存量规格
+    ap.add_argument("--scale", type=int, default=8, help="放大倍数 (16*scale=边长)，1:1 口径=8")
+    ap.add_argument("--crop", type=int, default=128, help="最终边长 (16*8=128)，1:1 口径禁止 60")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
