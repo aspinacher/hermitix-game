@@ -1,0 +1,365 @@
+{
+ "story_screens_png09_14": {
+  "png_09": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11400
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     924
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "png_10": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     10658
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     1666
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "png_11": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11400
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     924
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "png_12": null,
+  "png_13": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11246
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     1078
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "png_14": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11068
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     1256
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  }
+ },
+ "palace_bottom_dialog_k122": {
+  "rect_xywh": [
+   17,
+   145,
+   158,
+   78
+  ],
+  "border_thickness": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "border_color": [
+   255,
+   255,
+   255
+  ],
+  "inner_colors_top3": [
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    11232
+   ],
+   [
+    [
+     255,
+     255,
+     255
+    ],
+    1092
+   ]
+  ],
+  "inner_unique_colors": 2,
+  "black_backdrop_full_rows_in_inner": 0,
+  "black_backdrop_full_cols_in_inner": 0
+ },
+ "palace_black_backdrop_rect_xywh": [
+  0,
+  135,
+  176,
+  89
+ ],
+ "notes": "story=png_09~14 文字屏对话框；palace=行走序列底部对话框(k122 全开未打字)。png_12 无框(过场)。裁切=白框矩形含边框。",
+ "verify": {
+  "story_rect_consistent": true,
+  "story_rects": {
+   "png_09": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "png_10": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "png_11": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "png_13": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "png_14": [
+    49,
+    145,
+    158,
+    78
+   ]
+  },
+  "palace_border_2px": true
+ },
+ "border_structure": {
+  "story_png09": {
+   "outer_rect": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "top_rows_white_counts": [
+    156,
+    158
+   ],
+   "bottom_rows_white_counts": [
+    158,
+    156
+   ],
+   "left_cols_white_counts": [
+    76,
+    78,
+    4
+   ],
+   "right_cols_white_counts": [
+    4,
+    78,
+    76
+   ],
+   "corner_pixel_top_left_white": false,
+   "inner_black_rect": [
+    51,
+    147,
+    204,
+    220
+   ],
+   "inner_size_wh": [
+    154,
+    74
+   ]
+  },
+  "palace_k122": {
+   "outer_rect": [
+    17,
+    145,
+    158,
+    78
+   ],
+   "top_rows_white_counts": [
+    156,
+    158
+   ],
+   "bottom_rows_white_counts": [
+    158,
+    156
+   ],
+   "left_cols_white_counts": [
+    76,
+    78,
+    4
+   ],
+   "right_cols_white_counts": [
+    4,
+    78,
+    76
+   ],
+   "corner_pixel_top_left_white": false,
+   "inner_black_rect": [
+    19,
+    147,
+    172,
+    220
+   ],
+   "inner_size_wh": [
+    154,
+    74
+   ]
+  },
+  "conclusion": "两框同尺寸 158x78；白边 2px（上下 y145-146 / y221-222，左右 x17-18 / x173-174），四角外角 1px 为黑色圆角缺口；内部纯黑 (0,0,0)。palace 框位于 x17，story 框位于 x49，y 相同 (145..222)。"
+ }
+}

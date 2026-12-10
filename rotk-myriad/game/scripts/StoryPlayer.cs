@@ -11,7 +11,8 @@ namespace RotkMyriad;
 /// </summary>
 public partial class StoryPlayer : Node2D
 {
-    private const double SecondsPerChar = 2.0 / 60.0; // TODO: 用 ROM 对话帧逐帧差分校准打字速度
+    // img-extract-2 实测：ROM 对话打字 ≈3.8 字/帧（每帧 +2~+7，5 帧/页）→ 每 4 字 1 帧 @60fps
+    private const double SecondsPerChar = 1.0 / (60.0 * 4.0);
 
     private JsonElement _scenes;
     private int _index = -1;
@@ -88,12 +89,17 @@ public partial class StoryPlayer : Node2D
     private void Rebuild()
     {
         Clear();
-        // 对话框真值（img-extract-2 实测 f_09~f_14）：黑底 158×78 @ (49,145)，白字，仅 2 色
+        // 对话框真值：直接使用 img-extract-2 裁切的原版框图（白 2px 边 + 圆角缺口 + 纯黑内部）
         _sprites = new Node2D { Position = new Vector2(49, 145) };
         AddChild(_sprites);
 
-        var panel = new ColorRect { Color = new Color(0f, 0f, 0f), Position = Vector2.Zero, Size = new Vector2(158, 78) };
-        _sprites.AddChild(panel);
+        var box = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/dialog_box_truth.png"),
+            Centered = false,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        _sprites.AddChild(box);
 
         // ROM 原文逐字渲染（1x 原生 11px 字库，自动换行；打字机只显示前 _revealed 字）
         if (_revealed <= 0) return;

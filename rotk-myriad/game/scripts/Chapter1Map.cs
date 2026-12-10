@@ -50,8 +50,8 @@ public partial class Chapter1Map : Node2D
         };
         AddChild(_map);
 
-        // 玩家：ROM 真实行走精灵（img-extract-2 从 a_bright 帧差提取，4 姿态横排 64x16，
-        // 跨帧逐像素一致 + 合成零不匹配，见 tools/dump_work/player_extract_report.json）
+        // 玩家：ROM 真实行走精灵（img-extract-2 精修版：2 行走姿态横排 32x16，
+        // k118 背景真值抠图 + 合成零不匹配，见 tools/dump_work/player_extract_report.json）
         _player = new Node2D();
         _playerBody = new Sprite2D
         {
@@ -134,12 +134,12 @@ public partial class Chapter1Map : Node2D
                     _playerLogic.Y = Mathf.Clamp(_playerLogic.Y, 0, tex.GetHeight());
                 }
                 _player.Position = _playerLogic;
-                // 行走动画：4 姿态循环（速度待 ROM 帧校准，暂 8fps）
-                _animAcc += delta;
-                if (_animAcc >= 0.125)
+                // 行走动画：2 姿态事件驱动（img-extract-2 实测非定时器；近似=每移动 8px 换姿态）
+                _animAcc += delta * MoveSpeed;
+                if (_animAcc >= 8.0)
                 {
                     _animAcc = 0;
-                    _frameIdx = (_frameIdx + 1) % 4;
+                    _frameIdx = (_frameIdx + 1) % 2;
                     if (_playerBody is not null)
                         _playerBody.RegionRect = new Rect2(_frameIdx * 16, 0, 16, 16);
                 }
@@ -150,6 +150,7 @@ public partial class Chapter1Map : Node2D
                 _animAcc = 0;
                 _playerBody.RegionRect = new Rect2(0, 0, 16, 16);
             }
+            // 注：img-extract-2 实测 ROM 行走序列为原地演出（镜头不动），自由地图移动速度沿用 MoveSpeed=96，待 ROM 实走数据校准
             // 对话触发：靠近标志点按 Z/Enter
             if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
             {
@@ -254,19 +255,24 @@ public partial class Chapter1Map : Node2D
         return ev.GetProperty(key).GetProperty("raw").GetString() ?? "";
     }
 
-    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。几何=img-extract-2 实测地图对话框 x16-175/y157-223。</summary>
+    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。框图=img-extract-2 宫殿底框真值（白 2px 边+圆角缺口），@ (17,145) 158×78。</summary>
     private void ShowEventDialog(string raw)
     {
         _dialogOpen = true;
         ClearDialogue();
-        _dialogSprites = new Node2D { Position = new Vector2(16, 157) };
+        _dialogSprites = new Node2D { Position = new Vector2(17, 145) };
         AddChild(_dialogSprites);
 
-        var panel = new ColorRect { Color = new Color(0f, 0f, 0f), Position = Vector2.Zero, Size = new Vector2(160, 67) };
-        _dialogSprites.AddChild(panel);
+        var box = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/palace_dialog_box_truth.png"),
+            Centered = false,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        _dialogSprites.AddChild(box);
 
         RomFont.DrawText(_dialogSprites, raw, 6, 6, 1f,
-                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 148f);
+                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 146f);
     }
 
     private void ClearDialogue()

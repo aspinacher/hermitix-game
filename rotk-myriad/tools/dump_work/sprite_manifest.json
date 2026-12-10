@@ -1,0 +1,366 @@
+{
+ "_meta": {
+  "generated_by": "img-extract-2 (接任前任图像子智能体)",
+  "data_source": "tools/dump/ (FCEUX 运行时 dump, 只读)",
+  "rgb_rule": "全部颜色直接取自 .gd 帧像素(px[...,1:4])，与模拟器输出逐位一致",
+  "date": "2026-12-11"
+ },
+ "player_real_1x.png": {
+  "file": "game/assets/player_real_1x.png",
+  "source": "a_bright_k118_nb302.gd(背景真值,玩家缺席帧) + a_bright_k110_nb217.gd(姿态P1) + a_bright_k119_nb302.gd(姿态P2)",
+  "kind": "NPC/player walk sprite, 2-pose sheet",
+  "size": [
+   32,
+   16
+  ],
+  "layout": "两帧横排各16x16：P1|P2；截取框=屏幕(x160,y140)-(x175,y155)",
+  "tile_indices": null,
+  "tile_indices_note": "不可恢复：宫殿行走场景的 CHR-RAM 未在 dump 中转储(f_01~f_14 均为文字屏 CHR；地图 tile 在全部 14 份 CHR 中分区同构率 0%)",
+  "palette_bytes": null,
+  "palette_bytes_note": "同上不可恢复；精灵实测三色 RGB=[36,24,142]/[255,154,56]/[255,190,178]+透明，其中 [255,154,56] 与地板橙同色，橙底上的精灵橙像素存在透明歧义",
+  "colors_rgb": [
+   [
+    36,
+    24,
+    142
+   ],
+   [
+    255,
+    154,
+    56
+   ],
+   [
+    255,
+    190,
+    178
+   ]
+  ],
+  "verify": {
+   "per_pose": {
+    "P1": {
+     "frames": [
+      110,
+      111,
+      128,
+      145,
+      152,
+      153,
+      160,
+      169,
+      187,
+      195,
+      212,
+      229,
+      254
+     ],
+     "multi_frame_identical": true,
+     "sprite_px": 160,
+     "colors": [
+      [
+       36,
+       24,
+       142
+      ],
+      [
+       255,
+       154,
+       56
+      ],
+      [
+       255,
+       190,
+       178
+      ]
+     ],
+     "composite_mismatch": 0
+    },
+    "P2": {
+     "frames": [
+      119,
+      120,
+      129,
+      130,
+      136,
+      137,
+      144,
+      161,
+      178,
+      196,
+      203,
+      211,
+      220,
+      238,
+      246
+     ],
+     "multi_frame_identical": true,
+     "sprite_px": 152,
+     "colors": [
+      [
+       36,
+       24,
+       142
+      ],
+      [
+       255,
+       154,
+       56
+      ],
+      [
+       255,
+       190,
+       178
+      ]
+     ],
+     "composite_mismatch": 0
+    }
+   },
+   "composite_check": "每姿态将精灵贴回 k118 背景与原帧逐像素比较，不匹配=0",
+   "multi_frame_identical": true,
+   "sprite_px": {
+    "P1": 160,
+    "P2": 152
+   }
+  }
+ },
+ "player_real_4x.png": {
+  "file": "game/assets/player_real_4x.png",
+  "source": "player_real_1x.png 最近邻 4x 放大",
+  "size": [
+   128,
+   64
+  ],
+  "verify": "由 1x 最近邻放大，无插值"
+ },
+ "dialog_box_truth.png": {
+  "file": "game/assets/dialog_box_truth.png",
+  "source": "tools/dump/png_09_story_1.png (文字屏对话框, 空框)",
+  "size": [
+   158,
+   78
+  ],
+  "geometry": {
+   "rect_xywh": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11400
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     924
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "border_structure": {
+   "outer_rect": [
+    49,
+    145,
+    158,
+    78
+   ],
+   "top_rows_white_counts": [
+    156,
+    158
+   ],
+   "bottom_rows_white_counts": [
+    158,
+    156
+   ],
+   "left_cols_white_counts": [
+    76,
+    78,
+    4
+   ],
+   "right_cols_white_counts": [
+    4,
+    78,
+    76
+   ],
+   "corner_pixel_top_left_white": false,
+   "inner_black_rect": [
+    51,
+    147,
+    204,
+    220
+   ],
+   "inner_size_wh": [
+    154,
+    74
+   ]
+  },
+  "verify": "png_09/10/11/13/14 五帧几何完全一致 rect=(49,145,158,78)；png_12 无框(过场)"
+ },
+ "palace_dialog_box_truth.png": {
+  "file": "game/assets/palace_dialog_box_truth.png",
+  "source": "a_bright_k122_nb218.gd (宫殿场景底部对话框, 全开含样例文字)",
+  "size": [
+   158,
+   78
+  ],
+  "geometry": {
+   "rect_xywh": [
+    17,
+    145,
+    158,
+    78
+   ],
+   "border_thickness": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   },
+   "border_color": [
+    255,
+    255,
+    255
+   ],
+   "inner_colors_top3": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     11232
+    ],
+    [
+     [
+      255,
+      255,
+      255
+     ],
+     1092
+    ]
+   ],
+   "inner_unique_colors": 2,
+   "black_backdrop_full_rows_in_inner": 0,
+   "black_backdrop_full_cols_in_inner": 0
+  },
+  "border_structure": {
+   "outer_rect": [
+    17,
+    145,
+    158,
+    78
+   ],
+   "top_rows_white_counts": [
+    156,
+    158
+   ],
+   "bottom_rows_white_counts": [
+    158,
+    156
+   ],
+   "left_cols_white_counts": [
+    76,
+    78,
+    4
+   ],
+   "right_cols_white_counts": [
+    4,
+    78,
+    76
+   ],
+   "corner_pixel_top_left_white": false,
+   "inner_black_rect": [
+    19,
+    147,
+    172,
+    220
+   ],
+   "inner_size_wh": [
+    154,
+    74
+   ]
+  },
+  "verify": "与文字屏框同尺寸 158x78；白边 2px、四角 1px 圆角缺口、内部纯黑；位于 x17(文字屏版在 x49)"
+ },
+ "title_screen_1x.png": {
+  "file": "game/assets/title_screen_1x.png",
+  "source": "tools/dump/f_01_title.gd (RGB=px[...,1:4])",
+  "size": [
+   256,
+   240
+  ],
+  "colors_rgb": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    235,
+    219
+   ],
+   [
+    158,
+    255,
+    243
+   ],
+   [
+    203,
+    77,
+    12
+   ],
+   [
+    231,
+    0,
+    89
+   ],
+   [
+    255,
+    154,
+    56
+   ],
+   [
+    255,
+    231,
+    162
+   ],
+   [
+    255,
+    255,
+    255
+   ]
+  ],
+  "verify": "与 png_01_title.png 同源(s1 已验证一致)"
+ },
+ "title_screen_4x.png": {
+  "file": "game/assets/title_screen_4x.png",
+  "source": "title_screen_1x.png 最近邻 4x",
+  "size": [
+   1024,
+   960
+  ],
+  "verify": "由 1x 最近邻放大，无插值"
+ }
+}

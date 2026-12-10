@@ -93,3 +93,12 @@ research/tunshi-fc/调查档案/跑测/*.txt
 
 # ===== 作废方向遗留（修仙版 xiuxian-reference，用户裁决 2026-11-29 保留备查）=====
 # 注意：目录仍受版本管理（历史快照），默认路径检查面不含它；勿加 ignore 规则（无效且误导）
+
+# ===== 大型工具发行版与ROM派生数据（不入库）=====
+tools/fceux/
+tools/fceux-qtsdl/
+tools/dump/
+tools/rom.nes
+tools/*.pid
+tools/std*.txt
+rotk-myriad/tmp/kongming_officers.html
