@@ -17,8 +17,11 @@ public partial class Chapter1Map : Node2D
 
     private Sprite2D? _map;
     private Node2D? _player;
+    private Sprite2D? _playerBody;
     private Camera2D? _cam;
     private Label? _hint;
+    private double _animAcc;
+    private int _frameIdx;
     private bool _dialogOpen;
     private bool _storyActive = true;
     private Vector2 _playerLogic; // 地图像素坐标（未放大）
@@ -47,16 +50,19 @@ public partial class Chapter1Map : Node2D
         };
         AddChild(_map);
 
-        // 玩家：NES 风格像素武将（风格化重绘，非 ROM 原始精灵；见实施文档说明）
+        // 玩家：ROM 真实行走精灵（img-extract-2 从 a_bright 帧差提取，4 姿态横排 64x16，
+        // 跨帧逐像素一致 + 合成零不匹配，见 tools/dump_work/player_extract_report.json）
         _player = new Node2D();
-        var body = new Sprite2D
+        _playerBody = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/player_liubei.png"),
+            Texture = GD.Load<Texture2D>("res://assets/player_real_1x.png"),
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            Position = new Vector2(-8, -32),
+            RegionEnabled = true,
+            RegionRect = new Rect2(0, 0, 16, 16),
+            Position = new Vector2(-8, -16), // 脚底对齐逻辑点
         };
-        _player.AddChild(body);
+        _player.AddChild(_playerBody);
         AddChild(_player);
 
         // 摄像机：SubViewport 已是 256×240 原生逻辑分辨率，相机 zoom=1（1:1 地图像素）
@@ -128,6 +134,21 @@ public partial class Chapter1Map : Node2D
                     _playerLogic.Y = Mathf.Clamp(_playerLogic.Y, 0, tex.GetHeight());
                 }
                 _player.Position = _playerLogic;
+                // 行走动画：4 姿态循环（速度待 ROM 帧校准，暂 8fps）
+                _animAcc += delta;
+                if (_animAcc >= 0.125)
+                {
+                    _animAcc = 0;
+                    _frameIdx = (_frameIdx + 1) % 4;
+                    if (_playerBody is not null)
+                        _playerBody.RegionRect = new Rect2(_frameIdx * 16, 0, 16, 16);
+                }
+            }
+            else if (_playerBody is not null)
+            {
+                _frameIdx = 0;
+                _animAcc = 0;
+                _playerBody.RegionRect = new Rect2(0, 0, 16, 16);
             }
             // 对话触发：靠近标志点按 Z/Enter
             if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
