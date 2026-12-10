@@ -17,16 +17,17 @@ public static class SaveSystem
     {
         public bool storyFinished;
         public bool battleWon;
+        public int battleStage; // 0=纪灵战未打 1=袁术战未打 2=章节点完成
         public float playerX;
         public float playerY;
         public int liubeiHp;
     }
 
-    public static void Save(bool storyFinished, bool battleWon, Vector2 pos, int hp)
+    public static void Save(bool storyFinished, bool battleWon, Vector2 pos, int hp, int battleStage = 0)
     {
         var d = new SaveData
         {
-            storyFinished = storyFinished, battleWon = battleWon,
+            storyFinished = storyFinished, battleWon = battleWon, battleStage = battleStage,
             playerX = pos.X, playerY = pos.Y, liubeiHp = hp,
         };
         using var f = FileAccess.Open(SavePath, FileAccess.ModeFlags.Write);

@@ -46,12 +46,17 @@ public partial class BattleSystem : Node2D
 
     [Signal] public delegate void BattleFinishedEventHandler(bool victory);
 
+    private string _battleKey = "first_battle";
+
+    /// <summary>指定战斗编成（battles 键名），须在加入场景树前调用。</summary>
+    public void SetBattle(string key) { _battleKey = key; }
+
     public override void _Ready()
     {
         using var f = FileAccess.Open("res://assets/battle_data.json", FileAccess.ModeFlags.Read);
         _data = JsonDocument.Parse(f!.GetAsText()).RootElement;
         _armyLevel = _data.GetProperty("army_level").GetInt32();
-        SetupBattle("first_battle");
+        SetupBattle(_battleKey);
         Render();
     }
 

@@ -163,9 +163,12 @@ public partial class Chapter1Map : Node2D
                     }
                 }
             }
-            // 战斗触发：靠近纪灵岗哨按 X
-            if (Input.IsKeyPressed(Key.X) && _playerLogic.DistanceTo(JiLingPost) < 100)
-                TriggerBattle();
+            // 战斗触发：纪灵岗哨（编成番号0）→ 胜后袁术洞穴（番号2）
+            if (Input.IsKeyPressed(Key.X))
+            {
+                if (_battleStage == 0 && _playerLogic.DistanceTo(JiLingPost) < 100) TriggerBattle("jiling");
+                else if (_battleStage == 1 && _playerLogic.DistanceTo(YuanShuPost) < 100) TriggerBattle("yuanshu");
+            }
         }
         else if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.Escape))
         {
@@ -182,20 +185,28 @@ public partial class Chapter1Map : Node2D
 
     // 第一章战斗触发点：讨伐袁术路上（纪灵把守）
     private static readonly Vector2 JiLingPost = new(3400f, 2450f);
+    // 袁术洞穴（徐州城东南，msg1 L10「城東南の山洞」；精确坐标待 ROM 地图事件数据，此为游戏性过渡布置）
+    private static readonly Vector2 YuanShuPost = new(5100f, 2200f);
+    // 0=纪灵战未打 1=袁术战未打 2=章节点完成
+    private int _battleStage;
     private bool _battleDone;
 
-    private void TriggerBattle()
+    private void TriggerBattle(string battleKey)
     {
-        if (_battleDone) return;
         _dialogOpen = true;
         var battle = new BattleSystem();
+        battle.SetBattle(battleKey);
         battle.BattleFinished += (bool victory) =>
         {
             battle.QueueFree();
             if (victory)
             {
-                _battleDone = true;
-                ShowEventDialog(EventRaw("battle_won")); // msg1 L17 戰後原文
+                _battleStage++;
+                if (_battleStage >= 2)
+                {
+                    _battleDone = true;
+                    ShowEventDialog(EventRaw("battle_won")); // msg1 L17 戰後原文（袁术战胜利后）
+                }
             }
             else _dialogOpen = false;
             AutoSave();
@@ -205,7 +216,7 @@ public partial class Chapter1Map : Node2D
 
     private void AutoSave()
     {
-        SaveSystem.Save(!_storyActive, _battleDone, _playerLogic, 120);
+        SaveSystem.Save(!_storyActive, _battleDone, _playerLogic, 120, _battleStage);
     }
 
     private void ApplyLoadedSave()
@@ -215,6 +226,7 @@ public partial class Chapter1Map : Node2D
         _playerLogic = new Vector2(d.playerX, d.playerY);
         if (_player is not null) _player.Position = _playerLogic;
         _battleDone = d.battleWon;
+        _battleStage = d.battleStage;
     }
 
     // ---- 主菜单 ----
@@ -294,10 +306,12 @@ public partial class Chapter1Map : Node2D
         string near = "";
         foreach (var lm in Landmarks)
             if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < 60) { near = lm.name; break; }
-        bool atBattle = _playerLogic.DistanceTo(JiLingPost) < 100;
+        bool atBattle = (_battleStage == 0 && _playerLogic.DistanceTo(JiLingPost) < 100)
+                     || (_battleStage == 1 && _playerLogic.DistanceTo(YuanShuPost) < 100);
         string suffix = "  ESC 菜单";
+        string battleHint = _battleStage == 0 ? "纪灵岗哨" : "袁术洞穴";
         _hint.Text = atBattle
-            ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  纪灵岗哨  [X] 战斗" + suffix
+            ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  {battleHint}  [X] 战斗" + suffix
             : (near.Length > 0
                 ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  附近: {near}  [Z] 对话" + suffix
                 : $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  方向键移动" + suffix);
