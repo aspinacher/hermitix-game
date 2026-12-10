@@ -1,0 +1,114 @@
+{
+ "G_softiou": {
+  "tag": "G softiou all fonts",
+  "n": 250,
+  "top1": 0.272,
+  "top3": 0.416,
+  "top5": 0.448,
+  "correct_top1_score": {
+   "p25": 0.4914,
+   "median": 0.5207
+  },
+  "wrong_top1_score": {
+   "p75": 0.5576,
+   "max": 0.8096
+  }
+ },
+ "H_fusion": {
+  "tag": "H rank fusion cos+softiou",
+  "n": 250,
+  "top1": 0.24,
+  "top3": 0.24,
+  "top5": 0.24,
+  "correct_top1_score": {
+   "p25": -0.0,
+   "median": -0.0
+  },
+  "wrong_top1_score": {
+   "p75": -0.0,
+   "max": 0.0
+  }
+ },
+ "M_cos_dilated": {
+  "tag": "M cos dilated cell",
+  "n": 250,
+  "top1": 0.012,
+  "top3": 0.012,
+  "top5": 0.012,
+  "correct_top1_score": {
+   "p25": 0.0,
+   "median": 0.0
+  },
+  "wrong_top1_score": {
+   "p75": 0.9914,
+   "max": 0.9984
+  }
+ },
+ "I_softiou_shift2": {
+  "tag": "I softiou shift2",
+  "n": 250,
+  "top1": 0.272,
+  "top3": 0.416,
+  "top5": 0.448,
+  "correct_top1_score": {
+   "p25": 0.4914,
+   "median": 0.5207
+  },
+  "wrong_top1_score": {
+   "p75": 0.5576,
+   "max": 0.8096
+  }
+ },
+ "L_rerank_topK": {
+  "tag": "L rerank top32 z-fusion",
+  "n": 250,
+  "top1": 0.424,
+  "top3": 0.424,
+  "top5": 0.424,
+  "correct_top1_score": {
+   "p25": 1.0,
+   "median": 1.0
+  },
+  "wrong_top1_score": {
+   "p75": 1.0,
+   "max": 1.0
+  }
+ },
+ "prec_curve_best": [
+  {
+   "thr": 0.8,
+   "selected": 227,
+   "precision": 0.4449
+  },
+  {
+   "thr": 0.84,
+   "selected": 174,
+   "precision": 0.4655
+  },
+  {
+   "thr": 0.88,
+   "selected": 80,
+   "precision": 0.5
+  },
+  {
+   "thr": 0.9,
+   "selected": 55,
+   "precision": 0.4909
+  },
+  {
+   "thr": 0.92,
+   "selected": 31,
+   "precision": 0.5484
+  },
+  {
+   "thr": 0.94,
+   "selected": 15,
+   "precision": 0.6667
+  },
+  {
+   "thr": 0.96,
+   "selected": 4,
+   "precision": 0.5
+  }
+ ]
+}

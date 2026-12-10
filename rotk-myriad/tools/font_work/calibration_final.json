@@ -1,0 +1,50 @@
+{
+ "config": "outline6cos + bitmap6cos max/char, shifts +-1",
+ "n": 250,
+ "top1": 0.48,
+ "top3": 0.608,
+ "correct_top1_score_median": 0.8825,
+ "wrong_top1_score_median": 0.8724,
+ "precision_curve": [
+  {
+   "thr": 0.8,
+   "sel": 233,
+   "prec": 0.4893
+  },
+  {
+   "thr": 0.85,
+   "sel": 184,
+   "prec": 0.5217
+  },
+  {
+   "thr": 0.88,
+   "sel": 119,
+   "prec": 0.521
+  },
+  {
+   "thr": 0.9,
+   "sel": 89,
+   "prec": 0.5506
+  },
+  {
+   "thr": 0.92,
+   "sel": 55,
+   "prec": 0.6182
+  },
+  {
+   "thr": 0.94,
+   "sel": 34,
+   "prec": 0.7353
+  },
+  {
+   "thr": 0.95,
+   "sel": 24,
+   "prec": 0.7083
+  },
+  {
+   "thr": 0.96,
+   "sel": 18,
+   "prec": 0.7222
+  }
+ ]
+}

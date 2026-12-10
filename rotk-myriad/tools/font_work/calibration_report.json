@@ -1,0 +1,182 @@
+{
+ "iou_all": {
+  "tag": "iou_all_fonts",
+  "metric": "iou",
+  "fonts": "all",
+  "n": 250,
+  "top1": 0.176,
+  "top3": 0.26,
+  "top5": 0.304,
+  "rank_median": 50.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6318,
+   "median": 0.7053
+  },
+  "wrong_top1_score": {
+   "max": 0.9273,
+   "p75": 0.6894,
+   "median": 0.6344
+  },
+  "seconds": 1.9
+ },
+ "cosine_all": {
+  "tag": "cosine_all_fonts",
+  "metric": "cosine",
+  "fonts": "all",
+  "n": 250,
+  "top1": 0.132,
+  "top3": 0.236,
+  "top5": 0.28,
+  "rank_median": 83.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.8092,
+   "median": 0.8429
+  },
+  "wrong_top1_score": {
+   "max": 0.9707,
+   "p75": 0.8431,
+   "median": 0.8098
+  },
+  "seconds": 1.5
+ },
+ "iou_simhei.ttf": {
+  "tag": "iou_simhei.ttf",
+  "metric": "iou",
+  "fonts": [
+   "simhei.ttf"
+  ],
+  "n": 250,
+  "top1": 0.048,
+  "top3": 0.076,
+  "top5": 0.112,
+  "rank_median": 640.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.3621,
+   "median": 0.5769
+  },
+  "wrong_top1_score": {
+   "max": 0.7833,
+   "p75": 0.6244,
+   "median": 0.5758
+  },
+  "seconds": 0.4
+ },
+ "iou_msjh.ttc": {
+  "tag": "iou_msjh.ttc",
+  "metric": "iou",
+  "fonts": [
+   "msjh.ttc"
+  ],
+  "n": 250,
+  "top1": 0.1,
+  "top3": 0.172,
+  "top5": 0.18,
+  "rank_median": 630.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6154,
+   "median": 0.6923
+  },
+  "wrong_top1_score": {
+   "max": 0.8621,
+   "p75": 0.6458,
+   "median": 0.5957
+  },
+  "seconds": 0.4
+ },
+ "iou_simsun.ttc": {
+  "tag": "iou_simsun.ttc",
+  "metric": "iou",
+  "fonts": [
+   "simsun.ttc"
+  ],
+  "n": 250,
+  "top1": 0.012,
+  "top3": 0.016,
+  "top5": 0.016,
+  "rank_median": 5982.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.0,
+   "median": 0.0
+  },
+  "wrong_top1_score": {
+   "max": 0.6522,
+   "p75": 0.4694,
+   "median": 0.4364
+  },
+  "seconds": 0.4
+ },
+ "iou_msyh.ttc": {
+  "tag": "iou_msyh.ttc",
+  "metric": "iou",
+  "fonts": [
+   "msyh.ttc"
+  ],
+  "n": 250,
+  "top1": 0.148,
+  "top3": 0.208,
+  "top5": 0.248,
+  "rank_median": 187.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6333,
+   "median": 0.7105
+  },
+  "wrong_top1_score": {
+   "max": 0.9273,
+   "p75": 0.6852,
+   "median": 0.629
+  },
+  "seconds": 0.4
+ },
+ "iou_simkai.ttf": {
+  "tag": "iou_simkai.ttf",
+  "metric": "iou",
+  "fonts": [
+   "simkai.ttf"
+  ],
+  "n": 250,
+  "top1": 0.012,
+  "top3": 0.012,
+  "top5": 0.012,
+  "rank_median": 7209.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.0,
+   "median": 0.0
+  },
+  "wrong_top1_score": {
+   "max": 0.5333,
+   "p75": 0.39,
+   "median": 0.3621
+  },
+  "seconds": 0.4
+ },
+ "iou_simfang.ttf": {
+  "tag": "iou_simfang.ttf",
+  "metric": "iou",
+  "fonts": [
+   "simfang.ttf"
+  ],
+  "n": 250,
+  "top1": 0.012,
+  "top3": 0.012,
+  "top5": 0.012,
+  "rank_median": 9719.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.0,
+   "median": 0.0
+  },
+  "wrong_top1_score": {
+   "max": 0.4545,
+   "p75": 0.3557,
+   "median": 0.3333
+  },
+  "seconds": 0.4
+ }
+}

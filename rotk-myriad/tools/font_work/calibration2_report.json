@@ -1,0 +1,155 @@
+{
+ "A_multithr_iou": {
+  "tag": "A multithr iou all fonts",
+  "n": 250,
+  "top1": 0.3,
+  "top3": 0.408,
+  "top5": 0.472,
+  "rank_median": 8.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6697,
+   "median": 0.717
+  },
+  "wrong_top1_score": {
+   "p75": 0.75,
+   "max": 0.9643
+  }
+ },
+ "B_cov_cosine": {
+  "tag": "B cov cosine all fonts",
+  "n": 250,
+  "top1": 0.428,
+  "top3": 0.54,
+  "top5": 0.58,
+  "rank_median": 3.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.8422,
+   "median": 0.8686
+  },
+  "wrong_top1_score": {
+   "p75": 0.8836,
+   "max": 0.9704
+  }
+ },
+ "C_consensus_iou_0.4": {
+  "tag": "C consensus iou thr=0.4",
+  "n": 250,
+  "top1": 0.184,
+  "top3": 0.244,
+  "top5": 0.288,
+  "rank_median": 110.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.5805,
+   "median": 0.624
+  },
+  "wrong_top1_score": {
+   "p75": 0.6453,
+   "max": 0.8923
+  }
+ },
+ "C_consensus_iou_0.45": {
+  "tag": "C consensus iou thr=0.45",
+  "n": 250,
+  "top1": 0.104,
+  "top3": 0.164,
+  "top5": 0.188,
+  "rank_median": 469.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.533,
+   "median": 0.6094
+  },
+  "wrong_top1_score": {
+   "p75": 0.5968,
+   "max": 0.8308
+  }
+ },
+ "C_consensus_iou_0.5": {
+  "tag": "C consensus iou thr=0.5",
+  "n": 250,
+  "top1": 0.06,
+  "top3": 0.092,
+  "top5": 0.104,
+  "rank_median": 1428.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.4212,
+   "median": 0.4898
+  },
+  "wrong_top1_score": {
+   "p75": 0.5345,
+   "max": 0.7077
+  }
+ },
+ "D_multithr_msyh.ttc": {
+  "tag": "D multithr msyh.ttc",
+  "n": 250,
+  "top1": 0.28,
+  "top3": 0.4,
+  "top5": 0.428,
+  "rank_median": 14.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6478,
+   "median": 0.716
+  },
+  "wrong_top1_score": {
+   "p75": 0.7363,
+   "max": 0.9643
+  }
+ },
+ "D_multithr_msjh.ttc": {
+  "tag": "D multithr msjh.ttc",
+  "n": 250,
+  "top1": 0.244,
+  "top3": 0.368,
+  "top5": 0.404,
+  "rank_median": 25.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6625,
+   "median": 0.7222
+  },
+  "wrong_top1_score": {
+   "p75": 0.7391,
+   "max": 0.9706
+  }
+ },
+ "D_multithr_simhei.ttf": {
+  "tag": "D multithr simhei.ttf",
+  "n": 250,
+  "top1": 0.264,
+  "top3": 0.324,
+  "top5": 0.38,
+  "rank_median": 19.5,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.6626,
+   "median": 0.7115
+  },
+  "wrong_top1_score": {
+   "p75": 0.6977,
+   "max": 0.9231
+  }
+ },
+ "F_tolerant_iou": {
+  "tag": "F tolerant iou consensus 0.45",
+  "n": 250,
+  "top1": 0.012,
+  "top3": 0.012,
+  "top5": 0.012,
+  "rank_median": 3057.0,
+  "correct_top1_score": {
+   "min": 0.0,
+   "p25": 0.0,
+   "median": 0.0
+  },
+  "wrong_top1_score": {
+   "p75": 0.6937,
+   "max": 0.8367
+  }
+ }
+}

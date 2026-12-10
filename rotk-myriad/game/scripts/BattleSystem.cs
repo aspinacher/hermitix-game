@@ -230,7 +230,7 @@ public partial class BattleSystem : Node2D
     {
         if (_enemies.TrueForAll(e => !e.Alive))
         {
-            _log = "戰鬥勝利！獲得經驗值！";
+            _log = "戰鬥胜利！獲得經驗值！"; // 367 号字形即简体「胜」（字形匹配 0.925），繁体勝无字形
             EmitSignal(SignalName.BattleFinished, true);
             Render();
             _busy = true;
