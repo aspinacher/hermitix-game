@@ -31,7 +31,10 @@ public partial class Chapter1Map : Node2D
         ("荊州城", 3289f, 2315f),
         ("襄陽城", 2743f, 2458f),
         ("樊城",   3348f, 3449f),
+        ("徐州城", 4629f, 1659f),
     };
+
+    private bool _chenDengShown;
 
     public override void _Ready()
     {
@@ -166,9 +169,13 @@ public partial class Chapter1Map : Node2D
         var battle = new BattleSystem();
         battle.BattleFinished += (bool victory) =>
         {
-            if (victory) _battleDone = true;
-            _dialogOpen = false;
             battle.QueueFree();
+            if (victory)
+            {
+                _battleDone = true;
+                ShowEventDialog(EventRaw("battle_won")); // msg1 L17 戰後原文
+            }
+            else _dialogOpen = false;
             AutoSave();
         };
         AddChild(battle);
@@ -210,25 +217,36 @@ public partial class Chapter1Map : Node2D
 
     private void OpenDialogue(string place)
     {
+        // 徐州城首次对话 = 陳登警告（msg1 L18 原文）；其余城池暂用地名框
+        if (place == "徐州城" && !_chenDengShown)
+        {
+            _chenDengShown = true;
+            ShowEventDialog(EventRaw("chen_deng"));
+            return;
+        }
+        ShowEventDialog("「這裏是" + place + "！");
+    }
+
+    private string EventRaw(string key)
+    {
+        var ev = RomData.Chapter1Script.GetProperty("events");
+        return ev.GetProperty(key).GetProperty("raw").GetString() ?? "";
+    }
+
+    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。</summary>
+    private void ShowEventDialog(string raw)
+    {
         _dialogOpen = true;
-        // 用 ROM 原始 11x11 字库渲染剧情（像素级 1:1）
         ClearDialogue();
-        _dialogSprites = new Node2D();
-        _dialogSprites.Position = new Vector2(8, 140); // 256×240 逻辑空间底部
+        _dialogSprites = new Node2D { Position = new Vector2(8, 140) }; // 256×240 逻辑空间底部
         AddChild(_dialogSprites);
 
-        // 对话框背景
-        var panel = new ColorRect
-        {
-            Color = new Color(0.05f, 0.05f, 0.15f, 0.95f),
-            Position = Vector2.Zero,
-            Size = new Vector2(240, 96),
-        };
+        var border = new ColorRect { Color = new Color(0.9f, 0.9f, 0.9f), Position = Vector2.Zero, Size = new Vector2(240, 96) };
+        var panel = new ColorRect { Color = new Color(0.08f, 0.08f, 0.25f), Position = new Vector2(2, 2), Size = new Vector2(236, 92) };
+        _dialogSprites.AddChild(border);
         _dialogSprites.AddChild(panel);
 
-        // 地名对话框（繁体，ROM 字库可渲染；各城具体事件文本待 ROM 文本映射后接入）
-        var story = "「這裏是" + place + "！";
-        RomFont.DrawText(_dialogSprites, story, 6, 6, 1f,
+        RomFont.DrawText(_dialogSprites, raw, 6, 6, 1f,
                          new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 228f);
     }
 
@@ -258,5 +276,6 @@ public partial class Chapter1Map : Node2D
             : (near.Length > 0
                 ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  附近: {near}  [Z] 对话" + suffix
                 : $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  方向键移动" + suffix);
+        if (near == "徐州城" && !_chenDengShown) _hint.Text = $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  徐州城  [Z] 对话" + suffix;
     }
 }
