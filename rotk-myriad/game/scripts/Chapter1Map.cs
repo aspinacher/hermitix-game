@@ -1,0 +1,262 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+namespace RotkMyriad;
+
+/// <summary>
+/// 第一章地图场景。
+/// 底图：tstd2 从 ROM 提取拼接的真实世界地图（6656×5280，逐 tile 像素）。
+/// 逻辑视口 256×240 → 4x 整数放大显示。
+/// </summary>
+public partial class Chapter1Map : Node2D
+{
+    private const int Tile = 16;
+    private const int LogicW = 256, LogicH = 240;
+    private const int MoveSpeed = 96; // 逻辑像素/秒
+
+    private Sprite2D? _map;
+    private Node2D? _player;
+    private Camera2D? _cam;
+    private Label? _hint;
+    private bool _dialogOpen;
+    private bool _storyActive = true;
+    private Vector2 _playerLogic; // 地图像素坐标（未放大）
+
+    // 第一章标志点（地图像素坐标，来自 tstd2 data.js；名称用繁体配合 ROM 字库）
+    private static readonly (string name, float x, float y)[] Landmarks = new[]
+    {
+        ("新野城", 3224f, 2010f),
+        ("博望坡", 2967f, 2339f),
+        ("荊州城", 3289f, 2315f),
+        ("襄陽城", 2743f, 2458f),
+        ("樊城",   3348f, 3449f),
+    };
+
+    public override void _Ready()
+    {
+        // 底图
+        _map = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/world_map.png"),
+            Centered = false,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,   // 4x 放大保持硬边像素
+        };
+        AddChild(_map);
+
+        // 玩家：NES 风格像素武将（风格化重绘，非 ROM 原始精灵；见实施文档说明）
+        _player = new Node2D();
+        var body = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/player_liubei.png"),
+            Centered = false,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            Position = new Vector2(-8, -32),
+        };
+        _player.AddChild(body);
+        AddChild(_player);
+
+        // 摄像机：SubViewport 已是 256×240 原生逻辑分辨率，相机 zoom=1（1:1 地图像素）
+        // 整数 4x 放大由外层 PixelPerfectRoot 的 TextureRect 完成
+        _cam = new Camera2D { Enabled = true, Zoom = Vector2.One };
+        _player.AddChild(_cam);
+
+        // HUD：用 CanvasLayer 固定在屏幕
+        var layer = new CanvasLayer();
+        AddChild(layer);
+        _hint = new Label { Position = new Vector2(16, 16) };
+        _hint.AddThemeFontSizeOverride("font_size", 20);
+        layer.AddChild(_hint);
+
+        // 初始位置：新野城附近
+        _playerLogic = new Vector2(3224, 2010);
+        _player.Position = _playerLogic;
+
+        // 开场自动播放第一章剧情
+        var story = new StoryPlayer();
+        story.StoryFinished += () =>
+        {
+            _storyActive = false;
+            AutoSave();
+        };
+        AddChild(story);
+        _storyActive = true;
+        UpdateHint();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_player is null || _cam is null) return;
+
+        // F5 存档 / F9 读档
+        if (Input.IsKeyPressed(Key.F5)) { AutoSave(); }
+        if (Input.IsKeyPressed(Key.F9)) { ApplyLoadedSave(); }
+
+        // 主菜单：ESC / M 开关（剧情与对话期间不响应）
+        if (_menuCooldown > 0) _menuCooldown -= delta;
+        bool menuKey = Input.IsKeyPressed(Key.Escape) || Input.IsKeyPressed(Key.M);
+        if (!_dialogOpen && !_storyActive && menuKey && _menuCooldown <= 0)
+        {
+            _menuCooldown = 0.3;
+            if (_menuOpen) CloseMenu();
+            else
+            {
+                _menu = new MenuSystem { OnCommand = HandleMenuCommand };
+                AddChild(_menu);
+                _menuOpen = true;
+            }
+        }
+
+        if (!_dialogOpen && !_storyActive && !_menuOpen)
+        {
+            var dir = Vector2.Zero;
+            if (Input.IsKeyPressed(Key.Left)) dir.X -= 1;
+            if (Input.IsKeyPressed(Key.Right)) dir.X += 1;
+            if (Input.IsKeyPressed(Key.Up)) dir.Y -= 1;
+            if (Input.IsKeyPressed(Key.Down)) dir.Y += 1;
+            if (dir != Vector2.Zero)
+            {
+                dir = dir.Normalized();
+                _playerLogic += dir * (float)(MoveSpeed * delta);
+                var tex = _map?.Texture;
+                if (tex is not null)
+                {
+                    _playerLogic.X = Mathf.Clamp(_playerLogic.X, 0, tex.GetWidth());
+                    _playerLogic.Y = Mathf.Clamp(_playerLogic.Y, 0, tex.GetHeight());
+                }
+                _player.Position = _playerLogic;
+            }
+            // 对话触发：靠近标志点按 Z/Enter
+            if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
+            {
+                foreach (var lm in Landmarks)
+                {
+                    if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < 60)
+                    {
+                        OpenDialogue(lm.name);
+                        break;
+                    }
+                }
+            }
+            // 战斗触发：靠近纪灵岗哨按 X
+            if (Input.IsKeyPressed(Key.X) && _playerLogic.DistanceTo(JiLingPost) < 100)
+                TriggerBattle();
+        }
+        else if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.Escape))
+        {
+            CloseDialogue();
+        }
+
+        UpdateHint();
+    }
+
+    private Node2D? _dialogSprites;
+    private MenuSystem? _menu;
+    private bool _menuOpen;
+    private double _menuCooldown;
+
+    // 第一章战斗触发点：讨伐袁术路上（纪灵把守）
+    private static readonly Vector2 JiLingPost = new(3400f, 2450f);
+    private bool _battleDone;
+
+    private void TriggerBattle()
+    {
+        if (_battleDone) return;
+        _dialogOpen = true;
+        var battle = new BattleSystem();
+        battle.BattleFinished += (bool victory) =>
+        {
+            if (victory) _battleDone = true;
+            _dialogOpen = false;
+            battle.QueueFree();
+            AutoSave();
+        };
+        AddChild(battle);
+    }
+
+    private void AutoSave()
+    {
+        SaveSystem.Save(!_storyActive, _battleDone, _playerLogic, 120);
+    }
+
+    private void ApplyLoadedSave()
+    {
+        var d = SaveSystem.Load();
+        if (d is null) return;
+        _playerLogic = new Vector2(d.playerX, d.playerY);
+        if (_player is not null) _player.Position = _playerLogic;
+        _battleDone = d.battleWon;
+    }
+
+    // ---- 主菜单 ----
+
+    private void HandleMenuCommand(string cmd)
+    {
+        switch (cmd)
+        {
+            case "save": AutoSave(); CloseMenu(); break;
+            case "load": ApplyLoadedSave(); CloseMenu(); break;
+            default: CloseMenu(); break;
+        }
+    }
+
+    private void CloseMenu()
+    {
+        _menu?.QueueFree();
+        _menu = null;
+        _menuOpen = false;
+        _menuCooldown = 0.3;
+    }
+
+    private void OpenDialogue(string place)
+    {
+        _dialogOpen = true;
+        // 用 ROM 原始 11x11 字库渲染剧情（像素级 1:1）
+        ClearDialogue();
+        _dialogSprites = new Node2D();
+        _dialogSprites.Position = new Vector2(8, 140); // 256×240 逻辑空间底部
+        AddChild(_dialogSprites);
+
+        // 对话框背景
+        var panel = new ColorRect
+        {
+            Color = new Color(0.05f, 0.05f, 0.15f, 0.95f),
+            Position = Vector2.Zero,
+            Size = new Vector2(240, 96),
+        };
+        _dialogSprites.AddChild(panel);
+
+        // 地名对话框（繁体，ROM 字库可渲染；各城具体事件文本待 ROM 文本映射后接入）
+        var story = "「這裏是" + place + "！";
+        RomFont.DrawText(_dialogSprites, story, 6, 6, 1f,
+                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 228f);
+    }
+
+    private void ClearDialogue()
+    {
+        if (_dialogSprites is null) return;
+        _dialogSprites.QueueFree();
+        _dialogSprites = null;
+    }
+
+    private void CloseDialogue()
+    {
+        _dialogOpen = false;
+        ClearDialogue();
+    }
+
+    private void UpdateHint()
+    {
+        if (_hint is null) return;
+        string near = "";
+        foreach (var lm in Landmarks)
+            if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < 60) { near = lm.name; break; }
+        bool atBattle = _playerLogic.DistanceTo(JiLingPost) < 100;
+        string suffix = "  ESC 菜单";
+        _hint.Text = atBattle
+            ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  纪灵岗哨  [X] 战斗" + suffix
+            : (near.Length > 0
+                ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  附近: {near}  [Z] 对话" + suffix
+                : $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  方向键移动" + suffix);
+    }
+}

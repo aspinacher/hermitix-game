@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/PixelPerfectRoot.cs" id="1_root"]
+
+[node name="GameRoot" type="Node2D"]
+script = ExtResource("1_root")
+
+[node name="LogicViewport" type="SubViewport" parent="."]
+size = Vector2i(256, 240)
+render_target_update_mode = 4
+disable_3d = true

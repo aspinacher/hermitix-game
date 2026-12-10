@@ -1,0 +1,136 @@
+{
+ "chapter": 1,
+ "title": "討伐袁術",
+ "encoding": "繁体 ROM 原文（msg1 逐字，[FB]→换行、[0A]→全角空格缩进、[0D]→「、[0E]→，、[10]→！、[F9][FD] 分框；[F7] 名字槽按上下文代入加入者）",
+ "source": "msg1_decoded.txt lines 1-13 / msg1.json tokens",
+ "scenes": [
+  {
+   "id": "s01",
+   "speaker": "漢獻帝",
+   "raw": "皇帝\n「劉皇叔，淮南袁術十惡\n　不赦，請皇叔去討伐袁術",
+   "src": "msg1 L1"
+  },
+  {
+   "id": "s02",
+   "speaker": "曹操",
+   "raw": "曹操\n「玄德，河北袁紹窺視我國\n　令我無法抽身",
+   "src": "msg1 L2 box1"
+  },
+  {
+   "id": "s03",
+   "speaker": "曹操",
+   "raw": "就派部將朱靈路昭\n　助您攻打袁術吧",
+   "src": "msg1 L2 box2"
+  },
+  {
+   "id": "s04",
+   "speaker": "",
+   "raw": "「哼！",
+   "src": "msg1 L2 box3"
+  },
+  {
+   "id": "s05",
+   "speaker": "",
+   "raw": "「哼！果然你一個人什麼事\n　都做不了",
+   "src": "msg1 L3 box1"
+  },
+  {
+   "id": "s06",
+   "speaker": "系统",
+   "raw": "朱靈，露昭加入隊伍",
+   "src": "msg1 L3 box2",
+   "note": "ROM 原文作「露昭」"
+  },
+  {
+   "id": "s07",
+   "speaker": "",
+   "raw": "「那你就一個人去吧！",
+   "src": "msg1 L4"
+  },
+  {
+   "id": "s08",
+   "speaker": "",
+   "raw": "「我是",
+   "src": "msg1 L5",
+   "note": "[F7] 名字槽；复刻暂不实现输入"
+  },
+  {
+   "id": "s09",
+   "speaker": "張飛",
+   "raw": "張飛\n「讓俺與兄長同去\n　討伐袁術吧",
+   "src": "msg1 L6 box1"
+  },
+  {
+   "id": "s10",
+   "speaker": "張飛",
+   "raw": "「不然，我要氣死了",
+   "src": "msg1 L6 box2"
+  },
+  {
+   "id": "s11",
+   "speaker": "系统",
+   "raw": "於是，張飛加入隊伍",
+   "src": "msg1 L6 box3"
+  },
+  {
+   "id": "s12",
+   "speaker": "劉備",
+   "raw": "「別那樣說",
+   "src": "msg1 L7"
+  },
+  {
+   "id": "s13",
+   "speaker": "關羽",
+   "raw": "關羽\n「兄長，討伐袁術\n　吾願為先鋒，當開先路",
+   "src": "msg1 L8 box1"
+  },
+  {
+   "id": "s14",
+   "speaker": "劉備",
+   "raw": "「謝謝",
+   "src": "msg1 L8 box2"
+  },
+  {
+   "id": "s15",
+   "speaker": "系统",
+   "raw": "於是，關羽加入隊伍",
+   "src": "msg1 L8 box3"
+  },
+  {
+   "id": "s16",
+   "speaker": "劉備",
+   "raw": "「別那樣說",
+   "src": "msg1 L9"
+  },
+  {
+   "id": "s17",
+   "speaker": "劉備",
+   "raw": "「偽帝袁術在城東南的山洞\n　裏，路上有紀靈等把守",
+   "src": "msg1 L10"
+  },
+  {
+   "id": "s18",
+   "speaker": "旁白",
+   "raw": "「這裏是徐州城",
+   "src": "msg1 L11"
+  },
+  {
+   "id": "s19",
+   "speaker": "旁白",
+   "raw": "「有五員武將就可以\n　布陣了",
+   "src": "msg1 L12"
+  },
+  {
+   "id": "s20",
+   "speaker": "旁白",
+   "raw": "攜帶的武器和防具\n應該裝備上　　否則\n不起作用",
+   "src": "msg1 L13 box1"
+  },
+  {
+   "id": "s21",
+   "speaker": "旁白",
+   "raw": "以後應不斷更新裝備\n才能提高戰鬥力",
+   "src": "msg1 L13 box2"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+; Engine configuration file.
+; Godot 4.7 (Mono/.NET) — 吞食天地2 万象书
+config_version=5
+
+[application]
+
+config/name="rotk-myriad"
+config/description="吞食天地2 万象书：1:1 复刻 NES 吞食天地2 诸葛孔明传复刻版，4x 放大"
+run/main_scene="res://scenes/GameRoot.tscn"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1024
+window/size/viewport_height=960
+window/size/window_width_override=1024
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+; 像素级 1:1：纹理默认最近邻过滤（0=Nearest，禁止 4x 放大时插值模糊）
+textures/canvas_textures/default_texture_filter=0
+; 2D 渲染整数缩放，避免亚像素抖动
+2d/use_pixel_snap=true
+
+[dotnet]
+
+project/assembly_name="rotk-myriad"
