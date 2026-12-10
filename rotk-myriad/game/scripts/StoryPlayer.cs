@@ -88,20 +88,18 @@ public partial class StoryPlayer : Node2D
     private void Rebuild()
     {
         Clear();
-        // 256×240 原生逻辑空间内的对话框（底部）
-        _sprites = new Node2D { Position = new Vector2(8, 140) };
+        // 对话框真值（img-extract-2 实测 f_09~f_14）：黑底 158×78 @ (49,145)，白字，仅 2 色
+        _sprites = new Node2D { Position = new Vector2(49, 145) };
         AddChild(_sprites);
 
-        // 对话框背景（NES 风格：深蓝底 + 白边框；待替换为 dialog_box_truth 原版框图）
-        var border = new ColorRect { Color = new Color(0.9f, 0.9f, 0.9f), Position = Vector2.Zero, Size = new Vector2(240, 96) };
-        var panel = new ColorRect { Color = new Color(0.08f, 0.08f, 0.25f), Position = new Vector2(2, 2), Size = new Vector2(236, 92) };
-        _sprites.AddChild(border); _sprites.AddChild(panel);
+        var panel = new ColorRect { Color = new Color(0f, 0f, 0f), Position = Vector2.Zero, Size = new Vector2(158, 78) };
+        _sprites.AddChild(panel);
 
         // ROM 原文逐字渲染（1x 原生 11px 字库，自动换行；打字机只显示前 _revealed 字）
         if (_revealed <= 0) return;
         string shown = _raw.Substring(0, Math.Min(_revealed, _raw.Length));
         RomFont.DrawText(_sprites, shown, 6, 6, 1f,
-                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 228f);
+                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 146f);
     }
 
     private void Clear()

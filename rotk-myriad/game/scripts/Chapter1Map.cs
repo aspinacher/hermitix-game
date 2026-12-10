@@ -254,21 +254,19 @@ public partial class Chapter1Map : Node2D
         return ev.GetProperty(key).GetProperty("raw").GetString() ?? "";
     }
 
-    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。</summary>
+    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。几何=img-extract-2 实测地图对话框 x16-175/y157-223。</summary>
     private void ShowEventDialog(string raw)
     {
         _dialogOpen = true;
         ClearDialogue();
-        _dialogSprites = new Node2D { Position = new Vector2(8, 140) }; // 256×240 逻辑空间底部
+        _dialogSprites = new Node2D { Position = new Vector2(16, 157) };
         AddChild(_dialogSprites);
 
-        var border = new ColorRect { Color = new Color(0.9f, 0.9f, 0.9f), Position = Vector2.Zero, Size = new Vector2(240, 96) };
-        var panel = new ColorRect { Color = new Color(0.08f, 0.08f, 0.25f), Position = new Vector2(2, 2), Size = new Vector2(236, 92) };
-        _dialogSprites.AddChild(border);
+        var panel = new ColorRect { Color = new Color(0f, 0f, 0f), Position = Vector2.Zero, Size = new Vector2(160, 67) };
         _dialogSprites.AddChild(panel);
 
         RomFont.DrawText(_dialogSprites, raw, 6, 6, 1f,
-                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 228f);
+                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 148f);
     }
 
     private void ClearDialogue()
