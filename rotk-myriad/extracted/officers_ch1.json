@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "source": "本项目 ROM prg.bin 实测解码 + Kongming DoaE2 Officer Data 结构 + ffsky 数值交叉验证",
+  "table_note": "我方首条目 @0x6E0FA（步长可变，头部 20B 与英文版一致）；敌方条目集中于 0x6E3xx-0x6E4xx；姓名=FF 包夹单字节字形",
+  "byte_layout": "b0=配色(0红白/5蓝橙/A棕绿) b1=精灵ID(图形区0x00C010起) b2=智力 b3=武力 b4=敏捷 b5/b6=敌兵相关(纪灵09/袁术0F,映射待考) b7-b10=敌方战术+AP/AC(纪灵AP20/AC15@b9-b10) b11=地形亲和 b12=武器类型 b13-b15=战斗地点指针 b16+=头像瓦片/索引/姓名",
+  "extracted": "2026-12-11"
+ },
+ "party": {
+  "刘備": {
+   "entry": "0x6E0FA",
+   "palette": 0,
+   "sprite": 32,
+   "int": 200,
+   "str": 130,
+   "agi": 85,
+   "growth_hp": "8B",
+   "name_glyphs": "FF A0 A1 FF"
+  },
+  "關羽": {
+   "entry": "0x6E116",
+   "palette": 5,
+   "sprite": 33,
+   "int": 180,
+   "str": 245,
+   "agi": 160,
+   "growth_hp": "8A",
+   "name_glyphs": "A2 A3"
+  },
+  "張飛": {
+   "entry": "0x6E132",
+   "palette": 10,
+   "sprite": 34,
+   "int": 60,
+   "str": 255,
+   "agi": 120,
+   "growth_hp": "84",
+   "name_glyphs": "A4 A5"
+  }
+ },
+ "enemies_ch1": {
+  "紀靈": {
+   "entry": "0x6E3B4",
+   "int": 70,
+   "str": 155,
+   "agi": 100,
+   "ap": 20,
+   "ac": 15,
+   "soldiers_raw": [
+    9,
+    9
+   ],
+   "soldiers_ffsky": 270,
+   "name_start": "FF",
+   "note": "ffsky 兵力270 与 raw 9 映射待考(9x30=270)"
+  },
+  "袁術": {
+   "entry": "0x6E303",
+   "int": 135,
+   "str": 190,
+   "agi": 115,
+   "ap": 20,
+   "ac": 20,
+   "soldiers_raw": [
+    15,
+    15
+   ],
+   "soldiers_ffsky": 400,
+   "name_glyphs": "BC ?E1 8C"
+  },
+  "袁胤": {
+   "entry": "0x6E37A",
+   "int": 165,
+   "str": 60,
+   "agi": 60,
+   "ap": 20,
+   "ac": 15,
+   "soldiers_raw": [
+    12,
+    12
+   ],
+   "soldiers_ffsky": 320,
+   "name_glyphs": "BC ?E2 ?"
+  },
+  "張勳": {
+   "entry": "0x6E397",
+   "int": 35,
+   "str": 120,
+   "agi": 85,
+   "ap": 15,
+   "ac": 12,
+   "soldiers_raw": [
+    9,
+    9
+   ],
+   "soldiers_ffsky": 270,
+   "name_glyphs": "A4 ?E7 45"
+  },
+  "樂就": {
+   "entry": "0x6E40E",
+   "int": 115,
+   "str": 150,
+   "agi": 70,
+   "ap": 15,
+   "ac": 12,
+   "soldiers_raw": [
+    3,
+    3
+   ],
+   "soldiers_ffsky": null,
+   "name_glyphs": "E5 60 E0 A8"
+  }
+ }
+}
