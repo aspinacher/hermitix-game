@@ -1,145 +1,148 @@
 {
- "description": "第一章戰鬥數據。武將基礎值參考吞食天地2原版公開資料（近似值，待 ROM 數值表提取精確值），敵人=第一章袁術軍（紀靈部）。名稱用繁體以配合 ROM 字庫。",
- "officers": {
-  "劉備": {
-   "hp": 120,
-   "atk": 28,
-   "def": 18,
-   "spd": 22,
-   "tactics": [
-    "火龍",
-    "回復"
-   ]
-  },
-  "關羽": {
-   "hp": 180,
-   "atk": 42,
-   "def": 26,
-   "spd": 24,
-   "tactics": [
-    "青龍"
-   ]
-  },
-  "張飛": {
-   "hp": 190,
-   "atk": 44,
-   "def": 24,
-   "spd": 20,
-   "tactics": [
-    "雷擊"
-   ]
-  },
-  "朱靈": {
-   "hp": 90,
-   "atk": 24,
-   "def": 16,
-   "spd": 18,
-   "tactics": []
-  },
-  "路昭": {
-   "hp": 95,
-   "atk": 25,
-   "def": 17,
-   "spd": 19,
-   "tactics": []
-  }
+ "meta": {
+  "version": 2,
+  "date": "2026-12-11",
+  "sources": "武将数值=ROM 解码(officers_ch1.json)+ffsky 互证；敌方编成=retro-kouryakujo 敌页番号0/2；杂兵=段階1 一般兵；武器威力=装備と道具页；公式=戦闘の仕組み页（关羽实例 7-11 吻合实测9）",
+  "formula": "dmg=floor(floor(floor(floor(str×wp×(2560/def)÷256)×soldiers÷256)×65÷256)×mult ×rand(20..30)÷256 ×crit ×(2+(LV-1)×0.025 if ally) ÷2 if defending) +1；def=0 按 4 计；敌攻我时守备+军LV",
+  "note": "第一章我方无军师→策略不可用；剧情战撤退不可（原版规则）；军等级 LV=1"
  },
- "enemies": {
-  "紀靈": {
-   "hp": 260,
-   "atk": 36,
-   "def": 22,
-   "spd": 18,
-   "exp": 120
+ "army_level": 1,
+ "party": [
+  {
+   "name": "劉備",
+   "str": 130,
+   "int": 200,
+   "agi": 85,
+   "soldiers": 250,
+   "weapon": 10,
+   "weapon_name": "たんけん"
   },
-  "袁術軍": {
-   "hp": 150,
-   "atk": 26,
-   "def": 14,
-   "spd": 14,
-   "exp": 60
+  {
+   "name": "關羽",
+   "str": 245,
+   "int": 180,
+   "agi": 160,
+   "soldiers": 185,
+   "weapon": 10,
+   "weapon_name": "いしのかたな"
   },
-  "山賊": {
-   "hp": 90,
-   "atk": 18,
-   "def": 10,
-   "spd": 12,
-   "exp": 30
+  {
+   "name": "張飛",
+   "str": 255,
+   "int": 60,
+   "agi": 120,
+   "soldiers": 180,
+   "weapon": 10,
+   "weapon_name": "きのやり"
   }
- },
- "battle_commands": [
-  "攻",
-  "計策",
-  "防禦",
-  "逃跑"
  ],
- "first_battle": {
-  "name": "紀靈",
-  "enemies": [
-   "袁術軍",
-   "袁術軍",
-   "紀靈"
-  ],
-  "story": "紀靈：「織蓆販履之徒，拿命來吧！"
- },
- "rom_verified": {
-  "note": "2026-12-11 从本项目 ROM 武将表（@0x6E0FA 起，Kongming 结构）实测解码，字段=智力/武力/敏捷/AP/AC；当前简化战斗模型仍用上方近似值，完整公式迁移见 docs/调研文档/01-联网资料",
-  "party": {
-   "劉備": {
-    "int": 200,
-    "str": 130,
-    "agi": 85,
-    "growth": "8B"
-   },
-   "關羽": {
-    "int": 180,
-    "str": 245,
-    "agi": 160,
-    "growth": "8A"
-   },
-   "張飛": {
-    "int": 60,
-    "str": 255,
-    "agi": 120,
-    "growth": "84"
-   }
+ "battles": {
+  "jiling": {
+   "title": "紀靈",
+   "multiplier": 1,
+   "retreat_allowed": false,
+   "enemies": [
+    {
+     "name": "紀靈",
+     "str": 155,
+     "int": 70,
+     "agi": 100,
+     "soldiers": 270,
+     "ap": 20,
+     "ac": 15
+    },
+    {
+     "name": "梁剛",
+     "str": 85,
+     "int": 45,
+     "agi": 45,
+     "soldiers": 240,
+     "ap": 15,
+     "ac": 12
+    },
+    {
+     "name": "梁紀",
+     "str": 105,
+     "int": 90,
+     "agi": 65,
+     "soldiers": 220,
+     "ap": 15,
+     "ac": 12
+    },
+    {
+     "name": "兵士",
+     "str": 55,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 180,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 55,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 220,
+     "ap": 10,
+     "ac": 10
+    }
+   ],
+   "intro": "紀靈：「織蓆販履之徒，拿命來吧！"
   },
-  "enemies": {
-   "紀靈": {
-    "int": 70,
-    "str": 155,
-    "agi": 100,
-    "ap": 20,
-    "ac": 15
-   },
-   "袁術": {
-    "int": 135,
-    "str": 190,
-    "agi": 115,
-    "ap": 20,
-    "ac": 20
-   },
-   "袁胤": {
-    "int": 165,
-    "str": 60,
-    "agi": 60,
-    "ap": 20,
-    "ac": 15
-   },
-   "張勳": {
-    "int": 35,
-    "str": 120,
-    "agi": 85,
-    "ap": 15,
-    "ac": 12
-   },
-   "樂就": {
-    "int": 115,
-    "str": 150,
-    "agi": 70,
-    "ap": 15,
-    "ac": 12
-   }
+  "yuanshu": {
+   "title": "袁術",
+   "multiplier": 1,
+   "retreat_allowed": false,
+   "enemies": [
+    {
+     "name": "袁術",
+     "str": 190,
+     "int": 135,
+     "agi": 115,
+     "soldiers": 400,
+     "ap": 20,
+     "ac": 20
+    },
+    {
+     "name": "紀靈",
+     "str": 155,
+     "int": 70,
+     "agi": 100,
+     "soldiers": 270,
+     "ap": 20,
+     "ac": 15
+    },
+    {
+     "name": "樂就",
+     "str": 150,
+     "int": 115,
+     "agi": 70,
+     "soldiers": 150,
+     "ap": 15,
+     "ac": 12
+    },
+    {
+     "name": "雷薄",
+     "str": 175,
+     "int": 80,
+     "agi": 80,
+     "soldiers": 280,
+     "ap": 15,
+     "ac": 12
+    },
+    {
+     "name": "張勳",
+     "str": 120,
+     "int": 35,
+     "agi": 85,
+     "soldiers": 270,
+     "ap": 15,
+     "ac": 12
+    }
+   ],
+   "intro": "袁術：「到底來了，販履之夫！」"
   }
- }
+ },
+ "first_battle": "jiling"
 }

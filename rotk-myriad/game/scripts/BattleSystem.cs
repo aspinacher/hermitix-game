@@ -6,30 +6,43 @@ using System.Text.Json;
 namespace RotkMyriad;
 
 /// <summary>
-/// 回合制战斗系统（第一章）。
-/// 数据流：battle_data.json（武将/敌人数值） + ROM 字库渲染。
-/// 指令：攻击 / 计策 / 防御 / 逃跑（方向键选择，Z 确认）。
+/// 回合制战斗系统（第一章）——按原版公式实现。
+/// 数据：battle_data.json v2（ROM 解码 + retro-kouryakujo 攻略页交叉验证）。
+/// 公式：str×wp ×(2560/def)÷256 ×兵÷256 ×65÷256 ×剧情倍率 ×乱数(20-30)/256 ×会心段
+///       ×(2+(LV-1)×0.025 我方) ÷2 防守 +1；每步 ÷256 取整；def=0 按 4。
+/// 会心：段0 乱数≤敏捷/8 升段1；段1-4 按 8 回中 4/2/1/1 升段，失败回 0；倍率 1.0-3.0。
+/// 行动序：按敏捷降序。第一章无军师→策略不可用；剧情战撤退不可。
 /// </summary>
 public partial class BattleSystem : Node2D
 {
     private class Unit
     {
         public string Name = "";
-        public int Hp, MaxHp, Atk, Def, Spd;
+        public int Str, Int, Agi, Soldiers, MaxSoldiers;
+        public int WeaponPower; // 敌方=AP
+        public int Defense;     // 敌方=AC；我方无防具=0(按4计)
+        public bool IsAlly;
         public bool Defending;
-        public bool Alive => Hp > 0;
+        public int CritStage;
+        public bool Alive => Soldiers > 0;
     }
 
+    private static readonly double[] CritMult = { 1.0, 1.21, 1.4, 1.6, 2.0, 3.0 };
+    private static readonly int[] CritAdvance = { 4, 2, 1, 1 }; // 段1-4：8 回中升段次数
+
     private JsonElement _data;
+    private int _armyLevel = 1;
     private List<Unit> _party = new();
     private List<Unit> _enemies = new();
+    private List<Unit> _turnOrder = new();
+    private int _turnIdx;
     private int _cmdIndex;
-    private int _actorIndex;
     private string _log = "";
     private Node2D? _view;
     private bool _busy;
+    private bool _retreatAllowed;
     private double _cooldown;
-    private static readonly string[] Commands = { "攻", "計策", "防禦", "逃跑" }; // 攻擊的「擊」待字庫擴展後補全
+    private static readonly string[] Commands = { "攻", "計策", "防禦", "撤退" };
 
     [Signal] public delegate void BattleFinishedEventHandler(bool victory);
 
@@ -37,123 +50,203 @@ public partial class BattleSystem : Node2D
     {
         using var f = FileAccess.Open("res://assets/battle_data.json", FileAccess.ModeFlags.Read);
         _data = JsonDocument.Parse(f!.GetAsText()).RootElement;
-        SetupBattle();
+        _armyLevel = _data.GetProperty("army_level").GetInt32();
+        SetupBattle("first_battle");
         Render();
     }
 
-    private void SetupBattle()
+    private void SetupBattle(string key)
     {
-        var officers = _data.GetProperty("officers");
-        foreach (var name in new[] { "劉備", "關羽", "張飛" })
-            _party.Add(LoadUnit(officers.GetProperty(name), name));
-
-        var enemies = _data.GetProperty("enemies");
-        var first = _data.GetProperty("first_battle");
-        foreach (var en in first.GetProperty("enemies").EnumerateArray())
+        _party.Clear(); _enemies.Clear();
+        foreach (var p in _data.GetProperty("party").EnumerateArray())
         {
-            var n = en.GetString()!;
-            _enemies.Add(LoadUnit(enemies.GetProperty(n), n));
+            _party.Add(new Unit
+            {
+                Name = p.GetProperty("name").GetString()!,
+                Str = p.GetProperty("str").GetInt32(),
+                Int = p.GetProperty("int").GetInt32(),
+                Agi = p.GetProperty("agi").GetInt32(),
+                Soldiers = p.GetProperty("soldiers").GetInt32(),
+                WeaponPower = p.GetProperty("weapon").GetInt32(),
+                Defense = 0, // 无防具按 4 计（公式规则）
+                IsAlly = true,
+            });
         }
-        _log = first.GetProperty("story").GetString() ?? "";
-        _actorIndex = 0;
-        _cmdIndex = 0;
+        var b = _data.GetProperty("battles").GetProperty(key);
+        foreach (var e in b.GetProperty("enemies").EnumerateArray())
+        {
+            _enemies.Add(new Unit
+            {
+                Name = e.GetProperty("name").GetString()!,
+                Str = e.GetProperty("str").GetInt32(),
+                Int = e.GetProperty("int").GetInt32(),
+                Agi = e.GetProperty("agi").GetInt32(),
+                Soldiers = e.GetProperty("soldiers").GetInt32(),
+                WeaponPower = e.GetProperty("ap").GetInt32(),
+                Defense = e.GetProperty("ac").GetInt32(),
+                IsAlly = false,
+            });
+        }
+        foreach (var u in _party) u.MaxSoldiers = u.Soldiers;
+        foreach (var u in _enemies) u.MaxSoldiers = u.Soldiers;
+        _retreatAllowed = b.GetProperty("retreat_allowed").GetBoolean();
+        _log = b.GetProperty("intro").GetString() ?? "";
+        BuildTurnOrder();
+        _turnIdx = 0; _cmdIndex = 0;
     }
 
-    private static Unit LoadUnit(JsonElement j, string name) => new()
+    private void BuildTurnOrder()
     {
-        Name = name,
-        Hp = j.GetProperty("hp").GetInt32(),
-        MaxHp = j.GetProperty("hp").GetInt32(),
-        Atk = j.GetProperty("atk").GetInt32(),
-        Def = j.GetProperty("def").GetInt32(),
-        Spd = j.GetProperty("spd").GetInt32(),
-    };
+        _turnOrder = new List<Unit>();
+        _turnOrder.AddRange(_party);
+        _turnOrder.AddRange(_enemies);
+        _turnOrder.RemoveAll(u => !u.Alive);
+        _turnOrder.Sort((a, b) => b.Agi.CompareTo(a.Agi)); // 敏捷降序
+    }
+
+    // ---- 原版伤害公式（每步 ÷256 取整）----
+    private int CalcDamage(Unit atk, Unit def, int multiplier)
+    {
+        int d = atk.Str * atk.WeaponPower;
+        int effDef = def.Defense == 0 ? 4 : def.Defense;
+        if (!atk.IsAlly) effDef = def.Defense == 0 ? 4 : def.Defense + _armyLevel; // 敌攻我：守备+军LV
+        d = d * (2560 / effDef) / 256;
+        d = d * atk.Soldiers / 256;
+        d = d * 65 / 256;
+        d = d * multiplier;
+        d = d * (int)(20 + GD.Randi() % 11) / 256; // 乱数 20-30/256
+        d = (int)Math.Round(d * CritMult[atk.CritStage]);
+        if (atk.IsAlly) d = (int)(d * (2.0 + (_armyLevel - 1) * 0.025));
+        if (def.Defending) d /= 2;
+        return d + 1;
+    }
+
+    // ---- 会心段状态机 ----
+    private void AdvanceCrit(Unit u)
+    {
+        int roll = (int)(GD.Randi() % 256);
+        if (u.CritStage == 0)
+        {
+            if (roll <= u.Agi / 8) u.CritStage = 1;
+        }
+        else if (u.CritStage <= 4)
+        {
+            if (roll % 8 < CritAdvance[u.CritStage - 1]) u.CritStage++;
+            else u.CritStage = 0;
+        }
+    }
+
+    private Unit? CurrentActor()
+    {
+        for (int i = 0; i < _turnOrder.Count; i++)
+        {
+            var u = _turnOrder[(_turnIdx + i) % _turnOrder.Count];
+            if (u.Alive) { _turnIdx = (_turnIdx + i) % _turnOrder.Count; return u; }
+        }
+        return null;
+    }
 
     public override void _Process(double delta)
     {
-        if (_cooldown > 0) _cooldown -= delta;
-        if (_busy || _cooldown > 0) return;
+        if (_cooldown > 0) { _cooldown -= delta; return; }
+        if (_busy) return;
+        var actor = CurrentActor();
+        if (actor is null) return;
+
+        if (!actor.IsAlly)
+        {
+            EnemyAct(actor);
+            _cooldown = 0.45;
+            return;
+        }
 
         if (Input.IsKeyPressed(Key.Up)) { _cmdIndex = (_cmdIndex + Commands.Length - 1) % Commands.Length; Render(); _cooldown = 0.15; }
         if (Input.IsKeyPressed(Key.Down)) { _cmdIndex = (_cmdIndex + 1) % Commands.Length; Render(); _cooldown = 0.15; }
-
         if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
         {
-            _cooldown = 0.2;
-            ExecuteCommand(_cmdIndex);
+            _cooldown = 0.3;
+            Execute(actor, _cmdIndex);
         }
     }
 
-    private void ExecuteCommand(int cmd)
+    private void Execute(Unit actor, int cmd)
     {
-        if (_actorIndex >= _party.Count || !_party[_actorIndex].Alive) { NextActor(); return; }
-        var actor = _party[_actorIndex];
         switch (cmd)
         {
-            case 0: // 攻擊
-                var target = _enemies.Find(e => e.Alive);
-                if (target is null) { Win(); return; }
-                int dmg = Mathf.Max(1, actor.Atk - target.Def / 2 + (int)(GD.Randi() % 8));
-                target.Hp -= dmg;
-                _log = $"{actor.Name} 攻 {target.Name}，{dmg} 傷害！";
+            case 0:
+                AllyAttack(actor);
                 break;
-            case 1: // 計策（簡化：全敵傷害）
-                foreach (var e in _enemies) if (e.Alive) e.Hp -= Mathf.Max(1, actor.Atk / 2 - e.Def / 4);
-                _log = $"{actor.Name} 施放計策，敵全體受損！";
-                break;
-            case 2: // 防禦
+            case 1: // 計策：第一章无军师，不可用
+                _log = actor.Name + "：策略不能使用！";
+                Render();
+                return;
+            case 2:
                 actor.Defending = true;
-                _log = $"{actor.Name} 採取防禦！";
+                _log = actor.Name + " 採取防禦！";
                 break;
-            case 3: // 逃跑
+            case 3:
+                if (!_retreatAllowed) { _log = "撤退不能！"; Render(); return; }
                 _log = "成功撤退！";
                 EmitSignal(SignalName.BattleFinished, false);
                 QueueFree();
                 return;
         }
+        if (CheckEnd()) return;
+        NextTurn();
+        Render();
+    }
 
-        // 檢查勝利
-        if (_enemies.TrueForAll(e => !e.Alive)) { Win(); return; }
+    private void AllyAttack(Unit actor)
+    {
+        var target = _enemies.Find(e => e.Alive);
+        if (target is null) return;
+        AdvanceCrit(actor);
+        int dmg = CalcDamage(actor, target, 1);
+        target.Soldiers = Math.Max(0, target.Soldiers - dmg);
+        _log = actor.Name + " 攻 " + target.Name + "，" + dmg + " 傷害！" + (actor.CritStage >= 2 ? "（會心）" : "");
+    }
 
-        // 敵方回合（存活敵人各攻擊一次）
-        foreach (var e in _enemies)
+    private void EnemyAct(Unit actor)
+    {
+        var targets = _party.FindAll(p => p.Alive);
+        if (targets.Count == 0) return;
+        var t = targets[(int)(GD.Randi() % (uint)targets.Count)];
+        AdvanceCrit(actor);
+        int dmg = CalcDamage(actor, t, 1);
+        t.Soldiers = Math.Max(0, t.Soldiers - dmg);
+        t.Defending = false;
+        _log = actor.Name + " 攻 " + t.Name + "，" + dmg + " 傷害！";
+        if (CheckEnd()) return;
+        NextTurn();
+        Render();
+    }
+
+    private bool CheckEnd()
+    {
+        if (_enemies.TrueForAll(e => !e.Alive))
         {
-            if (!e.Alive) continue;
-            var t = _party.Find(p => p.Alive);
-            if (t is null) break;
-            int edmg = Mathf.Max(1, e.Atk - (t.Defending ? t.Def : t.Def / 2) + (int)(GD.Randi() % 6));
-            t.Hp -= edmg;
-            _log += $"\n{e.Name} 攻 {t.Name}，{edmg} 傷害！";
-            t.Defending = false;
+            _log = "戰鬥勝利！獲得經驗值！";
+            EmitSignal(SignalName.BattleFinished, true);
+            Render();
+            _busy = true;
+            return true;
         }
         if (_party.TrueForAll(p => !p.Alive))
         {
-            _log += "\n我軍全滅！";
+            _log = "我軍全滅！";
             Render();
             _busy = true;
-            return;
+            return true;
         }
-        NextActor();
-        Render();
+        return false;
     }
 
-    private void NextActor()
+    private void NextTurn()
     {
-        _actorIndex = (_actorIndex + 1) % _party.Count;
-        for (int i = 0; i < _party.Count; i++)
-        {
-            int idx = (_actorIndex + i) % _party.Count;
-            if (_party[idx].Alive) { _actorIndex = idx; break; }
-        }
+        _turnIdx = (_turnIdx + 1) % Math.Max(1, _turnOrder.Count);
         _cmdIndex = 0;
-    }
-
-    private void Win()
-    {
-        _log = "戰鬥勝利！獲得經驗值！";
-        EmitSignal(SignalName.BattleFinished, true);
-        Render();
-        _busy = true;
+        // 跳过死亡单位由 CurrentActor 处理；回合耗尽重建行动序
+        if (_turnIdx == 0) BuildTurnOrder();
     }
 
     private void Render()
@@ -165,35 +258,36 @@ public partial class BattleSystem : Node2D
         var bg = new ColorRect { Color = new Color(0.03f, 0.04f, 0.12f), Size = new Vector2(256, 240) };
         _view.AddChild(bg);
 
-        // 敌人列表（右上，1x 原生字）
         float ey = 12;
         foreach (var e in _enemies)
         {
-            string s = $"{e.Name} 兵力{Mathf.Max(0, e.Hp)}";
-            RomFont.DrawText(_view, e.Alive ? s : $"{e.Name} 陣亡", 130, ey, 1f,
+            string s = e.Name + " 兵力" + Mathf.Max(0, e.Soldiers);
+            RomFont.DrawText(_view, e.Alive ? s : e.Name + " 陣亡", 130, ey, 1f,
                              e.Alive ? new Color(1, 0.6f, 0.5f) : new Color(0.5f, 0.5f, 0.5f), RomData.CharToIdx, maxWidth: 120f);
             ey += 16;
         }
 
-        // 我方列表（左上）
         float py = 12;
         foreach (var p in _party)
         {
-            string s = $"{p.Name} 兵力{Mathf.Max(0, p.Hp)}";
-            RomFont.DrawText(_view, s, 6, py, 1f,
+            string s = p.Name + " 兵力" + Mathf.Max(0, p.Soldiers);
+            RomFont.DrawText(_view, p.Alive ? s : p.Name + " 陣亡", 6, py, 1f,
                              p.Alive ? new Color(0.6f, 1, 0.7f) : new Color(0.5f, 0.5f, 0.5f), RomData.CharToIdx, maxWidth: 120f);
             py += 16;
         }
 
-        // 指令菜单（左中）
-        float cy = 100;
-        for (int i = 0; i < Commands.Length; i++)
+        var actor = _busy ? null : CurrentActor();
+        if (actor is not null && actor.IsAlly)
         {
-            var c = i == _cmdIndex ? new Color(1, 1, 0.3f) : new Color(0.75f, 0.75f, 0.75f);
-            RomFont.DrawText(_view, (i == _cmdIndex ? ">" : " ") + Commands[i], 6, cy + i * 13, 1f, c, RomData.CharToIdx);
+            float cy = 100;
+            for (int i = 0; i < Commands.Length; i++)
+            {
+                var c = i == _cmdIndex ? new Color(1, 1, 0.3f) : new Color(0.75f, 0.75f, 0.75f);
+                RomFont.DrawText(_view, (i == _cmdIndex ? ">" : " ") + Commands[i], 6, cy + i * 13, 1f, c, RomData.CharToIdx);
+            }
+            RomFont.DrawText(_view, ">" + actor.Name, 100, 100, 1f, new Color(1f, 0.85f, 0.3f), RomData.CharToIdx);
         }
 
-        // 战斗日志（底部）
         RomFont.DrawText(_view, _log, 6, 165, 1f, new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 244f);
     }
 }
