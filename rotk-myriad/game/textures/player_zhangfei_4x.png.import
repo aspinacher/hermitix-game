@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmsgdl15bety"
-path="res://.godot/imported/font_hanzi.png-26d0efdca7c853d71069db99b519dd5e.ctex"
+uid="uid://cg1sjvejeexse"
+path="res://.godot/imported/player_zhangfei_4x.png-be6e9bc6738771059147ec68d001e703.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/font_hanzi.png"
-dest_files=["res://.godot/imported/font_hanzi.png-26d0efdca7c853d71069db99b519dd5e.ctex"]
+source_file="res://textures/player_zhangfei_4x.png"
+dest_files=["res://.godot/imported/player_zhangfei_4x.png-be6e9bc6738771059147ec68d001e703.ctex"]
 
 [params]
 

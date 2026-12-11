@@ -1,0 +1,36 @@
+{
+ "viewport": {
+  "w": 256,
+  "h": 240,
+  "scale": 4
+ },
+ "scenes": {
+  "chapter1": "res://scenes/Chapter1.tscn"
+ },
+ "font": {
+  "cell_w": 11,
+  "cell_h": 11,
+  "cols": 64
+ },
+ "story": {
+  "chars_per_frame": 4,
+  "fps": 60,
+  "cooldown_next_sec": 0.25,
+  "cooldown_reveal_sec": 0.2
+ },
+ "map": {
+  "move_speed": 96,
+  "battle_radius": 100,
+  "landmark_radius": 60
+ },
+ "paths": {
+  "ui_text": "res://config/ui_text.json",
+  "map_config": "res://config/map_config.json",
+  "asset_manifest": "res://config/asset_manifest.json",
+  "char_map": "res://assets/char_map.json",
+  "char_map_ext": "res://assets/char_map_ext.json",
+  "text_all": "res://assets/text_all.json",
+  "chapter1_script": "res://assets/chapter1_script.json",
+  "battle_data": "res://assets/battle_data.json"
+ }
+}

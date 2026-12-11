@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drbhfw4q5ylkj"
-path="res://.godot/imported/dialog_box_truth.png-a1588095c7ce1bf0d45f94c1f19dfedd.ctex"
+uid="uid://dc12ikh6csjji"
+path="res://.godot/imported/player_zhangfei.png-797df5a8bbad84911e626a41726232e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/dialog_box_truth.png"
-dest_files=["res://.godot/imported/dialog_box_truth.png-a1588095c7ce1bf0d45f94c1f19dfedd.ctex"]
+source_file="res://textures/player_zhangfei.png"
+dest_files=["res://.godot/imported/player_zhangfei.png-797df5a8bbad84911e626a41726232e2.ctex"]
 
 [params]
 

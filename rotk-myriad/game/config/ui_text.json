@@ -1,0 +1,46 @@
+{
+ "menu": {
+  "items": [
+   "狀態",
+   "存檔",
+   "讀檔",
+   "結束"
+  ],
+  "status_title": "隊伍狀態",
+  "status_back": "確認返回",
+  "stat_str": "武力",
+  "stat_int": "智力",
+  "stat_def": "防禦"
+ },
+ "battle": {
+  "commands": [
+   "攻",
+   "計策",
+   "防禦",
+   "撤退"
+  ],
+  "fmt_attack": "{a} 攻 {b}，{d} 傷害！",
+  "fmt_crit_suffix": "（會心）",
+  "msg_tactics_unavailable": "策略不能使用！",
+  "fmt_defend": "{a} 採取防禦！",
+  "msg_retreat_banned": "撤退不能！",
+  "msg_retreat_ok": "成功撤退！",
+  "msg_victory": "戰鬥胜利！獲得經驗值！",
+  "msg_wipe": "我軍全滅！",
+  "label_soldiers": "兵力",
+  "label_dead": "陣亡"
+ },
+ "map": {
+  "fmt_position": "位置: ({x},{y})",
+  "hint_battle_jiling": "纪灵岗哨",
+  "hint_battle_yuanshu": "袁术洞穴",
+  "fmt_hint_battle": "{pos}  {name}  [X] 战斗{suffix}",
+  "fmt_hint_near": "{pos}  附近: {near}  [Z] 对话{suffix}",
+  "fmt_hint_move": "{pos}  方向键移动{suffix}",
+  "suffix_menu": "  ESC 菜单",
+  "fmt_here": "「這裏是{place}！"
+ },
+ "title": {
+  "prompt": "- PUSH START -"
+ }
+}

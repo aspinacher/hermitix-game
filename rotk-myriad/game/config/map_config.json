@@ -1,0 +1,72 @@
+﻿{
+    "world_map_data":  "res://assets/data/world_map_data.json",
+    "world_map_source_extracted":  "rotk-myriad/extracted/world_map_data.json（ROM 自行导出；构建时同步进 assets/data）",
+    "dialog_box_story":  {
+                             "x":  49,
+                             "y":  145,
+                             "w":  158,
+                             "h":  78,
+                             "text_inset":  6,
+                             "text_max_width":  146
+                         },
+    "dialog_box_map":  {
+                           "x":  17,
+                           "y":  145,
+                           "w":  158,
+                           "h":  78,
+                           "text_inset":  6,
+                           "text_max_width":  146
+                       },
+    "battle_triggers":  {
+                            "jiling":  {
+                                           "x":  3400,
+                                           "y":  2450,
+                                           "note":  "编成番号0（位置为过渡布置，待 ROM 地图事件数据精化）"
+                                       },
+                            "yuanshu":  {
+                                            "x":  5100,
+                                            "y":  2200,
+                                            "note":  "袁术洞穴（徐州东南，同上）"
+                                        }
+                        },
+    "landmarks":  [
+                      {
+                          "name":  "新野城",
+                          "x":  3224,
+                          "y":  2010
+                      },
+                      {
+                          "name":  "博望坡",
+                          "x":  2967,
+                          "y":  2339
+                      },
+                      {
+                          "name":  "荊州城",
+                          "x":  3289,
+                          "y":  2315
+                      },
+                      {
+                          "name":  "襄陽城",
+                          "x":  2743,
+                          "y":  2458
+                      },
+                      {
+                          "name":  "樊城",
+                          "x":  3348,
+                          "y":  3449
+                      },
+                      {
+                          "name":  "徐州城",
+                          "x":  4629,
+                          "y":  1659
+                      }
+                  ],
+    "player_start":  {
+                         "x":  3224,
+                         "y":  2010,
+                         "note":  "待 ROM 开场位置实证（当前沿用新野城）"
+                     },
+    "special_dialogs":  {
+                            "徐州城":  "chen_deng"
+                        }
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://31yoxcnwwqma"
-path="res://.godot/imported/player_liubei.png-cecf6f00b6ad2d0485548bfe5779d6b2.ctex"
+uid="uid://bf5u1o8faeihb"
+path="res://.godot/imported/player_guanyu.png-27f658a2e4fd711e971068789754a1df.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/player_liubei.png"
-dest_files=["res://.godot/imported/player_liubei.png-cecf6f00b6ad2d0485548bfe5779d6b2.ctex"]
+source_file="res://textures/player_guanyu.png"
+dest_files=["res://.godot/imported/player_guanyu.png-27f658a2e4fd711e971068789754a1df.ctex"]
 
 [params]
 

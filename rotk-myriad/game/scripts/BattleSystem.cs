@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace RotkMyriad;
 
 /// <summary>
-/// 回合制战斗系统（第一章）——按原版公式实现。
+/// 回合制战斗系统（第一章）——按原版公式实现。文案全部来自 ui_text.json（禁止硬编码）。
 /// 数据：battle_data.json v2（ROM 解码 + retro-kouryakujo 攻略页交叉验证）。
 /// 公式：str×wp ×(2560/def)÷256 ×兵÷256 ×65÷256 ×剧情倍率 ×乱数(20-30)/256 ×会心段
 ///       ×(2+(LV-1)×0.025 我方) ÷2 防守 +1；每步 ÷256 取整；def=0 按 4。
@@ -42,19 +42,19 @@ public partial class BattleSystem : Node2D
     private bool _busy;
     private bool _retreatAllowed;
     private double _cooldown;
-    private static readonly string[] Commands = { "攻", "計策", "防禦", "撤退" };
+    private string[] _commands = Array.Empty<string>();
+    private string _battleKey = "first_battle";
 
     [Signal] public delegate void BattleFinishedEventHandler(bool victory);
-
-    private string _battleKey = "first_battle";
 
     /// <summary>指定战斗编成（battles 键名），须在加入场景树前调用。</summary>
     public void SetBattle(string key) { _battleKey = key; }
 
     public override void _Ready()
     {
-        using var f = FileAccess.Open("res://assets/battle_data.json", FileAccess.ModeFlags.Read);
+        using var f = FileAccess.Open(GameConfig.Str("paths.battle_data"), FileAccess.ModeFlags.Read);
         _data = JsonDocument.Parse(f!.GetAsText()).RootElement;
+        _commands = GameConfig.SA("battle.commands").ToArray();
         _armyLevel = _data.GetProperty("army_level").GetInt32();
         SetupBattle(_battleKey);
         Render();
@@ -165,8 +165,8 @@ public partial class BattleSystem : Node2D
             return;
         }
 
-        if (Input.IsKeyPressed(Key.Up)) { _cmdIndex = (_cmdIndex + Commands.Length - 1) % Commands.Length; Render(); _cooldown = 0.15; }
-        if (Input.IsKeyPressed(Key.Down)) { _cmdIndex = (_cmdIndex + 1) % Commands.Length; Render(); _cooldown = 0.15; }
+        if (Input.IsKeyPressed(Key.Up)) { _cmdIndex = (_cmdIndex + _commands.Length - 1) % _commands.Length; Render(); _cooldown = 0.15; }
+        if (Input.IsKeyPressed(Key.Down)) { _cmdIndex = (_cmdIndex + 1) % _commands.Length; Render(); _cooldown = 0.15; }
         if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
         {
             _cooldown = 0.3;
@@ -182,16 +182,16 @@ public partial class BattleSystem : Node2D
                 AllyAttack(actor);
                 break;
             case 1: // 計策：第一章无军师，不可用
-                _log = actor.Name + "：策略不能使用！";
+                _log = GameConfig.S("battle.msg_tactics_unavailable");
                 Render();
                 return;
             case 2:
                 actor.Defending = true;
-                _log = actor.Name + " 採取防禦！";
+                _log = GameConfig.FmtN(GameConfig.S("battle.fmt_defend"), new() { ["a"] = actor.Name });
                 break;
             case 3:
-                if (!_retreatAllowed) { _log = "撤退不能！"; Render(); return; }
-                _log = "成功撤退！";
+                if (!_retreatAllowed) { _log = GameConfig.S("battle.msg_retreat_banned"); Render(); return; }
+                _log = GameConfig.S("battle.msg_retreat_ok");
                 EmitSignal(SignalName.BattleFinished, false);
                 QueueFree();
                 return;
@@ -208,7 +208,10 @@ public partial class BattleSystem : Node2D
         AdvanceCrit(actor);
         int dmg = CalcDamage(actor, target, 1);
         target.Soldiers = Math.Max(0, target.Soldiers - dmg);
-        _log = actor.Name + " 攻 " + target.Name + "，" + dmg + " 傷害！" + (actor.CritStage >= 2 ? "（會心）" : "");
+        _log = GameConfig.FmtN(GameConfig.S("battle.fmt_attack"), new()
+        {
+            ["a"] = actor.Name, ["b"] = target.Name, ["d"] = dmg.ToString(),
+        }) + (actor.CritStage >= 2 ? GameConfig.S("battle.fmt_crit_suffix") : "");
     }
 
     private void EnemyAct(Unit actor)
@@ -220,7 +223,10 @@ public partial class BattleSystem : Node2D
         int dmg = CalcDamage(actor, t, 1);
         t.Soldiers = Math.Max(0, t.Soldiers - dmg);
         t.Defending = false;
-        _log = actor.Name + " 攻 " + t.Name + "，" + dmg + " 傷害！";
+        _log = GameConfig.FmtN(GameConfig.S("battle.fmt_attack"), new()
+        {
+            ["a"] = actor.Name, ["b"] = t.Name, ["d"] = dmg.ToString(),
+        });
         if (CheckEnd()) return;
         NextTurn();
         Render();
@@ -230,7 +236,7 @@ public partial class BattleSystem : Node2D
     {
         if (_enemies.TrueForAll(e => !e.Alive))
         {
-            _log = "戰鬥胜利！獲得經驗值！"; // 367 号字形即简体「胜」（字形匹配 0.925），繁体勝无字形
+            _log = GameConfig.S("battle.msg_victory");
             EmitSignal(SignalName.BattleFinished, true);
             Render();
             _busy = true;
@@ -238,7 +244,7 @@ public partial class BattleSystem : Node2D
         }
         if (_party.TrueForAll(p => !p.Alive))
         {
-            _log = "我軍全滅！";
+            _log = GameConfig.S("battle.msg_wipe");
             Render();
             _busy = true;
             return true;
@@ -250,7 +256,6 @@ public partial class BattleSystem : Node2D
     {
         _turnIdx = (_turnIdx + 1) % Math.Max(1, _turnOrder.Count);
         _cmdIndex = 0;
-        // 跳过死亡单位由 CurrentActor 处理；回合耗尽重建行动序
         if (_turnIdx == 0) BuildTurnOrder();
     }
 
@@ -263,11 +268,14 @@ public partial class BattleSystem : Node2D
         var bg = new ColorRect { Color = new Color(0.03f, 0.04f, 0.12f), Size = new Vector2(256, 240) };
         _view.AddChild(bg);
 
+        string lSol = GameConfig.S("battle.label_soldiers");
+        string lDead = GameConfig.S("battle.label_dead");
+
         float ey = 12;
         foreach (var e in _enemies)
         {
-            string s = e.Name + " 兵力" + Mathf.Max(0, e.Soldiers);
-            RomFont.DrawText(_view, e.Alive ? s : e.Name + " 陣亡", 130, ey, 1f,
+            string s = e.Name + " " + lSol + Mathf.Max(0, e.Soldiers);
+            RomFont.DrawText(_view, e.Alive ? s : e.Name + " " + lDead, 130, ey, 1f,
                              e.Alive ? new Color(1, 0.6f, 0.5f) : new Color(0.5f, 0.5f, 0.5f), RomData.CharToIdx, maxWidth: 120f);
             ey += 16;
         }
@@ -275,8 +283,8 @@ public partial class BattleSystem : Node2D
         float py = 12;
         foreach (var p in _party)
         {
-            string s = p.Name + " 兵力" + Mathf.Max(0, p.Soldiers);
-            RomFont.DrawText(_view, p.Alive ? s : p.Name + " 陣亡", 6, py, 1f,
+            string s = p.Name + " " + lSol + Mathf.Max(0, p.Soldiers);
+            RomFont.DrawText(_view, p.Alive ? s : p.Name + " " + lDead, 6, py, 1f,
                              p.Alive ? new Color(0.6f, 1, 0.7f) : new Color(0.5f, 0.5f, 0.5f), RomData.CharToIdx, maxWidth: 120f);
             py += 16;
         }
@@ -285,10 +293,10 @@ public partial class BattleSystem : Node2D
         if (actor is not null && actor.IsAlly)
         {
             float cy = 100;
-            for (int i = 0; i < Commands.Length; i++)
+            for (int i = 0; i < _commands.Length; i++)
             {
                 var c = i == _cmdIndex ? new Color(1, 1, 0.3f) : new Color(0.75f, 0.75f, 0.75f);
-                RomFont.DrawText(_view, (i == _cmdIndex ? ">" : " ") + Commands[i], 6, cy + i * 13, 1f, c, RomData.CharToIdx);
+                RomFont.DrawText(_view, (i == _cmdIndex ? ">" : " ") + _commands[i], 6, cy + i * 13, 1f, c, RomData.CharToIdx);
             }
             RomFont.DrawText(_view, ">" + actor.Name, 100, 100, 1f, new Color(1f, 0.85f, 0.3f), RomData.CharToIdx);
         }

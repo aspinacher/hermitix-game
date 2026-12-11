@@ -6,8 +6,7 @@ using System.Text.Json;
 namespace RotkMyriad;
 
 /// <summary>
-/// ROM 提取资源的运行时加载器。
-/// 数据来源：tools/extract_final.py（从 ROM 静态提取，非运行时解压）。
+/// ROM 提取资源的运行时加载器。路径全部来自 config/game_config.json（禁止硬编码）。
 /// </summary>
 public static class RomData
 {
@@ -21,9 +20,9 @@ public static class RomData
             if (_charMap is null)
             {
                 _charMap = new Dictionary<int, string>();
-                LoadMap("res://assets/char_map.json");
+                LoadMap(GameConfig.Str("paths.char_map"));
                 // 复刻版新增字形扩展（低半字节=F 的缺口区），见 char_map_ext.json _meta
-                LoadMap("res://assets/char_map_ext.json");
+                LoadMap(GameConfig.Str("paths.char_map_ext"));
             }
             return _charMap;
         }
@@ -83,11 +82,10 @@ public static class RomData
     {
         if (_texts is not null) return;
         _texts = new Dictionary<string, JsonElement>();
-        using var f = FileAccess.Open("res://assets/text_all.json", FileAccess.ModeFlags.Read);
-        if (f is null) { GD.PushError("无法打开 text_all.json"); return; }
+        using var f = FileAccess.Open(GameConfig.Str("paths.text_all"), FileAccess.ModeFlags.Read);
+        if (f is null) { GD.PushError("无法打开 text_all"); return; }
         var doc = JsonDocument.Parse(f.GetAsText());
-        // JsonElement 持有对 doc 的引用，必须保持 doc 存活
-        _textDoc = doc;
+        _textDoc = doc; // JsonElement 持有对 doc 的引用，必须保持 doc 存活
         foreach (var p in doc.RootElement.EnumerateObject())
             _texts[p.Name] = p.Value;
     }
@@ -101,8 +99,8 @@ public static class RomData
         {
             if (_scriptDoc is null)
             {
-                using var f = FileAccess.Open("res://assets/chapter1_script.json", FileAccess.ModeFlags.Read);
-                if (f is null) { GD.PushError("无法打开 chapter1_script.json"); return default; }
+                using var f = FileAccess.Open(GameConfig.Str("paths.chapter1_script"), FileAccess.ModeFlags.Read);
+                if (f is null) { GD.PushError("无法打开 chapter1_script"); return default; }
                 _scriptDoc = JsonDocument.Parse(f.GetAsText());
             }
             return _scriptDoc.RootElement;

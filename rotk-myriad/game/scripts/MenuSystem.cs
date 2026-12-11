@@ -5,37 +5,35 @@ using System.Text.Json;
 namespace RotkMyriad;
 
 /// <summary>
-/// 第一章主菜单（等价 NES Start 菜单）。
-/// 由 Chapter1Map 用 ESC/M 开关；方向键选择，Z/Enter 确认。
-/// 项目：状态（队伍兵力/武力/防御） / 存档 / 读档 / 关闭。
+/// 第一章主菜单（等价 NES Start 菜单）。全部文案来自 ui_text.json；数据适配 battle_data v2 party 数组。
 /// </summary>
 public partial class MenuSystem : Node2D
 {
-    private static readonly string[] Items = { "狀態", "存檔", "讀檔", "結束" }; // ROM 字库为繁体
+    private string[] _items = Array.Empty<string>();
     private int _index;
     private bool _statusPage;
     private Node2D? _view;
     private double _cooldown;
-    private JsonElement? _officers;
+    private JsonElement? _party;
 
-    /// <summary>命令回调：save / load / close。</summary>
     public Action<string>? OnCommand;
 
     public override void _Ready()
     {
-        LoadOfficers();
-        _cooldown = 0.15; // 防止打开菜单的同一按键立即触发选择
+        _items = GameConfig.SA("menu.items").ToArray();
+        LoadParty();
+        _cooldown = 0.15;
         Render();
     }
 
-    private void LoadOfficers()
+    private void LoadParty()
     {
         try
         {
-            using var f = FileAccess.Open("res://assets/battle_data.json", FileAccess.ModeFlags.Read);
-            _officers = JsonDocument.Parse(f!.GetAsText()).RootElement.GetProperty("officers");
+            using var f = FileAccess.Open(GameConfig.Str("paths.battle_data"), FileAccess.ModeFlags.Read);
+            _party = JsonDocument.Parse(f!.GetAsText()).RootElement.GetProperty("party");
         }
-        catch { _officers = null; }
+        catch { _party = null; }
     }
 
     public override void _Process(double delta)
@@ -49,8 +47,8 @@ public partial class MenuSystem : Node2D
             return;
         }
 
-        if (Input.IsKeyPressed(Key.Up)) { _index = (_index + Items.Length - 1) % Items.Length; _cooldown = 0.15; Render(); }
-        if (Input.IsKeyPressed(Key.Down)) { _index = (_index + 1) % Items.Length; _cooldown = 0.15; Render(); }
+        if (Input.IsKeyPressed(Key.Up)) { _index = (_index + _items.Length - 1) % _items.Length; _cooldown = 0.15; Render(); }
+        if (Input.IsKeyPressed(Key.Down)) { _index = (_index + 1) % _items.Length; _cooldown = 0.15; Render(); }
 
         if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
         {
@@ -66,16 +64,15 @@ public partial class MenuSystem : Node2D
         _view = new Node2D();
         AddChild(_view);
 
-        // NES 风格框（右上）：白边 + 深底（后续可替换为 dialog_box_truth 原版框图）
         var border = new ColorRect { Color = new Color(0.9f, 0.9f, 0.9f), Position = new Vector2(174, 8), Size = new Vector2(74, 66) };
         var panel = new ColorRect { Color = new Color(0.08f, 0.08f, 0.25f), Position = new Vector2(176, 10), Size = new Vector2(70, 62) };
         _view.AddChild(border);
         _view.AddChild(panel);
 
-        for (int i = 0; i < Items.Length; i++)
+        for (int i = 0; i < _items.Length; i++)
         {
             var c = i == _index ? new Color(1, 1, 0.3f) : new Color(0.85f, 0.85f, 0.85f);
-            RomFont.DrawText(_view, (i == _index ? ">" : " ") + Items[i], 180, 14 + i * 13, 1f, c, RomData.CharToIdx);
+            RomFont.DrawText(_view, (i == _index ? ">" : " ") + _items[i], 180, 14 + i * 13, 1f, c, RomData.CharToIdx);
         }
 
         if (_statusPage) RenderStatus();
@@ -89,20 +86,21 @@ public partial class MenuSystem : Node2D
         _view.AddChild(panel);
 
         float y = 90;
-        RomFont.DrawText(_view, "隊伍狀態", 14, y, 1f, new Color(1f, 0.85f, 0.3f), RomData.CharToIdx);
+        RomFont.DrawText(_view, GameConfig.S("menu.status_title"), 14, y, 1f, new Color(1f, 0.85f, 0.3f), RomData.CharToIdx);
         y += 15;
-        if (_officers is JsonElement off && off.ValueKind == JsonValueKind.Object)
+        if (_party is JsonElement party && party.ValueKind == JsonValueKind.Array)
         {
-            foreach (var o in off.EnumerateObject())
+            foreach (var o in party.EnumerateArray())
             {
-                var v = o.Value;
-                string line = o.Name + " 兵力" + v.GetProperty("hp").GetInt32()
-                            + " 武力" + v.GetProperty("atk").GetInt32()
-                            + " 防禦" + v.GetProperty("def").GetInt32();
+                string line = o.GetProperty("name").GetString() + " "
+                            + GameConfig.S("battle.label_soldiers") + o.GetProperty("soldiers").GetInt32() + " "
+                            + GameConfig.S("menu.stat_str") + o.GetProperty("str").GetInt32() + " "
+                            + GameConfig.S("menu.stat_int") + o.GetProperty("int").GetInt32() + " "
+                            + GameConfig.S("menu.stat_agi") + o.GetProperty("agi").GetInt32();
                 RomFont.DrawText(_view, line, 14, y, 1f, new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 226f);
                 y += 13;
             }
         }
-        RomFont.DrawText(_view, "確認返回", 14, y + 6, 1f, new Color(0.6f, 0.6f, 0.7f), RomData.CharToIdx);
+        RomFont.DrawText(_view, GameConfig.S("menu.status_back"), 14, y + 6, 1f, new Color(0.6f, 0.6f, 0.7f), RomData.CharToIdx);
     }
 }

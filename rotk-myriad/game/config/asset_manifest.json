@@ -1,0 +1,14 @@
+{
+ "player_sprite": "res://textures/player_real_1x.png",
+ "dialog_box_story": "res://textures/dialog_box_truth.png",
+ "dialog_box_palace": "res://textures/palace_dialog_box_truth.png",
+ "title_screen": "res://textures/title_screen_1x.png",
+ "font_hanzi": "res://textures/font_hanzi.png",
+ "world_map": "res://textures/world_map.png",
+ "player_legacy_liubei": "res://textures/player_liubei.png",
+ "player_legacy_guanyu": "res://textures/player_guanyu.png",
+ "player_legacy_zhangfei": "res://textures/player_zhangfei.png",
+ "chapter1_start": "res://textures/chapter1_start.png",
+ "chapter1_xinye": "res://textures/chapter1_xinye.png",
+ "mods_dir": "user://mods/"
+}

@@ -1,19 +1,19 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 
 namespace RotkMyriad;
 
 /// <summary>
-/// 第一章地图场景。
-/// 底图：tstd2 从 ROM 提取拼接的真实世界地图（6656×5280，逐 tile 像素）。
-/// 逻辑视口 256×240 → 4x 整数放大显示。
+/// 第一章地图场景。地图数据/地标/战斗触发点/对话框几何/文案全部来自配置（禁止硬编码）。
+/// 底图：ROM 自行导出的世界地图数据（world_map_data.json，TileMap 化进行中；当前过渡用参照整图）。
 /// </summary>
 public partial class Chapter1Map : Node2D
 {
     private const int Tile = 16;
     private const int LogicW = 256, LogicH = 240;
-    private const int MoveSpeed = 96; // 逻辑像素/秒
+    private int MoveSpeed => GameConfig.Num("map.move_speed");
 
     private Sprite2D? _map;
     private Node2D? _player;
@@ -22,66 +22,62 @@ public partial class Chapter1Map : Node2D
     private Label? _hint;
     private double _animAcc;
     private int _frameIdx;
-    private bool _dialogOpen;
-    private bool _storyActive = true;
-    private Vector2 _playerLogic; // 地图像素坐标（未放大）
 
-    // 第一章标志点（地图像素坐标，来自 tstd2 data.js；名称用繁体配合 ROM 字库）
-    private static readonly (string name, float x, float y)[] Landmarks = new[]
-    {
-        ("新野城", 3224f, 2010f),
-        ("博望坡", 2967f, 2339f),
-        ("荊州城", 3289f, 2315f),
-        ("襄陽城", 2743f, 2458f),
-        ("樊城",   3348f, 3449f),
-        ("徐州城", 4629f, 1659f),
-    };
+    private Node2D? _dialogSprites;
+    private bool _dialogOpen;
+    private MenuSystem? _menu;
+    private bool _menuOpen;
+    private double _menuCooldown;
+    private bool _storyActive = true;
+    private Vector2 _playerLogic;
 
     private bool _chenDengShown;
+    // 0=纪灵战未打 1=袁术战未打 2=章节点完成
+    private int _battleStage;
+    private bool _battleDone;
+
+    private List<(string name, float x, float y)> _landmarks = new();
 
     public override void _Ready()
     {
-        // 底图
+        // 地标与触发点来自 map_config（禁止硬编码）
+        foreach (var lm in GameConfig.M("landmarks").EnumerateArray())
+            _landmarks.Add((lm.GetProperty("name").GetString()!, lm.GetProperty("x").GetSingle(), lm.GetProperty("y").GetSingle()));
+
+        // 底图（asset_manifest 索引；TileMap 化后替换为数据驱动渲染）
         _map = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/world_map.png"),
+            Texture = GameConfig.Tex("world_map"),
             Centered = false,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,   // 4x 放大保持硬边像素
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
         };
         AddChild(_map);
 
-        // 玩家：ROM 真实行走精灵（img-extract-2 精修版：2 行走姿态横排 32x16，
-        // k118 背景真值抠图 + 合成零不匹配，见 tools/dump_work/player_extract_report.json）
-        _player = new Node2D();
+        // 玩家：ROM 真实行走精灵（2 姿态横排）
+        var start = GameConfig.M("player_start");
+        _playerLogic = new Vector2(start.GetProperty("x").GetSingle(), start.GetProperty("y").GetSingle());
+        _player = new Node2D { Position = _playerLogic };
         _playerBody = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/player_real_1x.png"),
+            Texture = GameConfig.Tex("player_sprite"),
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
             RegionEnabled = true,
             RegionRect = new Rect2(0, 0, 16, 16),
-            Position = new Vector2(-8, -16), // 脚底对齐逻辑点
+            Position = new Vector2(-8, -16),
         };
         _player.AddChild(_playerBody);
         AddChild(_player);
 
-        // 摄像机：SubViewport 已是 256×240 原生逻辑分辨率，相机 zoom=1（1:1 地图像素）
-        // 整数 4x 放大由外层 PixelPerfectRoot 的 TextureRect 完成
         _cam = new Camera2D { Enabled = true, Zoom = Vector2.One };
         _player.AddChild(_cam);
 
-        // HUD：用 CanvasLayer 固定在屏幕
         var layer = new CanvasLayer();
         AddChild(layer);
         _hint = new Label { Position = new Vector2(16, 16) };
         _hint.AddThemeFontSizeOverride("font_size", 20);
         layer.AddChild(_hint);
 
-        // 初始位置：新野城附近
-        _playerLogic = new Vector2(3224, 2010);
-        _player.Position = _playerLogic;
-
-        // 开场自动播放第一章剧情
         var story = new StoryPlayer();
         story.StoryFinished += () =>
         {
@@ -97,11 +93,9 @@ public partial class Chapter1Map : Node2D
     {
         if (_player is null || _cam is null) return;
 
-        // F5 存档 / F9 读档
         if (Input.IsKeyPressed(Key.F5)) { AutoSave(); }
         if (Input.IsKeyPressed(Key.F9)) { ApplyLoadedSave(); }
 
-        // 主菜单：ESC / M 开关（剧情与对话期间不响应）
         if (_menuCooldown > 0) _menuCooldown -= delta;
         bool menuKey = Input.IsKeyPressed(Key.Escape) || Input.IsKeyPressed(Key.M);
         if (!_dialogOpen && !_storyActive && menuKey && _menuCooldown <= 0)
@@ -134,7 +128,7 @@ public partial class Chapter1Map : Node2D
                     _playerLogic.Y = Mathf.Clamp(_playerLogic.Y, 0, tex.GetHeight());
                 }
                 _player.Position = _playerLogic;
-                // 行走动画：2 姿态事件驱动（img-extract-2 实测非定时器；近似=每移动 8px 换姿态）
+                // 行走动画：2 姿态事件驱动（每移动 8px 换姿态）
                 _animAcc += delta * MoveSpeed;
                 if (_animAcc >= 8.0)
                 {
@@ -150,24 +144,23 @@ public partial class Chapter1Map : Node2D
                 _animAcc = 0;
                 _playerBody.RegionRect = new Rect2(0, 0, 16, 16);
             }
-            // 注：img-extract-2 实测 ROM 行走序列为原地演出（镜头不动），自由地图移动速度沿用 MoveSpeed=96，待 ROM 实走数据校准
-            // 对话触发：靠近标志点按 Z/Enter
-            if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter))
+
+            if (Input.IsKeyPressed(Key.Z))
             {
-                foreach (var lm in Landmarks)
+                foreach (var lm in _landmarks)
                 {
-                    if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < 60)
+                    if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < GameConfig.Num("map.landmark_radius"))
                     {
                         OpenDialogue(lm.name);
                         break;
                     }
                 }
             }
-            // 战斗触发：纪灵岗哨（编成番号0）→ 胜后袁术洞穴（番号2）
+
             if (Input.IsKeyPressed(Key.X))
             {
-                if (_battleStage == 0 && _playerLogic.DistanceTo(JiLingPost) < 100) TriggerBattle("jiling");
-                else if (_battleStage == 1 && _playerLogic.DistanceTo(YuanShuPost) < 100) TriggerBattle("yuanshu");
+                if (_battleStage == 0 && NearTrigger("battle_triggers.jiling")) TriggerBattle("jiling");
+                else if (_battleStage == 1 && NearTrigger("battle_triggers.yuanshu")) TriggerBattle("yuanshu");
             }
         }
         else if (Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.Escape))
@@ -178,18 +171,12 @@ public partial class Chapter1Map : Node2D
         UpdateHint();
     }
 
-    private Node2D? _dialogSprites;
-    private MenuSystem? _menu;
-    private bool _menuOpen;
-    private double _menuCooldown;
-
-    // 第一章战斗触发点：讨伐袁术路上（纪灵把守）
-    private static readonly Vector2 JiLingPost = new(3400f, 2450f);
-    // 袁术洞穴（徐州城东南，msg1 L10「城東南の山洞」；精确坐标待 ROM 地图事件数据，此为游戏性过渡布置）
-    private static readonly Vector2 YuanShuPost = new(5100f, 2200f);
-    // 0=纪灵战未打 1=袁术战未打 2=章节点完成
-    private int _battleStage;
-    private bool _battleDone;
+    private bool NearTrigger(string path)
+    {
+        var t = GameConfig.M(path);
+        return _playerLogic.DistanceTo(new Vector2(t.GetProperty("x").GetSingle(), t.GetProperty("y").GetSingle()))
+               < GameConfig.Num("map.battle_radius");
+    }
 
     private void TriggerBattle(string battleKey)
     {
@@ -229,8 +216,6 @@ public partial class Chapter1Map : Node2D
         _battleStage = d.battleStage;
     }
 
-    // ---- 主菜单 ----
-
     private void HandleMenuCommand(string cmd)
     {
         switch (cmd)
@@ -251,14 +236,21 @@ public partial class Chapter1Map : Node2D
 
     private void OpenDialogue(string place)
     {
-        // 徐州城首次对话 = 陳登警告（msg1 L18 原文）；其余城池暂用地名框
-        if (place == "徐州城" && !_chenDengShown)
+        if (SpecialDialogFor(place) is string ev && !_chenDengShown)
         {
             _chenDengShown = true;
-            ShowEventDialog(EventRaw("chen_deng"));
+            ShowEventDialog(EventRaw(ev));
             return;
         }
-        ShowEventDialog("「這裏是" + place + "！");
+        ShowEventDialog(GameConfig.FmtN(GameConfig.S("map.fmt_here"), new() { ["place"] = place }));
+    }
+
+    private string? SpecialDialogFor(string place)
+    {
+        var sp = GameConfig.M("special_dialogs");
+        foreach (var p in sp.EnumerateObject())
+            if (p.Name == place) return p.Value.GetString();
+        return null;
     }
 
     private string EventRaw(string key)
@@ -267,24 +259,25 @@ public partial class Chapter1Map : Node2D
         return ev.GetProperty(key).GetProperty("raw").GetString() ?? "";
     }
 
-    /// <summary>显示一段 ROM 原文事件对话框（Z/Enter/ESC 关闭）。框图=img-extract-2 宫殿底框真值（白 2px 边+圆角缺口），@ (17,145) 158×78。</summary>
+    /// <summary>显示一段 ROM 原文事件对话框。框图/几何来自 map_config。</summary>
     private void ShowEventDialog(string raw)
     {
         _dialogOpen = true;
         ClearDialogue();
-        _dialogSprites = new Node2D { Position = new Vector2(17, 145) };
+        var box = GameConfig.M("dialog_box_map");
+        _dialogSprites = new Node2D { Position = new Vector2(box.GetProperty("x").GetSingle(), box.GetProperty("y").GetSingle()) };
         AddChild(_dialogSprites);
 
-        var box = new Sprite2D
+        var texBox = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/palace_dialog_box_truth.png"),
+            Texture = GameConfig.Tex("dialog_box_palace"),
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
         };
-        _dialogSprites.AddChild(box);
+        _dialogSprites.AddChild(texBox);
 
-        RomFont.DrawText(_dialogSprites, raw, 6, 6, 1f,
-                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: 146f);
+        RomFont.DrawText(_dialogSprites, raw, box.GetProperty("text_inset").GetSingle(), box.GetProperty("text_inset").GetSingle(), 1f,
+                         new Color(1, 1, 1), RomData.CharToIdx, maxWidth: box.GetProperty("text_max_width").GetSingle());
     }
 
     private void ClearDialogue()
@@ -303,18 +296,31 @@ public partial class Chapter1Map : Node2D
     private void UpdateHint()
     {
         if (_hint is null) return;
+        string suffix = GameConfig.S("map.suffix_menu");
+        string pos = GameConfig.FmtN(GameConfig.S("map.fmt_position"), new()
+        {
+            ["x"] = ((int)_playerLogic.X).ToString(),
+            ["y"] = ((int)_playerLogic.Y).ToString(),
+        });
+
+        bool atBattle = (_battleStage == 0 && NearTrigger("battle_triggers.jiling"))
+                     || (_battleStage == 1 && NearTrigger("battle_triggers.yuanshu"));
         string near = "";
-        foreach (var lm in Landmarks)
-            if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < 60) { near = lm.name; break; }
-        bool atBattle = (_battleStage == 0 && _playerLogic.DistanceTo(JiLingPost) < 100)
-                     || (_battleStage == 1 && _playerLogic.DistanceTo(YuanShuPost) < 100);
-        string suffix = "  ESC 菜单";
-        string battleHint = _battleStage == 0 ? "纪灵岗哨" : "袁术洞穴";
-        _hint.Text = atBattle
-            ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  {battleHint}  [X] 战斗" + suffix
-            : (near.Length > 0
-                ? $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  附近: {near}  [Z] 对话" + suffix
-                : $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  方向键移动" + suffix);
-        if (near == "徐州城" && !_chenDengShown) _hint.Text = $"位置: ({_playerLogic.X:0},{_playerLogic.Y:0})  徐州城  [Z] 对话" + suffix;
+        foreach (var lm in _landmarks)
+            if (_playerLogic.DistanceTo(new Vector2(lm.x, lm.y)) < GameConfig.Num("map.landmark_radius")) { near = lm.name; break; }
+
+        if (atBattle)
+        {
+            string bname = _battleStage == 0 ? GameConfig.S("map.hint_battle_jiling") : GameConfig.S("map.hint_battle_yuanshu");
+            _hint.Text = GameConfig.FmtN(GameConfig.S("map.fmt_hint_battle"), new() { ["pos"] = pos, ["name"] = bname, ["suffix"] = suffix });
+        }
+        else if (near.Length > 0)
+        {
+            _hint.Text = GameConfig.FmtN(GameConfig.S("map.fmt_hint_near"), new() { ["pos"] = pos, ["near"] = near, ["suffix"] = suffix });
+        }
+        else
+        {
+            _hint.Text = GameConfig.FmtN(GameConfig.S("map.fmt_hint_move"), new() { ["pos"] = pos, ["suffix"] = suffix });
+        }
     }
 }

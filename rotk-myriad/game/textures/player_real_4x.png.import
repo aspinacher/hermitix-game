@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8t85s3mrt434"
-path="res://.godot/imported/chapter1_xinye.png-e74abc7ab40f0baad34ab74e5217562e.ctex"
+uid="uid://dln8ibh3ottm1"
+path="res://.godot/imported/player_real_4x.png-9f4f719a1416cda6499f9039410e853e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/chapter1_xinye.png"
-dest_files=["res://.godot/imported/chapter1_xinye.png-e74abc7ab40f0baad34ab74e5217562e.ctex"]
+source_file="res://textures/player_real_4x.png"
+dest_files=["res://.godot/imported/player_real_4x.png-9f4f719a1416cda6499f9039410e853e.ctex"]
 
 [params]
 

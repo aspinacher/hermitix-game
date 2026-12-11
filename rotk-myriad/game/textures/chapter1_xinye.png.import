@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ej8rskvxyr3n"
-path="res://.godot/imported/world_map.png-338d0d0d25decca5df3f8d5ab6fd5584.ctex"
+uid="uid://b8t85s3mrt434"
+path="res://.godot/imported/chapter1_xinye.png-e3ddf81f91a916516a04f74e5a02cdbc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world_map.png"
-dest_files=["res://.godot/imported/world_map.png-338d0d0d25decca5df3f8d5ab6fd5584.ctex"]
+source_file="res://textures/chapter1_xinye.png"
+dest_files=["res://.godot/imported/chapter1_xinye.png-e3ddf81f91a916516a04f74e5a02cdbc.ctex"]
 
 [params]
 

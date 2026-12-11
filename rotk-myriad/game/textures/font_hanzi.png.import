@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://der68o36vk3lv"
-path="res://.godot/imported/player_liubei_4x.png-658b3e798757209c15e1135548aac132.ctex"
+uid="uid://bmsgdl15bety"
+path="res://.godot/imported/font_hanzi.png-ea755db34367b4d92ff594ac93dd3658.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/player_liubei_4x.png"
-dest_files=["res://.godot/imported/player_liubei_4x.png-658b3e798757209c15e1135548aac132.ctex"]
+source_file="res://textures/font_hanzi.png"
+dest_files=["res://.godot/imported/font_hanzi.png-ea755db34367b4d92ff594ac93dd3658.ctex"]
 
 [params]
 
