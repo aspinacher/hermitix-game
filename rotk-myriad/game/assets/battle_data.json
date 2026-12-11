@@ -142,6 +142,111 @@
     }
    ],
    "intro": "袁術：「到底來了，販履之夫！」"
+  },
+  "field_1": {
+   "title": "兵士",
+   "multiplier": 1,
+   "retreat_allowed": true,
+   "enemies": [
+    {
+     "name": "兵士",
+     "str": 62,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 250,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 62,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 200,
+     "ap": 10,
+     "ac": 10
+    }
+   ],
+   "intro": "兵士埋伏在此！"
+  },
+  "field_2": {
+   "title": "兵士",
+   "multiplier": 1,
+   "retreat_allowed": true,
+   "enemies": [
+    {
+     "name": "兵士",
+     "str": 57,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 250,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 65,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 200,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 56,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 250,
+     "ap": 10,
+     "ac": 10
+    }
+   ],
+   "intro": "兵士埋伏在此！"
+  },
+  "field_3": {
+   "title": "兵士",
+   "multiplier": 1,
+   "retreat_allowed": true,
+   "enemies": [
+    {
+     "name": "兵士",
+     "str": 59,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 200,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 56,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 180,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 64,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 250,
+     "ap": 10,
+     "ac": 10
+    },
+    {
+     "name": "兵士",
+     "str": 62,
+     "int": 30,
+     "agi": 8,
+     "soldiers": 200,
+     "ap": 10,
+     "ac": 10
+    }
+   ],
+   "intro": "兵士埋伏在此！"
   }
  },
  "first_battle": "jiling"
