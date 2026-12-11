@@ -20,10 +20,12 @@ public partial class Chapter1Map : Node2D
     private Sprite2D? _playerBody;
     private Camera2D? _cam;
     private Label? _hint;
+    private bool _hintVisible; // 1:1 默认无 HUD；F1 切换（调试用）
     private double _animAcc;
     private int _frameIdx;
 
     private Node2D? _dialogSprites;
+    private CanvasLayer? _dialogLayer;
     private bool _dialogOpen;
     private MenuSystem? _menu;
     private bool _menuOpen;
@@ -87,6 +89,7 @@ public partial class Chapter1Map : Node2D
         AddChild(story);
         _storyActive = true;
         UpdateHint();
+        _hint!.Visible = _hintVisible;
     }
 
     public override void _Process(double delta)
@@ -168,7 +171,9 @@ public partial class Chapter1Map : Node2D
             CloseDialogue();
         }
 
+        if (Input.IsKeyPressed(Key.F1) && _menuCooldown <= 0) { _hintVisible = !_hintVisible; _menuCooldown = 0.3; }
         UpdateHint();
+        if (_hint is not null) _hint.Visible = _hintVisible;
     }
 
     private bool NearTrigger(string path)
@@ -210,10 +215,10 @@ public partial class Chapter1Map : Node2D
     {
         var d = SaveSystem.Load();
         if (d is null) return;
-        _playerLogic = new Vector2(d.playerX, d.playerY);
+        _playerLogic = new Vector2(d.PlayerX, d.PlayerY);
         if (_player is not null) _player.Position = _playerLogic;
-        _battleDone = d.battleWon;
-        _battleStage = d.battleStage;
+        _battleDone = d.BattleWon;
+        _battleStage = d.BattleStage;
     }
 
     private void HandleMenuCommand(string cmd)
@@ -282,6 +287,7 @@ public partial class Chapter1Map : Node2D
 
     private void ClearDialogue()
     {
+        if (_dialogLayer is not null) { _dialogLayer.QueueFree(); _dialogLayer = null; }
         if (_dialogSprites is null) return;
         _dialogSprites.QueueFree();
         _dialogSprites = null;

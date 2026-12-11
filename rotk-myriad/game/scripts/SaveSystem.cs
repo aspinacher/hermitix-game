@@ -14,21 +14,21 @@ public static class SaveSystem
 
     [Serializable]
     public class SaveData
-    {
-        public bool storyFinished;
-        public bool battleWon;
-        public int battleStage; // 0=纪灵战未打 1=袁术战未打 2=章节点完成
-        public float playerX;
-        public float playerY;
-        public int liubeiHp;
-    }
+        {
+            public bool StoryFinished { get; set; }
+            public bool BattleWon { get; set; }
+            public int BattleStage { get; set; }
+            public float PlayerX { get; set; }
+            public float PlayerY { get; set; }
+            public int LiubeiHp { get; set; }
+        }
 
     public static void Save(bool storyFinished, bool battleWon, Vector2 pos, int hp, int battleStage = 0)
     {
         var d = new SaveData
         {
-            storyFinished = storyFinished, battleWon = battleWon, battleStage = battleStage,
-            playerX = pos.X, playerY = pos.Y, liubeiHp = hp,
+            StoryFinished = storyFinished, BattleWon = battleWon, BattleStage = battleStage,
+            PlayerX = pos.X, PlayerY = pos.Y, LiubeiHp = hp,
         };
         using var f = FileAccess.Open(SavePath, FileAccess.ModeFlags.Write);
         if (f is null) { GD.PushError("存档写入失败"); return; }

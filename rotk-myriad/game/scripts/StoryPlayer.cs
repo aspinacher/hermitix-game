@@ -15,6 +15,7 @@ public partial class StoryPlayer : Node2D
     private JsonElement _scenes;
     private int _index = -1;
     private Node2D? _sprites;
+    private CanvasLayer? _dialogLayer;
     private double _cooldown;
     private string _raw = "";
     private int _revealed;
@@ -84,15 +85,17 @@ public partial class StoryPlayer : Node2D
     private void Rebuild()
     {
         Clear();
-        // 对话框真值：框图与几何来自 map_config（img-extract-2 实测）
+        // 对话框真值：框图与几何来自 map_config（img-extract-2 实测）。CanvasLayer=屏幕空间，免疫相机变换。
         var box = GameConfig.M("dialog_box_story");
         float bx = box.GetProperty("x").GetSingle();
         float by = box.GetProperty("y").GetSingle();
         float inset = box.GetProperty("text_inset").GetSingle();
         float maxW = box.GetProperty("text_max_width").GetSingle();
 
+        _dialogLayer = new CanvasLayer { Layer = 10 };
+        AddChild(_dialogLayer);
         _sprites = new Node2D { Position = new Vector2(bx, by) };
-        AddChild(_sprites);
+        _dialogLayer.AddChild(_sprites);
 
         var texBox = new Sprite2D
         {
