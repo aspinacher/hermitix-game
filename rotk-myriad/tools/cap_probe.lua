@@ -1,0 +1,25 @@
+-- cap_probe.lua — 能力探针：pcall 测试各 API 是否存在于当前上下文
+local OUT = "D:/WorkSpace/hermitix-game/rotk-myriad/tools/overworld_dump"
+local f = io.open(OUT .. "/cap.txt", "w")
+if f == nil then return end
+local function t(name, fn)
+  local ok, err = pcall(fn)
+  f:write(name .. " = " .. tostring(ok) .. (ok and "" or ("  ERR:" .. tostring(err))) .. "\n")
+end
+t("io", function() return io.open end)
+t("os", function() return os.clock end)
+t("emu?", function() return emu end)
+t("emu.frameadvance", function() return emu.frameadvance() end)
+t("emu.exit", function() return emu.exit end)
+t("emu.message", function() return emu.message end)
+t("emu.speedmode", function() return emu.speedmode end)
+t("FCEU?", function() return FCEU end)
+t("FCEU.speedmode", function() return FCEU.speedmode end)
+t("FCEU.frameadvance", function() return FCEU.frameadvance end)
+t("ppu?", function() return ppu end)
+t("ppu.readbyterange", function() return ppu.readbyterange end)
+t("joypad?", function() return joypad end)
+t("memory?", function() return memory end)
+t("gui?", function() return gui end)
+t("gui.register", function() return gui.register end)
+f:close()
